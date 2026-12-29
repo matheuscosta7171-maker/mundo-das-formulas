@@ -9593,59 +9593,161 @@ return q;}`;
     t2.anisotropy = 8;
     return t2;
   };
+  var UP = new THREE8.Vector3(0, -1, 0);
+  var Vencedor = class {
+    constructor(q, n) {
+      const g = this.g = new THREE8.Group(), mt = new THREE8.MeshStandardMaterial({ vertexColors: true, roughness: 0.62 }), esc = "#15171a", cor3 = q.cor, c2 = q.cor2 || "#ffffff", pele = q.pele || PELES[1], junta = (L) => {
+        const m = new THREE8.Mesh((0, import_BufferGeometryUtils6.mergeGeometries)(L.map(([a, c3]) => pinta3(a, c3))), mt);
+        m.castShadow = true;
+        return m;
+      };
+      const S = (r, x, y, z, ex = 1, ey = 1, ez = 1, a = 18, b = 14) => new THREE8.SphereGeometry(r, a, b).scale(ex, ey, ez).translate(x, y, z), B = (l, h2, p, x, y, z) => new THREE8.BoxGeometry(l, h2, p).translate(x, y, z);
+      const perfil = [[1e-3, 0.86], [0.15, 0.87], [0.172, 0.93], [0.165, 1], [0.152, 1.08], [0.168, 1.2], [0.186, 1.32], [0.182, 1.41], [0.13, 1.485], [0.066, 1.52], [1e-3, 1.52]].map(([x, y]) => new THREE8.Vector2(x, y)), tr = new THREE8.LatheGeometry(perfil, 26).scale(0.86, 1, 1.2);
+      this.corpo = junta([
+        [tr, cor3],
+        [new THREE8.CylinderGeometry(0.164, 0.166, 0.055, 26).scale(0.88, 1, 1.22).translate(0, 1.03, 0), esc],
+        [B(0.02, 0.05, 0.08, 0.146, 1.03, 0), "#c9ced2"],
+        [new THREE8.CylinderGeometry(0.07, 0.082, 0.065, 18).translate(0, 1.525, 0), c2],
+        [S(0.078, 0, 1.415, 0.2), cor3],
+        [S(0.078, 0, 1.415, -0.2), cor3],
+        [B(0.012, 0.3, 0.018, 0.158, 1.24, 0), c2],
+        ...[1, -1].flatMap((l) => [[new THREE8.CapsuleGeometry(0.082, 0.3, 4, 14).rotateX(-l * 0.05).translate(0, 0.68, l * 0.1), cor3], [new THREE8.CapsuleGeometry(0.064, 0.3, 4, 14).translate(-0.012, 0.28, l * 0.115), cor3], [B(0.02, 0.74, 0.05, 0, 0.5, l * 0.182), c2], [new THREE8.CapsuleGeometry(0.05, 0.15, 4, 12).rotateZ(Math.PI / 2).scale(1, 0.95, 0.95).translate(0.045, 0.055, l * 0.115), esc], [B(0.27, 0.025, 0.1, 0.04, 0.014, l * 0.115), "#e9e7e0"]])
+      ]);
+      g.add(this.corpo);
+      const c = this.cab = junta([
+        [new THREE8.CylinderGeometry(0.05, 0.056, 0.1, 14).translate(0, 0, 0), pele],
+        [S(0.112, 8e-3, 0.155, 0, 1, 1.22, 0.88), pele],
+        [S(0.075, 0.028, 0.075, 0, 0.95, 0.85, 0.9), pele],
+        [S(0.022, 0.012, 0.15, 0.1, 0.7, 1.3, 0.5, 10, 8), pele],
+        [S(0.022, 0.012, 0.15, -0.1, 0.7, 1.3, 0.5, 10, 8), pele],
+        [new THREE8.ConeGeometry(0.018, 0.05, 8).rotateZ(-0.25).translate(0.122, 0.145, 0), pele],
+        ...[1, -1].flatMap((l) => [[S(0.0145, 0.106, 0.175, l * 0.04, 0.6, 0.8, 1, 10, 8), "#ffffff"], [S(85e-4, 0.1125, 0.175, l * 0.041, 0.6, 1, 1, 8, 6), "#2a1c14"], [B(0.012, 8e-3, 0.036, 0.112, 0.202, l * 0.041), q.cabelo || "#3a2618"]]),
+        [new THREE8.TorusGeometry(0.027, 65e-4, 6, 14, Math.PI).rotateZ(Math.PI).rotateY(Math.PI / 2).translate(0.106, 0.1, 0), "#f7f3ee"],
+        [S(0.12, -0.022, 0.155, 0, 1, 1.02, 0.93), q.cabelo || "#3a2618"],
+        [new THREE8.SphereGeometry(0.1235, 22, 12, 0, 6.3, 0, 1.42).scale(1.03, 1.12, 0.95).translate(-4e-3, 0.19, 0), q.bone || cor3],
+        [new THREE8.CylinderGeometry(0.092, 0.092, 0.012, 18, 1, false, 0, Math.PI).scale(1.15, 1, 1).translate(0.098, 0.212, 0).rotateZ(-0.03), c2],
+        [S(0.012, -3e-3, 0.33, 0, 1, 0.6, 1, 8, 6), c2],
+        [B(6e-3, 0.034, 0.062, 0.122, 0.247, 0), "#ffffff"]
+      ]);
+      c.position.set(0.012, 1.565, 0);
+      g.add(c);
+      const num = new THREE8.Mesh(new THREE8.PlaneGeometry(0.15, 0.11), new THREE8.MeshStandardMaterial({ transparent: true, roughness: 0.6, map: letreiro(150, 110, (x, w, h2) => {
+        x.fillStyle = C5(cor3).getHSL({}).l > 0.55 ? "#15171a" : "#ffffff";
+        x.font = '700 96px "Saira Condensed",sans-serif';
+        x.textAlign = "center";
+        x.fillText(n, w / 2, h2 - 16);
+      }) }));
+      num.rotation.y = -Math.PI / 2;
+      num.position.set(-0.166, 1.29, 0);
+      g.add(num);
+      this.A = [1, -1].map((l) => {
+        const u = junta([[new THREE8.CapsuleGeometry(0.056, 0.2, 4, 14).translate(0, -0.14, 0), cor3], [new THREE8.CylinderGeometry(0.0585, 0.0585, 0.035, 14).translate(0, -0.1, 0), c2]]), f = junta([[new THREE8.CapsuleGeometry(0.046, 0.19, 4, 14).translate(0, -0.125, 0), cor3], [new THREE8.CylinderGeometry(0.043, 0.045, 0.03, 14).translate(0, -0.245, 0), c2], [S(0.043, 0, -0.3, 0, 0.8, 1.15, 1), pele], [new THREE8.CapsuleGeometry(0.0125, 0.035, 3, 8).rotateX(0.5 * l).translate(0.012, -0.295, -l * 0.04), pele], ...[-1.5, -0.5, 0.5, 1.5].map((k) => [new THREE8.CapsuleGeometry(0.0105, 0.03, 3, 8).translate(8e-3, -0.345, k * 0.018), pele])]);
+        g.add(u, f);
+        return { l, u, f, o: new THREE8.Vector3(0, 1.42, l * 0.225) };
+      });
+    }
+    // leva a mão a um ponto do corpo (x para a frente, y para cima, z para o lado)
+    mao(i, x, y, z, dobra = 0.35) {
+      const A = this.A[i], a = 0.285, b = 0.3, t2 = new THREE8.Vector3(x, y, z).sub(A.o), d = clamp(t2.length(), 0.12, a + b - 4e-3), dir = t2.clone().normalize(), k = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1), al = Math.acos(k), polo = new THREE8.Vector3(-0.35, -dobra, A.l);
+      polo.addScaledVector(dir, -polo.dot(dir)).normalize();
+      const co = dir.clone().multiplyScalar(Math.cos(al) * a).addScaledVector(polo, Math.sin(al) * a), c = co.clone().add(A.o), m = dir.clone().multiplyScalar(d).add(A.o);
+      A.u.position.copy(A.o);
+      A.u.quaternion.setFromUnitVectors(UP, co.normalize());
+      A.f.position.copy(c);
+      A.f.quaternion.setFromUnitVectors(UP, m.clone().sub(c).normalize());
+      return m;
+    }
+  };
+  function garrafa() {
+    const p = [[0, 0], [0.058, 0], [0.062, 0.02], [0.062, 0.24], [0.05, 0.3], [0.022, 0.36], [0.018, 0.46], [0.022, 0.465], [0.022, 0.485], [0, 0.485]].map(([x, y]) => new THREE8.Vector2(x, y)), g = new THREE8.Group();
+    g.add(new THREE8.Mesh(new THREE8.LatheGeometry(p, 20), new THREE8.MeshStandardMaterial({ color: "#1d3b22", roughness: 0.15, metalness: 0.1 })));
+    const r = new THREE8.Mesh(new THREE8.CylinderGeometry(0.0635, 0.0635, 0.12, 20, 1, true), new THREE8.MeshStandardMaterial({ color: "#efe6cf", roughness: 0.7 }));
+    r.position.y = 0.14;
+    const o = new THREE8.Mesh(new THREE8.CylinderGeometry(0.0235, 0.03, 0.13, 16), new THREE8.MeshStandardMaterial({ color: "#d8b04a", metalness: 0.8, roughness: 0.3 }));
+    o.position.y = 0.4;
+    g.add(r, o);
+    return g;
+  }
+  var sv = (a, b, v2) => {
+    const t2 = clamp((v2 - a) / (b - a), 0, 1);
+    return t2 * t2 * (3 - 2 * t2);
+  };
   var Podio = class {
     constructor(L, o, env) {
       const s = this.s = new THREE8.Scene();
-      s.background = C5(o.noite ? "#0a1020" : "#a9c8e6");
+      s.background = letreiro(16, 256, (x, w, h2) => {
+        const g = x.createLinearGradient(0, 0, 0, h2);
+        for (const [a, c] of o.noite ? [[0, "#04070f"], [0.6, "#101a33"], [1, "#33405e"]] : [[0, "#3f7fc9"], [0.55, "#9cc4e8"], [1, "#dfeaf2"]]) g.addColorStop(a, c);
+        x.fillStyle = g;
+        x.fillRect(0, 0, w, h2);
+      });
       s.environment = env;
-      s.environmentIntensity = o.noite ? 0.5 : 0.75;
-      this.cam = new THREE8.PerspectiveCamera(34, 1.7, 0.1, 120);
+      s.environmentIntensity = o.noite ? 0.5 : 0.7;
+      this.cam = new THREE8.PerspectiveCamera(34, 1.7, 0.1, 160);
       this.t = 0;
-      const sol = new THREE8.DirectionalLight("#fff3dd", o.noite ? 2.2 : 2.8);
-      sol.position.set(9, 9, 5);
+      this.noite = o.noite;
+      this.L = L;
+      const sol = new THREE8.DirectionalLight("#fff3dd", o.noite ? 2.3 : 2.9);
+      sol.position.set(9, 11, 5);
       sol.castShadow = true;
-      sol.shadow.mapSize.set(1024, 1024);
+      sol.shadow.mapSize.set(o.q > 1 ? 2048 : 1024, o.q > 1 ? 2048 : 1024);
       const k = sol.shadow.camera;
-      k.left = k.bottom = -7;
-      k.right = k.top = 7;
+      k.left = k.bottom = -9;
+      k.right = k.top = 9;
       sol.shadow.bias = -6e-4;
       sol.shadow.normalBias = 0.03;
-      s.add(sol, new THREE8.HemisphereLight("#dfeaff", "#59616a", 0.9));
-      const F3 = '"Saira Condensed",sans-serif', cx3 = (x, y, z, l, h2, p, m) => {
+      s.add(sol, new THREE8.HemisphereLight("#dfeaff", "#6b6f76", 1));
+      const F3 = '"Saira Condensed",sans-serif', mt = (c, r2 = 0.6, m = 0) => new THREE8.MeshStandardMaterial({ color: c, roughness: r2, metalness: m }), cx3 = (x, y, z, l, h2, p, m) => {
         const b = new THREE8.Mesh(new THREE8.BoxGeometry(l, h2, p), m);
         b.position.set(x, y, z);
         b.castShadow = b.receiveShadow = true;
         s.add(b);
         return b;
-      }, mt = (c, r2 = 0.6) => new THREE8.MeshStandardMaterial({ color: c, roughness: r2 });
-      cx3(-0.4, -0.15, 0, 5.4, 0.3, 12, mt("#23272d", 0.35));
-      cx3(-3.05, 2.6, 0, 0.2, 5.6, 12, mt("#14181d"));
+      };
+      cx3(-0.55, -0.15, 0, 5.1, 0.3, 12, mt("#23272d", 0.35));
+      cx3(-0.5, -0.95, 0, 4.9, 1.3, 11.8, mt("#c9ccce", 0.8));
+      cx3(-7.1, 2.2, 0, 8, 8, 34, mt("#dfe1e0", 0.8));
+      cx3(-3.02, 5.8, 0, 2.2, 0.25, 13, mt("#f2f2ee", 0.5));
+      for (let z = -15; z < 16; z += 3.1) if (Math.abs(z) > 6.6) cx3(-3.07, 1.9, z, 0.08, 2.2, 2.6, mt(o.noite ? "#ffe2a0" : "#48606f", 0.15, 0.3));
       const pn2 = new THREE8.Mesh(new THREE8.PlaneGeometry(11.4, 5.1), new THREE8.MeshStandardMaterial({ roughness: 0.55, map: letreiro(1824, 816, (x, w, h2) => {
-        const g2 = x.createLinearGradient(0, 0, w, h2);
-        g2.addColorStop(0, "#0c3d34");
-        g2.addColorStop(1, "#07231e");
-        x.fillStyle = g2;
+        const g = x.createLinearGradient(0, 0, w, h2);
+        g.addColorStop(0, "#0c3d34");
+        g.addColorStop(1, "#07231e");
+        x.fillStyle = g;
         x.fillRect(0, 0, w, h2);
+        x.globalAlpha = 0.09;
+        x.fillStyle = "#ffffff";
+        for (let i = -4; i < 12; i++) {
+          x.beginPath();
+          x.moveTo(i * 200, h2);
+          x.lineTo(i * 200 + 300, 0);
+          x.lineTo(i * 200 + 360, 0);
+          x.lineTo(i * 200 + 60, h2);
+          x.fill();
+        }
+        x.globalAlpha = 1;
         x.fillStyle = "#ffd23b";
         x.fillRect(0, h2 - 26, w, 26);
         x.fillStyle = "#fff";
         x.textAlign = "center";
-        x.font = "700 120px " + F3;
-        let t2 = o.nome;
-        while (x.measureText(t2).width > w - 120) x.font = `700 ${parseInt(x.font.match(/(\d+)px/)[1]) - 6}px ${F3}`;
-        x.fillText(t2, w / 2, 148);
+        let f = 120;
+        do {
+          x.font = `700 ${f}px ${F3}`;
+          f -= 6;
+        } while (x.measureText(o.nome).width > w - 120);
+        x.fillText(o.nome, w / 2, 148);
         x.fillStyle = "#ffd23b";
         x.font = "600 62px " + F3;
         x.fillText(o.sub, w / 2, 232);
       }) }));
       pn2.rotation.y = Math.PI / 2;
-      pn2.position.set(-2.94, 2.65, 0);
+      pn2.position.set(-2.98, 2.75, 0);
+      pn2.receiveShadow = true;
       s.add(pn2);
-      this.b = [];
-      L.forEach((q, i) => {
-        const z = [0, 1.75, -1.75][i], h2 = [1, 0.68, 0.46][i];
-        cx3(-1.1, h2 / 2, z, 1.5, h2, 1.7, mt("#eceae3", 0.5));
-        const nu = new THREE8.Mesh(new THREE8.PlaneGeometry(1.7, h2), new THREE8.MeshStandardMaterial({ roughness: 0.5, map: letreiro(340, Math.round(340 * h2 / 1.7), (x, w, hh) => {
+      this.b = L.map((q, i) => {
+        const z = [0, 1.85, -1.85][i], h2 = [1, 0.68, 0.46][i];
+        cx3(-1.1, h2 / 2, z, 1.5, h2, 1.8, mt("#eceae3", 0.5));
+        const nu = new THREE8.Mesh(new THREE8.PlaneGeometry(1.8, h2), new THREE8.MeshStandardMaterial({ roughness: 0.5, map: letreiro(360, Math.round(360 * h2 / 1.8), (x, w, hh) => {
           x.fillStyle = "#f4f2ea";
           x.fillRect(0, 0, w, hh);
           x.fillStyle = q.cor;
@@ -9658,79 +9760,184 @@ return q;}`;
         nu.rotation.y = Math.PI / 2;
         nu.position.set(-0.345, h2 / 2, z);
         s.add(nu);
-        const b = boneco(q.cor, q.cor2, { pele: q.pele });
-        b.position.set(-1.05, h2, z);
-        b.rotation.y = [0, 0.22, -0.22][i];
-        const tr = trofeu(["#f2c14b", "#d5dbe0", "#c98a52"][i], [1.25, 1, 1][i]);
-        b.add(tr);
-        b.userData.tr = tr;
-        b.userData.y = h2;
-        s.add(b);
-        this.b.push(b);
+        const v2 = new Vencedor(q, q.num ?? i + 1);
+        v2.g.position.set(-1.05, h2, z);
+        const tr = trofeu(["#f2c14b", "#d5dbe0", "#c98a52"][i], [1.3, 1.05, 1.05][i]), ga = garrafa();
+        v2.g.add(tr, ga);
+        s.add(v2.g);
+        return Object.assign(v2, { tr, ga, y: h2, z, i });
       });
-      const r = new Rng(9), n = 170, g = (0, import_BufferGeometryUtils6.mergeGeometries)([new THREE8.CylinderGeometry(0.2, 0.17, 0.7, 7).translate(0, 0.35, 0), caps2(0.05, 0.45, 0, 0.85, 0.22, 0, 0.3, 5), caps2(0.05, 0.45, 0, 0.85, -0.22, 0, -0.3, 5)].map((q) => {
-        q = q.toNonIndexed();
+      for (let z = -5.8; z <= 5.81; z += 1.45) cx3(1.92, 0.5, z, 0.05, 1, 0.05, mt("#d9dcde", 0.3, 0.6));
+      for (const y of [1, 0.55]) cx3(1.92, y, 0, 0.05, 0.05, 11.7, mt("#d9dcde", 0.3, 0.6));
+      const r = new Rng(9), un = this.uni = { t: { value: 0 }, ag: { value: 0.9 } }, M = this.M = new THREE8.Matrix4(), nt = (q) => {
+        q = q.index ? q.toNonIndexed() : q;
         q.deleteAttribute("uv");
         return q;
-      })), uni = this.uni = { t: { value: 0 }, ag: { value: 0.8 } }, pm = pula(uni, {}), A = new THREE8.InstancedMesh(g, pm, n), B = new THREE8.InstancedMesh(new THREE8.SphereGeometry(0.13, 10, 8).translate(0, 0.88, 0), pm, n), M = new THREE8.Matrix4();
+      };
+      const corpo = (0, import_BufferGeometryUtils6.mergeGeometries)([new THREE8.CapsuleGeometry(0.17, 0.42, 3, 9).scale(0.8, 1, 1.15).translate(0, 1.12, 0), new THREE8.CylinderGeometry(0.15, 0.13, 0.8, 8).translate(0, 0.42, 0), caps2(0.05, 0.24, 0.03, 1.5, 0.25, 0, 0.35, 6), caps2(0.05, 0.24, 0.03, 1.5, -0.25, 0, -0.35, 6)].map(nt)), pel = (0, import_BufferGeometryUtils6.mergeGeometries)([new THREE8.SphereGeometry(0.115, 10, 8).scale(1, 1.2, 0.9).translate(0, 1.68, 0), new THREE8.SphereGeometry(0.05, 7, 6).translate(0.05, 1.93, 0.36), new THREE8.SphereGeometry(0.05, 7, 6).translate(0.05, 1.93, -0.36), caps2(0.045, 0.22, 0.045, 1.75, 0.32, 0, 0.2, 6), caps2(0.045, 0.22, 0.045, 1.75, -0.32, 0, -0.2, 6)].map(nt)), cb = nt(new THREE8.SphereGeometry(0.125, 10, 7, 0, 6.3, 0, 1.6).scale(1, 1.1, 0.95).translate(-0.012, 1.705, 0)), pano = new THREE8.PlaneGeometry(1.7, 1.05, 8, 1).translate(0.85, 2.7, 0), mastro = nt(new THREE8.CylinderGeometry(0.014, 0.014, 1.7, 5).translate(0, 2.4, 0));
+      const pm = pula(un, {}), n = [130, 300, 520][o.q ?? 1], nb = [8, 18, 30][o.q ?? 1], A = new THREE8.InstancedMesh(corpo, pm, n), B = new THREE8.InstancedMesh(pel, pm, n), D = new THREE8.InstancedMesh(cb, pm, n), E = new THREE8.InstancedMesh(pano, pula(un, { side: THREE8.DoubleSide, roughness: 0.7 }, true), nb), G3 = new THREE8.InstancedMesh(mastro, pm, nb), cl = 26;
       for (let i = 0; i < n; i++) {
-        M.makeRotationY(r.n() * 0.6).setPosition(3.6 + (i / 20 | 0) * 0.62 + r.n() * 0.3, -1.55, (i % 20 - 9.5) * 0.62 + r.n() * 0.3);
-        A.setMatrixAt(i, M);
-        B.setMatrixAt(i, M);
-        A.setColorAt(i, C5(r.n() < 0.5 ? L[i % 3].cor : r.um(ROUPA)));
-        B.setColorAt(i, C5(r.n() < 0.6 ? ["#2a1c12", "#4a3020", "#15120f"][i % 3] : L[i % 3].cor));
+        const f = i / cl | 0, mec = f < 2, x = 3.5 + f * 0.72 + r.n() * 0.35, z = (i % cl - (cl - 1) / 2) * 0.62 + f % 2 * 0.3 + r.n() * 0.22, e = 0.93 + r.n() * 0.13;
+        M.makeRotationY(Math.PI + Math.atan2(z, x + 1) * -1 + (r.n() - 0.5) * 0.4).scale(new THREE8.Vector3(e, e, e)).setPosition(x, -1.55, z);
+        for (const m of [A, B, D]) m.setMatrixAt(i, M);
+        const eq = L[z < -2.6 ? 2 : z > 2.6 ? 1 : 0];
+        A.setColorAt(i, C5(mec ? eq.cor : r.n() < 0.45 ? L[i % 3].cor : r.um(ROUPA)));
+        B.setColorAt(i, C5(r.um(PELES)));
+        D.setColorAt(i, C5(mec || r.n() < 0.4 ? eq.cor2 || eq.cor : r.um(["#2a1c12", "#4a3020", "#15120f", "#8a5f33"])));
+        if (i >= 60 && (i - 60) % 8 === 3 && i - 60 >> 3 < nb) {
+          const k2 = i - 60 >> 3;
+          M.makeRotationY(Math.PI / 2 + (r.n() - 0.5) * 0.5).setPosition(x, -1.55, z);
+          E.setMatrixAt(k2, M);
+          G3.setMatrixAt(k2, M);
+          E.setColorAt(k2, C5(k2 % 4 === 3 ? "#ffffff" : L[k2 % 3].cor));
+          G3.setColorAt(k2, C5("#d9dcde"));
+        }
       }
-      for (const m of [A, B]) {
+      for (const m of [A, B, D, E, G3]) {
         m.frustumCulled = false;
         s.add(m);
       }
-      const chao = new THREE8.Mesh(new THREE8.PlaneGeometry(60, 60), mt("#4b5056", 0.95));
+      const chao = new THREE8.Mesh(new THREE8.PlaneGeometry(140, 140), mt("#4b5056", 0.95));
       chao.rotation.x = -Math.PI / 2;
       chao.position.y = -1.56;
       chao.receiveShadow = true;
       s.add(chao);
-      const K2 = this.nc = o.q ? 320 : 140;
-      this.pp = new THREE8.InstancedMesh(new THREE8.PlaneGeometry(0.07, 0.045), new THREE8.MeshStandardMaterial({ side: THREE8.DoubleSide, roughness: 0.4 }), K2);
+      const pl = plateia();
+      pl.repeat.set(5, 1.6);
+      const ar = new THREE8.Mesh(new THREE8.PlaneGeometry(90, 15), new THREE8.MeshStandardMaterial({ map: pl, roughness: 0.95 }));
+      ar.rotation.set(0, -Math.PI / 2, 0, "YXZ");
+      ar.rotation.x = -0.95;
+      ar.position.set(38, 3.8, 0);
+      s.add(ar);
+      cx3(45, 10.6, 0, 13, 0.3, 92, mt("#eceae4", 0.6));
+      cx3(31.6, -0.9, 0, 0.4, 1.4, 92, mt("#d9dadb", 0.8));
+      const K2 = [140, 340, 520][o.q ?? 1];
+      this.pp = new THREE8.InstancedMesh(new THREE8.PlaneGeometry(0.075, 0.05), new THREE8.MeshStandardMaterial({ side: THREE8.DoubleSide, roughness: 0.4 }), K2);
       this.pp.frustumCulled = false;
       this.pc = Array.from({ length: K2 }, (_, i) => {
         this.pp.setColorAt(i, C5(["#ffd23b", "#ffffff", L[0].cor, L[0].cor2 || "#21d07a"][i % 4]));
-        return [r.n() * 5 - 2.6, r.n() * 7, r.n() * 9 - 4.5, r.n() * 6.28, 0.5 + r.n() * 0.7];
+        return [r.n() * 9 - 2.7, r.n() * 8, r.n() * 12 - 6, r.n() * 6.28, 0.5 + r.n() * 0.7];
       });
       s.add(this.pp);
-      this.M = M;
+      const Z = this.ne = [260, 600, 1e3][o.q ?? 1];
+      this.gt = Array.from({ length: Z }, () => ({ v: 0, p: new THREE8.Vector3(0, -99, 0), d: new THREE8.Vector3() }));
+      this.ig = 0;
+      const ge = new THREE8.BufferGeometry();
+      ge.setAttribute("position", new THREE8.BufferAttribute(new Float32Array(Z * 3).fill(-99), 3));
+      this.es = new THREE8.Points(ge, new THREE8.PointsMaterial({ size: 0.085, map: fumaca(), transparent: true, opacity: 0.85, depthWrite: false, color: "#fffbe8" }));
+      this.es.frustumCulled = false;
+      s.add(this.es);
+      if (o.noite) {
+        const N = 360, f = new THREE8.BufferGeometry();
+        f.setAttribute("position", new THREE8.BufferAttribute(new Float32Array(N * 3), 3));
+        f.setAttribute("color", new THREE8.BufferAttribute(new Float32Array(N * 3), 3));
+        this.fg = new THREE8.Points(f, new THREE8.PointsMaterial({ size: 0.55, map: fumaca(), vertexColors: true, transparent: true, depthWrite: false, blending: THREE8.AdditiveBlending }));
+        this.fg.frustumCulled = false;
+        s.add(this.fg);
+        this.fd = Array.from({ length: N }, () => {
+          const a = r.n() * 6.28, b = Math.acos(r.n() * 2 - 1);
+          return [Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)];
+        });
+      }
+    }
+    _jato(b, forca2) {
+      const g = this.gt[this.ig = (this.ig + 1) % this.ne], R2 = Math.random;
+      b.ga.updateWorldMatrix(true, false);
+      g.p.set(0, 0.49, 0).applyMatrix4(b.ga.matrixWorld);
+      g.d.set(0, 1, 0).transformDirection(b.ga.matrixWorld).multiplyScalar(forca2 * (0.75 + R2() * 0.5));
+      g.d.x += (R2() - 0.5) * 1.3;
+      g.d.y += (R2() - 0.5) * 1.3;
+      g.d.z += (R2() - 0.5) * 1.3;
+      g.v = 1.5;
     }
     passo(dt, asp) {
       const t2 = this.t += dt, c = this.cam;
       this.uni.t.value = t2;
-      const cel = asp < 1;
-      this.b.forEach((b, i) => {
-        const { e, d, tr, y } = b.userData, k = clamp((t2 - 1.2 - (2 - i) * 1.1) / 0.7, 0, 1), s = k * k * (3 - 2 * k), on = s * (0.86 + 0.14 * Math.sin(t2 * 3 + i));
-        e.rotation.z = lerp(0.15, 2.75, on);
-        d.rotation.z = lerp(0.15, 2.55, on);
-        e.rotation.x = lerp(0, -0.16, s);
-        d.rotation.x = lerp(0, 0.16, s);
-        b.position.y = y + Math.max(0, Math.sin(t2 * 5 + i * 2)) * 0.05 * s;
-        const a = e.rotation.z;
-        tr.position.set(Math.sin(a) * 0.66 + 0.03, 1.42 - Math.cos(a) * 0.66, 0);
-        tr.rotation.y = Math.PI / 2;
-      });
-      const f = clamp(t2 / 7, 0, 1), q = f * f * (3 - 2 * f);
+      const cel = asp < 1, fe = sv(5.2, 6.2, t2), sin = Math.sin;
+      for (const b of this.b) {
+        const i = b.i, ch = sv(1 + (2 - i) * 0.7, 1.8 + (2 - i) * 0.7, t2) * (1 - fe), pul = Math.max(0, sin(t2 * 6 + i * 2.1)) * 0.07 * (fe > 0 ? 1 : ch);
+        b.g.position.y = b.y + pul;
+        const alvo = [0, 0.8, -0.8][i] * fe;
+        b.g.rotation.y = alvo + sin(t2 * 1.3 + i) * 0.06;
+        b.cab.rotation.set(0, sin(t2 * 1.1 + i * 2) * 0.25 * (1 - fe), 0.1 * ch + 0.06 * sin(t2 * 2 + i));
+        if (fe < 1) {
+          const y = lerp(1.02, 1.93, ch) + sin(t2 * 3 + i) * 0.035 * ch, x = lerp(0.27, 0.13, ch);
+          b.mao(0, x, y, 0.115);
+          b.mao(1, x, y, -0.115);
+          b.tr.position.set(x + 0.02, y - 0.13, 0);
+          b.tr.rotation.set(0, Math.PI / 2, 0);
+          b.ga.position.set(0.42, 0, 0.55);
+          b.ga.rotation.set(0, 0, 0);
+        }
+        if (fe > 0) {
+          const sac = sin(t2 * 17 + i) * 0.05, sob2 = [0, 0.12, 0.12][i] + 0.12 * sin(t2 * 1.7 + i * 2), hx = 0.36, hy = 1.32 + sac + sob2, an = -(0.85 - 0.35 * sin(t2 * 1.7 + i * 2)), dx = -Math.sin(an), dy = Math.cos(an);
+          b.ga.position.set(lerp(0.42, hx - dx * 0.12, fe), lerp(0, hy - dy * 0.12, fe), lerp(0.55, 0, fe));
+          b.ga.rotation.set(0, 0, an * fe);
+          b.mao(0, lerp(0.13, hx - dx * 0.02, fe), lerp(1.93, hy - dy * 0.02, fe), 0.05);
+          b.mao(1, lerp(0.13, hx + dx * 0.17, fe), lerp(1.93, hy + dy * 0.17, fe), -0.04);
+          b.tr.position.set(lerp(0.15, 0.5, fe), lerp(1.8, 0, fe), lerp(0, -0.55, fe));
+          if (fe >= 1) {
+            for (let k = this.ne / 1e3 * dt * 60 * 2.6; k > 0; k--) if (Math.random() < k) this._jato(b, 5.4);
+          }
+        }
+      }
       c.aspect = asp;
-      c.fov = cel ? 80 : 39;
-      c.position.set(lerp(9.5, 6.4, q), lerp(3.3, 2.2, q), lerp(-4.2, 1.5, q) + Math.sin(t2 * 0.25) * 0.25);
-      c.lookAt(-1, cel ? 1.35 : 1.72, 0);
+      const ps = t2 % 30;
+      if (ps < 5.6) {
+        const q = sv(0, 5.6, ps);
+        c.fov = cel ? 72 : 40;
+        c.position.set(lerp(9, 7.4, q), lerp(3.1, 2.5, q), lerp(-3.6, 0.8, q));
+        c.lookAt(-1, cel ? 1.4 : 1.75, 0);
+      } else if (ps < 12) {
+        const q = (ps - 5.6) / 6.4;
+        c.fov = cel ? 70 : 37;
+        c.position.set(lerp(5.6, 6.1, q), lerp(1.75, 2.5, q), lerp(3.6, -2.6, q));
+        c.lookAt(-0.75, cel ? 1.6 : 1.78, 0);
+      } else {
+        const q = sv(12, 24, ps);
+        c.fov = cel ? 82 : 50;
+        c.position.set(lerp(-2.75, -2.8, q), lerp(3.35, 4.1, q), lerp(-3.9, -1.2, q));
+        c.lookAt(6.5, lerp(-0.2, -0.1, q), lerp(1.6, 0.2, q));
+      }
       c.updateProjectionMatrix();
       const M = this.M, E = new THREE8.Euler();
       this.pc.forEach((p, i) => {
         p[1] -= p[4] * dt * 1.3;
-        if (p[1] < -0.4) p[1] = 6.5;
+        if (p[1] < -1.4) p[1] = 6.8;
         M.makeRotationFromEuler(E.set(t2 * 2 + p[3], p[3] + t2 * 1.4, t2 + p[3]));
-        M.setPosition(p[0] + Math.sin(t2 + p[3]) * 0.3, p[1], p[2]);
+        M.setPosition(p[0] + sin(t2 + p[3]) * 0.3, p[1], p[2]);
         this.pp.setMatrixAt(i, M);
       });
       this.pp.instanceMatrix.needsUpdate = true;
+      const P = this.es.geometry.attributes.position;
+      this.gt.forEach((g, i) => {
+        if (g.v <= 0) return;
+        g.v -= dt;
+        g.d.y -= 7.5 * dt;
+        g.d.multiplyScalar(1 - dt * 0.9);
+        g.p.addScaledVector(g.d, dt);
+        if (g.v <= 0 || g.p.y < -1.4) {
+          g.v = 0;
+          g.p.y = -99;
+        }
+        P.setXYZ(i, g.p.x, g.p.y, g.p.z);
+      });
+      P.needsUpdate = true;
+      if (this.fg) {
+        const p = this.fg.geometry.attributes.position, q = this.fg.geometry.attributes.color, n = this.fd.length / 4;
+        for (let e = 0; e < 4; e++) {
+          const u = (t2 * 0.42 + e * 0.27) % 1, ci = Math.floor(t2 * 0.42 + e * 0.27) + e, R2 = 16 * (1 - Math.exp(-u * 3.4)), k = C5(["#ffd23b", "#ff5a46", "#4fb0ff", this.L[0].cor][ci % 4]).multiplyScalar(Math.max(0, 1 - u) * 1.6), x = 70 + ci * 37 % 20, z = ci * 53 % 80 - 40, y = 30 + ci * 17 % 14;
+          for (let i = 0; i < n; i++) {
+            const j = e * n + i, d = this.fd[j];
+            p.setXYZ(j, x + d[0] * R2, y + d[1] * R2 - u * u * 7, z + d[2] * R2);
+            q.setXYZ(j, k.r, k.g, k.b);
+          }
+        }
+        p.needsUpdate = q.needsUpdate = true;
+      }
     }
     descarta() {
+      this.s.background?.dispose?.();
       this.s.traverse((m) => {
         if (m.geometry) m.geometry.dispose();
         if (m.material) {
@@ -16765,7 +16972,7 @@ return q;}`;
       if (P.length < 3) return dest();
       this.dest = dest;
       const A = P.map((r) => S.porId[r.id]);
-      this.app.cena.abrePodio(A.map((a) => ({ cor: a.equipe.cor, cor2: a.equipe.cor2 || "#ffffff" })), o);
+      this.app.cena.abrePodio(A.map((a) => ({ cor: a.equipe.cor, cor2: a.equipe.cor2 || "#ffffff", num: a.piloto.numero })), o);
       this.t = 0;
       this._abre("podio");
       this.r.className = "";
@@ -16789,7 +16996,7 @@ return q;}`;
       const c = this.app.cena;
       if (this.on === "podio") {
         this.t += dt;
-        if (this.t > 14) this.pula();
+        if (this.t > 24) this.pula();
         return true;
       }
       const K2 = c.cine;

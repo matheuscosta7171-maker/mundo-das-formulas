@@ -39,6 +39,12 @@ Dois Jogadores divide a tela no mesmo computador. Cada pessoa usa W A S D, as se
 - O rival tem duelo em números, provocações e apostas antes das corridas.
 - O histórico guarda largada, chegada e melhor volta de cada corrida.
 
+## Antes e depois da corrida
+
+Antes da largada, a câmera voa pelo circuito mostrando extensão, curvas, o que a pista tem de especial e o nome das curvas famosas. Em seguida aparecem as posições de largada de todos os pilotos. Um toque (ou Espaço) avança, e o botão Ir para a largada pula tudo. No fim, os três primeiros comemoram no pódio com troféus, espumante, equipes e torcida.
+
+Cada pista tem o cenário do lugar: porto, túnel e cassino em Mônaco, muralha em Baku, esfera acesa em Las Vegas, dunas e mar em Zandvoort, floresta em Spa. São versões simplificadas, desenhadas por código em `src/cena/lugar.js`, com os dados de cada pista em `src/dados/lugares.js`.
+
 ## Nos boxes e no rádio
 
 Durante a troca de pneus, toque rápido no botão grande (ou aperte Espaço) para os mecânicos acelerarem. O botão Rádio (tecla L) abre as perguntas ao engenheiro. As duas coisas podem ser desligadas em Configurações.

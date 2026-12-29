@@ -6,7 +6,7 @@ export const ESTILOS_IA={
   pneus:{n:'Cuida dos pneus',agr:-.08,def:0,freia:.9,res:.9,des:.86,fim:.004},
   largada:{n:'Larga bem',agr:.12,def:0,freia:1,res:1},
   chuva:{n:'Forte na chuva',agr:.03,def:0,freia:.95,res:.9},
-  pressao:{n:'Erra sob pressão',agr:.05,def:-.05,freia:1.1,res:4.5},
+  pressao:{n:'Sente a pressão',agr:.05,def:-.05,freia:1.1,res:4.5},
   completo:{n:'Completo',agr:.05,def:.05,freia:.85,res:.7}};
 // distribui os estilos: cada um fica com quem mais se destaca naquilo, sem passar de quatro pilotos por estilo
 export function daEstilos(C){const n=C.length;if(!n)return;const K={ataque:'agr',firme:'def',pneus:'pneus',largada:'larg',chuva:'chuva',frio:'cons'},md={},dp={};

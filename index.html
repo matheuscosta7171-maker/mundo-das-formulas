@@ -250,6 +250,10 @@ body:has(#dec:not([hidden])) #pn-msgs{visibility:hidden}
 #guia{position:fixed;left:50%;top:1rem;transform:translateX(-50%);width:min(34rem,56vw);background:#f3eedf;color:#12261f;border-radius:8px;padding:.7rem 1.1rem .8rem;z-index:9;pointer-events:none}#guia header{display:flex;align-items:center;gap:.3rem}#guia header b{order:-1;margin-right:auto;font-size:1.1rem}#guia header i{width:1.1rem;height:.3rem;border-radius:2px;background:rgba(18,38,31,.2)}#guia header i.ok{background:#1b8a5a}#guia header i.at{background:#d8371f}#guia.lz,.cel #guia.lz{top:36%}#guia p{margin:.25rem 0 0;font-size:1.25rem;line-height:1.25}#guia strong{color:#c22a14}#guia kbd{background:#12261f;color:#fff}#guia em{display:block;font-style:normal;font-weight:700;color:#14744a;margin-top:.2rem}
 .cel #guia{top:max(50px,calc(env(safe-area-inset-top) + 46px));width:min(27rem,46vw);padding:.4rem .7rem .5rem}.cel #guia p{font-size:14px}.cel #guia header b{font-size:13px}.cel.ret #guia{width:92vw;top:calc(env(safe-area-inset-top) + 150px)}
 .guia0{max-width:44rem;margin:12vh auto 0}.guia0 h1{font-size:3rem;line-height:1.02;margin:0 0 1rem}.guia0 p{font-size:1.25rem;line-height:1.4}.guia0 .lb{margin-top:1.5rem}.tvg small{display:block;color:#ffd23b;font-size:1rem}
+/* conta */
+.nv{display:block;width:100%;text-align:left;border-top:1px solid rgba(255,255,255,.12);margin-top:.5rem;padding:.6rem .3rem .3rem}.nv b{display:block;color:var(--o);line-height:1.15}.nv span{display:block;color:var(--a);font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nv:hover b{color:#fff}
+.nvf{max-width:34rem;display:block}.nvf .cm{display:block;margin-bottom:.9rem}.nvf .cm input{width:100%}.er{color:#ff8f7d;min-height:1.4em;margin:.2rem 0}.nvk{font-size:2.6rem;font-weight:700;letter-spacing:.04em;color:var(--o);user-select:all;-webkit-user-select:all;margin:1.4rem 0}.cel .nvk{font-size:1.75rem}.nvc section{background:#1a2421;border-radius:8px;padding:1.1rem 1.3rem}.nvc h2{margin-top:0}
+.guiando #cv,.guiando #narr{display:none!important}
 </style>
 </head>
 <body>
@@ -5113,13 +5117,13 @@ void main() {
     pneus: { n: "Cuida dos pneus", agr: -0.08, def: 0, freia: 0.9, res: 0.9, des: 0.86, fim: 4e-3 },
     largada: { n: "Larga bem", agr: 0.12, def: 0, freia: 1, res: 1 },
     chuva: { n: "Forte na chuva", agr: 0.03, def: 0, freia: 0.95, res: 0.9 },
-    pressao: { n: "Erra sob pressão", agr: 0.05, def: -0.05, freia: 1.1, res: 4.5 },
+    pressao: { n: "Sente a pressão", agr: 0.05, def: -0.05, freia: 1.1, res: 4.5 },
     completo: { n: "Completo", agr: 0.05, def: 0.05, freia: 0.85, res: 0.7 }
   };
   function daEstilos(C7) {
     const n = C7.length;
     if (!n) return;
-    const K2 = { ataque: "agr", firme: "def", pneus: "pneus", largada: "larg", chuva: "chuva", frio: "cons" }, md = {}, dp = {};
+    const K3 = { ataque: "agr", firme: "def", pneus: "pneus", largada: "larg", chuva: "chuva", frio: "cons" }, md = {}, dp = {};
     for (const k of ["agr", "def", "pneus", "larg", "chuva", "cons"]) {
       const v2 = C7.map((a) => a.piloto.at[k] - (k === "agr" ? 0 : a.piloto.at.vel));
       md[k] = v2.reduce((s, x) => s + x, 0) / n;
@@ -5128,7 +5132,7 @@ void main() {
     const z = (a, k) => (a.piloto.at[k] - (k === "agr" ? 0 : a.piloto.at.vel) - md[k]) / dp[k], P = [];
     for (const a of C7) {
       a.estilo = null;
-      for (const s in K2) P.push([z(a, K2[s]), a, s]);
+      for (const s in K3) P.push([z(a, K3[s]), a, s]);
       P.push([-z(a, "cons") * 1.02, a, "pressao"]);
     }
     P.sort((x, y) => y[0] - x[0] || (x[1].id < y[1].id ? -1 : 1));
@@ -8292,7 +8296,7 @@ void main() {
     _serra() {
       const D = this.D;
       for (const [a0, a1, dist, h2, c, neve] of this.L.serra || []) {
-        const r = new Rng(dist + h2), f = [1, 2, 3, 5, 8, 13].map((k) => [k * 2.6, r.faixa(0, 6.28), 1 / Math.pow(k, 1.25)]), n = Math.ceil((a1 - a0) / 1.5), nl = 5, V2 = [], K2 = [], I = [], base2 = C(c), nv = C("#f2f5f8"), pe2 = C(c).multiplyScalar(0.8), fecha = a1 - a0 >= 360;
+        const r = new Rng(dist + h2), f = [1, 2, 3, 5, 8, 13].map((k) => [k * 2.6, r.faixa(0, 6.28), 1 / Math.pow(k, 1.25)]), n = Math.ceil((a1 - a0) / 1.5), nl = 5, V2 = [], K3 = [], I = [], base2 = C(c), nv = C("#f2f5f8"), pe2 = C(c).multiplyScalar(0.8), fecha = a1 - a0 >= 360;
         for (let i = 0; i <= n; i++) {
           const u = i / n, a = (a0 + (a1 - a0) * u) * RAD;
           let s = 0, g2 = 0;
@@ -8305,7 +8309,7 @@ void main() {
             const t2 = j / nl, q = j === 0 || j === nl ? 0 : r.n() - 0.5, R2 = dist * (1 + t2 * 0.42) + q * dist * 0.05, y = this.D.longeY - 6 + alt * Math.pow(t2, 1.15) * (1 + q * 0.35);
             V2.push(this.cx + Math.sin(a) * R2, y, this.cz - Math.cos(a) * R2);
             const cor3 = neve && y > h2 * 0.42 ? nv.clone().lerp(base2, clamp(0.75 - (y / h2 - 0.42) * 4, 0, 1)) : pe2.clone().lerp(base2, t2).multiplyScalar(0.88 + r.n() * 0.24);
-            K2.push(cor3.r, cor3.g, cor3.b);
+            K3.push(cor3.r, cor3.g, cor3.b);
           }
         }
         for (let i = 0; i < n; i++) for (let j = 0; j < nl; j++) {
@@ -8314,7 +8318,7 @@ void main() {
         }
         const g = new THREE2.BufferGeometry();
         g.setAttribute("position", new THREE2.Float32BufferAttribute(V2, 3));
-        g.setAttribute("color", new THREE2.Float32BufferAttribute(K2, 3));
+        g.setAttribute("color", new THREE2.Float32BufferAttribute(K3, 3));
         g.setIndex(I);
         const m = new THREE2.Mesh(g, new THREE2.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true, side: 2 }));
         m.frustumCulled = false;
@@ -8397,7 +8401,7 @@ void main() {
       this._poe(L);
     }
     _oval(s0, s1, l) {
-      const P = this.P, D = this.D, V2 = [], K2 = [], a = P.i(s0 * this.k), b = P.i(s1 * this.k), M = l < 0 ? P.muroE : P.muroD, c1 = C("#a9a79e"), c2 = C("#8d8b82");
+      const P = this.P, D = this.D, V2 = [], K3 = [], a = P.i(s0 * this.k), b = P.i(s1 * this.k), M = l < 0 ? P.muroE : P.muroD, c1 = C("#a9a79e"), c2 = C("#8d8b82");
       const pt = (i, j) => {
         const u = clamp(Math.min(i - a, b - i) / 40, 0, 1), d = Math.abs(M[mod2(i, P.N)]) + 24 + j * 3.4;
         return D.pt(i, l * d, -0.4 + u * 8 * Math.pow(j / 4, 1.8));
@@ -8405,11 +8409,11 @@ void main() {
       for (let i = a; i < b; i += 4) for (let j = 0; j < 4; j++) {
         V2.push(...pt(i, j), ...pt(i, j + 1), ...pt(i + 4, j + 1), ...pt(i, j), ...pt(i + 4, j + 1), ...pt(i + 4, j));
         const c = (i + j * 3) % 5 < 2 ? c1 : c2;
-        for (let k = 0; k < 6; k++) K2.push(c.r, c.g, c.b);
+        for (let k = 0; k < 6; k++) K3.push(c.r, c.g, c.b);
       }
       const g = new THREE2.BufferGeometry();
       g.setAttribute("position", new THREE2.Float32BufferAttribute(V2, 3));
-      g.setAttribute("color", new THREE2.Float32BufferAttribute(K2, 3));
+      g.setAttribute("color", new THREE2.Float32BufferAttribute(K3, 3));
       g.computeVertexNormals();
       const m = new THREE2.Mesh(g, new THREE2.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: 2 }));
       m.receiveShadow = m.castShadow = true;
@@ -9395,10 +9399,10 @@ void main() {
           const ag = l.a && (u >= 0 && u <= 1 || l.mac) ? 1 : 0;
           this.L.makeRotationY(-v2 + (l.mac ? 0 : agita * 3)).setPosition(x, agita > 0 ? agita : 0, z);
           this.M.multiplyMatrices(base2, this.L);
-          const K2 = this.corpos[ag];
-          for (const k of K2) k.setMatrixAt(n[ag], this.M);
-          K2[0].setColorAt(n[ag], l.mac ? c2 : cor3);
-          K2[1].setColorAt(n[ag], C2("#ffffff"));
+          const K3 = this.corpos[ag];
+          for (const k of K3) k.setMatrixAt(n[ag], this.M);
+          K3[0].setColorAt(n[ag], l.mac ? c2 : cor3);
+          K3[1].setColorAt(n[ag], C2("#ffffff"));
           n[ag]++;
           if (l.mac && u >= 0 && u < 1) {
             this.L.makeRotationY(l.mac === 1 ? 0 : Math.PI).setPosition(l.mac === 1 ? this.f.bic - 0.25 : -this.f.lr - 0.6, _EquipeBox.sobe(u), z);
@@ -10768,10 +10772,10 @@ return q;}`;
       s.add(ar);
       cx3(45, 10.6, 0, 13, 0.3, 92, mt("#eceae4", 0.6));
       cx3(31.6, -0.9, 0, 0.4, 1.4, 92, mt("#d9dadb", 0.8));
-      const K2 = [140, 340, 520][o.q ?? 1];
-      this.pp = new THREE9.InstancedMesh(new THREE9.PlaneGeometry(0.075, 0.05), new THREE9.MeshStandardMaterial({ side: THREE9.DoubleSide, roughness: 0.4 }), K2);
+      const K3 = [140, 340, 520][o.q ?? 1];
+      this.pp = new THREE9.InstancedMesh(new THREE9.PlaneGeometry(0.075, 0.05), new THREE9.MeshStandardMaterial({ side: THREE9.DoubleSide, roughness: 0.4 }), K3);
       this.pp.frustumCulled = false;
-      this.pc = Array.from({ length: K2 }, (_, i) => {
+      this.pc = Array.from({ length: K3 }, (_, i) => {
         this.pp.setColorAt(i, C6(["#ffd23b", "#ffffff", L[0].cor, L[0].cor2 || "#21d07a"][i % 4]));
         return [r.n() * 9 - 2.7, r.n() * 8, r.n() * 12 - 6, r.n() * 6.28, 0.5 + r.n() * 0.7];
       });
@@ -11555,11 +11559,11 @@ return q;}`;
       for (const k of this.carros) if (k.cap) k.cap.visible = true;
     }
     _divide(dt, cl) {
-      const r = this.r, D = this.div, w = this.canvas.clientWidth || innerWidth, h2 = this.canvas.clientHeight || innerHeight, lado = D.modo === "lado", K2 = ["foco", "modo", "olho", "alvo", "fov", "thc", "corte", "orb"], W = lado ? w / 2 : w, H = lado ? h2 : h2 / 2, cor3 = D.v.some((v2) => v2.corte);
+      const r = this.r, D = this.div, w = this.canvas.clientWidth || innerWidth, h2 = this.canvas.clientHeight || innerHeight, lado = D.modo === "lado", K3 = ["foco", "modo", "olho", "alvo", "fov", "thc", "corte", "orb"], W = lado ? w / 2 : w, H = lado ? h2 : h2 / 2, cor3 = D.v.some((v2) => v2.corte);
       r.setScissorTest(true);
       D.v.forEach((v2, i) => {
         const g = {};
-        for (const k of K2) {
+        for (const k of K3) {
           g[k] = this[k];
           this[k] = v2[k];
         }
@@ -11583,8 +11587,8 @@ return q;}`;
         r.setViewport(x, y, W, H);
         r.setScissor(x, y, W, H);
         r.render(this.s, this.cam);
-        for (const k of K2) v2[k] = this[k];
-        for (const k of K2) this[k] = g[k];
+        for (const k of K3) v2[k] = this[k];
+        for (const k of K3) this[k] = g[k];
         this.olhaTras = g.t;
       });
       r.setScissorTest(false);
@@ -11845,18 +11849,18 @@ return q;}`;
       this.corte = true;
     }
     _voo(dt) {
-      const K2 = this.cine, P = this.S.pista, D = this.pista, cam = this.cam, em2 = cam.aspect < 1;
+      const K3 = this.cine, P = this.S.pista, D = this.pista, cam = this.cam, em2 = cam.aspect < 1;
       this.volante.visible = false;
-      K2.t += dt;
-      K2.u += dt;
-      while (K2.f < K2.T.length - 1 && K2.u > K2.T[K2.f].d) {
-        K2.u -= K2.T[K2.f].d;
-        K2.f++;
+      K3.t += dt;
+      K3.u += dt;
+      while (K3.f < K3.T.length - 1 && K3.u > K3.T[K3.f].d) {
+        K3.u -= K3.T[K3.f].d;
+        K3.f++;
         this.corte = true;
       }
-      const q = K2.T[K2.f], u = clamp(K2.u / q.d, 0, 1);
+      const q = K3.T[K3.f], u = clamp(K3.u / q.d, 0, 1);
       let o, m, fov = 50;
-      K2.s = null;
+      K3.s = null;
       if (q.t === "ar") {
         const a = q.a + (u - 0.5) * 0.5, R2 = q.R * (em2 ? 1.35 : 1) * lerp(1.06, 0.9, u);
         o = [D.lug.cx + Math.sin(a) * R2, q.h * lerp(1.1, 0.85, u), D.lug.cz - Math.cos(a) * R2];
@@ -11874,7 +11878,7 @@ return q;}`;
         }, A = mm(s), B2 = mm(s + 105);
         o = [A[0], A[1] + (D.L.vh || 33), A[2]];
         m = [B2[0], B2[1] + 3, B2[2]];
-        K2.s = s + 60;
+        K3.s = s + 60;
         fov = 56;
       } else if (q.t === "marco") {
         const a = q.a + (u - 0.5) * 0.45;
@@ -11900,13 +11904,13 @@ return q;}`;
     }
     _cine(dt) {
       if (this.cine.voo) return this._voo(dt);
-      const K2 = this.cine, S2 = this.S, P = S2.pista, cam = this.cam;
+      const K3 = this.cine, S2 = this.S, P = S2.pista, cam = this.cam;
       this.volante.visible = false;
-      K2.t += dt;
-      const t2 = K2.t, F3 = 2.3;
-      let f = Math.min(K2.filas - 1, Math.floor(t2 / F3));
-      K2.f = f;
-      const a = K2.vis[f][0], b = K2.vis[f][1] || a, u = clamp((t2 - f * F3) / F3, 0, 1.2), lado = (P.amostra(P.linha, 0), a.d > 0 ? -1 : 1), s = (a.s + b.s) / 2 + (a.s - b.s > P.L / 2 ? P.L / 2 : 0), em2 = cam.aspect < 1 ? 0.12 : 0.5, m = lerp(a.c.x, b.c.x, em2), n = lerp(a.c.z, b.c.z, em2), th = P.dir(a.s), co = Math.cos(th), si = Math.sin(th), y = P.y[a.idx];
+      K3.t += dt;
+      const t2 = K3.t, F3 = 2.3;
+      let f = Math.min(K3.filas - 1, Math.floor(t2 / F3));
+      K3.f = f;
+      const a = K3.vis[f][0], b = K3.vis[f][1] || a, u = clamp((t2 - f * F3) / F3, 0, 1.2), lado = (P.amostra(P.linha, 0), a.d > 0 ? -1 : 1), s = (a.s + b.s) / 2 + (a.s - b.s > P.L / 2 ? P.L / 2 : 0), em2 = cam.aspect < 1 ? 0.12 : 0.5, m = lerp(a.c.x, b.c.x, em2), n = lerp(a.c.z, b.c.z, em2), th = P.dir(a.s), co = Math.cos(th), si = Math.sin(th), y = P.y[a.idx];
       const x = lerp(12.5, 9.6, u), z = lado * lerp(3.4, 1.2, u), h2 = lerp(1.9, 1.25, u);
       cam.position.set(m + co * x - si * z, y + h2, n + si * x + co * z);
       cam.up.set(0, 1, 0);
@@ -12723,10 +12727,10 @@ return q;}`;
       this.ds = this.L / N2;
       this.x = X;
       this.z = Z;
-      const T2 = this.th = new Float64Array(N2), K2 = new Float64Array(N2);
+      const T2 = this.th = new Float64Array(N2), K3 = new Float64Array(N2);
       for (let i = 0; i < N2; i++) T2[i] = Math.atan2(Z[(i + 1) % N2] - Z[mod4(i - 1, N2)], X[(i + 1) % N2] - X[mod4(i - 1, N2)]);
-      for (let i = 0; i < N2; i++) K2[i] = ang(T2[(i + 1) % N2] - T2[mod4(i - 1, N2)]) / (2 * this.ds);
-      this.k = suavizaCirc(K2, 2, 2);
+      for (let i = 0; i < N2; i++) K3[i] = ang(T2[(i + 1) % N2] - T2[mod4(i - 1, N2)]) / (2 * this.ds);
+      this.k = suavizaCirc(K3, 2, 2);
       this.nx = T2.map((t2) => -Math.sin(t2));
       this.nz = T2.map((t2) => Math.cos(t2));
       this.meia = (def.largura || 13) / 2;
@@ -12976,18 +12980,18 @@ return q;}`;
         this.lx[i] = this.x[i] + this.nx[i] * l[i];
         this.lz[i] = this.z[i] + this.nz[i] * l[i];
       }
-      const K2 = new Float64Array(N2);
+      const K3 = new Float64Array(N2);
       this.dl = new Float64Array(N2);
       this.esc = new Float64Array(N2);
       for (let i = 0; i < N2; i++) {
         const a = mod4(i - 2, N2), b = (i + 2) % N2;
         const t1 = Math.atan2(this.lz[i] - this.lz[a], this.lx[i] - this.lx[a]), t2 = Math.atan2(this.lz[b] - this.lz[i], this.lx[b] - this.lx[i]);
         const c = (Math.hypot(this.lz[i] - this.lz[a], this.lx[i] - this.lx[a]) + Math.hypot(this.lz[b] - this.lz[i], this.lx[b] - this.lx[i])) / 2;
-        K2[i] = ang(t2 - t1) / c;
+        K3[i] = ang(t2 - t1) / c;
         this.dl[i] = (l[(i + 1) % N2] - l[mod4(i - 1, N2)]) / (2 * this.ds);
         this.esc[i] = c / (2 * this.ds);
       }
-      this.kl = suavizaCirc(K2, 2, 2);
+      this.kl = suavizaCirc(K3, 2, 2);
       this.reta = new Uint8Array(N2);
       let run = 0;
       for (let q = 0; q < 2 * N2; q++) {
@@ -14791,12 +14795,12 @@ return q;}`;
     }
     le(j, dt, v2) {
       let alvo = 0, ace = 0, fre = 0, an = false, ped = false, boost = false;
-      const T2 = TEC[j.cmd], K2 = this.app.entrada.k, g = j.gp;
+      const T2 = TEC[j.cmd], K3 = this.app.entrada.k, g = j.gp;
       if (T2) {
-        alvo = (K2.has(T2.dir) ? 1 : 0) - (K2.has(T2.esq) ? 1 : 0);
-        ace = K2.has(T2.ace) ? 1 : 0;
-        fre = K2.has(T2.fre) ? 1 : 0;
-        boost = K2.has(T2.boost);
+        alvo = (K3.has(T2.dir) ? 1 : 0) - (K3.has(T2.esq) ? 1 : 0);
+        ace = K3.has(T2.ace) ? 1 : 0;
+        fre = K3.has(T2.fre) ? 1 : 0;
+        boost = K3.has(T2.boost);
       } else if (g) {
         const x = g.axes[0] || 0, z = 0.09;
         if (Math.abs(x) > z) alvo = Math.sign(x) * Math.pow((Math.abs(x) - z) / (1 - z), 1.5);
@@ -14827,11 +14831,11 @@ return q;}`;
       else if (e.ev === "abandono" && j) this.fala(j, "Fim de prova", 99);
     }
     passo(dt, pausa) {
-      const S2 = this.S, c = this.app.cena, K2 = this.app.entrada.k;
+      const S2 = this.S, c = this.app.cena, K3 = this.app.entrada.k;
       this.gamepads();
       this.J.forEach((j, i) => {
         const T2 = TEC[j.cmd];
-        c.div.v[i].tras = !!(T2 ? K2.has(T2.tras) : j.gp?.buttons[4]?.pressed);
+        c.div.v[i].tras = !!(T2 ? K3.has(T2.tras) : j.gp?.buttons[4]?.pressed);
       });
       if (pausa) return;
       for (const j of this.J) {
@@ -15922,7 +15926,7 @@ return q;}`;
   var go = (v2, t2, c = "", a = "tela") => `<button class="${c}" data-a="${a}" data-v="${h(v2)}">${t2}</button>`;
   var marca = '<p class="mk">Mundo<br>das <em>Fórmulas</em></p>';
   var peq = '<p class="mq">Mundo das <em>Fórmulas</em></p>';
-  var pe = (A) => `<p class="pe">${go("saves", "Saves")}${go("tutorial", "Tutorial")}${go("creditos", "Créditos")}${go("config", "Configurações")}${go("", `Visual: ${VISUAIS[A.cfg.ini - 1][1]}`, "", "visual")}</p>`;
+  var pe = (A) => `<p class="pe">${A.nuvem?.link() || ""}${go("saves", "Saves")}${go("tutorial", "Tutorial")}${go("creditos", "Créditos")}${go("config", "Configurações")}${go("", `Visual: ${VISUAIS[A.cfg.ini - 1][1]}`, "", "visual")}</p>`;
   var prog = (r) => `<i class="pg" aria-hidden="true"><u style="width:${r.etapa / r.total * 100}%"></u></i>`;
   var onde = (r) => r.demitido ? "Procurando equipe" : r.fim ? `${r.ano}, temporada encerrada` : `${r.ano}, etapa ${r.etapa + 1} de ${r.total}`;
   var rosto2 = (r) => r.k === "J" ? retrato(r.p, r.eq?.cor, r.eq?.cor2) : escudo(r.eq);
@@ -15931,7 +15935,7 @@ return q;}`;
     return `<section class="sv"><div class="sva" role="tablist">${[["J", "Jogador"], ["C", "Carreira"]].map(([q, t2]) => `<button role="tab" aria-selected="${q === k}" data-a="abaS" data-v="${q}">${t2}</button>`).join("")}</div>${Array.from({ length: VAGAS }, (_, i) => {
       const r = resumo(s, k, i);
       return r ? go(`${k}|${i}`, `<span class="svr">${rosto2(r)}</span><span><b>${h(r.nome)}</b><small>${curto ? onde(r) : `${h(r.linha)}. ${onde(r)}`}</small></span>`, "svl", "abreS") : go(`${k}|${i}`, `<span class="svr mais">+</span><span><b>Novo jogo</b><small>Save ${i + 1} vazio</small></span>`, "svl vz", "abreS");
-    }).join("")}</section>`;
+    }).join("")}${A.nuvem?.linha() || ""}</section>`;
   }
   function recente(A) {
     const L = ["J", "C"].map((k) => ultimo(A.salvo, k)).filter(Boolean).sort((a, b) => (b.x.t || 0) - (a.x.t || 0));
@@ -16013,8 +16017,10 @@ return q;}`;
       this.nota = "";
       this.notaT = 0;
       this.r.hidden = true;
+      document.body.classList.toggle("guiando", !!this.S);
     }
     some() {
+      document.body.classList.remove("guiando");
       this.r.hidden = true;
       this.html = "";
     }
@@ -16812,6 +16818,9 @@ return q;}`;
       L = L.slice(0, q.carros);
       if (!as && !L.includes(eu)) L[L.length - 1] = eu;
       A.abreEvento(new Evento({ tipo: as ? "assistir" : "rapida", cat: q.cat, def, voltas: +q.voltas, parts: L, meuId: as ? null : q.piloto, etapas: q.etapas.split(","), clima: q.clima, hora: q.hora || null, dif: q.dif, regras: { ...regras(A), formacao: q.formacao }, forca, modo: q.modo, pontos: pontosDa(m, base(q.cat)), volta: A.nomeTela, semente: Date.now() % 1e6 }));
+    },
+    nuvem(A, v2, b) {
+      A.nuvem.acao(v2, b);
     },
     guiaPula(A) {
       A.cfg.guia = true;
@@ -17670,6 +17679,9 @@ return q;}`;
     guia(A) {
       return telaGuia(A);
     },
+    conta(A) {
+      return A.nuvem.html();
+    },
     saves(A) {
       return telaSaves(A);
     },
@@ -18012,7 +18024,7 @@ return q;}`;
     },
     creditos() {
       const F3 = Object.entries(CREDITOS_FOTOS);
-      return cab2("Créditos", "", volta3()) + `<div class="tut"><section><h2>Sons</h2>${Object.values(SONS).map((x) => `<p>${h(x.nome)}, de ${h(x.autor)}, ${h(x.lic)}. No jogo: ${h(x.muda)}. <a href="${x.url}" target="_blank" rel="noopener">Original</a></p>`).join("")}<p>Vento, chuva, carros elétricos e avisos são gerados pelo código do jogo.</p></section><section><h2>Traçados</h2><p>bacinger/f1-circuits, © 2019-2025 Tomislav Bacinger, licença MIT. Relevo, largura, zebras, boxes e arquibancadas são aproximados.</p></section><section><h2>Tecnologia</h2><p>Three.js, licença MIT. Fonte Saira Condensed, Omnibus-Type, licença SIL OFL 1.1. Carros, cenários, sons e ilustrações são gerados por código. As pinturas dos carros da F1 são desenhos próprios inspirados nas de 2026, sem patrocinadores; os logos pertencem às equipes.</p></section><section><h2>Fotos dos pilotos</h2><ul>${Object.values(ROSTOS).map((f) => `<li>${h(f.nome)}: ${h(f.autor)}, <a href="${f.lic.startsWith("CC") ? `https://creativecommons.org/licenses/${f.lic.slice(3).toLowerCase().replace(" ", "/")}/` : "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"}" target="_blank" rel="noopener">${h(f.lic)}</a>, <a href="${h(f.url)}" target="_blank" rel="noopener">Wikimedia Commons</a></li>`).join("")}</ul><p>Recortadas e reduzidas para o jogo.</p></section><section><h2>Fotos de autódromos</h2>${F3.length ? `<ul>${F3.map(([k, f]) => `<li>${h(acharPista(null, k).nome)}: ${h(f.autor)}, ${h(f.lic)}, ${h(f.fonte)}</li>`).join("")}</ul>` : "<p>Nenhuma foto incluída. As fichas usam o traçado como ilustração, e você pode adicionar as suas.</p>"}</section><section><h2>Logos</h2><ul>${Object.values(LOGOS).map((l) => `<li>${l.nome}: ${h(l.autor)}. ${h(l.fonte)}, domínio público (PD-textlogo), marca registrada do dono.</li>`).join("")}</ul><p>Escuderias (${Object.values(LOGOS_EQ).map((x) => h(x[0])).join(", ")}): desenhos em uma cor só. Williams, Alpine e Haas vêm do Wikimedia Commons, domínio público (PD-textlogo). Os demais são do pacote Simple Icons, licença CC0. As marcas pertencem às empresas. Equipes sem logo livre, como a Racing Bulls, aparecem com iniciais e escudo do jogo.</p></section><section><h2>Nomes reais</h2><p>Equipes, pilotos, carros, campeões e recordes são de dezembro de 2026, com base em Wikipedia, f1-fansite.com, formulaonehistory.com, racingnews365.com e outros. Idades são aproximadas. As notas de pilotos e carros são estimativas do jogo. Os pilotos da Fórmula 4 e os lugares sem anúncio são inventados. Jogo de fã, sem ligação com a Fórmula 1, a FIA, a Fórmula E, equipes ou pilotos.</p></section></div>`;
+      return cab2("Créditos", "", volta3()) + `<div class="tut"><section><h2>Sons</h2>${Object.values(SONS).map((x) => `<p>${h(x.nome)}, de ${h(x.autor)}, ${h(x.lic)}. No jogo: ${h(x.muda)}. <a href="${x.url}" target="_blank" rel="noopener">Original</a></p>`).join("")}<p>Vento, chuva, carros elétricos e avisos são gerados pelo código do jogo.</p></section><section><h2>Traçados</h2><p>bacinger/f1-circuits, © 2019-2025 Tomislav Bacinger, licença MIT. Relevo, largura, zebras, boxes e arquibancadas são aproximados.</p></section><section><h2>Tecnologia</h2><p>Three.js, licença MIT. Fonte Saira Condensed, Omnibus-Type, licença SIL OFL 1.1. Carros, cenários e ilustrações são gerados por código. As pinturas dos carros da F1 são desenhos próprios inspirados nas de 2026, sem patrocinadores; os logos pertencem às equipes.</p></section><section><h2>Fotos dos pilotos</h2><ul>${Object.values(ROSTOS).map((f) => `<li>${h(f.nome)}: ${h(f.autor)}, <a href="${f.lic.startsWith("CC") ? `https://creativecommons.org/licenses/${f.lic.slice(3).toLowerCase().replace(" ", "/")}/` : "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"}" target="_blank" rel="noopener">${h(f.lic)}</a>, <a href="${h(f.url)}" target="_blank" rel="noopener">Wikimedia Commons</a></li>`).join("")}</ul><p>Recortadas e reduzidas para o jogo.</p></section><section><h2>Fotos de autódromos</h2>${F3.length ? `<ul>${F3.map(([k, f]) => `<li>${h(acharPista(null, k).nome)}: ${h(f.autor)}, ${h(f.lic)}, ${h(f.fonte)}</li>`).join("")}</ul>` : "<p>Nenhuma foto incluída. As fichas usam o traçado como ilustração, e você pode adicionar as suas.</p>"}</section><section><h2>Logos</h2><ul>${Object.values(LOGOS).map((l) => `<li>${l.nome}: ${h(l.autor)}. ${h(l.fonte)}, domínio público (PD-textlogo), marca registrada do dono.</li>`).join("")}</ul><p>Escuderias (${Object.values(LOGOS_EQ).map((x) => h(x[0])).join(", ")}): desenhos em uma cor só. Williams, Alpine e Haas vêm do Wikimedia Commons, domínio público (PD-textlogo). Os demais são do pacote Simple Icons, licença CC0. As marcas pertencem às empresas. Equipes sem logo livre, como a Racing Bulls, aparecem com iniciais e escudo do jogo.</p></section><section><h2>Nomes reais</h2><p>Equipes, pilotos, carros, campeões e recordes são de dezembro de 2026, com base em Wikipedia, f1-fansite.com, formulaonehistory.com, racingnews365.com e outros. Idades são aproximadas. As notas de pilotos e carros são estimativas do jogo. Os pilotos da Fórmula 4 e os lugares sem anúncio são inventados. Jogo de fã, sem ligação com a Fórmula 1, a FIA, a Fórmula E, equipes ou pilotos.</p></section></div>`;
     }
   };
   TELAS.assistir = TELAS.rapida;
@@ -18333,10 +18345,10 @@ return q;}`;
       const k = this.on, d = this.dest;
       if (!k) return;
       if (k === "voo") {
-        const K2 = this.app.cena.cine, u = K2.T.length - 1;
-        if (K2.f < u) {
-          K2.f = u;
-          K2.u = 0;
+        const K3 = this.app.cena.cine, u = K3.T.length - 1;
+        if (K3.f < u) {
+          K3.f = u;
+          K3.u = 0;
           this.app.cena.corte = true;
           return;
         }
@@ -18364,24 +18376,24 @@ return q;}`;
         return true;
       }
       if (this.on === "voo") {
-        const K3 = c.cine, S2 = this.app.sessao;
-        if (!K3) return false;
-        const q = K3.T[K3.f];
-        if (q.t === "grid" && K3.u >= q.d) {
+        const K4 = c.cine, S2 = this.app.sessao;
+        if (!K4) return false;
+        const q = K4.T[K4.f];
+        if (q.t === "grid" && K4.u >= q.d) {
           this.pula();
           return true;
         }
         const r = this.r;
-        if (K3.f !== this.f) {
-          this.f = K3.f;
+        if (K4.f !== this.f) {
+          this.f = K4.f;
           const g = q.t === "grid";
           r.querySelector(".tvf").hidden = g;
           r.querySelector(".tvl").hidden = !g;
           if (g) r.querySelector(".tvl").innerHTML = this._lista(S2);
         }
         const cv = r.querySelector(".cv");
-        if (K3.s != null) {
-          const P = S2.pista, s = (K3.s % P.L + P.L) % P.L, p = this.cam_.getPointAtLength(s / P.L * this.cl);
+        if (K4.s != null) {
+          const P = S2.pista, s = (K4.s % P.L + P.L) % P.L, p = this.cam_.getPointAtLength(s / P.L * this.cl);
           this.pt.setAttribute("cx", p.x);
           this.pt.setAttribute("cy", p.y);
           this.pt.setAttribute("visibility", "visible");
@@ -18398,15 +18410,15 @@ return q;}`;
         }
         return true;
       }
-      const K2 = c.cine;
-      if (!K2 || K2.t > K2.filas * 2.3) {
+      const K3 = c.cine;
+      if (!K3 || K3.t > K3.filas * 2.3) {
         this.pula();
         return true;
       }
-      if (K2.f !== this.f && K2.f != null) {
-        this.f = K2.f;
+      if (K3.f !== this.f && K3.f != null) {
+        this.f = K3.f;
         const S2 = this.app.sessao, ev = this.app.ev;
-        this.r.innerHTML = `<header>${logo(S2.cat.id) || ""}<b>${h(ev?.def?.nome || S2.pista.nome || "")}</b><span>Grid de largada</span></header><div class="tvg">${K2.vis[K2.f].map((a) => `<section class="${a === S2.meu ? "eu" : a.id === S2.rivalId ? "rv" : ""}" style="--e:${a.equipe.cor}"><em>${a.pos}</em>${retrato(a.piloto, a.equipe.cor, a.equipe.cor2)}<div><b>${h(a.piloto.nome)}</b><span>${marcaE(a.equipe)}${h(a.equipe.nome)}${a.id === S2.rivalId ? ", seu rival" : ""}</span>${a.est && !a.jogador ? `<small>${a.est.n}</small>` : ""}</div></section>`).join("")}</div><p>${this.app.toque ? "Toque para pular" : "Aperte Espaço para pular"}</p>`;
+        this.r.innerHTML = `<header>${logo(S2.cat.id) || ""}<b>${h(ev?.def?.nome || S2.pista.nome || "")}</b><span>Grid de largada</span></header><div class="tvg">${K3.vis[K3.f].map((a) => `<section class="${a === S2.meu ? "eu" : a.id === S2.rivalId ? "rv" : ""}" style="--e:${a.equipe.cor}"><em>${a.pos}</em>${retrato(a.piloto, a.equipe.cor, a.equipe.cor2)}<div><b>${h(a.piloto.nome)}</b><span>${marcaE(a.equipe)}${h(a.equipe.nome)}${a.id === S2.rivalId ? ", seu rival" : ""}</span>${a.est && !a.jogador ? `<small>${a.est.n}</small>` : ""}</div></section>`).join("")}</div><p>${this.app.toque ? "Toque para pular" : "Aperte Espaço para pular"}</p>`;
       }
       return true;
     }
@@ -18449,6 +18461,329 @@ return q;}`;
     }
     return null;
   }
+
+  // src/ui/nuvem.js
+  var K2 = "mdf-nuvem";
+  var CF = ["dif", "difAuto", "guia", "ini"];
+  var ER = { dados: "Confira o e-mail e use uma senha de 8 a 72 caracteres.", existe: "Já existe uma conta com este e-mail. Escolha Entrar.", senha: "E-mail ou senha não conferem.", codigo: "O código não confere com este e-mail.", muitas: "Muitas tentativas. Espere 15 minutos.", tamanho: "O progresso passou do tamanho que o site aceita.", login: "Entre de novo na sua conta.", rede: "Sem conexão com o site agora.", servidor: "O site não respondeu. Tente de novo em instantes." };
+  var erro = (e) => ER[e?.message] || ER.servidor;
+  var hash = (t2) => {
+    let a = 2166136261, b = 5381;
+    for (let i = 0; i < t2.length; i++) {
+      const c = t2.charCodeAt(i);
+      a = Math.imul(a ^ c, 16777619);
+      b = Math.imul(b, 33) + c | 0;
+    }
+    return (a >>> 0).toString(36) + (b >>> 0).toString(36) + t2.length.toString(36);
+  };
+  var passa = async (b, T2) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new T2("gzip"))).arrayBuffer());
+  var dia = (t2) => new Date(t2).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  var Nuvem = class {
+    constructor(app) {
+      this.app = app;
+      this.on = false;
+      this.u = null;
+      this.st = "";
+      this.tela = "entrar";
+      this.em = "";
+      this.msg = "";
+      try {
+        this.N = JSON.parse(localStorage.getItem(K2)) || {};
+      } catch {
+        this.N = {};
+      }
+      if (!/^https?:/.test(location.protocol)) return;
+      this.inicia();
+      addEventListener("online", () => this.sinc());
+      document.addEventListener("visibilitychange", () => {
+        document.hidden ? this.t && this.manda() : this.sinc();
+      });
+    }
+    async pede(k, o, m = "POST", mais = {}) {
+      let r;
+      try {
+        r = await fetch("/api/" + k, { method: m, credentials: "same-origin", ...o ? { headers: { "content-type": "application/json" }, body: JSON.stringify(o) } : {}, ...mais });
+      } catch {
+        throw new Error("rede");
+      }
+      if (!r.ok) {
+        const j = await r.json().catch(() => ({}));
+        throw Object.assign(new Error(j.e || "servidor"), { j, s: r.status });
+      }
+      return r;
+    }
+    async inicia() {
+      try {
+        const r = await fetch("/api/eu", { credentials: "same-origin" }), j = await r.json();
+        if (!j.u && j.e !== "login") return;
+        this.on = true;
+        this.u = j.u || null;
+        this.pinta();
+        if (this.u) await this.sinc();
+      } catch {
+      }
+    }
+    pinta() {
+      if (["inicio", "conta", "saves", "mais"].includes(this.app.nomeTela) && !document.activeElement?.matches?.("#tela input")) this.app.re();
+    }
+    poeN(n) {
+      this.N = n;
+      try {
+        localStorage.setItem(K2, JSON.stringify(n));
+      } catch {
+      }
+    }
+    // ---- o que vai para a nuvem: jogos, recordes, edições e fotos. Vídeo, controles e painéis ficam em cada aparelho
+    pacote() {
+      const A = this.app;
+      return JSON.stringify({ salvo: A.salvo, fotos, cfg: Object.fromEntries(CF.map((k) => [k, A.cfg[k]])) });
+    }
+    temLocal() {
+      const s = this.app.salvo;
+      return !!(s.K || s.stats.gp || ["J", "C"].some((k) => s[k] || s.saves[k].some(Boolean)));
+    }
+    resumo() {
+      const s = this.app.salvo, n = ["J", "C"].reduce((q, k) => q + [0, 1, 2].filter((i) => le2(s, k, i)).length, 0), L = ["J", "C"].map((k) => ultimo(s, k)).filter(Boolean).sort((a, b) => (b.x.t || 0) - (a.x.t || 0))[0], r = L && resumo(s, L.k, L.i);
+      return r ? `${r.nome}, ${r.ano}${n > 1 ? `, e mais ${n - 1} ${n > 2 ? "jogos" : "jogo"}` : ""}` : "Sem carreira começada";
+    }
+    mudou() {
+      if (!this.on || !this.u || this.conf) return;
+      clearTimeout(this.t);
+      this.t = setTimeout(() => this.manda(), 5e3);
+    }
+    async manda() {
+      clearTimeout(this.t);
+      this.t = 0;
+      if (!this.u || this.conf) return;
+      if (this.N.uid !== this.u.id) return this.sinc();
+      const p = this.pacote(), k = hash(p);
+      if (k === this.N.k) return;
+      await this.envia(p, k, this.N.v || "");
+    }
+    async envia(p, k, base2, reserva2, troca2) {
+      if (this.oc) return this.depois = true;
+      this.oc = true;
+      this.st = "Salvando na nuvem";
+      try {
+        let b = new TextEncoder().encode(p), z = 0;
+        if (window.CompressionStream) try {
+          b = await passa(b, CompressionStream);
+          z = 1;
+        } catch {
+        }
+        const r = await (await this.pede(`save?base=${base2}&z=${z}${reserva2 ? "&reserva=1" : ""}${troca2 ? "&troca=1" : ""}`, null, "PUT", { headers: { "content-type": "application/octet-stream", "x-resumo": encodeURIComponent(this.resumo()) }, body: b })).json();
+        if (!reserva2) {
+          this.poeN({ uid: this.u.id, v: r.v, k, em: r.em });
+          this.st = "";
+        }
+        this.falha = "";
+        return true;
+      } catch (e) {
+        this.falha = erro(e);
+        if (e.message === "conflito") setTimeout(() => this.sinc(), 50);
+        else if (e.message === "login") {
+          this.u = null;
+          this.pinta();
+        }
+        return false;
+      } finally {
+        this.oc = false;
+        if (this.app.nomeTela === "conta") this.pinta();
+        if (this.depois) {
+          this.depois = false;
+          this.mudou();
+        }
+      }
+    }
+    async baixa(qual = "atual", volta4) {
+      const A = this.app;
+      let r;
+      try {
+        r = await this.pede("save?qual=" + qual, null, "GET");
+      } catch (e) {
+        A.aviso(erro(e));
+        return;
+      }
+      const f = JSON.parse(decodeURIComponent(r.headers.get("x-ficha")));
+      let b = new Uint8Array(await r.arrayBuffer());
+      if (f.z) b = await passa(b, DecompressionStream);
+      const t2 = new TextDecoder().decode(b), o = JSON.parse(t2);
+      if (!o.salvo?.base?.pilotos) return A.aviso(ER.servidor);
+      A.trava = true;
+      clearTimeout(A.ts);
+      for (const k in fotos) if (!(k in (o.fotos || {}))) poeFoto(k, null);
+      for (const k in o.fotos || {}) poeFoto(k, o.fotos[k]);
+      if (!grava({ salvo: o.salvo, cfg: { ...A.cfg, ...o.cfg } })) {
+        A.trava = false;
+        return A.aviso("Este navegador não tem espaço para o seu progresso.");
+      }
+      this.poeN({ uid: this.u.id, v: volta4 || f.v, k: volta4 ? "" : hash(t2), em: f.em });
+      await new Promise((r2) => setTimeout(r2, 250));
+      location.reload();
+    }
+    zera() {
+      const A = this.app;
+      A.trava = true;
+      clearTimeout(A.ts);
+      for (const k in fotos) poeFoto(k, null);
+      grava({ salvo: {}, cfg: A.cfg });
+      this.poeN({ uid: this.u.id, v: "", k: "" });
+      setTimeout(() => location.reload(), 250);
+    }
+    // compara este aparelho com a nuvem e decide quem está mais novo. Se os dois mudaram, pergunta
+    async sinc() {
+      const A = this.app;
+      if (!this.on || !this.u || this.oc || this.conf || A.trava) return;
+      if (A.emPista || A.ev || A.nomeTela === "criar") return;
+      let e;
+      try {
+        e = await (await this.pede("estado", null, "GET")).json();
+      } catch (x) {
+        this.falha = erro(x);
+        if (x.message === "login") {
+          this.u = null;
+        }
+        return this.pinta();
+      }
+      if (A.emPista || A.ev) return;
+      this.falha = "";
+      this.antes = e.b;
+      const a = e.a, N2 = this.N, meu = N2.uid === this.u.id, p = this.pacote(), k = hash(p), sujo = k !== N2.k;
+      if (!meu && N2.uid && !sujo) return a ? this.baixa() : this.zera();
+      if (!a) {
+        if (N2.uid && !meu && this.temLocal()) return this.pergunta({ outra: 1 });
+        return this.envia(p, k, "");
+      }
+      if (meu && N2.v === a.v) {
+        if (sujo) await this.envia(p, k, a.v);
+        return this.pinta();
+      }
+      if (meu ? !sujo : !this.temLocal()) return this.baixa();
+      this.pergunta(a);
+    }
+    pergunta(a) {
+      this.conf = a;
+      if (this.app.nomeTela === "conta") this.app.re();
+      else this.app.tela("conta");
+    }
+    async escolhe(v2) {
+      const a = this.conf, p = this.pacote(), k = hash(p);
+      if (v2 === "daqui") {
+        if (await this.envia(p, k, a.v || "", false, true)) {
+          this.conf = null;
+          this.app.aviso("Pronto. O progresso deste aparelho está na nuvem.");
+          this.app.tela("inicio");
+        } else this.app.aviso(this.falha);
+      } else if (a.outra) this.zera();
+      else {
+        if (!await this.envia(p, k, "", true)) return this.app.aviso(this.falha);
+        await this.baixa();
+      }
+    }
+    // ---- formulários
+    async manda_(f) {
+      const D = new FormData(f), k = f.dataset.f, em2 = String(D.get("em") || this.u?.email || "").trim(), sn = D.get("sn"), b = f.querySelector(".pri");
+      this.em = em2;
+      b.disabled = true;
+      const diz = (t2) => {
+        this.msg = t2;
+        const e = f.querySelector(".er");
+        if (e) e.textContent = t2;
+        b.disabled = false;
+      };
+      try {
+        const j = await (await this.pede(k, k === "recuperar" ? { em: em2, sn, cod: D.get("cod") } : k === "apagar" ? { sn } : { em: em2, sn })).json();
+        this.msg = "";
+        if (k === "apagar") {
+          this.u = null;
+          this.poeN({});
+          this.conf = null;
+          this.tela = "entrar";
+          this.app.aviso("Conta apagada. O progresso continua só neste aparelho.");
+          return this.app.re();
+        }
+        this.u = j.u;
+        this.cod = j.cod || "";
+        document.activeElement?.blur();
+        this.app.aviso(k === "criar" ? "Conta criada." : "Você entrou.");
+        this.app.re();
+        await this.sinc();
+        if (!this.cod && !this.conf && !this.app.trava) this.app.tela("inicio");
+      } catch (e) {
+        diz(erro(e));
+      }
+    }
+    async novoCodigo() {
+      try {
+        this.cod = (await (await this.pede("codigo")).json()).cod;
+        this.app.re();
+      } catch (e) {
+        this.app.aviso(erro(e));
+      }
+    }
+    async sai() {
+      await this.manda();
+      try {
+        await this.pede("sair");
+      } catch (e) {
+        return this.app.aviso(erro(e));
+      }
+      this.u = null;
+      this.conf = null;
+      this.tela = "entrar";
+      this.app.re();
+    }
+    estado() {
+      return this.falha ? this.falha + " Seu progresso continua salvo neste aparelho." : this.N.em ? `Progresso salvo na nuvem em ${dia(this.N.em)}.` : this.st || "Salvando o progresso na nuvem.";
+    }
+    // faixa do início, junto dos saves
+    linha() {
+      return !this.on ? "" : `<button class="nv" data-a="tela" data-v="conta">${this.u ? `<b>${this.falha ? "Só neste aparelho" : "Salvo na nuvem"}</b><span>${h(this.u.email)}</span>` : "<b>Entrar com e-mail</b><span>Continue a carreira em qualquer aparelho</span>"}</button>`;
+    }
+    link() {
+      return this.on ? `<button data-a="tela" data-v="conta">${this.u ? "Minha conta" : "Entrar"}</button>` : "";
+    }
+    html() {
+      const bt3 = (v2, t2, c = "sec") => `<button type="button" class="bt ${c}" data-a="nuvem" data-v="${v2}">${t2}</button>`, campo3 = (l, x) => `<label class="cm"><span>${l}</span><input ${x} required></label>`, er = `<p class="er" role="alert">${h(this.msg)}</p>`;
+      const cab3 = (t2, s) => `<div class="cab"><div><h1>${t2}</h1>${s ? `<p>${s}</p>` : ""}</div><div class="ac"><button class="bt sec" data-a="tela" data-v="inicio">Voltar</button></div></div>`;
+      if (!this.on) return cab3("Minha conta", "Esta cópia do jogo guarda o progresso só neste aparelho.");
+      if (this.conf && this.u) {
+        const a = this.conf;
+        return cab3("Qual progresso você quer usar?", a.outra ? "Este aparelho tem um jogo que era de outra conta." : "Este aparelho e a nuvem têm jogos diferentes. O que você não escolher fica guardado como versão anterior.") + `<div class="duas nvc"><section><h2>Neste aparelho</h2><p>${h(this.resumo())}</p>${bt3("daqui", a.outra ? "Trazer para a minha conta" : "Usar este", "pri")}</section><section><h2>${a.outra ? "Começar do zero" : "Na nuvem"}</h2><p>${a.outra ? "Apaga o jogo deste aparelho. Ele não vai para a sua conta." : `${h(a.r)}<br>Salvo em ${dia(a.em)}`}</p>${bt3("nuvem", a.outra ? "Começar do zero" : "Usar o da nuvem", "pri")}</section></div>`;
+      }
+      if (this.u && this.cod) return cab3("Guarde este código", "Ele é o único jeito de trocar a senha se você esquecer. Tire uma foto ou anote.") + `<p class="nvk">${h(this.cod)}</p><div class="lb">${bt3("copia", "Copiar")}${bt3("guardei", "Já guardei", "pri")}</div>`;
+      if (this.u) return cab3("Minha conta", h(this.u.email)) + `<div class="fx um nvf"><p>${h(this.estado())}</p><p class="nt">Entre com este e-mail no celular, no tablet ou em outro computador para continuar de onde parou. Vídeo, controles e painéis são ajustados em cada aparelho.</p><div class="lb">${bt3("agora", "Salvar agora", "pri")}${bt3("codigo", "Novo código de recuperação")}${bt3("sair", "Sair da conta")}</div>${this.antes ? `<h2>Versão anterior</h2><p>${h(this.antes.r)}, salva em ${dia(this.antes.em)}.</p><div class="lb">${bt3("antes", "Voltar para esta versão")}</div>` : ""}
+      <h2>Apagar a conta</h2>${this.tela === "apagar" ? `<form data-f="apagar"><p>Apaga o e-mail, a senha e o progresso da nuvem. Não dá para desfazer. O jogo continua neste aparelho.</p>${campo3("Digite a sua senha", 'type="password" name="sn" autocomplete="current-password"')}${er}<div class="lb"><button class="bt pri perigo">Apagar para sempre</button>${bt3("t:", "Cancelar")}</div></form>` : `<div class="lb">${bt3("t:apagar", "Apagar a conta")}</div>`}</div>`;
+      const q = this.tela, em2 = campo3("E-mail", `type="email" name="em" autocomplete="username" inputmode="email" autocapitalize="none" maxlength="140" value="${h(this.em)}"`);
+      if (q === "recuperar") return cab3("Esqueci a senha", "Use o código que você guardou ao criar a conta.") + `<form class="fx um nvf" data-f="recuperar">${em2}${campo3("Código de recuperação", 'name="cod" autocomplete="off" autocapitalize="characters" maxlength="40" placeholder="AAAA-AAAA-AAAA-AAAA"')}${campo3("Senha nova, com 8 caracteres ou mais", 'type="password" name="sn" minlength="8" maxlength="72" autocomplete="new-password"')}${er}<div class="lb"><button class="bt pri">Trocar a senha e entrar</button>${bt3("t:entrar", "Voltar")}</div></form>`;
+      const cr2 = q === "criar";
+      return cab3(cr2 ? "Criar conta" : "Entrar", "Seu progresso fica salvo no site e abre em qualquer aparelho.") + `<form class="fx um nvf" data-f="${cr2 ? "criar" : "entrar"}">${em2}${campo3(cr2 ? "Senha, com 8 caracteres ou mais" : "Senha", `type="password" name="sn" ${cr2 ? 'minlength="8" ' : ""}maxlength="72" autocomplete="${cr2 ? "new" : "current"}-password"`)}${er}<div class="lb"><button class="bt pri">${cr2 ? "Criar conta" : "Entrar"}</button>${cr2 ? bt3("t:entrar", "Já tenho conta") : bt3("t:criar", "Criar conta") + bt3("t:recuperar", "Esqueci a senha")}</div>${cr2 ? '<p class="nt">O site guarda o seu e-mail, a senha embaralhada e o progresso do jogo, com as fotos que você usou nele. Você pode apagar tudo quando quiser.</p>' : '<p class="nt">Dá para jogar sem conta. Nesse caso o progresso fica só neste aparelho.</p>'}</form>`;
+    }
+    acao(v2, b) {
+      if (v2.startsWith("t:")) {
+        this.tela = v2.slice(2);
+        this.msg = "";
+        const e = document.querySelector("#tela [name=em]");
+        if (e) this.em = e.value;
+        return this.app.re();
+      }
+      ({ daqui: () => this.escolhe("daqui"), nuvem: () => this.escolhe("nuvem"), copia: () => navigator.clipboard?.writeText(this.cod).then(() => this.app.aviso("Código copiado."), () => this.app.aviso("Não deu para copiar. Anote o código.")), guardei: () => {
+        this.cod = "";
+        this.app.tela("inicio");
+      }, agora: async () => {
+        await this.manda();
+        await this.sinc();
+        this.app.aviso(this.falha || "Progresso salvo na nuvem.");
+      }, codigo: () => this.novoCodigo(), sair: () => this.sai(), antes: () => {
+        if (!b.dataset.ok) {
+          b.dataset.ok = 1;
+          b.textContent = "Trocar o jogo atual por esta versão?";
+          return;
+        }
+        this.baixa("antes", this.N.v);
+      } })[v2]?.();
+    }
+  };
 
   // src/jogo/ritmo.js
   var med = (L) => {
@@ -18535,6 +18870,7 @@ return q;}`;
       this.ctv = new CenasTV(this, $3("#ctv"));
       this.dois = new Dois(this, $3("#dois"));
       this.guia = new Guia(this, $3("#guia"));
+      this.nuvem = new Nuvem(this);
       this.dj = { cat: "f1", pista: "br-1940", voltas: 5, rivais: 10, clima: "seco", hora: "", dif: 55, div: "lado", ajuda: "inter", j: [{ nome: "Jogador 1", piloto: "", cmd: "wasd" }, { nome: "Jogador 2", piloto: "", cmd: "setas" }], ...this.salvo.dj };
       $3("#bx button").addEventListener("pointerdown", (e) => {
         e.preventDefault();
@@ -18559,6 +18895,7 @@ return q;}`;
       for (const k of ["J", "C"]) if (this.salvo[k] && !this.salvo[k].t) this.salvo[k].t = Date.now();
       clearTimeout(this.ts);
       this.ts = setTimeout(() => this.gravaJa(), 250);
+      this.nuvem?.mudou();
     }
     gravaJa() {
       if (this.trava) return;
@@ -18634,7 +18971,7 @@ return q;}`;
     }
     // ---------------------------------------------------------------- telas
     tela(n, args = {}, sub) {
-      const c = { jogador: "J", criar: "base", escolher: "base", evoluir: "J", noticiasJ: "J", campJ: "J", virar: this.salvo.J ? "J" : "C", carreira: "C", campC: "C", negociar: "C", inicio: "base", saves: "base", rapida: "base", dois: "base", assistir: "base", editor: "base", desafios: "base", momentos: "base", recordes: "base", relogio: "base", mais: "base", camp: "K", campK: "K" }[n];
+      const c = { jogador: "J", criar: "base", escolher: "base", evoluir: "J", noticiasJ: "J", campJ: "J", virar: this.salvo.J ? "J" : "C", carreira: "C", campC: "C", negociar: "C", inicio: "base", saves: "base", rapida: "base", dois: "base", assistir: "base", editor: "base", desafios: "base", momentos: "base", recordes: "base", relogio: "base", mais: "base", conta: "base", camp: "K", campK: "K" }[n];
       if (c) this.ctxM = c;
       if (this.nomeTela === "recordes" && n === "campeonato") {
         this.ctxM = this.salvo.J ? "J" : this.salvo.C ? "C" : "base";
@@ -18778,6 +19115,10 @@ return q;}`;
           this.salva();
         }
       };
+      $3("#tela").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (e.target.dataset.f) this.nuvem.manda_(e.target);
+      });
       $3("#tela").addEventListener("input", (e) => muda(e.target, false));
       $3("#tela").addEventListener("change", (e) => muda(e.target, true));
       addEventListener("resize", () => {
@@ -19678,8 +20019,8 @@ return q;}`;
               F3.f = { t: e.tempo, tr: F3.tr };
               const O = this.salvo.fant;
               O[F3.k] = F3.f;
-              const K2 = Object.keys(O);
-              if (K2.length > 10) delete O[K2.find((k) => k !== F3.k)];
+              const K3 = Object.keys(O);
+              if (K3.length > 10) delete O[K3.find((k) => k !== F3.k)];
               this.salva();
               if (!this.cena.fant) this.cena.fantasma({ ...S2.comps[0] }, S2.cat);
               this.faixa(ant ? "Novo recorde" : "Primeira marca", tempoStr(e.tempo) + (ant ? ` (${tempoStr(e.tempo - ant, true)})` : ""));

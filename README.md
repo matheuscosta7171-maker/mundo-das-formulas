@@ -72,3 +72,17 @@ npm test
 - Fotos dos pilotos da F1: Wikimedia Commons, recortadas e reduzidas. Autor, licença e endereço de cada uma estão em `src/dados/rostos.js` e na tela Créditos do jogo.
 
 Jogo de fã, sem ligação com a Fórmula 1, a FIA, a Fórmula E, equipes ou pilotos.
+
+## Site com login
+
+`servidor/` guarda contas e progresso no Cloudflare Workers (Durable Objects com SQLite), separado do jogo. O jogo é o mesmo `index.html`: quando ele abre em um endereço que tem o servidor, aparece Entrar com e-mail; no GitHub Pages ou como arquivo, o progresso fica só no aparelho.
+
+- `npm run site`: abre o site no computador, em http://localhost:8140
+- `node test/servidor.mjs`: testa contas e progresso com o site aberto
+- `npm run publica`: publica (o Cloudflare faz isso sozinho a cada envio para a `main`, depois de ligado ao repositório)
+
+O servidor guarda o e-mail, a senha embaralhada com scrypt e o progresso, com uma versão anterior de reserva. Quem esquece a senha usa o código de recuperação dado ao criar a conta; o site não envia e-mails.
+
+## Sons
+
+As gravações de motor, pneu e torcida estão em `src/dados/sons.js`, com autor, licença e o que foi mudado. As de motor são CC BY-SA 3.0 e a dos pneus é CC BY 3.0.

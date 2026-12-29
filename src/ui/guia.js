@@ -5,8 +5,8 @@ const PASSOS=['largar','virar','frear','energia','boxPede','boxEntra','boxTroca'
 export class Guia{
   constructor(app,raiz){this.app=app;this.r=raiz;this.S=null}
   get on(){return this.app.ev?.tipo==='guia'&&this.S===this.app.sessao}
-  nova(S){this.S=this.app.ev?.tipo==='guia'?S:null;this.i=0;this.t=0;this.boas=0;this.freadas=0;this.zona=null;this.bo=0;this.html='';this.nota='';this.notaT=0;this.r.hidden=true}
-  some(){this.r.hidden=true;this.html=''}
+  nova(S){this.S=this.app.ev?.tipo==='guia'?S:null;this.i=0;this.t=0;this.boas=0;this.freadas=0;this.zona=null;this.bo=0;this.html='';this.nota='';this.notaT=0;this.r.hidden=true;document.body.classList.toggle('guiando',!!this.S)}
+  some(){document.body.classList.remove('guiando');this.r.hidden=true;this.html=''}
   tecla(a){const A=this.app;if(A.toque)return`<b>${{acelera:'Acelera',freia:'Freio',boost:'Extra',box:'Box'}[a]}</b>`;if(A.entrada.gp)return`<b>${{acelera:'RT',freia:'LT',boost:'B',box:'direcional para baixo'}[a]}</b>`;return`<kbd>${h(nomeTecla(A.entrada.teclas(a)[0]))}</kbd>`}
   diz(t){this.nota=t;this.notaT=2.6}
   // distância até o ponto de frear, ou 0 quando já é hora

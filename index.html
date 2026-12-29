@@ -238,11 +238,23 @@ body:has(#dec:not([hidden])) #pn-msgs{visibility:hidden}
 @media(max-width:1000px){.djg{grid-template-columns:1fr}}
 @media(min-width:1001px){body:not(.cel) .fxa:has(:nth-child(13)),body:not(.cel) .i4 nav:has(:nth-child(13)){grid-template-columns:repeat(7,1fr)}}
 #rep .ct{background:none!important;color:var(--t)!important;padding:0!important;border-radius:0;box-shadow:none}
+/* início com seis cartões */
+@media(min-width:1001px){body:not(.cel) .g6{grid-template-rows:minmax(17rem,1.5fr) minmax(12rem,1fr)}body:not(.cel) .g6 .cd{grid-column:span 2}body:not(.cel) .fxa,body:not(.cel) .i4 nav{grid-template-columns:repeat(6,1fr)}}
+.c-mais{background:none!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.i5 li:nth-child(n){grid-column:1/-1}
+.mais{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem 2rem}.mais h2{margin-top:0}.mais button{display:block;width:100%;text-align:left;padding:.9rem 1.1rem;background:#1a2421;border-radius:8px;margin-bottom:.6rem}.mais button b{display:block;font-size:1.35rem;line-height:1.1}.mais button span{color:var(--a)}.mais button:hover,.mais button:focus-visible{background:#26352f}
+@media(max-width:1000px){.mais{grid-template-columns:1fr}}
+.cel:not(.ret) .mais{grid-template-columns:repeat(3,1fr);gap:.8rem}
+/* corrida guiada */
+#guia{display:none}.pista #guia:not([hidden]){display:block}.cine #guia,.repl #guia{visibility:hidden!important}
+#guia{position:fixed;left:50%;top:1rem;transform:translateX(-50%);width:min(34rem,56vw);background:#f3eedf;color:#12261f;border-radius:8px;padding:.7rem 1.1rem .8rem;z-index:9;pointer-events:none}#guia header{display:flex;align-items:center;gap:.3rem}#guia header b{order:-1;margin-right:auto;font-size:1.1rem}#guia header i{width:1.1rem;height:.3rem;border-radius:2px;background:rgba(18,38,31,.2)}#guia header i.ok{background:#1b8a5a}#guia header i.at{background:#d8371f}#guia.lz,.cel #guia.lz{top:36%}#guia p{margin:.25rem 0 0;font-size:1.25rem;line-height:1.25}#guia strong{color:#c22a14}#guia kbd{background:#12261f;color:#fff}#guia em{display:block;font-style:normal;font-weight:700;color:#14744a;margin-top:.2rem}
+.cel #guia{top:max(50px,calc(env(safe-area-inset-top) + 46px));width:min(27rem,46vw);padding:.4rem .7rem .5rem}.cel #guia p{font-size:14px}.cel #guia header b{font-size:13px}.cel.ret #guia{width:92vw;top:calc(env(safe-area-inset-top) + 150px)}
+.guia0{max-width:44rem;margin:12vh auto 0}.guia0 h1{font-size:3rem;line-height:1.02;margin:0 0 1rem}.guia0 p{font-size:1.25rem;line-height:1.4}.guia0 .lb{margin-top:1.5rem}.tvg small{display:block;color:#ffd23b;font-size:1rem}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="Pista em 3D"></canvas>
-<div id="hud"></div><div id="pil" aria-label="Painel do piloto"></div><div id="barra"></div><div id="info" hidden></div><div id="narr" aria-live="polite"></div><div id="faixa"></div><div id="vt" role="dialog" aria-label="Voltar no tempo" hidden></div><div id="pit" hidden></div><div id="bx" hidden><i class="pr"><u></u></i><button aria-label="Toque para acelerar a troca de pneus"><b></b><small>Toque na tela ou aperte Espaço</small></button><i class="fo"><u></u></i></div><div id="cv" aria-live="polite" hidden></div><div id="cq" role="dialog" aria-label="Falar com o engenheiro" hidden></div><div id="tq" hidden></div><div id="cont" hidden></div><div id="luzes" hidden><i></i><i></i><i></i><i></i><i></i></div><div id="parado" hidden>Pausado</div>
+<div id="hud"></div><div id="pil" aria-label="Painel do piloto"></div><div id="barra"></div><div id="info" hidden></div><div id="guia" aria-live="polite" hidden></div><div id="narr" aria-live="polite"></div><div id="faixa"></div><div id="vt" role="dialog" aria-label="Voltar no tempo" hidden></div><div id="pit" hidden></div><div id="bx" hidden><i class="pr"><u></u></i><button aria-label="Toque para acelerar a troca de pneus"><b></b><small>Toque na tela ou aperte Espaço</small></button><i class="fo"><u></u></i></div><div id="cv" aria-live="polite" hidden></div><div id="cq" role="dialog" aria-label="Falar com o engenheiro" hidden></div><div id="tq" hidden></div><div id="cont" hidden></div><div id="luzes" hidden><i></i><i></i><i></i><i></i><i></i></div><div id="parado" hidden>Pausado</div>
 <div id="ctv" hidden></div>
 <div id="dois" hidden></div>
 <div id="dec" role="dialog" aria-label="Decisão do engenheiro" hidden></div><div id="rep" hidden></div><main id="tela" hidden></main><div id="pausa" role="dialog" aria-label="Pausa" hidden></div><div id="carga" hidden></div><div id="avisos" role="status"></div><div id="fps" hidden></div>
@@ -5093,6 +5105,41 @@ void main() {
     return (neg ? "-" : sinal ? "+" : "") + (m ? m + ":" + String(s).padStart(2, "0") : s) + "." + String(ms).padStart(3, "0");
   }
 
+  // src/sim/estilos.js
+  var ESTILOS_IA = {
+    ataque: { n: "Ataca sempre", agr: 0.2, def: 0, freia: 1, res: 1 },
+    firme: { n: "Defende firme", agr: -0.04, def: 0.3, freia: 0.9, res: 0.8 },
+    frio: { n: "Cabeça fria", agr: 0, def: 0.05, freia: 0.55, res: 0.3 },
+    pneus: { n: "Cuida dos pneus", agr: -0.08, def: 0, freia: 0.9, res: 0.9, des: 0.86, fim: 4e-3 },
+    largada: { n: "Larga bem", agr: 0.12, def: 0, freia: 1, res: 1 },
+    chuva: { n: "Forte na chuva", agr: 0.03, def: 0, freia: 0.95, res: 0.9 },
+    pressao: { n: "Erra sob pressão", agr: 0.05, def: -0.05, freia: 1.1, res: 4.5 },
+    completo: { n: "Completo", agr: 0.05, def: 0.05, freia: 0.85, res: 0.7 }
+  };
+  function daEstilos(C7) {
+    const n = C7.length;
+    if (!n) return;
+    const K2 = { ataque: "agr", firme: "def", pneus: "pneus", largada: "larg", chuva: "chuva", frio: "cons" }, md = {}, dp = {};
+    for (const k of ["agr", "def", "pneus", "larg", "chuva", "cons"]) {
+      const v2 = C7.map((a) => a.piloto.at[k] - (k === "agr" ? 0 : a.piloto.at.vel));
+      md[k] = v2.reduce((s, x) => s + x, 0) / n;
+      dp[k] = Math.sqrt(v2.reduce((s, x) => s + (x - md[k]) ** 2, 0) / n) || 1;
+    }
+    const z = (a, k) => (a.piloto.at[k] - (k === "agr" ? 0 : a.piloto.at.vel) - md[k]) / dp[k], P = [];
+    for (const a of C7) {
+      a.estilo = null;
+      for (const s in K2) P.push([z(a, K2[s]), a, s]);
+      P.push([-z(a, "cons") * 1.02, a, "pressao"]);
+    }
+    P.sort((x, y) => y[0] - x[0] || (x[1].id < y[1].id ? -1 : 1));
+    const q = {}, mx = Math.max(2, Math.ceil(n / 6));
+    for (const [v2, a, s] of P) if (!a.estilo && v2 > 0.35 && (q[s] || 0) < mx) {
+      a.estilo = s;
+      q[s] = (q[s] || 0) + 1;
+    }
+    for (const a of C7) a.est = ESTILOS_IA[a.estilo = a.estilo || "completo"];
+  }
+
   // src/sim/carro.js
   var RHO = 1.2;
   var G = 9.81;
@@ -5484,11 +5531,11 @@ void main() {
     } else a.azul = 0;
     const ex = (S2.estado === "corrida" || S2.estado === "final") && S2.t - S2.tVerde < 11 && S2.tipo === "corrida";
     if (S2.estado === "corrida" && S2.tipo === "corrida" && S2.t - S2.tVerde < 28) fator *= 0.91 + 0.09 * suave(12, 28, S2.t - S2.tVerde);
-    let g = c.gripGeral() * a.uso * RITMO[a.cmdo.ritmo].g * a.humor * (1 - S2.incertezaAgua * (1 - at2.chuva / 100) * 0.09);
+    let g = c.gripGeral() * a.uso * (1 + (a.gasFim || 0)) * RITMO[a.cmdo.ritmo].g * a.humor * (1 - S2.incertezaAgua * (1 - at2.chuva / 100) * 0.09);
     if (a.erro && S2.t < a.erro.ate) g *= a.erro.f;
     if (c.falha.cambio > 0) g *= 1 - 0.05 * c.falha.cambio;
     if (alvo && !sc && S2.estado !== "formacao" && !a.azul && !S2.amarelaEm(a.s)) {
-      const B3 = alvo.b, gt = alvo.g / v2, agr = at2.agr / 100 + (a.cmdo.postura === "atacar" ? 0.35 : a.cmdo.postura === "defender" ? -0.15 : 0) + (a.rival === B3.id ? 0.12 + (a.fogo || 0) * 0.3 : 0);
+      const B3 = alvo.b, gt = alvo.g / v2, agr = at2.agr / 100 + a.est.agr + (a.gasFim ? 0.18 : 0) + (a.cmdo.postura === "atacar" ? 0.35 : a.cmdo.postura === "defender" ? -0.15 : 0) + (a.rival === B3.id ? 0.12 + (a.fogo || 0) * 0.3 : 0);
       const rel = c.vx - B3.c.vx, ordem = S2.ordemEquipe(a, B3);
       if (!ordem && (gt < 0.55 + agr * 0.35 || rel > 4 && gt < 1.3) && alvo.g < 60 && B3.fora !== true) {
         if (!a.man || a.man.b !== B3) {
@@ -5521,7 +5568,7 @@ void main() {
     a.defende = false;
     if (pref === null && atras && !sc && S2.estado === "corrida" && !cedeAzul && S2.t - S2.tVerde > 8) {
       const gt = -atras.g / v2, pc = P.proxCurva(a.s), dc = pc ? (pc.s - a.s + L) % L : 999;
-      const q2 = at2.def / 100 * 0.5 + (a.fogo && a.rival === atras.b.id ? a.fogo * 0.3 : 0) + (a.cmdo.postura === "defender" ? 0.6 : a.cmdo.postura === "atacar" ? -0.3 : 0);
+      const q2 = at2.def / 100 * 0.5 + a.est.def + (a.gasFim ? 0.06 : 0) + (a.fogo && a.rival === atras.b.id ? a.fogo * 0.3 : 0) + (a.cmdo.postura === "defender" ? 0.6 : a.cmdo.postura === "atacar" ? -0.3 : 0);
       if (gt < 0.5 && reta && dc < 330 && dc > 70 && atras.g < -5.5 && (q2 > 0.62 || a.defT === pc.s) && !S2.ordemEquipe(atras.b, a)) {
         pref = pc.lado * W * 0.42;
         a.defende = true;
@@ -5731,9 +5778,11 @@ void main() {
       o.energia = a.lento ? 0 : 2;
       return;
     }
+    a.gasFim = S2.voltas > 3 && rest <= Math.max(2, S2.voltas * 0.12) && !S2.neutra && (gf != null && gf < 3.5 || gt != null && gt < 2) ? 25e-4 + (a.est.fim || 0) : 0;
     const perto = gf != null && gf < 1.1, pressao = gt != null && gt < 0.9;
-    let r = 1;
+    let r = a.estilo === "pneus" && rest > S2.voltas * 0.6 && !perto ? 0 : 1;
     if (rest <= 2) r = 2;
+    if (a.gasFim) r = Math.max(r, 2);
     if (perto && a.piloto.at.agr > 55) r = 2;
     if (rest <= 1 && (perto || pressao)) r = 3;
     if (des > 0.72 && rest > 2) r = Math.min(r, 1);
@@ -5862,6 +5911,8 @@ void main() {
       this.vagas = [...new Set(o.participantes.map((p) => p.equipe.id))];
       this.comps = o.participantes.map((p, i) => this._cria(p, i));
       this.porId = Object.fromEntries(this.comps.map((a) => [a.id, a]));
+      daEstilos(this.comps);
+      for (const a of this.comps) if (a.est.des) a.c.escDes *= a.est.des;
       this.ordem = [...this.comps];
       this.chegada = [];
       this.historico = [];
@@ -5879,7 +5930,7 @@ void main() {
       if (p.acerto) Object.assign(c.acerto, p.acerto);
       const at2 = Object.assign({ vel: 75, agr: 60, cons: 75, larg: 70, def: 65, pneus: 70, chuva: 65 }, p.piloto.at);
       const moral = (p.piloto.moral ?? 70) - 70, meuP = p.jogador;
-      const dif = meuP ? 0 : (this.dif - 70) * 55e-5;
+      const dif = meuP ? 0 : (this.dif - 70) * 55e-5 - Math.max(0, 40 - this.dif) * 9e-4;
       const a = {
         id: p.id || p.piloto.id,
         i,
@@ -6307,7 +6358,11 @@ void main() {
         a.voltas = v13;
         if (v13 > this.voltaLider) {
           this.voltaLider = v13;
-          if (this.voltas && v13 === this.voltas - 1) this.msg("Última volta", "info");
+          if (this.voltas && v13 === this.voltas - 1) {
+            this.msg("Última volta", "info");
+            const b = this.ordem.find((b2) => b2 !== a && b2.pos === 2 && !b2.fora), g = b ? this.intervalo(a, b) : null;
+            this.evento("ultimaVolta", { id: a.id, id2: b?.id, dif: g == null ? null : Math.abs(g) });
+          }
         }
         if (this.bandeirada == null && v13 >= this.voltas && !this.o.infinita) {
           this.bandeirada = t2;
@@ -6375,9 +6430,9 @@ void main() {
         c.r = c.r * 0.6 - er * Math.min(4, vn * 0.4);
         if (vn > 2.2) {
           const f2 = this.regras.danos * (vn - 2) * 0.02;
-          const frente = Math.cos(ang(c.th - t2)) * 0 + Math.abs(Math.sin(er)) > 0.35;
-          c.dano[frente ? "frente" : "lado"] += f2 * (frente ? 1 : 0.8);
-          if (!frente) c.dano.traseira += f2 * 0.35;
+          const frente2 = Math.cos(ang(c.th - t2)) * 0 + Math.abs(Math.sin(er)) > 0.35;
+          c.dano[frente2 ? "frente" : "lado"] += f2 * (frente2 ? 1 : 0.8);
+          if (!frente2) c.dano.traseira += f2 * 0.35;
           this._limDano(a);
           a.fBat = Math.max(vn, (a.fBat || 0) * 0.5);
           this.evento("batida", { id: a.id, f: vn, x: c.x, z: c.z });
@@ -6938,7 +6993,7 @@ void main() {
           const v0 = this.pf.v(a.s, 0.95), v13 = this.pf.v(a.s + c.vx * 0.9 + 8, 0.95);
           if (v0 - v13 > 9 && !a.emFreada) {
             a.emFreada = true;
-            const at2 = a.piloto.at, p = 16e-4 + (1 - at2.cons / 100) * 0.011 * (1 + 0.5 * (a.cmdo.ritmo - 1)) * (a.gapT != null && a.gapT < 0.7 ? 1.5 : 1) * (1 + this.clima.agua * 1.6 * (1.2 - at2.chuva / 100)) * (Math.max(...c.pneu.des) > 0.75 ? 1.5 : 1);
+            const at2 = a.piloto.at, rf = this.voltas && this.voltas - a.voltas <= 2, p = 16e-4 + (1 - at2.cons / 100) * 0.011 * a.est.freia * (1 + 0.5 * (a.cmdo.ritmo - 1)) * (a.gapT != null && a.gapT < 0.7 ? 1 + a.est.res * (rf ? 0.8 : 0.5) : 1) * (1 + this.clima.agua * 1.6 * (1.2 - at2.chuva / 100)) * (Math.max(...c.pneu.des) > 0.75 ? 1.5 : 1);
             if (this.rng.n() < p) {
               a.erros++;
               a.erro = { ate: this.t + 2.6, f: this.rng.faixa(1.05, 1.17) };
@@ -11751,7 +11806,7 @@ return q;}`;
       }
     }
     // voo de apresentação: vista aérea, largada, trecho mais famoso, marco da cidade e o grid visto de cima
-    abreVoo() {
+    abreVoo(curto) {
       const S2 = this.S, P = S2.pista, D = this.pista, L = D.L, g = D.lug, k = g.k, R2 = Math.max(P.bb.x1 - P.bb.x0, P.bb.z1 - P.bb.z0), T2 = [], a0 = (L.serra?.[0] ? (L.serra[0][0] + L.serra[0][1]) / 2 + 180 : L.agua?.[0]?.p.some((p) => p[2] === 1) ? 20 : 160) * Math.PI / 180;
       T2.push({ d: 4.2, t: "ar", a: a0, R: Math.min(R2 * 0.62, 1150), h: Math.min(R2 * 0.36, 620) });
       T2.push({ d: 2.8, t: "voo", s: -170, e: Math.min(420, (P.curvas[0]?.s || 300) + 90) });
@@ -11781,6 +11836,11 @@ return q;}`;
         T2.push({ d: 3.2, t: "voo", s: s - 180, e: s + 150 });
       }
       T2.push({ d: 7, t: "grid" });
+      if (curto) {
+        T2.splice(1, T2.length - 2);
+        T2[0].d = 2.6;
+        T2[1].d = 4.5;
+      }
       this.cine = { voo: 1, t: 0, T: T2, f: 0, u: 0 };
       this.corte = true;
     }
@@ -14291,7 +14351,7 @@ return q;}`;
       this.app = app;
       this.r = raiz;
       this.pag = 0;
-      this.mfd = true;
+      this.mfd = !!app.cfg.mfd;
       raiz.innerHTML = `<div class="p-pos"><div class="p-lg"></div><div class="p-n"><b></b><small></small></div><div class="p-v"><small></small><b></b></div></div><ol class="p-viz"></ol>
     <div class="p-tp"><div class="p-at"></div><div class="p-dl"></div><div class="p-st"><i></i><i></i><i></i></div><dl><dt>Última</dt><dd></dd><dt>Melhor</dt><dd></dd></dl></div>
     <canvas class="p-mp"></canvas><div class="p-mfd"><header></header><div></div></div><canvas class="p-dial"></canvas><div class="p-lad e"></div><div class="p-lad d"></div><p class="p-aj"></p>`;
@@ -14303,6 +14363,7 @@ return q;}`;
     }
     nova(S2) {
       this.S = S2;
+      this.e.mfd.hidden = !this.mfd;
       this.ref = null;
       this.am = [];
       this.ini = null;
@@ -14323,6 +14384,8 @@ return q;}`;
       }
       this.e.mfd.hidden = !this.mfd;
       this.t = 0;
+      this.app.cfg.mfd = this.mfd;
+      this.app.salvaCfg();
     }
     quadro(dt) {
       const S2 = this.app.sessao, a = S2?.meu;
@@ -15783,14 +15846,16 @@ return q;}`;
   }
 
   // src/ui/inicios.js
-  var MODOS = [["jogador", "Modo Jogador", "Da base, ou direto na F1, ao título"], ["carreira", "Modo Carreira", "Comande uma equipe de Fórmula 1"], ["equipe", "Minha Equipe", "Crie a equipe e pilote o carro"], ["camp", "Campeonato", "Uma temporada com o piloto que quiser"], ["rapida", "Corrida Rápida", "Escolha pista, categoria e piloto"], ["dois", "Dois Jogadores", "Tela dividida no mesmo computador"], ["relogio", "Contra o Relógio", "Volta rápida com fantasma"], ["assistir", "Assistir Corrida", "A IA corre, você dirige a transmissão"], ["desafios", "Desafios", "Momentos históricos e missões"], ["historia", "História", "Campeões e recordes desde 1950"], ["recordes", "Recordes", "Suas voltas e conquistas"], ["editor", "Editor", "Equipes, pilotos e pistas"], ["config", "Configurações", "Controles, vídeo e som"]];
-  var modos = (A) => temDois(A) ? MODOS : MODOS.filter((m) => m[0] !== "dois");
+  var MODOS = [["jogador", "Modo Jogador", "Da base, ou direto na F1, ao título"], ["carreira", "Modo Carreira", "Comande uma equipe da Fórmula 1 ou funde a sua"], ["rapida", "Corrida Rápida", "Escolha pista, categoria e piloto"], ["dois", "Dois Jogadores", "Tela dividida no mesmo computador"], ["desafios", "Desafios", "Momentos históricos e missões"], ["camp", "Campeonato", "Uma temporada com o piloto que quiser"], ["relogio", "Contra o Relógio", "Volta rápida com fantasma"], ["assistir", "Assistir Corrida", "A IA corre, você dirige a transmissão"], ["historia", "História", "Campeões e recordes desde 1950"], ["recordes", "Recordes", "Suas voltas e conquistas"], ["editor", "Editor", "Equipes, pilotos e pistas"], ["config", "Configurações", "Controles, vídeo e som"]];
+  var GR = [["Correr", ["dois", "camp", "relogio", "assistir"]], ["Consultar", ["historia", "recordes"]], ["Criar e ajustar", ["editor", "config"]]];
+  var frente = (A) => ["jogador", "carreira", "rapida", temDois(A) ? "dois" : "relogio", "desafios"];
+  var modos = (A) => [...frente(A).map((k) => MODOS.find((m) => m[0] === k)), ["mais", "Mais", "Campeonato, recordes, história, editor e ajustes"]];
   var temDois = (A) => !A.cel && (!A.toque || !!A.entrada?.gp);
   var VISUAIS = [[1, "Transmissão"], [2, "Cartões"], [3, "Paddock"], [4, "Vitrine"], [5, "Cartaz"]];
   var go = (v2, t2, c = "", a = "tela") => `<button class="${c}" data-a="${a}" data-v="${h(v2)}">${t2}</button>`;
   var marca = '<p class="mk">Mundo<br>das <em>Fórmulas</em></p>';
   var peq = '<p class="mq">Mundo das <em>Fórmulas</em></p>';
-  var pe = (A) => `<p class="pe">${go("saves", "Saves")}${go("tutorial", "Tutorial")}${go("creditos", "Créditos")}${go("", `Visual: ${VISUAIS[A.cfg.ini - 1][1]}`, "", "visual")}</p>`;
+  var pe = (A) => `<p class="pe">${go("saves", "Saves")}${go("tutorial", "Tutorial")}${go("creditos", "Créditos")}${go("config", "Configurações")}${go("", `Visual: ${VISUAIS[A.cfg.ini - 1][1]}`, "", "visual")}</p>`;
   var prog = (r) => `<i class="pg" aria-hidden="true"><u style="width:${r.etapa / r.total * 100}%"></u></i>`;
   var onde = (r) => r.demitido ? "Procurando equipe" : r.fim ? `${r.ano}, temporada encerrada` : `${r.ano}, etapa ${r.etapa + 1} de ${r.total}`;
   var rosto2 = (r) => r.k === "J" ? retrato(r.p, r.eq?.cor, r.eq?.cor2) : escudo(r.eq);
@@ -15819,8 +15884,8 @@ return q;}`;
   function cartoes(A) {
     const r = recente(A), m = A.salvo.base, d = acharPista(m, "br-1940");
     const ROS = ["p_ver", "p_ham", "p_ant"].map((i) => m.pilotos[i]).filter((p) => p?.cat === "f1");
-    const arte = { equipe: `<img src="${carroDe(A, "f1", 8, 1)}" alt="">`, camp: `<span class="ros">${ROS.map((p) => retrato(p, equipeDe(m, p)?.cor, equipeDe(m, p)?.cor2)).join("")}</span>`, relogio: tracado(acharPista(m, "be-1925")), jogador: capacete({ cor: "#ffd23b", cor2: "#0d5a4a", estilo: 1 }), carreira: `<img src="${carroDe(A, "f1", 2, 1)}" alt="">`, rapida: tracado(d), dois: `<span class="dup"><img src="${carroDe(A, "f1", 0, 1)}" alt=""><img src="${carroDe(A, "f1", 1, 1)}" alt=""></span>`, assistir: `<img src="${carroDe(A, "fe", 0, 1)}" alt="">`, desafios: `<img src="${carroDe(A, "anos60", 2, 1)}" alt="">` };
-    return `<div class="i2"><header>${peq}<div class="lgs">${logo("f1")}${logo("f2")}${logo("fe")}</div></header><div class="gd${temDois(A) ? " d13" : ""}">${go(r ? `${r.k}|${r.i}` : "jogador", `<img src="${r ? A.fotoCarro(r.cat, r.eq || m.equipes.f1[0], r.p || pilotosDe(r.m, "f1").find((p) => p.equipe === r.eq.id), 1) : carroDe(A, "f1", 3, 1)}" alt=""><span class="tx"><small>${r ? "Continuar" : "Começar"}</small><b>${r ? h(r.nome) : "Crie seu piloto"}</b><span>${r ? `${h(r.linha)}. ${onde(r)}` : "Assine o primeiro contrato na Fórmula 4"}</span>${r ? prog(r) : ""}</span>`, "hero", r ? "abreS" : "tela")}${abas(A, { curto: true })}${modos(A).map(([a, t2, d2]) => go(a, `${arte[a] ? `<span class="ar">${arte[a]}</span>` : ""}<b>${t2}</b><span>${d2}</span>`, "cd c-" + a)).join("")}</div>${pe(A)}</div>`;
+    const arte = { camp: `<span class="ros">${ROS.map((p) => retrato(p, equipeDe(m, p)?.cor, equipeDe(m, p)?.cor2)).join("")}</span>`, relogio: tracado(acharPista(m, "be-1925")), jogador: capacete({ cor: "#ffd23b", cor2: "#0d5a4a", estilo: 1 }), carreira: `<img src="${carroDe(A, "f1", 2, 1)}" alt="">`, rapida: tracado(d), dois: `<span class="dup"><img src="${carroDe(A, "f1", 0, 1)}" alt=""><img src="${carroDe(A, "f1", 1, 1)}" alt=""></span>`, assistir: `<img src="${carroDe(A, "fe", 0, 1)}" alt="">`, desafios: `<img src="${carroDe(A, "anos60", 2, 1)}" alt="">` };
+    return `<div class="i2"><header>${peq}<div class="lgs">${logo("f1")}${logo("f2")}${logo("fe")}</div></header><div class="gd g6">${go(r ? `${r.k}|${r.i}` : "jogador", `<img src="${r ? A.fotoCarro(r.cat, r.eq || m.equipes.f1[0], r.p || pilotosDe(r.m, "f1").find((p) => p.equipe === r.eq.id), 1) : carroDe(A, "f1", 3, 1)}" alt=""><span class="tx"><small>${r ? "Continuar" : "Começar"}</small><b>${r ? h(r.nome) : "Crie seu piloto"}</b><span>${r ? `${h(r.linha)}. ${onde(r)}` : "Assine o primeiro contrato na Fórmula 4"}</span>${r ? prog(r) : ""}</span>`, "hero", r ? "abreS" : "tela")}${abas(A, { curto: true })}${modos(A).map(([a, t2, d2]) => go(a, `${arte[a] ? `<span class="ar">${arte[a]}</span>` : ""}<b>${t2}</b><span>${d2}</span>`, "cd c-" + a)).join("")}</div>${pe(A)}</div>`;
   }
   function paddock(A) {
     const r = recente(A), m = r ? r.m : A.salvo.base, cat = r ? r.cat : "f1", T2 = m.temp[cat], px = T2.etapa < T2.cal.length ? acharPista(m, T2.cal[T2.etapa]) : null, L = tabela(m, cat).slice(0, 8);
@@ -15832,7 +15897,7 @@ return q;}`;
     }).join("")}</ol></section>
   <section class="nw"><h2>Paddock</h2>${m.noticias.slice(0, 3).map((n) => `<article><h3>${h(n.t)}</h3><p>${h(n.x)}</p></article>`).join("")}</section>${abas(A)}</div></div>`;
   }
-  var VC = { equipe: ["f1", 8], camp: ["f1", 2], relogio: ["f1", 0], jogador: ["f4", 0], carreira: ["f1", 2], rapida: ["f1", 3], dois: ["f1", 1], assistir: ["fe", 0], desafios: ["anos60", 2], historia: ["anos80", 3], recordes: ["f2", 0], editor: ["futuro", 1], config: ["f3", 0] };
+  var VC = { mais: ["futuro", 1], camp: ["f1", 2], relogio: ["f1", 0], jogador: ["f4", 0], carreira: ["f1", 2], rapida: ["f1", 3], dois: ["f1", 1], assistir: ["fe", 0], desafios: ["anos60", 2], historia: ["anos80", 3], recordes: ["f2", 0], editor: ["futuro", 1], config: ["f3", 0] };
   function vitrine(A) {
     const i = A.vit = ((A.vit || 0) % modos(A).length + modos(A).length) % modos(A).length, [a, t2, d] = modos(A)[i], r = a === "jogador" ? ultimo(A.salvo, "J") : a === "carreira" ? ultimo(A.salvo, "C") : null, q = r && resumo(A.salvo, r.k, r.i);
     return `<div class="i4"><header>${peq}${pe(A)}</header><div class="pal"><img class="cr" src="${carroDe(A, ...VC[a], 2)}" alt="Carro em 3D"><div class="tt"><h1>${t2}</h1><p>${q ? `${h(q.nome)}. ${onde(q)}` : d}</p><div class="lb">${q ? go(`${q.k}|${q.i}`, "Continuar", "bt pri", "abreS") + go(q.k, "Ver saves", "bt", "verS") : go(a, "Abrir", "bt pri")}</div></div>${go("-1", '<svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span class="so">Anterior</span>', "st e", "vit")}${go("1", '<svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span class="so">Próximo</span>', "st d", "vit")}</div><nav>${modos(A).map(([, t3], j) => `<button data-a="vit" data-v="=${j}" aria-pressed="${j === i}">${t3}</button>`).join("")}</nav></div>`;
@@ -15849,6 +15914,165 @@ return q;}`;
       return `<article>${rosto2(r)}<h2>${h(r.nome)}</h2><p>${h(r.linha)}</p><p>${onde(r)}${r.prox ? `, ${h(r.prox.nome)}` : ""}</p>${prog(r)}<ul class="tp"><li>Posição no campeonato<b>${r.pos}º</b></li><li>${k === "J" ? "Vitórias neste mundo" : "Força da equipe"}<b>${k === "J" ? r.p.st.vit : mediaEquipe(r.eq)}</b></li><li>${r.extra.replace(/ (?=[^ ]+( mi)?$)/, "<b>")}</b></li>${r.quando ? `<li>Último save<b>${r.quando}</b></li>` : ""}</ul><div class="lb">${go(`${k}|${i}`, "Continuar", "bt pri", "abreS")}${go(`${k}|${i}`, "Apagar", "bt sec", "apagaS")}</div></article>`;
     }).join("")}</div>`;
   }
+  function telaMais(A) {
+    const F3 = frente(A);
+    return `<div class="cab"><div><h1>Mais</h1><p>Outros jeitos de correr, a história da categoria e os ajustes.</p></div><div class="ac">${go("inicio", "Voltar", "bt sec")}</div></div><div class="mais">${GR.map(([t2, L]) => `<section><h2>${t2}</h2>${L.filter((k) => !F3.includes(k) && (k !== "dois" || temDois(A))).map((k) => {
+      const m = MODOS.find((m2) => m2[0] === k);
+      return go(k, `<b>${m[1]}</b><span>${m[2]}</span>`);
+    }).join("")}${t2 === "Consultar" ? go("tutorial", "<b>Tutorial</b><span>Comandos e corrida guiada</span>") + go("creditos", "<b>Créditos</b><span>Autores e licenças das imagens e dos sons</span>") : t2 === "Criar e ajustar" ? go("saves", "<b>Saves</b><span>Seus jogos de Jogador e de Carreira</span>") : ""}</section>`).join("")}</div>`;
+  }
+
+  // src/ui/guia.js
+  var PASSOS = ["largar", "virar", "frear", "energia", "boxPede", "boxEntra", "boxTroca", "fim"];
+  var TIT2 = { largar: "Largada", virar: "Volante", frear: "Frenagem", energia: "Energia extra", boxPede: "Pedir a parada", boxEntra: "Entrar nos boxes", boxTroca: "Troca de pneus", fim: "Até a bandeirada" };
+  var Guia = class {
+    constructor(app, raiz) {
+      this.app = app;
+      this.r = raiz;
+      this.S = null;
+    }
+    get on() {
+      return this.app.ev?.tipo === "guia" && this.S === this.app.sessao;
+    }
+    nova(S2) {
+      this.S = this.app.ev?.tipo === "guia" ? S2 : null;
+      this.i = 0;
+      this.t = 0;
+      this.boas = 0;
+      this.freadas = 0;
+      this.zona = null;
+      this.bo = 0;
+      this.html = "";
+      this.nota = "";
+      this.notaT = 0;
+      this.r.hidden = true;
+    }
+    some() {
+      this.r.hidden = true;
+      this.html = "";
+    }
+    tecla(a) {
+      const A = this.app;
+      if (A.toque) return `<b>${{ acelera: "Acelera", freia: "Freio", boost: "Extra", box: "Box" }[a]}</b>`;
+      if (A.entrada.gp) return `<b>${{ acelera: "RT", freia: "LT", boost: "B", box: "direcional para baixo" }[a]}</b>`;
+      return `<kbd>${h(nomeTecla(A.entrada.teclas(a)[0]))}</kbd>`;
+    }
+    diz(t2) {
+      this.nota = t2;
+      this.notaT = 2.6;
+    }
+    // distância até o ponto de frear, ou 0 quando já é hora
+    freia(S2, a) {
+      const v2 = a.c.vx, g = a.c.gripGeral() * 0.93;
+      let m = null;
+      for (let d = 8; d < v2 * 3.2; d += 6) {
+        const u = S2.pf.v(a.s + d, g);
+        if (u < v2 - 4) {
+          const x = d - (v2 * v2 - u * u) / (2 * (16 + v2 * 0.28)) - v2 * 0.22;
+          if (m == null || x < m) m = x;
+        }
+      }
+      return m;
+    }
+    texto(S2, a) {
+      const k = PASSOS[this.i], A = this.app, t2 = (x) => this.tecla(x), P = S2.pista;
+      if (k === "largar") return S2.estado === "luzes" ? `Espere as cinco luzes vermelhas apagarem e então segure ${t2("acelera")}.` : `Segure ${t2("acelera")}!`;
+      if (k === "virar") return `${A.toque ? A.cfg.tqDir === "botoes" ? "Use as setas da tela para virar." : A.cfg.tqDir === "inclina" ? "Incline o aparelho para virar." : "Encoste o dedo no lado esquerdo da tela e arraste para virar." : A.entrada.gp ? "Vire com o analógico esquerdo." : `Vire com ${h(nomeTecla(A.entrada.teclas("esq")[0]))} e ${h(nomeTecla(A.entrada.teclas("dir")[0]))}, ou com as setas.`} Siga a faixa pintada no asfalto.`;
+      if (k === "frear") {
+        const m = this.freia(S2, a);
+        return m != null && m <= 6 && a.c.vx > 22 ? `<strong>Freie agora!</strong> Segure ${t2("freia")} em linha reta e solte ao entrar na curva.` : `Quando a faixa ficar vermelha, solte o acelerador e segure ${t2("freia")}. ${m != null && m < 220 && a.c.vx > 22 ? `Próxima freada em ${Math.round(m / 10) * 10} m.` : ""}`;
+      }
+      if (k === "energia") return `Na reta, segure ${t2("boost")} para gastar a bateria e ganhar velocidade. Ela recarrega quando você freia.`;
+      if (k === "boxPede") return `Hora de trocar os pneus. Aperte ${t2("box")} para avisar a equipe.`;
+      if (k === "boxEntra") {
+        const d = (P.box.ini - P.sRel(a.s) + P.L) % P.L, l = P.box.lado > 0 ? "direita" : "esquerda";
+        return d < 700 ? `<strong>A entrada dos boxes está a ${Math.round(d / 10) * 10} m, à ${l}.</strong> Reduza e entre na faixa.` : d > P.L - (P.box.mIni - P.box.ini + P.L) % P.L - 5 ? `<strong>Entre na faixa dos boxes, à ${l}!</strong>` : `Complete a volta. A entrada dos boxes fica à ${l}, antes da linha de chegada.`;
+      }
+      if (k === "boxTroca") return a.trilho?.fase === "para" ? `<strong>${A.toque ? "Toque na tela" : A.entrada.gp ? "Aperte Espaço" : "Aperte Espaço"} bem rápido</strong> para os mecânicos trocarem os pneus mais depressa.` : "O limitador de velocidade é automático. Prepare-se para a troca.";
+      return `Muito bem! Agora é com você: ultrapasse quem conseguir até a bandeirada.`;
+    }
+    feito(S2, a, dt) {
+      const k = PASSOS[this.i], P = S2.pista;
+      if (k === "largar") return S2.estado === "corrida" && a.c.vx > 25;
+      if (k === "virar") {
+        if (Math.abs(a.d) < P.meia + 1 && a.c.vx > 12) this.vd = (this.vd || 0) + a.c.vx * dt;
+        return this.vd > 380;
+      }
+      if (k === "frear") return this.boas >= 3;
+      if (k === "energia") {
+        if (a.c.boost) this.bo += dt;
+        return this.bo > 1.6;
+      }
+      if (k === "boxPede") return !!a.pedido || !!a.trilho;
+      if (k === "boxEntra") {
+        if (!a.pedido && !a.trilho) {
+          this.i--;
+          return false;
+        }
+        return !!a.trilho;
+      }
+      if (k === "boxTroca") return !a.trilho && a.paradas.length > 0;
+      return false;
+    }
+    _freadas(S2, a) {
+      const v0 = S2.pf.v(a.s, 0.95), v13 = S2.pf.v(a.s + a.c.vx * 0.9 + 8, 0.95);
+      if (!this.zona && v0 - v13 > 9 && a.c.vx > 25) this.zona = { fre: 0, fora: 0 };
+      const z = this.zona;
+      if (!z) return;
+      z.fre = Math.max(z.fre, a.c.cmd.fre);
+      if (Math.abs(a.d) > S2.pista.meia + 1.2) z.fora = 1;
+      if (v13 - v0 > 2 || a.trilho) {
+        this.zona = null;
+        if (a.trilho) return;
+        this.freadas++;
+        if (z.fora) this.diz("Passou do ponto. Na próxima, freie um pouco antes.");
+        else if (z.fre > 0.2) {
+          this.boas++;
+          if (PASSOS[this.i] === "frear") this.diz(this.boas >= 3 ? "Ótima freada!" : `Boa freada! ${this.boas} de 3.`);
+        }
+      }
+    }
+    passo(dt) {
+      if (!this.on) return;
+      const S2 = this.S, a = S2.meu, A = this.app;
+      if (!a || a.fora || a.fim || A.nomeTela || A.pausa || a.modo !== "manual" && !a.trilho) {
+        if (!this.r.hidden) this.r.hidden = true;
+        return;
+      }
+      if (S2.estado === "corrida") this._freadas(S2, a);
+      const k0 = this.i, rest = S2.voltas - a.voltas;
+      if (this.feito(S2, a, dt)) {
+        this.i++;
+        A.som.bip(880, 0.1, 0.12);
+        if (!this.notaT) this.diz("Isso!");
+      }
+      if (this.i < 3 && a.voltas >= 1 && PASSOS[this.i] !== "frear") this.i = 2;
+      if (this.i < 4 && a.voltas >= 2) this.i = 4;
+      if (rest <= 1 && this.i >= 4 && this.i < 6 && !a.trilho) this.i = 7;
+      if (this.i !== k0) this.t = 0;
+      this.t += dt;
+      if (this.notaT > 0) {
+        this.notaT -= dt;
+        if (this.notaT <= 0) this.nota = "";
+      }
+      const k = PASSOS[this.i];
+      if (k === "fim" && this.t > 9) {
+        this.r.hidden = true;
+        return;
+      }
+      const t2 = `<header>${PASSOS.map((_, i) => `<i class="${i < this.i ? "ok" : i === this.i ? "at" : ""}"></i>`).join("")}<b>${TIT2[k]}</b></header><p>${this.texto(S2, a)}</p>${this.nota ? `<em>${this.nota}</em>` : ""}`;
+      if (t2 !== this.html) {
+        this.html = t2;
+        this.r.innerHTML = t2;
+      }
+      this.r.classList.toggle("lz", S2.estado === "luzes");
+      if (this.r.hidden) this.r.hidden = false;
+    }
+    resumo() {
+      return `<p>Você acertou ${this.boas} de ${this.freadas} freadas${this.bo > 1.6 ? ", usou a energia extra" : ""}${this.S?.meu?.paradas.length ? " e fez a parada nos boxes" : ""}.</p>`;
+    }
+  };
+  var telaGuia = (A) => `<div class="guia0"><h1>Quer um instrutor na primeira corrida?</h1><p>São quatro voltas em Interlagos, com poucos carros e sem punições. Ele ensina a largar, frear, usar a energia extra e parar nos boxes. No fim, o jogo ajusta a dificuldade ao seu ritmo.</p><div class="lb"><button class="bt pri" data-a="guiaVai">Fazer a corrida guiada</button><button class="bt sec" data-a="guiaPula">${A.evPend ? "Ir direto para a minha corrida" : "Voltar"}</button></div></div>`;
 
   // src/jogo/negocios.js
   var r3 = (v2) => Math.round(v2 * 1e3) / 1e3;
@@ -16135,11 +16359,12 @@ return q;}`;
       const k = A.salvo.K;
       return A.TELAS.campeonato(A, { cat: k.cat, v: "camp", m: k.m });
     },
-    equipe(A) {
-      const n = A.nova, p = A.novo, at2 = [0, 1, 2].map((i) => ({ i, r: resumo(A.salvo, "C", i) })).filter((x) => x.r?.x.c.dono);
-      return cab("Minha Equipe", "Crie uma equipe de Fórmula 1, comande a fábrica e pilote um dos carros.", logo("f1", "gr") + volta2()) + (at2.length ? `<div class="lb">${at2.map(({ i, r }) => bt2("abreS", `Continuar ${h(r.nome)}, ${r.ano}`, "C|" + i, "pri")).join("")}</div>` : "") + `<div class="duas"><section class="fx"><h2>Equipe</h2>${campo("Nome da equipe", `<input data-m="nova.nome" maxlength="22" value="${h(n.nome)}" placeholder="Nome da equipe">`)}${campo("Cor principal", `<input type="color" data-m="nova.cor" value="${n.cor}">`)}${campo("Cor secundária", `<input type="color" data-m="nova.cor2" value="${n.cor2}">`)}${campo("Logo", `<input type="range" min="0" max="5" data-m="nova.logo" value="${n.logo}">`)}${campo("Patrocinador", `<select data-m="nova.patr">${op(PATROCINADORES.map((p2) => [p2, p2]), n.patr)}</select>`)}
-      <h2>Piloto e dono</h2>${campo("Seu nome", `<input data-m="novo.nome" maxlength="28" value="${h(p.nome)}" placeholder="Nome e sobrenome">`)}${campo("País", `<select data-m="novo.pais">${op(Object.entries(PAISES).sort((a, b) => a[1].localeCompare(b[1])), p.pais)}</select>`)}${campo("Número", `<input type="number" min="1" max="99" data-m="novo.numero" value="${p.numero}">`)}<div class="lb">${bt2("fotoNovo", fotos["p:novo"] ? "Trocar a foto" : "Usar uma foto minha", "", "sec")}${fotos["p:novo"] ? bt2("semFoto", "Tirar a foto", "p:novo", "sec") : ""}</div>${formCap("novo", p)}</section>
-      <section class="lad prv">${escudo({ id: "n", ...n })}${retrato({ id: "novo", nome: p.nome || "seu piloto", aparencia: p.aparencia, macacao: p.macacao }, p.capacete.cor, p.capacete.cor2)}${capacete(p.capacete)}<p class="nt">Ela entra no lugar da equipe mais fraca do grid. O segundo carro fica com o melhor piloto que já estava lá, e você pode trocá-lo depois.</p>${bt2("criaD", "Fundar a equipe", "", "pri")}</section></div>`;
+    // formulário para fundar a equipe, dentro do Modo Carreira
+    _funda(A) {
+      const n = A.nova, p = A.novo, pi = n.pilota !== false;
+      return `<div class="duas"><section class="fx"><h2>Equipe</h2>${campo("Nome da equipe", `<input data-m="nova.nome" maxlength="22" value="${h(n.nome)}" placeholder="Nome da equipe">`)}${campo("Cor principal", `<input type="color" data-m="nova.cor" value="${n.cor}">`)}${campo("Cor secundária", `<input type="color" data-m="nova.cor2" value="${n.cor2}">`)}${campo("Logo", `<input type="range" min="0" max="5" data-m="nova.logo" value="${n.logo}">`)}${campo("Patrocinador", `<select data-m="nova.patr">${op(PATROCINADORES.map((p2) => [p2, p2]), n.patr)}</select>`)}${campo("Quero pilotar um dos carros", `<input type="checkbox" data-m="nova.pilota" ${pi ? "checked" : ""}>`)}
+      ${pi ? `<h2>Piloto e dono</h2>${campo("Seu nome", `<input data-m="novo.nome" maxlength="28" value="${h(p.nome)}" placeholder="Nome e sobrenome">`)}${campo("País", `<select data-m="novo.pais">${op(Object.entries(PAISES).sort((a, b) => a[1].localeCompare(b[1])), p.pais)}</select>`)}${campo("Número", `<input type="number" min="1" max="99" data-m="novo.numero" value="${p.numero}">`)}<div class="lb">${bt2("fotoNovo", fotos["p:novo"] ? "Trocar a foto" : "Usar uma foto minha", "", "sec")}${fotos["p:novo"] ? bt2("semFoto", "Tirar a foto", "p:novo", "sec") : ""}</div>${formCap("novo", p)}` : ""}</section>
+      <section class="lad prv">${escudo({ id: "n", ...n })}${pi ? retrato({ id: "novo", nome: p.nome || "seu piloto", aparencia: p.aparencia, macacao: p.macacao }, p.capacete.cor, p.capacete.cor2) + capacete(p.capacete) : ""}<p class="nt">${pi ? "Ela entra no lugar da equipe mais fraca do grid. O segundo carro fica com o melhor piloto que já estava lá, e você pode trocá-lo depois." : "Ela entra no lugar da equipe mais fraca do grid e fica com os dois pilotos de lá, que você pode trocar depois."}</p>${bt2(pi ? "criaD" : "criaC", "Fundar a equipe", "", "pri")}</section></div>`;
     }
   };
   var seguro = (b, t2) => {
@@ -16150,6 +16375,10 @@ return q;}`;
     return false;
   };
   var acoesModos = ({ mundoNovo: mundoNovo2, registra: registra3, Evento: Evento2, regras: regras2, forca: forca2, clona: clona2, guardaFoto: guardaFoto2 }) => ({
+    abaIC(A, v2) {
+      A.abaIC = v2;
+      A.re();
+    },
     relogioVai(A, v2) {
       A.tr.pista = v2;
       A.solo(A.tr.cat, v2);
@@ -16461,6 +16690,12 @@ return q;}`;
     },
     tela(A, v2) {
       if (A.emPista && v2 === "inicio") return A.abrePausa();
+      if (v2 === "inicio" && A.nomeTela !== "mais" && A.deMais === A.nomeTela) {
+        A.deMais = null;
+        return A.tela("mais");
+      }
+      if (A.nomeTela === "mais") A.deMais = v2;
+      else if (A.nomeTela === "inicio") A.deMais = null;
       A.tela(v2);
     },
     voltaFicha(A) {
@@ -16510,6 +16745,21 @@ return q;}`;
       L = L.slice(0, q.carros);
       if (!as && !L.includes(eu)) L[L.length - 1] = eu;
       A.abreEvento(new Evento({ tipo: as ? "assistir" : "rapida", cat: q.cat, def, voltas: +q.voltas, parts: L, meuId: as ? null : q.piloto, etapas: q.etapas.split(","), clima: q.clima, hora: q.hora || null, dif: q.dif, regras: { ...regras(A), formacao: q.formacao }, forca, modo: q.modo, pontos: pontosDa(m, base(q.cat)), volta: A.nomeTela, semente: Date.now() % 1e6 }));
+    },
+    guiaPula(A) {
+      A.cfg.guia = true;
+      A.salva();
+      const e = A.evPend;
+      A.evPend = null;
+      e ? A.abreEvento(...e) : A.voltar();
+    },
+    // corrida guiada: oito carros, sem falhas nem punições
+    guiaVai(A) {
+      A.cfg.guia = true;
+      A.salva();
+      const m = A.salvo.base, def = acharPista(m, "br-1940"), T2 = participantes(m, "f1").sort((a, b2) => forca(b2) - forca(a)), L = T2.slice(8, 16), b = L[4], eu = A.salvo.J?.m.pilotos[A.salvo.J.j.id];
+      L[4] = { ...b, piloto: { ...b.piloto, id: "guia", nome: eu?.nome || "Você", sigla: eu?.sigla || "EU", capacete: eu?.capacete || { cor: "#ffd23b", cor2: "#0d5a4a", estilo: 1 }, foto: null, fotoId: eu?.fotoId } };
+      A.abreEvento(new Evento({ tipo: "guia", cat: "f1", def, voltas: 4, parts: L, meuId: "guia", grid: L.map((p) => p.piloto.id), etapas: ["corrida"], clima: "seco", dif: 25, regras: { danos: 0.25, falhas: 0, sc: 0, punicoes: 0 }, forca, modo: "manual", volta: "inicio", semente: 11, depois: () => A.guia.resumo() }), true);
     },
     correr(A) {
       A.correEtapa();
@@ -17350,8 +17600,14 @@ return q;}`;
     inicio(A) {
       return (INICIOS[A.cfg.ini] || INICIOS[2])(A);
     },
+    guia(A) {
+      return telaGuia(A);
+    },
     saves(A) {
       return telaSaves(A);
+    },
+    mais(A) {
+      return telaMais(A);
     },
     dois(A) {
       const q = A.dj, m = A.salvo.base, def = acharPista(m, q.pista), L = participantes(m, ["f1", "f2", "f3", "f4", "fe"].includes(q.cat) ? q.cat : "f1").sort((a, b) => nota(b.piloto) - nota(a.piloto));
@@ -17577,8 +17833,8 @@ return q;}`;
     carreira(A, { aba = "geral" } = {}) {
       const s = A.salvo.C;
       if (!s) {
-        const n = A.nova, m2 = A.salvo.base;
-        return cab2("Modo Carreira", "Assuma uma equipe de Fórmula 1 ou crie a sua.", volta3()) + `<div class="duas"><section><h2>Assumir uma equipe</h2><div class="cards eqs">${[...m2.equipes.f1].sort((a, b) => mediaEquipe(b) - mediaEquipe(a)).map((e2) => `<button data-a="assumeC" data-v="${e2.id}">${escudo(e2)}<b>${h(e2.nome)}</b><small>Força ${mediaEquipe(e2)}</small></button>`).join("")}</div></section><section class="fx"><h2>Criar a minha</h2><p class="nt">Ela entra no lugar da equipe mais fraca do grid.</p>${campo2("Nome da equipe", `<input data-m="nova.nome" maxlength="22" value="${h(n.nome)}">`)}${campo2("Cor principal", `<input type="color" data-m="nova.cor" value="${n.cor}">`)}${campo2("Cor secundária", `<input type="color" data-m="nova.cor2" value="${n.cor2}">`)}${campo2("Logo", `<input type="range" min="0" max="5" data-m="nova.logo" value="${n.logo}">`)}${campo2("Patrocinador", `<select data-m="nova.patr">${op2(PATROCINADORES.map((p) => [p, p]), n.patr)}</select>`)}<div class="prv">${escudo({ id: "n", ...n })}</div>${bt("criaC", "Fundar equipe", "", "pri")}</section></div>`;
+        const n = A.nova, m2 = A.salvo.base, f = A.abaIC === "funda";
+        return cab2("Modo Carreira", f ? "Crie a sua equipe de Fórmula 1 e, se quiser, pilote um dos carros." : "Escolha a equipe de Fórmula 1 que você vai comandar.", volta3()) + seg("abaIC", [["assume", "Assumir uma equipe"], ["funda", "Fundar a minha equipe"]], f ? "funda" : "assume") + (f ? TELAS_MODOS._funda(A) : `<div class="cards eqs">${[...m2.equipes.f1].sort((a, b) => mediaEquipe(b) - mediaEquipe(a)).map((e2) => `<button data-a="assumeC" data-v="${e2.id}">${escudo(e2)}<b>${h(e2.nome)}</b><small>Força ${mediaEquipe(e2)}</small></button>`).join("")}</div>`);
       }
       const { m, c } = s, e = minhaEq(m, c), T1 = m.temp.f1, d = acharPista(m, T1.cal[T1.etapa]), pos = tabelaEq(m, "f1").findIndex((x) => x.id === c.eq) + 1, P = meusPilotos(m, c);
       A.abaC = aba;
@@ -17673,7 +17929,7 @@ return q;}`;
       A.abaCf = aba;
       const ck = (k, t2) => campo2(t2, `<input type="checkbox" data-m="cfg.${k}" ${c[k] ? "checked" : ""}>`);
       const corpo = {
-        jogo: () => `<div class="duas"><section class="fx"><h2>Menu</h2>${campo2("Visual do início", `<select data-m="cfg.ini">${op2(VISUAIS, c.ini)}</select>`)}<h2>Dirigibilidade</h2><p class="nt">Escolha um conjunto pronto ou ajuste cada ajuda.</p>${seg("nivel", Object.entries(NIVEIS).map(([k, v2]) => [k, v2[0]]), Object.keys(NIVEIS).find((k) => Object.entries(NIVEIS[k][1]).every(([a, b]) => c[a] === b)) || "")}${campo2("Direção", `<select data-m="cfg.dirig">${op2([["arcade", "Arcade"], ["inter", "Intermediária"], ["sim", "Simulação"]], c.dirig)}</select>`)}${ck("autoMarcha", "Câmbio automático")}${ck("abs", "Freio antitravamento")}${ck("tc", "Controle de tração")}${ck("ajudaDir", "Ajuda na direção")}${ck("ajudaFreio", "Ajuda na frenagem")}${ck("linha", "Traçado ideal na pista")}${ck("linhaC", "Traçado só nas curvas")}${ck("asaMan", "Abrir a asa móvel com um botão")}${campo2("Voltar no tempo", `<select data-m="cfg.rebob">${op2([[-1, "Sem limite"], [5, "5 por corrida"], [3, "3 por corrida"], [0, "Desligado"]], c.rebob)}</select>`)}${ck("travaLargada", "Segurar o carro até as luzes apagarem")}</section><section class="fx"><h2>Corrida</h2>${campo2(`Danos <b>${Math.round(c.danos * 100)}%</b>`, `<input type="range" min="0" max="1.5" step="0.25" data-m="cfg.danos" value="${c.danos}">`)}${ck("falhas", "Falhas mecânicas")}${ck("fatais", "Acidentes que encerram a carreira (1 em 1000)")}${ck("boxMao", "Troca de pneus depende dos seus toques")}${ck("conversa", "Conversa com o engenheiro no rádio")}${ck("cenas", "Apresentação da pista, grid e pódio")}${campo2("Treinos livres na Fórmula 1", `<select data-m="cfg.treinos">${op2([[3, "Três treinos"], [2, "Dois treinos"], [1, "Um treino"], [0, "Sem treinos"]], c.treinos)}</select>`)}${ck("sc", "Safety car e bandeira vermelha")}${ck("punicoes", "Punições")}${ck("formacao", "Volta de apresentação nas carreiras")}${campo2("Voltas nas carreiras", `<select data-m="cfg.dist">${op2([[0.1, "10% da distância real"], [0.15, "15%"], [0.25, "25%"], [0.5, "50%"], [1, "100%"]], c.dist)}</select>`)}${campo2(`Dificuldade das carreiras <b>${c.dif}</b>`, `<input type="range" min="0" max="100" step="5" data-m="cfg.dif" value="${c.dif}">`)}${campo2("Tempo para decidir", `<select data-m="cfg.tempoDecisao">${op2([[8, "8 segundos"], [14, "14 segundos"], [25, "25 segundos"]], c.tempoDecisao)}</select>`)}</section></div>`,
+        jogo: () => `<div class="duas"><section class="fx"><h2>Menu</h2>${campo2("Visual do início", `<select data-m="cfg.ini">${op2(VISUAIS, c.ini)}</select>`)}<h2>Dirigibilidade</h2><p class="nt">Escolha um conjunto pronto ou ajuste cada ajuda.</p>${seg("nivel", Object.entries(NIVEIS).map(([k, v2]) => [k, v2[0]]), Object.keys(NIVEIS).find((k) => Object.entries(NIVEIS[k][1]).every(([a, b]) => c[a] === b)) || "")}${campo2("Direção", `<select data-m="cfg.dirig">${op2([["arcade", "Arcade"], ["inter", "Intermediária"], ["sim", "Simulação"]], c.dirig)}</select>`)}${ck("autoMarcha", "Câmbio automático")}${ck("abs", "Freio antitravamento")}${ck("tc", "Controle de tração")}${ck("ajudaDir", "Ajuda na direção")}${ck("ajudaFreio", "Ajuda na frenagem")}${ck("linha", "Traçado ideal na pista")}${ck("linhaC", "Traçado só nas curvas")}${ck("asaMan", "Abrir a asa móvel com um botão")}${campo2("Voltar no tempo", `<select data-m="cfg.rebob">${op2([[-1, "Sem limite"], [5, "5 por corrida"], [3, "3 por corrida"], [0, "Desligado"]], c.rebob)}</select>`)}${ck("travaLargada", "Segurar o carro até as luzes apagarem")}</section><section class="fx"><h2>Corrida</h2>${campo2(`Danos <b>${Math.round(c.danos * 100)}%</b>`, `<input type="range" min="0" max="1.5" step="0.25" data-m="cfg.danos" value="${c.danos}">`)}${ck("falhas", "Falhas mecânicas")}${ck("fatais", "Acidentes que encerram a carreira (1 em 1000)")}${ck("boxMao", "Troca de pneus depende dos seus toques")}${ck("conversa", "Conversa com o engenheiro no rádio")}${ck("cenas", "Apresentação da pista, grid e pódio")}${ck("cenaSempre", "Apresentação completa também em pista já vista")}${ck("difAuto", "Ajustar a dificuldade ao meu ritmo")}${campo2("Treinos livres na Fórmula 1", `<select data-m="cfg.treinos">${op2([[3, "Três treinos"], [2, "Dois treinos"], [1, "Um treino"], [0, "Sem treinos"]], c.treinos)}</select>`)}${ck("sc", "Safety car e bandeira vermelha")}${ck("punicoes", "Punições")}${ck("formacao", "Volta de apresentação nas carreiras")}${campo2("Voltas nas carreiras", `<select data-m="cfg.dist">${op2([[0.1, "10% da distância real"], [0.15, "15%"], [0.25, "25%"], [0.5, "50%"], [1, "100%"]], c.dist)}</select>`)}${campo2(`Dificuldade das carreiras <b>${c.dif}</b>`, `<input type="range" min="0" max="100" step="5" data-m="cfg.dif" value="${c.dif}">`)}${campo2("Tempo para decidir", `<select data-m="cfg.tempoDecisao">${op2([[8, "8 segundos"], [14, "14 segundos"], [25, "25 segundos"]], c.tempoDecisao)}</select>`)}</section></div>`,
         controles: () => `<p class="nt">Clique em um comando e aperte a nova tecla. As teclas 1 a 6 escolhem a câmera.</p><div class="tec">${Object.entries(ACOES).map(([k, [n]]) => `<div><span>${n}</span>${bt("tecla", A.entrada.teclas(k).map(nomeTecla).join(" ou "), k, "sec")}</div>`).join("")}</div>${bt("teclasPadrao", "Voltar às teclas padrão", "", "sec")}<h2>Gamepad</h2><p>Direção no analógico esquerdo, RT acelera, LT freia, RB ou A sobe marcha, LB ou X desce, B usa energia extra, Y troca o modo (ou abre a asa, se ela for manual), apertar o analógico esquerdo volta no tempo, Select troca a câmera, Start pausa. No direcional: cima muda a energia, baixo pede box, esquerda escolhe o pneu, direita troca o painel do carro ou, na Fórmula E, ativa o modo de ataque.</p><p class="nt">${A.entrada.gp ? "Controle conectado: " + h(A.entrada.gp.id) : "Nenhum controle conectado. Ligue e aperte um botão."}</p>`,
         celular: () => `<div class="duas"><section class="fx um"><h2>Dirigir na tela</h2>${campo2("Volante", `<select data-m="cfg.tqDir">${op2([["arrasta", "Arrastar o dedo na metade esquerda"], ["botoes", "Botões de esquerda e direita"], ["inclina", "Inclinar o aparelho"]], c.tqDir)}</select>`)}${campo2("Sensibilidade do volante", `<select data-m="cfg.tqSen">${op2([[0.75, "Baixa"], [1, "Normal"], [1.3, "Alta"]], c.tqSen)}</select>`)}${ck("tqAce", "Acelerar sozinho (você só vira e freia)")}${ck("tqLimpo", "Tela limpa: só o essencial enquanto você dirige")}${ck("tqVib", "Vibrar nos botões e nas batidas")}${campo2("Mostrar os botões", `<select data-m="cfg.toque">${op2([["auto", "Só em telas de toque"], ["sim", "Sempre"], ["nao", "Nunca"]], c.toque)}</select>`)}</section><section><h2>Como tela cheia</h2><p>No iPhone, abra o link do jogo no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Ele passa a abrir sem as barras do navegador.</p><p>No Android, use o botão abaixo ou o mesmo caminho no menu do navegador.</p>${document.fullscreenEnabled ? bt("cheia", "Tela cheia", "", "sec") : ""}<p class="nt">O jogo funciona em pé, mas deitado mostra mais pista. A inclinação precisa do jogo aberto por um link https. O vibrador não existe no Safari do iPhone.</p></section></div>`,
         video: () => `<div class="fx um">${campo2("Qualidade gráfica", `<select data-m="cfg.q">${op2([[0, "Baixa"], [1, "Média"], [2, "Alta"]], c.q)}</select>`)}<p class="nt">A baixa desliga sombras e reduz árvores e resolução.</p>${ck("retro", "Retrovisor no alto da tela")}<p class="nt">O retrovisor desenha a pista duas vezes e pesa mais.</p>${campo2("Painel no Manual", `<select data-m="cfg.hudP">${op2([["jogo", "Painel do piloto"], ["paineis", "Painéis de TV"], ["limpo", "Tela limpa"]], c.hudP)}</select>`)}${ck("fps", "Mostrar quadros por segundo")}</div>`,
@@ -17685,7 +17941,7 @@ return q;}`;
     tutorial(A) {
       const t2 = (k) => A.entrada.teclas(k).map(nomeTecla)[0];
       const Q = A.toque;
-      return cab2("Tutorial", "O essencial em dois minutos.", volta3()) + (Q ? `<div class="tut"><section><h2>Três modos de controle</h2><p>Os botões ficam no alto da tela e trocam durante a corrida, sem pausar.</p><ul><li><b class="m-auto">Automático</b> a IA faz tudo e você assiste.</li><li><b class="m-estr">Estrategista</b> a IA dirige e você decide ritmo, energia, pneus e paradas.</li><li><b class="m-manual">Manual</b> você dirige. Há 3 segundos de contagem antes de assumir o volante.</li></ul></section><section><h2>Dirigir com o dedo</h2><p>Encoste o polegar na metade esquerda da tela e arraste para os lados: esse é o volante. À direita ficam os pedais. Siga a faixa no asfalto: verde acelera, amarelo alivia, vermelho freia. Em Configurações, Celular, dá para usar botões, inclinar o aparelho ou acelerar sozinho.</p></section><section><h2>Boxes e energia</h2><p>Box pede a parada e Pneu escolhe o composto. O limitador é automático, mas a troca depende de você: toque bem rápido no botão grande para os mecânicos acelerarem. Segure Extra para gastar a energia da bateria.</p></section><section><h2>Errou?</h2><p>Voltar no tempo desfaz os últimos segundos. Se o carro ficou parado fora da pista, aparece o botão Voltar à pista.</p></section><section><h2>Assistir e comandar</h2><p>Toque em um piloto na tabela, no mapa ou na pista para acompanhá-lo. A coluna em abas mostra estratégia, pista, rádio e tempos. O botão da câmera troca a vista.</p></section><section><h2>Engenheiro</h2><p>Ele fala com você durante a sessão. Toque em Rádio para perguntar sobre pneus, diferença, chuva, plano ou carro. Quando aparecer uma decisão, você tem alguns segundos. Sem resposta, a IA escolhe a opção recomendada.</p></section></div>${bt("tutorialVai", "Fazer uma volta de treino em Interlagos", "", "pri")}` : `<div class="tut"><section><h2>Três modos de controle</h2><p>Aperte <kbd>${t2("modo")}</kbd> para alternar durante a corrida, sem pausar.</p><ul><li><b class="m-auto">Automático</b> a IA faz tudo e você assiste.</li><li><b class="m-estr">Estrategista</b> a IA dirige e você decide ritmo, energia, pneus e paradas.</li><li><b class="m-manual">Manual</b> você dirige. Há 3 segundos de contagem antes de assumir o volante.</li></ul></section><section><h2>Dirigir</h2><p><kbd>${t2("acelera")}</kbd> acelera, <kbd>${t2("freia")}</kbd> freia, <kbd>${t2("esq")}</kbd> e <kbd>${t2("dir")}</kbd> viram. As setas também servem. <kbd>${t2("boost")}</kbd> usa energia extra. Siga a faixa no asfalto: verde acelera, amarelo alivia, vermelho freia.</p></section><section><h2>Voltar no tempo e painel</h2><p>Errou no Manual? <kbd>${t2("rebobina")}</kbd> volta alguns segundos da corrida. <kbd>${t2("mfd")}</kbd> troca a página do painel do carro. Se preferir abrir a asa você mesmo, ligue a opção em Configurações, Jogo, e use <kbd>${t2("asa")}</kbd> na zona de reta.</p></section><section><h2>Boxes</h2><p><kbd>${t2("box")}</kbd> pede a parada e <kbd>${t2("pneu")}</kbd> escolhe o pneu. No Manual, entre na faixa dos boxes: o limitador é automático e o volante volta na saída. Na troca de pneus, aperte <kbd>Espaço</kbd> bem rápido, ou clique no botão, para os mecânicos acelerarem. <kbd>${t2("radio")}</kbd> abre as perguntas ao engenheiro.</p></section><section><h2>Transmissão</h2><p><kbd>1</kbd> a <kbd>6</kbd> trocam a câmera. Clique em um piloto na pista, na tabela ou no mapa para acompanhá-lo. <kbd>${t2("pausa")}</kbd> pausa, <kbd>+</kbd> e <kbd>-</kbd> mudam a velocidade fora do Manual, <kbd>${t2("layout")}</kbd> troca os painéis entre Completo, TV e Limpo. Arraste os painéis pelo título e redimensione pelo canto.</p></section><section><h2>Engenheiro</h2><p>Quando aparecer uma decisão, você tem alguns segundos. Sem resposta, a IA escolhe a opção recomendada.</p></section></div>${bt("tutorialVai", "Fazer uma volta de treino em Interlagos", "", "pri")}`);
+      return cab2("Tutorial", "O essencial em dois minutos.", volta3()) + (Q ? `<div class="tut"><section><h2>Três modos de controle</h2><p>Os botões ficam no alto da tela e trocam durante a corrida, sem pausar.</p><ul><li><b class="m-auto">Automático</b> a IA faz tudo e você assiste.</li><li><b class="m-estr">Estrategista</b> a IA dirige e você decide ritmo, energia, pneus e paradas.</li><li><b class="m-manual">Manual</b> você dirige. Há 3 segundos de contagem antes de assumir o volante.</li></ul></section><section><h2>Dirigir com o dedo</h2><p>Encoste o polegar na metade esquerda da tela e arraste para os lados: esse é o volante. À direita ficam os pedais. Siga a faixa no asfalto: verde acelera, amarelo alivia, vermelho freia. Em Configurações, Celular, dá para usar botões, inclinar o aparelho ou acelerar sozinho.</p></section><section><h2>Boxes e energia</h2><p>Box pede a parada e Pneu escolhe o composto. O limitador é automático, mas a troca depende de você: toque bem rápido no botão grande para os mecânicos acelerarem. Segure Extra para gastar a energia da bateria.</p></section><section><h2>Errou?</h2><p>Voltar no tempo desfaz os últimos segundos. Se o carro ficou parado fora da pista, aparece o botão Voltar à pista.</p></section><section><h2>Assistir e comandar</h2><p>Toque em um piloto na tabela, no mapa ou na pista para acompanhá-lo. A coluna em abas mostra estratégia, pista, rádio e tempos. O botão da câmera troca a vista.</p></section><section><h2>Engenheiro</h2><p>Ele fala com você durante a sessão. Toque em Rádio para perguntar sobre pneus, diferença, chuva, plano ou carro. Quando aparecer uma decisão, você tem alguns segundos. Sem resposta, a IA escolhe a opção recomendada.</p></section></div><div class="lb">${bt("guiaVai", "Fazer a corrida guiada", "", "pri")}${bt("tutorialVai", "Só uma volta de treino", "", "sec")}</div>` : `<div class="tut"><section><h2>Três modos de controle</h2><p>Aperte <kbd>${t2("modo")}</kbd> para alternar durante a corrida, sem pausar.</p><ul><li><b class="m-auto">Automático</b> a IA faz tudo e você assiste.</li><li><b class="m-estr">Estrategista</b> a IA dirige e você decide ritmo, energia, pneus e paradas.</li><li><b class="m-manual">Manual</b> você dirige. Há 3 segundos de contagem antes de assumir o volante.</li></ul></section><section><h2>Dirigir</h2><p><kbd>${t2("acelera")}</kbd> acelera, <kbd>${t2("freia")}</kbd> freia, <kbd>${t2("esq")}</kbd> e <kbd>${t2("dir")}</kbd> viram. As setas também servem. <kbd>${t2("boost")}</kbd> usa energia extra. Siga a faixa no asfalto: verde acelera, amarelo alivia, vermelho freia.</p></section><section><h2>Voltar no tempo e painel</h2><p>Errou no Manual? <kbd>${t2("rebobina")}</kbd> volta alguns segundos da corrida. <kbd>${t2("mfd")}</kbd> troca a página do painel do carro. Se preferir abrir a asa você mesmo, ligue a opção em Configurações, Jogo, e use <kbd>${t2("asa")}</kbd> na zona de reta.</p></section><section><h2>Boxes</h2><p><kbd>${t2("box")}</kbd> pede a parada e <kbd>${t2("pneu")}</kbd> escolhe o pneu. No Manual, entre na faixa dos boxes: o limitador é automático e o volante volta na saída. Na troca de pneus, aperte <kbd>Espaço</kbd> bem rápido, ou clique no botão, para os mecânicos acelerarem. <kbd>${t2("radio")}</kbd> abre as perguntas ao engenheiro.</p></section><section><h2>Transmissão</h2><p><kbd>1</kbd> a <kbd>6</kbd> trocam a câmera. Clique em um piloto na pista, na tabela ou no mapa para acompanhá-lo. <kbd>${t2("pausa")}</kbd> pausa, <kbd>+</kbd> e <kbd>-</kbd> mudam a velocidade fora do Manual, <kbd>${t2("layout")}</kbd> troca os painéis entre Completo, TV e Limpo. Arraste os painéis pelo título e redimensione pelo canto.</p></section><section><h2>Engenheiro</h2><p>Quando aparecer uma decisão, você tem alguns segundos. Sem resposta, a IA escolhe a opção recomendada.</p></section></div><div class="lb">${bt("guiaVai", "Fazer a corrida guiada", "", "pri")}${bt("tutorialVai", "Só uma volta de treino", "", "sec")}</div>`);
     },
     creditos() {
       const F3 = Object.entries(CREDITOS_FOTOS);
@@ -17946,9 +18202,15 @@ return q;}`;
       document.body.classList.remove("cine");
     }
     // apresentação da pista: voo pelo circuito com os dados e, no fim, a posição de largada de cada piloto
-    voo(S2) {
+    voo(S2, curto) {
+      this.curto = curto;
+      const vis = this.app.salvo.vistas;
+      if (!vis[S2.pista.id]) {
+        vis[S2.pista.id] = 1;
+        this.app.salva();
+      }
       const D = S2.pista.def, L = this.app.cena.pista.L, ev = this.app.ev, nf = (n) => n.toLocaleString("pt-BR", { maximumFractionDigits: 3, minimumFractionDigits: 3 });
-      this.app.cena.abreVoo();
+      this.app.cena.abreVoo(curto);
       this.f = -1;
       this._abre("voo");
       const km = S2.pista.L / 1e3, gp = ev?.def?.nome || S2.pista.nome;
@@ -18011,6 +18273,7 @@ return q;}`;
           this.app.cena.corte = true;
           return;
         }
+        if (this.curto) return this.tudo();
         this.app.cena.cine = null;
         this._fecha();
         return this.grid(this.app.sessao);
@@ -18075,7 +18338,7 @@ return q;}`;
       if (K2.f !== this.f && K2.f != null) {
         this.f = K2.f;
         const S2 = this.app.sessao, ev = this.app.ev;
-        this.r.innerHTML = `<header>${logo(S2.cat.id) || ""}<b>${h(ev?.def?.nome || S2.pista.nome || "")}</b><span>Grid de largada</span></header><div class="tvg">${K2.vis[K2.f].map((a) => `<section class="${a === S2.meu ? "eu" : a.id === S2.rivalId ? "rv" : ""}" style="--e:${a.equipe.cor}"><em>${a.pos}</em>${retrato(a.piloto, a.equipe.cor, a.equipe.cor2)}<div><b>${h(a.piloto.nome)}</b><span>${marcaE(a.equipe)}${h(a.equipe.nome)}${a.id === S2.rivalId ? ", seu rival" : ""}</span></div></section>`).join("")}</div><p>${this.app.toque ? "Toque para pular" : "Aperte Espaço para pular"}</p>`;
+        this.r.innerHTML = `<header>${logo(S2.cat.id) || ""}<b>${h(ev?.def?.nome || S2.pista.nome || "")}</b><span>Grid de largada</span></header><div class="tvg">${K2.vis[K2.f].map((a) => `<section class="${a === S2.meu ? "eu" : a.id === S2.rivalId ? "rv" : ""}" style="--e:${a.equipe.cor}"><em>${a.pos}</em>${retrato(a.piloto, a.equipe.cor, a.equipe.cor2)}<div><b>${h(a.piloto.nome)}</b><span>${marcaE(a.equipe)}${h(a.equipe.nome)}${a.id === S2.rivalId ? ", seu rival" : ""}</span>${a.est && !a.jogador ? `<small>${a.est.n}</small>` : ""}</div></section>`).join("")}</div><p>${this.app.toque ? "Toque para pular" : "Aperte Espaço para pular"}</p>`;
       }
       return true;
     }
@@ -18094,6 +18357,8 @@ return q;}`;
         if (e.pos === 1) return f(8, [`${s(e.id)} assume a liderança! ${s(e.sobre)} cai para segundo.`, `Troca na ponta! ${s(e.id)} passa ${s(e.sobre)}.`]);
         if (e.pos <= 3 || meu(e.id) || meu(e.sobre)) return f(6, [`${s(e.id)} ganha a posição de ${s(e.sobre)} e vai a ${e.pos}º.`, `Que manobra de ${s(e.id)}! Agora é o ${e.pos}º.`, `${s(e.sobre)} não segura, ${s(e.id)} passa.`]);
         return e.pos <= 10 && Math.random() < 0.35 ? f(2, [`${s(e.id)} supera ${s(e.sobre)} pela ${e.pos}ª posição.`]) : null;
+      case "ultimaVolta":
+        return e.id2 && e.dif < 2.5 ? f(9, [`Última volta! ${s(e.id)} e ${s(e.id2)} separados por ${e.dif.toFixed(1).replace(".", ",")} segundo${e.dif >= 2 ? "s" : ""}!`]) : f(7, [`Última volta, ${s(e.id)} na frente.`]);
       case "abandono":
         return f(8, [`Fim de prova para ${n(e.id)}: ${e.motivo}.`, `${s(e.id)} encosta o carro da ${eq(e.id)}. Motivo: ${e.motivo}.`]);
       case "batida":
@@ -18117,17 +18382,47 @@ return q;}`;
     return null;
   }
 
+  // src/jogo/ritmo.js
+  var med = (L) => {
+    L = [...L].sort((a, b) => a - b);
+    return L.length ? L[L.length >> 1] : null;
+  };
+  var limpas = (a) => a.histV.filter((v2) => !v2.box && v2.v > 1 && !v2.inv).map((v2) => v2.t);
+  function ritmo(S2, forca2) {
+    const eu = S2.meu, m = med(limpas(eu));
+    if (m == null) return null;
+    const L = S2.comps.map((a) => ({ a, f: forca2({ piloto: a.piloto, equipe: a.equipe }) })).sort((x, y) => y.f - x.f), i = L.findIndex((x) => x.a === eu);
+    const V2 = L.filter((x, j) => x.a !== eu && Math.abs(j - i) <= 4).map((x) => med(limpas(x.a))).filter((x) => x != null);
+    if (V2.length < 2) return null;
+    const r = V2.reduce((s, x) => s + x, 0) / V2.length;
+    return (m - r) / r;
+  }
+  function novaDif(dif, r, inteiro) {
+    let d = dif, falta = -r * 100 * (inteiro ? 1 : 0.55), n = 0;
+    const passo2 = falta > 0 ? 5 : -5;
+    while (n++ < (inteiro ? 20 : 4)) {
+      const q = d > 40 || d === 40 && passo2 > 0 ? 0.14 : 0.37;
+      if (Math.abs(falta) < q * 0.75) break;
+      const x = clamp(d + passo2, 0, 100);
+      if (x === d) break;
+      d = x;
+      falta -= Math.sign(falta) * q;
+    }
+    return d;
+  }
+
   // src/main.js
   var $3 = (s) => document.querySelector(s);
   var VEL = [1, 2, 4, 8];
   var MODOS2 = { auto: "Automático", estr: "Estrategista", manual: "Manual" };
-  var CFG = { tqLimpo: true, cenas: true, fatais: true, boxMao: true, treinos: 3, conversa: true, toque: "auto", tqDir: "arrasta", tqAce: false, tqSen: 1, tqVib: true, asaMan: false, retro: false, linhaC: false, hudP: "jogo", camM: "perseg", rebob: 5, dirig: "inter", autoMarcha: true, abs: true, tc: true, ajudaDir: false, ajudaFreio: false, linha: true, travaLargada: true, danos: 1, falhas: true, sc: true, punicoes: true, formacao: false, dist: 0.1, dif: 70, tempoDecisao: 14, q: 1, fps: false, vol: 0.6, narr: true, voz: false, texto: 1, dalt: "", calmo: false, layout: "completo", modoIni: "manual", ini: 2 };
+  var CFG = { guia: false, difAuto: true, cenaSempre: false, mfd: false, tqLimpo: true, cenas: true, fatais: true, boxMao: true, treinos: 3, conversa: true, toque: "auto", tqDir: "arrasta", tqAce: false, tqSen: 1, tqVib: true, asaMan: false, retro: false, linhaC: false, hudP: "jogo", camM: "perseg", rebob: 5, dirig: "inter", autoMarcha: true, abs: true, tc: true, ajudaDir: false, ajudaFreio: false, linha: true, travaLargada: true, danos: 1, falhas: true, sc: true, punicoes: true, formacao: false, dist: 0.1, dif: 70, tempoDecisao: 14, q: 1, fps: false, vol: 0.6, narr: true, voz: false, texto: 1, dalt: "", calmo: false, layout: "tv", modoIni: "manual", ini: 2 };
   var App = class {
     constructor() {
       const s = le() || {};
       this.cfg = { ...CFG, ...s.cfg };
       if (!s.cfg && temToque()) Object.assign(this.cfg, { q: 0 }, NIVEIS.casual[1]);
-      this.salvo = { base: null, J: null, C: null, recordes: {}, stats: {}, conq: {}, desafios: {}, fant: {}, ...s.salvo };
+      if (this.cfg.layout === "completo" && !this.cfg.abertos) this.cfg.layout = "tv";
+      this.salvo = { base: null, J: null, C: null, recordes: {}, stats: {}, conq: {}, desafios: {}, fant: {}, vistas: {}, ...s.salvo };
       arruma(this.salvo);
       const b = this.salvo.base;
       if (!b) this.salvo.base = novoMundo();
@@ -18142,11 +18437,11 @@ return q;}`;
           this.avisoMundo = "Equipes e pilotos agora são os reais. Carreiras já começadas continuam no mundo antigo.";
         } else this.avisoMundo = "Suas edições foram mantidas. Para usar equipes e pilotos reais, abra Editor, Dados, Restaurar o mundo original.";
       }
-      this.rq = { cat: "f1", pista: "br-1940", piloto: "", voltas: 5, carros: 22, clima: "dinamico", hora: "", dif: 70, etapas: "corrida", modo: "manual", formacao: false };
+      this.rq = { cat: "f1", pista: "br-1940", piloto: "", voltas: 5, carros: 22, clima: "dinamico", hora: "", dif: +this.cfg.dif, etapas: "corrida", modo: "manual", formacao: false };
       this.tr = { cat: "f1", pista: "br-1940" };
       this.TELAS = TELAS;
-      this.nk = { cat: "f1", piloto: "", n: 5, etapas: "quali,corrida", dist: 0.1, dif: 70, modo: "manual" };
-      this.nova = { nome: "", cor: "#1aa37a", cor2: "#f5efdc", logo: 1, patr: "Café Serra Alta" };
+      this.nk = { cat: "f1", piloto: "", n: 5, etapas: "quali,corrida", dist: 0.1, dif: +this.cfg.dif, modo: "manual" };
+      this.nova = { nome: "", cor: "#1aa37a", cor2: "#f5efdc", logo: 1, patr: "Café Serra Alta", pilota: true };
       this.novo = { nome: "", pais: "BR", idade: 16, numero: 27, cat: "f4", estilo: "veloz", aparencia: { pele: 2, cab: 1, est: 0, barba: 0, rosto: 0 }, capacete: { cor: "#0f6b5c", cor2: "#ffd23b", estilo: 0 }, macacao: "#0f6b5c" };
       this.ptr = { nome: "", km: 4.5, larg: 13, relevo: 15, rua: false, noite: false, pts: [] };
       this.ctxM = "base";
@@ -18171,6 +18466,7 @@ return q;}`;
       this.conversa = new Conversa(this);
       this.ctv = new CenasTV(this, $3("#ctv"));
       this.dois = new Dois(this, $3("#dois"));
+      this.guia = new Guia(this, $3("#guia"));
       this.dj = { cat: "f1", pista: "br-1940", voltas: 5, rivais: 10, clima: "seco", hora: "", dif: 55, div: "lado", ajuda: "inter", j: [{ nome: "Jogador 1", piloto: "", cmd: "wasd" }, { nome: "Jogador 2", piloto: "", cmd: "setas" }], ...this.salvo.dj };
       $3("#bx button").addEventListener("pointerdown", (e) => {
         e.preventDefault();
@@ -18270,7 +18566,7 @@ return q;}`;
     }
     // ---------------------------------------------------------------- telas
     tela(n, args = {}, sub) {
-      const c = { jogador: "J", criar: "base", escolher: "base", evoluir: "J", noticiasJ: "J", campJ: "J", virar: this.salvo.J ? "J" : "C", carreira: "C", campC: "C", negociar: "C", inicio: "base", saves: "base", rapida: "base", dois: "base", assistir: "base", editor: "base", desafios: "base", momentos: "base", recordes: "base", relogio: "base", equipe: "base", camp: "K", campK: "K" }[n];
+      const c = { jogador: "J", criar: "base", escolher: "base", evoluir: "J", noticiasJ: "J", campJ: "J", virar: this.salvo.J ? "J" : "C", carreira: "C", campC: "C", negociar: "C", inicio: "base", saves: "base", rapida: "base", dois: "base", assistir: "base", editor: "base", desafios: "base", momentos: "base", recordes: "base", relogio: "base", mais: "base", camp: "K", campK: "K" }[n];
       if (c) this.ctxM = c;
       if (this.nomeTela === "recordes" && n === "campeonato") {
         this.ctxM = this.salvo.J ? "J" : this.salvo.C ? "C" : "base";
@@ -18498,8 +18794,12 @@ return q;}`;
       this.grav = new Gravador(S2);
     }
     abreEvento(ev, direto) {
+      if (!this.cfg.guia && !this.salvo.stats.gp && ev.tipo !== "guia" && ["jogador", "carreira", "camp", "rapida"].includes(ev.tipo) && ev.modo === "manual") {
+        this.evPend = [ev, direto];
+        return this.tela("guia");
+      }
       this.ev = ev;
-      direto = direto || ev.etapas.length === 1 && ["rapida", "assistir", "dois"].includes(ev.tipo);
+      direto = direto || ev.etapas.length === 1 && ["rapida", "assistir", "dois", "guia"].includes(ev.tipo);
       direto ? this.correEtapa() : this.tela("evento");
     }
     async correEtapa(simula) {
@@ -18546,6 +18846,7 @@ return q;}`;
       this.barraMuda();
       this.fila = [];
       this.conversa.nova(S2);
+      this.guia.nova(S2);
       this.fant = null;
       this.garAnt = null;
       this.dois.fecha();
@@ -18554,12 +18855,12 @@ return q;}`;
         this.dois.abre(S2, this.ev.dois);
       }
       if (S2.tipo === "solo") this.preparaFantasma();
-      if (S2.tipo === "corrida" && this.cfg.cenas && this.ev && !S2.simulando) this.ctv.voo(S2);
+      if (S2.tipo === "corrida" && this.cfg.cenas && this.ev && !S2.simulando) this.ctv.voo(S2, !this.cfg.cenaSempre && !!this.salvo.vistas[S2.pista.id]);
       if (this.toque && this.ret && !this.virou) {
         this.virou = true;
         setTimeout(() => this.aviso("Vire o celular de lado para ver mais da pista."), 1500);
       }
-      if (this.ev?.dois) ;
+      if (this.ev?.dois || this.ev?.tipo === "guia") ;
       else if (S2.meu?.modo === "manual") this.faixa(S2.tipo === "corrida" ? "Você está no Manual" : S2.tipo === "solo" ? "Volta lançada" : "Saindo dos boxes", S2.tipo === "corrida" ? "Acelere quando as luzes apagarem" : S2.tipo === "solo" ? "O tempo começa na linha de chegada" : "A sua volta conta a partir da linha");
       else if (S2.regras.formacao) this.faixa("Volta de apresentação", this.toque ? "Abra o Menu para pular" : "Aperte Esc para pular");
       if (S2.tipo === "corrida" && this.ev?.ctx) {
@@ -18623,6 +18924,7 @@ return q;}`;
       let x = "";
       ev.camp = null;
       if (ev.depois) x = ev.depois(ev, R2, e, S2) || "";
+      x += this.ajustaDif(S2, ev);
       if (ev.vida) {
         x += avisos(ev.vida);
         ev.vida = null;
@@ -18653,6 +18955,18 @@ return q;}`;
       if (this.cfg.cenas && !S2.simulando && S2.tipo === "corrida") this.ctv.podio(R2, S2, { nome: ev.def.nome, sub: `${S2.cat.nome}${e.nome ? ", " + e.nome.toLowerCase() : ""}` }, vai);
       else vai();
     }
+    // a dificuldade acompanha o ritmo de quem dirigiu a corrida inteira no Manual
+    ajustaDif(S2, ev) {
+      const a = S2.meu;
+      if (!this.cfg.difAuto || S2.tipo !== "corrida" || S2.simulando || !a?.foiManual || a.fora || S2.choveu || !["guia", "jogador", "carreira", "camp", "rapida"].includes(ev.tipo)) return "";
+      const r = ritmo(S2, forca);
+      if (r == null) return "";
+      const de = +ev.dif, pa = novaDif(de, r, ev.tipo === "guia");
+      this.cfg.dif = this.rq.dif = this.nk.dif = pa;
+      if (this.salvo.K) this.salvo.K.dif = pa;
+      const p = Math.abs(r) * 100, t2 = `Você rodou ${p < 0.15 ? "no mesmo ritmo dos" : `${p.toFixed(1).replace(".", ",")}% mais ${r > 0 ? "lento" : "rápido"} que os`} carros de força parecida.`;
+      return `<p class="nt">${t2} ${pa === de ? "A dificuldade continua em " + pa + "." : `A dificuldade passou de ${de} para ${pa}, para acompanhar o seu ritmo.`}${pa === 0 && r > 0.02 ? " O conjunto Casual, em Configurações, também ajuda." : ""}</p>`;
+    }
     // quem fala no rádio: o engenheiro da equipe do save atual
     engenheiro() {
       const c = this.ev?.ctx;
@@ -18665,7 +18979,13 @@ return q;}`;
       L.length ? this.tela("homenagem", { id: L[0], fila: L.slice(1), dest }) : this.tela(dest);
     }
     fechaEvento() {
-      const v2 = this.ev?.volta || "inicio";
+      const g = this.ev?.tipo === "guia" && this.evPend, v2 = this.ev?.volta || "inicio";
+      if (g) {
+        this.evPend = null;
+        g[0].dif = +this.cfg.dif;
+        this.vaiInicio();
+        return this.abreEvento(...g);
+      }
       this.ev = null;
       this.vaiInicio(v2);
     }
@@ -18688,6 +19008,7 @@ return q;}`;
     }
     hudSome() {
       this.dois.fecha();
+      this.guia?.some();
       $3("#pit").hidden = $3("#bx").hidden = true;
       this.velBox = null;
       this.conversa.some();
@@ -19567,6 +19888,7 @@ return q;}`;
             this.parada();
             this.paradaMao();
             this.conversa.passo(dt);
+            this.guia.passo(dt);
           }
         }
         this.diretor(dt);

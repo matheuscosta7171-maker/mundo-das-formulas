@@ -228,3 +228,15 @@ body:has(#dec:not([hidden])) #pn-msgs{visibility:hidden}
 @media(max-width:1000px){.djg{grid-template-columns:1fr}}
 @media(min-width:1001px){body:not(.cel) .fxa:has(:nth-child(13)),body:not(.cel) .i4 nav:has(:nth-child(13)){grid-template-columns:repeat(7,1fr)}}
 #rep .ct{background:none!important;color:var(--t)!important;padding:0!important;border-radius:0;box-shadow:none}
+/* início com seis cartões */
+@media(min-width:1001px){body:not(.cel) .g6{grid-template-rows:minmax(17rem,1.5fr) minmax(12rem,1fr)}body:not(.cel) .g6 .cd{grid-column:span 2}body:not(.cel) .fxa,body:not(.cel) .i4 nav{grid-template-columns:repeat(6,1fr)}}
+.c-mais{background:none!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.i5 li:nth-child(n){grid-column:1/-1}
+.mais{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem 2rem}.mais h2{margin-top:0}.mais button{display:block;width:100%;text-align:left;padding:.9rem 1.1rem;background:#1a2421;border-radius:8px;margin-bottom:.6rem}.mais button b{display:block;font-size:1.35rem;line-height:1.1}.mais button span{color:var(--a)}.mais button:hover,.mais button:focus-visible{background:#26352f}
+@media(max-width:1000px){.mais{grid-template-columns:1fr}}
+.cel:not(.ret) .mais{grid-template-columns:repeat(3,1fr);gap:.8rem}
+/* corrida guiada */
+#guia{display:none}.pista #guia:not([hidden]){display:block}.cine #guia,.repl #guia{visibility:hidden!important}
+#guia{position:fixed;left:50%;top:1rem;transform:translateX(-50%);width:min(34rem,56vw);background:#f3eedf;color:#12261f;border-radius:8px;padding:.7rem 1.1rem .8rem;z-index:9;pointer-events:none}#guia header{display:flex;align-items:center;gap:.3rem}#guia header b{order:-1;margin-right:auto;font-size:1.1rem}#guia header i{width:1.1rem;height:.3rem;border-radius:2px;background:rgba(18,38,31,.2)}#guia header i.ok{background:#1b8a5a}#guia header i.at{background:#d8371f}#guia.lz,.cel #guia.lz{top:36%}#guia p{margin:.25rem 0 0;font-size:1.25rem;line-height:1.25}#guia strong{color:#c22a14}#guia kbd{background:#12261f;color:#fff}#guia em{display:block;font-style:normal;font-weight:700;color:#14744a;margin-top:.2rem}
+.cel #guia{top:max(50px,calc(env(safe-area-inset-top) + 46px));width:min(27rem,46vw);padding:.4rem .7rem .5rem}.cel #guia p{font-size:14px}.cel #guia header b{font-size:13px}.cel.ret #guia{width:92vw;top:calc(env(safe-area-inset-top) + 150px)}
+.guia0{max-width:44rem;margin:12vh auto 0}.guia0 h1{font-size:3rem;line-height:1.02;margin:0 0 1rem}.guia0 p{font-size:1.25rem;line-height:1.4}.guia0 .lb{margin-top:1.5rem}.tvg small{display:block;color:#ffd23b;font-size:1rem}

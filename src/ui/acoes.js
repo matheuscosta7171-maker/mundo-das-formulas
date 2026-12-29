@@ -41,7 +41,7 @@ export const AC={...acoesModos({mundoNovo,registra,Evento,regras,forca,clona,gua
   abreS(A,v){const[k,i]=v.split('|');SV.troca(A.salvo,k,+i);A.abaS=k;A.salva();A.tela(k==='J'?'jogador':'carreira')},
   apagaS(A,v,b){if(!seguro(b,'Apagar para sempre?'))return;const[k,i]=v.split('|');SV.apaga(A.salvo,k,+i);A.salva();A.re()},
   visual(A){A.cfg.ini=A.cfg.ini%5+1;A.salva();A.tela('inicio')},vit(A,v){A.vit=v[0]==='='?+v.slice(1):(A.vit||0)+ +v;A.re()},
-  tela(A,v){if(A.emPista&&v==='inicio')return A.abrePausa();A.tela(v)},
+  tela(A,v){if(A.emPista&&v==='inicio')return A.abrePausa();if(v==='inicio'&&A.nomeTela!=='mais'&&A.deMais===A.nomeTela){A.deMais=null;return A.tela('mais')}if(A.nomeTela==='mais')A.deMais=v;else if(A.nomeTela==='inicio')A.deMais=null;A.tela(v)},
   voltaFicha(A){A.voltar()},
   zeraDuelo(A){A.salvo.duelos=[0,0];A.feito()},
   comecaDois(A){const q=A.dj,m=A.salvo.base,def=M.acharPista(m,q.pista),T=iguala(M.participantes(m,base(q.cat)),q.cat).sort((a,b)=>forca(b)-forca(a)),ids=q.j.map(j=>j.piloto),J=ids.map(i=>T.find(p=>p.piloto.id===i)),L=[...T.filter(p=>!ids.includes(p.piloto.id)).slice(0,+q.rivais)];
@@ -50,6 +50,10 @@ export const AC={...acoesModos({mundoNovo,registra,Evento,regras,forca,clona,gua
       depois:(ev,R)=>{const r=ids.map(i=>R.find(x=>x.id===i)),n=q.j.map((j,i)=>j.nome.trim()||`Jogador ${i+1}`);if(r[0].fora&&r[1].fora)return'<p class="gdm vm">Os dois ficaram pelo caminho. Ninguém marcou.</p>';const v=r[0].fora?1:r[1].fora?0:r[0].pos<r[1].pos?0:1,D=A.salvo.duelos=A.salvo.duelos||[0,0];D[v]++;const p=x=>x.fora?'abandonou':`chegou em ${x.pos}º`;return`<p class="gdm vd">${h(n[v])} venceu o duelo!</p><p>${h(n[0])} ${p(r[0])} e ${h(n[1])} ${p(r[1])}. No placar geral, ${D[0]} a ${D[1]}.</p>`}}),true)},
   comecaRapida(A){const q=A.rq,m=A.salvo.base,as=A.nomeTela==='assistir',def=M.acharPista(m,q.pista);let L=iguala(M.participantes(m,base(q.cat)),q.cat).sort((a,b)=>forca(b)-forca(a));const eu=L.find(p=>p.piloto.id===q.piloto);L=L.slice(0,q.carros);if(!as&&!L.includes(eu))L[L.length-1]=eu;
     A.abreEvento(new Evento({tipo:as?'assistir':'rapida',cat:q.cat,def,voltas:+q.voltas,parts:L,meuId:as?null:q.piloto,etapas:q.etapas.split(','),clima:q.clima,hora:q.hora||null,dif:q.dif,regras:{...regras(A),formacao:q.formacao},forca,modo:q.modo,pontos:M.pontosDa(m,base(q.cat)),volta:A.nomeTela,semente:Date.now()%1e6}))},
+  guiaPula(A){A.cfg.guia=true;A.salva();const e=A.evPend;A.evPend=null;e?A.abreEvento(...e):A.voltar()},
+  // corrida guiada: oito carros, sem falhas nem punições
+  guiaVai(A){A.cfg.guia=true;A.salva();const m=A.salvo.base,def=M.acharPista(m,'br-1940'),T=M.participantes(m,'f1').sort((a,b)=>forca(b)-forca(a)),L=T.slice(8,16),b=L[4],eu=A.salvo.J?.m.pilotos[A.salvo.J.j.id];L[4]={...b,piloto:{...b.piloto,id:'guia',nome:eu?.nome||'Você',sigla:eu?.sigla||'EU',capacete:eu?.capacete||{cor:'#ffd23b',cor2:'#0d5a4a',estilo:1},foto:null,fotoId:eu?.fotoId}};
+    A.abreEvento(new Evento({tipo:'guia',cat:'f1',def,voltas:4,parts:L,meuId:'guia',grid:L.map(p=>p.piloto.id),etapas:['corrida'],clima:'seco',dif:25,regras:{danos:.25,falhas:0,sc:0,punicoes:0},forca,modo:'manual',volta:'inicio',semente:11,depois:()=>A.guia.resumo()}),true)},
   correr(A){A.correEtapa()},simular(A){A.correEtapa(true)},pularTreino(A,v){const e=A.ev;do e.i++;while(v==='todos'&&e.atual?.t==='treino');A.tela('evento')},
   saiEvento(A,v,b){if(!seguro(b,'Abandonar mesmo?'))return;A.ev=null;A.vaiInicio(A.ctxM==='J'?'jogador':A.ctxM==='C'?'carreira':A.ctxM==='K'?'camp':'inicio')},
   fimEvento(A){A.fechaEvento()},continua(A){if(A.args?.camp&&A.args.aba!=='camp'&&!A.args.velho&&!A.args.visto){A.args.visto=1;return A.tela('resultado',{...A.args,aba:'camp'},1)}if(A.args?.velho||!A.ev?.fim)A.tela('evento');else A.fechaEvento()},

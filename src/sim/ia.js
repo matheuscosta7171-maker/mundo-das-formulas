@@ -33,12 +33,12 @@ export function pilotar(S,a,dt){
   if(cedeAzul||(lentoVolta&&atras&&-atras.g<140&&!atras.b.lento)){a.azul=1;if(reta){pref=lin>0?-W*.75:W*.75;fator*=lentoVolta?.6:.93}else fator*=lentoVolta?.85:.985}else a.azul=0;
   // --- velocidade de referência
   const ex=(S.estado==='corrida'||S.estado==='final')&&S.t-S.tVerde<11&&S.tipo==='corrida';if(S.estado==='corrida'&&S.tipo==='corrida'&&S.t-S.tVerde<28)fator*=.91+.09*suave(12,28,S.t-S.tVerde);
-  let g=c.gripGeral()*a.uso*RITMO[a.cmdo.ritmo].g*a.humor*(1-S.incertezaAgua*(1-at.chuva/100)*.09);
+  let g=c.gripGeral()*a.uso*(1+(a.gasFim||0))*RITMO[a.cmdo.ritmo].g*a.humor*(1-S.incertezaAgua*(1-at.chuva/100)*.09);
   if(a.erro&&S.t<a.erro.ate)g*=a.erro.f;
   if(c.falha.cambio>0)g*=1-.05*c.falha.cambio;
   // --- ultrapassagem
   if(alvo&&!sc&&S.estado!=='formacao'&&!a.azul&&!S.amarelaEm(a.s)){
-    const B=alvo.b,gt=alvo.g/v,agr=at.agr/100+(a.cmdo.postura==='atacar'?.35:a.cmdo.postura==='defender'?-.15:0)+(a.rival===B.id?.12+(a.fogo||0)*.3:0);
+    const B=alvo.b,gt=alvo.g/v,agr=at.agr/100+a.est.agr+(a.gasFim?.18:0)+(a.cmdo.postura==='atacar'?.35:a.cmdo.postura==='defender'?-.15:0)+(a.rival===B.id?.12+(a.fogo||0)*.3:0);
     const rel=c.vx-B.c.vx,ordem=S.ordemEquipe(a,B);
     if(!ordem&&(gt<.55+agr*.35||(rel>4&&gt<1.3))&&alvo.g<60&&B.fora!==true){
       if(!a.man||a.man.b!==B){const pc=P.proxCurva(a.s+20),din=pc?pc.lado:1,dc=pc?((pc.s-a.s+L)%L):999;
@@ -52,7 +52,7 @@ export function pilotar(S,a,dt){
   // --- defesa
   a.defende=false;
   if(pref===null&&atras&&!sc&&S.estado==='corrida'&&!cedeAzul&&S.t-S.tVerde>8){const gt=-atras.g/v,pc=P.proxCurva(a.s),dc=pc?((pc.s-a.s+L)%L):999;
-    const q=at.def/100*.5+(a.fogo&&a.rival===atras.b.id?a.fogo*.3:0)+(a.cmdo.postura==='defender'?.6:a.cmdo.postura==='atacar'?-.3:0);
+    const q=at.def/100*.5+a.est.def+(a.gasFim?.06:0)+(a.fogo&&a.rival===atras.b.id?a.fogo*.3:0)+(a.cmdo.postura==='defender'?.6:a.cmdo.postura==='atacar'?-.3:0);
     if(gt<.5&&reta&&dc<330&&dc>70&&atras.g<-5.5&&(q>.62||a.defT===pc.s)&&!S.ordemEquipe(atras.b,a)){pref=pc.lado*W*.42;a.defende=true;a.defT=pc.s}}
   // --- boxes: caminho de entrada e saída
   const B=P.box;let noAcesso=false;
@@ -128,8 +128,10 @@ export function gerirAsa(S,a){
 export function decidir(S,a){ // decisões de ritmo no modo automático, 1 vez por segundo
   const c=a.c,o=a.cmdo,cat=S.cat,gf=a.gapF,gt=a.gapT,rest=S.voltas?S.voltas-a.voltas:99,des=Math.max(...c.pneu.des);
   if(S.tipo!=='corrida'){o.ritmo=a.lento?0:3;o.energia=a.lento?0:2;return}
+  // reta final: quem tem alguém ao alcance vai buscar, e quem poupou pneu tem um pouco mais
+  a.gasFim=S.voltas>3&&rest<=Math.max(2,S.voltas*.12)&&!S.neutra&&(gf!=null&&gf<3.5||gt!=null&&gt<2)?.0025+(a.est.fim||0):0;
   const perto=gf!=null&&gf<1.1,pressao=gt!=null&&gt<.9;
-  let r=1;if(rest<=2)r=2;if(perto&&a.piloto.at.agr>55)r=2;if(rest<=1&&(perto||pressao))r=3;
+  let r=a.estilo==='pneus'&&rest>S.voltas*.6&&!perto?0:1;if(rest<=2)r=2;if(a.gasFim)r=Math.max(r,2);if(perto&&a.piloto.at.agr>55)r=2;if(rest<=1&&(perto||pressao))r=3;
   if(des>.72&&rest>2)r=Math.min(r,1);if(des>.62&&a.piloto.at.pneus>75&&!perto)r=0;
   if(S.t-S.tVerde<40&&a.piloto.at.agr>70)r=2;
   if(a.alerta&&S.rng.n()<.6)r=0;if(S.neutra)r=0;

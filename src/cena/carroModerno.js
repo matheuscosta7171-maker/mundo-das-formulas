@@ -2,14 +2,16 @@
 // Formas próprias, inspiradas nas regras de 2026. Não copia o carro nem a pintura exata de nenhuma equipe.
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {GLSL_F1} from './pinturasF1.js';
 const C=h=>new THREE.Color(h);
 const CARB='#15171a',CARB2='#22262b';
 // c pode ser cor, função por face ou {p,a,b}: desenho de pintura calculado por pixel no material
-function cores(g,c){const pin=c.p?c:null;if(pin)c=pin.a;g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');const p=g.attributes.position,a=new Float32Array(p.count*3),t=new THREE.Color();for(let i=0;i<p.count;i+=3){const x=(p.getX(i)+p.getX(i+1)+p.getX(i+2))/3,y=(p.getY(i)+p.getY(i+1)+p.getY(i+2))/3,z=(p.getZ(i)+p.getZ(i+1)+p.getZ(i+2))/3;t.set(typeof c==='function'?c(x,y,z):c);for(let k=0;k<3;k++){a[(i+k)*3]=t.r;a[(i+k)*3+1]=t.g;a[(i+k)*3+2]=t.b}}g.setAttribute('color',new THREE.BufferAttribute(a,3));const d=new Float32Array(p.count*4);if(pin)for(let i=0;i<p.count;i++)d.set([pin.b.r,pin.b.g,pin.b.b,pin.p],i*4);g.setAttribute('pintura',new THREE.BufferAttribute(d,4));return g}
+export function cores(g,c){const pin=c.p?c:null;if(pin)c=pin.a;g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');const p=g.attributes.position,a=new Float32Array(p.count*3),t=new THREE.Color();for(let i=0;i<p.count;i+=3){const x=(p.getX(i)+p.getX(i+1)+p.getX(i+2))/3,y=(p.getY(i)+p.getY(i+1)+p.getY(i+2))/3,z=(p.getZ(i)+p.getZ(i+1)+p.getZ(i+2))/3;t.set(typeof c==='function'?c(x,y,z):c);for(let k=0;k<3;k++){a[(i+k)*3]=t.r;a[(i+k)*3+1]=t.g;a[(i+k)*3+2]=t.b}}g.setAttribute('color',new THREE.BufferAttribute(a,3));const d=new Float32Array(p.count*4);if(pin)for(let i=0;i<p.count;i++)d.set([pin.b.r,pin.b.g,pin.b.b,pin.p],i*4);g.setAttribute('pintura',new THREE.BufferAttribute(d,4));return g}
 // desenhos de pintura: valor positivo pinta com a segunda cor
 export function materialPintura(m){m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 pintura;varying vec4 vPin;varying vec3 vObj;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPin=pintura;vObj=position;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vPin;varying vec3 vObj;').replace('#include <color_fragment>',`#include <color_fragment>
-  if(vPin.w>.5){float x=vObj.x,y=vObj.y,az=abs(vObj.z),d=-1.;int k=int(vPin.w+.5);
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vPin;varying vec3 vObj;'+GLSL_F1).replace('#include <color_fragment>',`#include <color_fragment>
+  if(vPin.w>99.5){int k=int(vPin.w+.5)-100;diffuseColor.rgb=pintaF1(k/10,k-(k/10)*10,vObj);}
+  else if(vPin.w>.5){float x=vObj.x,y=vObj.y,az=abs(vObj.z),d=-1.;int k=int(vPin.w+.5);
     if(k==1)d=x>1.7?.045-az:min(y-(.47+.15*sin((x+.9)*1.35)),-.12-x);
     else if(k==2){float q=x+(y-.3)*1.7;d=max(min(q-.95,1.10-q),-1.05-q);}
     else if(k==3){float q=x-(y-.4)*1.2;d=max(max(x-1.95,-1.05-q),min(q-.80,.88-q));}
@@ -18,19 +20,19 @@ export function materialPintura(m){m.onBeforeCompile=s=>{s.vertexShader=s.vertex
     else if(k==6)d=-.72-(x+(y-.3)*1.4);
     else if(k==7)d=-.55-(x-(y-.35)*1.3);
     else if(k==8)d=.29-y;
-    float w=max(fwidth(d),.0015);diffuseColor.rgb=mix(diffuseColor.rgb,vPin.rgb,smoothstep(-w,w,d));float c=.165-y;w=max(fwidth(c),.0015);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.008,.009,.011),smoothstep(-w,w,c));}`)};return m}
-const cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
+    float w=max(fwidth(d),.0015);diffuseColor.rgb=mix(diffuseColor.rgb,vPin.rgb,smoothstep(-w,w,d));float c=.165-y;w=max(fwidth(c),.0015);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.008,.009,.011),smoothstep(-w,w,c));}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n  if(vPin.w<.5)roughnessFactor=max(roughnessFactor,.52);').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n  if(vPin.w<.5)metalnessFactor=0.;')};return m}
+export const cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
 // seção: [x, yBase, yTopo, meiaLargura, expoente, z, recorte embaixo (0 a 1)]
-function casca(S,cor,n=26,m=4){S=S.map(s=>[s[0],s[1],s[2],s[3],s[4]??2.6,s[5]??0,s[6]??0]);const L=[];for(let i=0;i<S.length-1;i++){const A=S[Math.max(0,i-1)],B=S[i],D=S[i+1],E=S[Math.min(S.length-1,i+2)];for(let k=0;k<m;k++)L.push(B.map((_,j)=>cr(A[j],B[j],D[j],E[j],k/m)))}L.push(S[S.length-1]);
+export function casca(S,cor,n=26,m=4){S=S.map(s=>[s[0],s[1],s[2],s[3],s[4]??2.6,s[5]??0,s[6]??0]);const L=[];for(let i=0;i<S.length-1;i++){const A=S[Math.max(0,i-1)],B=S[i],D=S[i+1],E=S[Math.min(S.length-1,i+2)];for(let k=0;k<m;k++)L.push(B.map((_,j)=>cr(A[j],B[j],D[j],E[j],k/m)))}L.push(S[S.length-1]);
   const pos=[],ix=[];L.forEach(([x,b,t,w,e,z0,rc])=>{for(let k=0;k<n;k++){const a=k/n*Math.PI*2,q=v=>Math.sign(v)*Math.pow(Math.abs(v),2/e);const sy=q(Math.sin(a)),sz=q(Math.cos(a));const r=1-rc*Math.max(0,-sy*.9+.1);pos.push(x,(b+t)/2+sy*(t-b)/2,z0+sz*w*r-(z0?Math.sign(z0)*w*(1-r)*.6:0))}});
   const M=L.length;for(let i=0;i<M-1;i++)for(let k=0;k<n;k++){const a=i*n+k,b=i*n+(k+1)%n;ix.push(a,b,a+n,b,b+n,a+n)}for(const i of[0,M-1]){let y=0,z=0;for(let k=0;k<n;k++){y+=pos[(i*n+k)*3+1]/n;z+=pos[(i*n+k)*3+2]/n}pos.push(L[i][0],y,z);const o=pos.length/3-1;for(let k=0;k<n;k++){const a=i*n+k,q=i*n+(k+1)%n;i?ix.push(a,q,o):ix.push(q,a,o)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();const N=g.attributes.normal,P=g.attributes.position;let s=0;const i=(M>>1)*n,c=L[M>>1];for(let k=0;k<n;k++)s+=N.getY(i+k)*(P.getY(i+k)-(c[1]+c[2])/2);if(s<0){const v=g.index.array;for(let i=0;i<v.length;i+=3){const t=v[i];v[i]=v[i+1];v[i+1]=t}g.computeVertexNormals()}return cores(g,cor)}
-const cx=(x,y,z,l,h,w,c,rx=0,ry=0,rz=0)=>{const g=new THREE.BoxGeometry(l,h,w);g.rotateX(rx);g.rotateY(ry);g.rotateZ(rz);g.translate(x,y,z);return cores(g,c)};
-const tubo=(pts,r,c,seg=14,ra=7,ach=1)=>{const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),seg,r,ra);return cores(g,c)};
+export const cx=(x,y,z,l,h,w,c,rx=0,ry=0,rz=0)=>{const g=new THREE.BoxGeometry(l,h,w);g.rotateX(rx);g.rotateY(ry);g.rotateZ(rz);g.translate(x,y,z);return cores(g,c)};
+export const tubo=(pts,r,c,seg=14,ra=7,ach=1)=>{const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),seg,r,ra);return cores(g,c)};
 // placa lateral recortada, desenhada no plano xy
-function placa(pts,z,esp,c,inc=0){const s=new THREE.Shape();pts.forEach(([x,y],i)=>s[i?'lineTo':'moveTo'](x,y));s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:esp,bevelEnabled:false});g.translate(0,0,z-esp/2);if(inc){const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,p.getZ(i)+inc*p.getY(i))}g.computeVertexNormals();return cores(g,c)}
+export function placa(pts,z,esp,c,inc=0){const s=new THREE.Shape();pts.forEach(([x,y],i)=>s[i?'lineTo':'moveTo'](x,y));s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:esp,bevelEnabled:false});g.translate(0,0,z-esp/2);if(inc){const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,p.getZ(i)+inc*p.getY(i))}g.computeVertexNormals();return cores(g,c)}
 // elemento de asa com perfil e curva ao longo da largura: f(t) devolve [x, y, corda, ângulo] para t de -1 a 1
-function asa(meia,f,c,n=18,esp=.022){const pos=[],ix=[],k=8;for(let i=0;i<=n;i++){const t=i/n*2-1,[x,y,co,an]=f(t);for(let j=0;j<k;j++){const u=j<4?j/3:(7-j)/3,cima=j<4;const px=-u*co,py=(cima?1:-1)*esp*Math.sin(Math.PI*Math.min(1,u*.9+.08))*.5-.25*co*u*(1-u);pos.push(x+px*Math.cos(an)+py*Math.sin(an),y-px*Math.sin(an)+py*Math.cos(an),t*meia)}}
+export function asa(meia,f,c,n=18,esp=.022){const pos=[],ix=[],k=8;for(let i=0;i<=n;i++){const t=i/n*2-1,[x,y,co,an]=f(t);for(let j=0;j<k;j++){const u=j<4?j/3:(7-j)/3,cima=j<4;const px=-u*co,py=(cima?1:-1)*esp*Math.sin(Math.PI*Math.min(1,u*.9+.08))*.5-.25*co*u*(1-u);pos.push(x+px*Math.cos(an)+py*Math.sin(an),y-px*Math.sin(an)+py*Math.cos(an),t*meia)}}
   for(let i=0;i<n;i++)for(let j=0;j<k;j++){const a=i*k+j,b=i*k+(j+1)%k;ix.push(a,a+k,b,b,a+k,b+k)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();let s=0;for(let i=0;i<g.attributes.normal.count;i++)if(i%k===1)s+=g.attributes.normal.getY(i);if(s<0){const v=ix;for(let i=0;i<v.length;i+=3)[v[i],v[i+1]]=[v[i+1],v[i]];g.setIndex(v);g.computeVertexNormals()}return cores(g,c)}
 const sem=s=>{let v=7;for(const c of String(s))v=v*31+c.charCodeAt(0)|0;return v>>>0};
 export function geoModerno(f,c1,c2,nome=''){

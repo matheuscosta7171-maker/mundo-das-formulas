@@ -1,0 +1,44 @@
+// Modo Jogador: contrato, metas, reputação, rivalidade, entrevistas e evolução
+import {clamp} from '../sim/util.js';
+import {nota,valor,sorte,equipeDe,pilotosDe,mediaEquipe,posEsperada,noticia,tabela,geraPiloto,sigla} from './mundo.js';
+import {CATEGORIAS} from '../dados/categorias.js';
+export const ESTILOS={veloz:['Veloz',{vel:5,cons:-3},'Rápido em uma volta, menos regular.'],regular:['Regular',{cons:6,agr:-8},'Erra pouco e cuida dos pneus.'],agressivo:['Agressivo',{agr:16,larg:4,pneus:-4},'Larga bem e ataca sempre.'],chuva:['Mestre da chuva',{chuva:12,vel:-1},'Cresce quando a pista molha.']};
+export function criaJogador(m,d){ // substitui um piloto da equipe escolhida
+  const base={f4:63,f3:69}[d.cat]||63,E=ESTILOS[d.estilo][1],at={vel:base+4,agr:62,cons:base,larg:base+2,def:base,pneus:base-1,chuva:base+1};for(const k in E)at[k]=clamp(at[k]+E[k],35,95);
+  const us=new Set(Object.values(m.pilotos).map(p=>p.sigla)),id='eu';const eq=[...m.equipes[d.cat]].sort((a,b)=>a.forca-b.forca)[4];const sai=pilotosDe(m,d.cat).filter(p=>p.equipe===eq.id).sort((a,b)=>nota(a)-nota(b))[0];if(sai){sai.cat=null;sai.equipe=null}
+  m.pilotos[id]={id,nome:d.nome,sigla:sigla(d.nome,us),pais:d.pais,numero:+d.numero||7,idade:+d.idade,at,pot:96,moral:75,conf:60,cat:d.cat,equipe:eq.id,ate:m.ano,salario:.1,hist:[],st:{gp:0,vit:0,pol:0,pod:0,pts:0,vr:0,aba:0,tit:0},aparencia:d.aparencia,capacete:d.capacete,macacao:d.macacao,criado:true};
+  const j=novo(m,id);j.criado=true;j.rep=12;return j}
+export function assumePiloto(m,id){const j=novo(m,id),p=m.pilotos[id];j.rep=clamp((nota(p)-55)*2.2,15,95);return j}
+function novo(m,id){const j={id,rep:20,xp:0,dinheiro:.2,rel:{equipe:60,companheiro:60,imprensa:50},ofertas:[],duelo:{eu:0,ele:0},metas:null,aviso:[]};escolheRival(m,j,id);defineMetas(m,j,id);return j}
+export function companheiro(m,j){const p=m.pilotos[j.id];return pilotosDe(m,p.cat).find(q=>q.equipe===p.equipe&&q.id!==p.id)}
+function escolheRival(m,j,id){const p=m.pilotos[id],n=nota(p);const r=pilotosDe(m,p.cat).filter(q=>q.id!==id&&q.equipe!==p.equipe).sort((a,b)=>Math.abs(nota(a)-n)-Math.abs(nota(b)-n))[0];j.rival=r?.id;j.tensao=30;p.rival=j.rival;if(r)r.rival=id}
+export function defineMetas(m,j){const p=m.pilotos[j.id],e=posEsperada(m,p);const alvo=clamp(Math.round(e*.9),1,18);j.metas=[{t:'camp',alvo,txt:`Terminar o campeonato em ${alvo}º ou melhor`},{t:'comp',txt:'Somar mais pontos que o companheiro de equipe'},{t:'podio',alvo:alvo<=6?4:1,txt:`Conquistar ${alvo<=6?'4 pódios':'1 pódio'}`}]}
+export function metaOk(m,j,q){const p=m.pilotos[j.id],T=m.temp[p.cat];if(q.t==='camp')return tabela(m,p.cat).findIndex(x=>x.id===p.id)+1<=q.alvo&&T.etapa>0;if(q.t==='comp'){const c=companheiro(m,j);return(T.pts[p.id]||0)>(T.pts[c?.id]||0)}return(T.pos[p.id]||[]).filter(x=>x&&x<=3).length>=q.alvo}
+export function aposCorrida(m,j,res){ // res: linhas do resultado da minha corrida
+  const p=m.pilotos[j.id],eu=res.find(r=>r.id===p.id),c=companheiro(m,j),co=c&&res.find(r=>r.id===c.id),rv=res.find(r=>r.id===j.rival);if(!eu)return{};const esp=posEsperada(m,p),dif=eu.fora?-6:esp-eu.pos;const o={xp:0,rep:0,linhas:[]};
+  const add=(t,x)=>{o.xp+=x;o.linhas.push([t,x])};add('Corrida disputada',20);if(!eu.fora){add(`${eu.pos}º lugar`,Math.max(4,46-eu.pos*2));if(eu.pos===1)add('Vitória',40);else if(eu.pos<=3)add('Pódio',20)}if(dif>0)add('Acima do esperado',dif*4);if(co&&!eu.fora&&(co.fora||eu.pos<co.pos)){add('Venceu o companheiro',12);j.duelo.eu++}else if(co&&!co.fora)j.duelo.ele++;if(rv&&!eu.fora&&(rv.fora||eu.pos<rv.pos)){add('Venceu o rival',12);j.tensao=clamp(j.tensao+6,0,100)}
+  j.xp+=o.xp;o.rep=clamp(dif*(dif>0?.15:.35)+(eu.fora?-1:eu.pos===1?3:eu.pos<=3?1.8:eu.pos<=8?.6:-.6),-3,5);j.rep=clamp(j.rep+o.rep,0,100);j.rel.equipe=clamp(j.rel.equipe+clamp(dif*.8,-6,6)+(eu.obedeceu||0)*5,0,100);if(c)j.rel.companheiro=clamp(j.rel.companheiro+(eu.obedeceu>0?8:eu.obedeceu<0?-12:0)+(eu.toques?.includes?.(c.id)?-15:.5),0,100);j.dinheiro=+(j.dinheiro+p.salario/m.temp[p.cat].cal.length).toFixed(2);
+  j.entrevista=pergunta(m,j,eu,co,rv,dif);return o}
+const NOMAT={vel:'Velocidade',cons:'Consistência',larg:'Largada',def:'Defesa',pneus:'Gestão de pneus',chuva:'Chuva',agr:'Agressividade'};export{NOMAT};
+export const custoAt=v=>Math.round(14+Math.pow(Math.max(0,v-55),1.75)*.3);
+export function treina(m,j,k){const p=m.pilotos[j.id],c=custoAt(p.at[k]);if(j.xp<c||p.at[k]>=99)return false;j.xp-=c;p.at[k]=Math.min(99,p.at[k]+1);return true}
+function pergunta(m,j,eu,co,rv,dif){const R=sorte(),p=m.pilotos[j.id],riv=m.pilotos[j.rival],e=equipeDe(m,p);const Q=[];
+  if(eu.fora)Q.push([`O abandono por ${eu.motivo} dói mais pelo ritmo que você tinha?`,[['A equipe vai resolver, confio neles.',{equipe:6}],['Isso não pode acontecer de novo.',{equipe:-6,rep:2}],['Corrida é assim, próxima.',{imprensa:3}]]]);
+  else if(eu.pos===1)Q.push(['Vitória! A quem você dedica esse resultado?',[[`À ${e.nome}, o carro estava perfeito.`,{equipe:8}],['Ao trabalho que faço longe das câmeras.',{rep:3,equipe:-2}],['À torcida, que empurrou até o fim.',{imprensa:8}]]]);
+  else if(dif<-3)Q.push(['Foi um resultado abaixo do esperado. O que faltou?',[['Faltou de mim. Vou trabalhar.',{equipe:5,moral:-2}],['O carro não ajudou em nada.',{equipe:-8,moral:3}],['Prefiro ver os dados antes.',{imprensa:-2}]]]);
+  if(riv&&rv)Q.push([`${riv.nome} disse que você é previsível. Resposta?`,[['A resposta vem na pista.',{tensao:10,rep:2}],['Respeito muito o que ele faz.',{tensao:-12,imprensa:3}],['Previsível é ficar atrás de mim.',{tensao:22,imprensa:6,moral:4}]]]);
+  if(co)Q.push(['Como está a relação com o companheiro de equipe?',[['Trabalhamos juntos pelo time.',{companheiro:8,equipe:4}],['Cada um no seu lado da garagem.',{companheiro:-6}],['Eu sou a referência aqui.',{companheiro:-14,rep:2}]]]);
+  Q.push([`Qual é o objetivo realista com a ${e.nome}?`,[['Ganhar corridas o quanto antes.',{rep:3,equipe:-1}],['Evoluir etapa por etapa.',{equipe:5}],['Um passo de cada vez, sem promessas.',{imprensa:2}]]]);const[q,o]=R.um(Q);return{q,o}}
+export function responde(m,j,i){const e=j.entrevista;if(!e)return;const f=e.o[i][1],p=m.pilotos[j.id];for(const k in f){if(k==='rep')j.rep=clamp(j.rep+f[k],0,100);else if(k==='tensao')j.tensao=clamp(j.tensao+f[k],0,100);else if(k==='moral')p.moral=clamp(p.moral+f[k],0,100);else j.rel[k]=clamp(j.rel[k]+f[k],0,100)}j.entrevista=null;return f}
+export function fimAno(m,j,antes){ // antes do fechaTemporada: avalia metas
+  j.metas.forEach(q=>q.ok=metaOk(m,j,q));const n=j.metas.filter(q=>q.ok).length;j.rep=clamp(j.rep+[-6,0,5,10][n],0,100);j.xp+=n*60;return{metas:j.metas.map(q=>({...q})),n,pos:tabela(m,m.pilotos[j.id].cat).findIndex(x=>x.id===j.id)+1}}
+export function geraOfertas(m,j,pos){ // propostas para o próximo ano
+  const R=sorte(),p=m.pilotos[j.id],c=p.cat||p.ultCat,n=nota(p),L=[];const sobe={f4:'f3',f3:'f2',f2:'f1',f1:null,fe:'f1'}[c];const of=(cat,e,papel)=>L.push({cat,eq:e.id,nome:e.nome,ate:m.ano+R.int(0,1),salario:+Math.max(.08,valor(p)*(cat==='f1'?1:.35)*R.faixa(.85,1.25)).toFixed(2),papel});
+  const atual=equipeDe(m,p);const M=m.equipes[c];if(atual&&(p.ate>=m.ano))L.push({cat:c,eq:atual.id,nome:atual.nome,ate:p.ate,salario:p.salario,papel:'Contrato em vigor',atual:true});else if(atual&&(j.rel.equipe>35||pos<=8))of(c,atual,'Renovação');
+  const lim=c==='f1'?1+Math.floor(j.rep/28):2;const ord=c==='f1'?[...M].sort((a,b)=>Math.abs(mediaEquipe(a)-(74+j.rep*.19))-Math.abs(mediaEquipe(b)-(74+j.rep*.19))):R.embaralha(M);for(const e of ord.filter(e=>e.id!==atual?.id).slice(0,lim))of(c,e,'Titular');
+  if(sobe){const min={f3:[8,24],f2:[7,40],f1:[5,58]}[sobe];if(pos<=min[0]||(j.rep>=min[1]&&pos<=14)){const E=sobe==='f1'?[...m.equipes.f1].sort((a,b)=>mediaEquipe(a)-mediaEquipe(b)).slice(0,pos<=2?7:4):m.equipes[sobe];for(const e of R.embaralha(E).slice(0,pos<=3?3:2))of(sobe,e,'Promoção')}}
+  if((c==='f2'||c==='f1')&&(j.rep>35||pos<=8))for(const e of R.embaralha(m.equipes.fe).slice(0,2))of('fe',e,'Mudança de categoria');
+  if(!L.length)of(c,R.um(M),'Última vaga');j.ofertas=L;return L}
+export function assina(m,j,o){const p=m.pilotos[j.id];if(!(o.atual)){const oc=pilotosDe(m,o.cat).filter(q=>q.equipe===o.eq&&q.id!==j.id).sort((a,b)=>nota(a)-nota(b));if(oc.length>=2){oc[0].equipe=null;oc[0].cat=null}}
+  p.cat=o.cat;p.equipe=o.eq;p.ate=o.ate;p.salario=o.salario;j.ofertas=[];j.duelo={eu:0,ele:0};if([...pilotosDe(m,p.cat)].some(q=>q.id!==p.id&&q.numero===p.numero))pilotosDe(m,p.cat).find(q=>q.id!==p.id&&q.numero===p.numero).numero=sorte().int(100,199);if(!o.atual)noticia(m,`${p.nome} fecha com a ${o.nome}`,`O piloto corre na ${CATEGORIAS[o.cat].nome} em ${m.ano}.`,o.cat)}
+export function novoAno(m,j){j.rel.companheiro=60;escolheRival(m,j,j.id);defineMetas(m,j)}

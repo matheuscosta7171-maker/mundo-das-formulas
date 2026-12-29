@@ -1,0 +1,15 @@
+// Fumaça, poeira, faíscas, spray e chuva com reservatórios fixos de partículas
+import * as THREE from 'three';
+import {fumaca} from './texturas.js';
+export class Particulas{
+  constructor(n,cena){this.n=n;this.k=0;const g=new THREE.BufferGeometry();this.p=new Float32Array(n*3).fill(-999);this.c=new Float32Array(n*4);this.t=new Float32Array(n);this.v=new Float32Array(n*3);this.vida=new Float32Array(n);this.tot=new Float32Array(n);this.cr=new Float32Array(n);this.al=new Float32Array(n);
+    g.setAttribute('position',new THREE.BufferAttribute(this.p,3));g.setAttribute('cor',new THREE.BufferAttribute(this.c,4));g.setAttribute('tam',new THREE.BufferAttribute(this.t,1));
+    this.m=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:{mapa:{value:fumaca()},esc:{value:600}},vertexShader:'attribute vec4 cor;attribute float tam;varying vec4 vc;uniform float esc;void main(){vc=cor;vec4 m=modelViewMatrix*vec4(position,1.);gl_PointSize=min(420.,tam*esc/max(.5,-m.z));gl_Position=projectionMatrix*m;}',fragmentShader:'uniform sampler2D mapa;varying vec4 vc;void main(){vec4 t=texture2D(mapa,gl_PointCoord);gl_FragColor=vec4(vc.rgb,vc.a*t.a);if(gl_FragColor.a<.01)discard;}',transparent:true,depthWrite:false}));this.m.frustumCulled=false;this.m.renderOrder=5;cena.add(this.m);this.g=g}
+  add(x,y,z,vx,vy,vz,tam,cres,vida,r,g,b,a){const i=this.k;this.k=(this.k+1)%this.n;this.p.set([x,y,z],i*3);this.v.set([vx,vy,vz],i*3);this.c.set([r,g,b,a],i*4);this.t[i]=tam;this.cr[i]=cres;this.vida[i]=this.tot[i]=vida;this.al[i]=a}
+  passo(dt){for(let i=0;i<this.n;i++){if(this.vida[i]<=0)continue;this.vida[i]-=dt;if(this.vida[i]<=0){this.p[i*3+1]=-999;this.c[i*4+3]=0;continue}for(let k=0;k<3;k++)this.p[i*3+k]+=this.v[i*3+k]*dt;const f=1-dt*1.2;this.v[i*3]*=f;this.v[i*3+2]*=f;this.t[i]+=this.cr[i]*dt;this.c[i*4+3]=this.al[i]*this.vida[i]/this.tot[i]}
+    this.g.attributes.position.needsUpdate=this.g.attributes.cor.needsUpdate=this.g.attributes.tam.needsUpdate=true}
+}
+export class Chuva{
+  constructor(n,cena){this.n=n;const p=new Float32Array(n*6);this.b=new Float32Array(n*3);for(let i=0;i<n;i++){this.b[i*3]=(Math.random()-.5)*60;this.b[i*3+1]=Math.random()*26;this.b[i*3+2]=(Math.random()-.5)*60}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));this.g=g;this.p=p;this.m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#c9d6e2',transparent:true,opacity:.35,depthWrite:false}));this.m.frustumCulled=false;this.m.visible=false;cena.add(this.m)}
+  passo(dt,cam,f,vv){this.m.visible=f>.03;if(!this.m.visible)return;const m=Math.floor(this.n*Math.min(1,f*1.2)),c=cam.position;this.g.setDrawRange(0,m*2);this.m.material.opacity=.18+.25*f;for(let i=0;i<m;i++){const k=i*3;this.b[k+1]-=24*dt;if(this.b[k+1]<-8)this.b[k+1]+=26;let x=((this.b[k]-c.x)%60+90)%60-30+c.x,z=((this.b[k+2]-c.z)%60+90)%60-30+c.z,y=c.y+this.b[k+1];const q=i*6;this.p[q]=x;this.p[q+1]=y;this.p[q+2]=z;this.p[q+3]=x+vv[0]*.018;this.p[q+4]=y+.55;this.p[q+5]=z+vv[1]*.018}this.g.attributes.position.needsUpdate=true}
+}

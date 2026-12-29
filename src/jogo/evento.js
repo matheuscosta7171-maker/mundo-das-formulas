@@ -1,0 +1,34 @@
+// Fim de semana de corrida: sequência de sessões, grid e resultados
+import {CATEGORIAS} from '../dados/categorias.js';
+import {Sessao} from '../sim/sessao.js';
+import {Pista} from '../sim/pista.js';
+import {clamp} from '../sim/util.js';
+const cacheP=new Map();
+export function pistaSim(def){const k=def.id+(def.rev||'');if(!cacheP.has(k)){if(cacheP.size>8)cacheP.delete(cacheP.keys().next().value);cacheP.set(k,new Pista(def))}return cacheP.get(k)}
+export class Evento{
+  constructor(o){ // {cat,def,voltas,parts,meuId,etapas,clima,hora,dif,regras,titulo,modo,pontos,aoFim,grid,extra}
+    Object.assign(this,{clima:'dinamico',hora:null,dif:70,regras:{},modo:'estr',extra:{}},o);this.C=CATEGORIAS[o.cat];this.pista=pistaSim(o.def);this.i=0;this.res=[];this.acerto=o.acerto||{asaD:5,asaT:5,susp:5,freio:5,marchas:5};this.grid=o.grid||null;
+    let reta=0;for(const r of this.pista.reta)reta+=r;this.asaIdeal=clamp(Math.round(5+(.42-reta/this.pista.N)*13),2,9);
+    const E=[];for(const t of o.etapas){if(t==='treino')E.push({t:'treino',nome:'Treino livre'});else if(t==='quali'){if(this.C.quali==='q123'&&o.parts.length>=16)E.push({t:'quali',q:1,nome:'Classificação Q1',corte:o.parts.length-Math.round((o.parts.length-10)/2)},{t:'quali',q:2,nome:'Classificação Q2',corte:10},{t:'quali',q:3,nome:'Classificação Q3',corte:0});else E.push({t:'quali',q:0,nome:'Classificação',corte:0})}else if(t==='curta')E.push({t:'curta',nome:'Corrida curta'});else E.push({t:'corrida',nome:this.C.corridas?.length===2?'Corrida principal':'Corrida'})}
+    this.etapas=E}
+  get atual(){return this.etapas[this.i]}
+  cria(op={}){ // sessão da etapa atual
+    const e=this.atual,C=this.C,P=this.pista;let L=this.parts.map(p=>({...p,acerto:p.piloto.id===this.meuId||this.meusIds?.includes(p.piloto.id)?{...this.acerto}:{asaD:this.asaIdeal,asaT:this.asaIdeal}}));const corrida=e.t==='corrida'||e.t==='curta';
+    if(e.q>1){const v=this.vivos;L=L.filter(p=>v.includes(p.piloto.id))}
+    let g=this.grid;if(corrida){if(!g){g=[...L].sort((a,b)=>(this.forca?.(b)??0)-(this.forca?.(a)??0)).map(p=>p.piloto.id)}if(e.t==='curta'&&C.id!=='f1')g=[...g.slice(0,10).reverse(),...g.slice(10)];L.forEach(p=>p.grid=g.indexOf(p.piloto.id)+1||g.length+1);L.sort((a,b)=>a.grid-b.grid)}
+    for(const p of L){if(p.piloto.id===this.meuId||this.meusIds?.includes(p.piloto.id)){p.jogador=true;if(corrida&&op.pneu)p.pneu=op.pneu;if(this.extra.des&&corrida)p.des=this.extra.des}if(this.piaBox)p.equipe={...p.equipe,box:this.piaBox[p.equipe.id]??1}}
+    const V=corrida?(e.t==='curta'?Math.max(3,Math.round(this.voltas*(C.id==='f1'?.33:.6))):this.voltas):0;const pf=P;const vr=P._pf?.[C.id]?.tempo(.94)||95;
+    const mult=e.t==='treino'?4.5:{0:5.2,1:4.7,2:4.4,3:4.4}[e.q];
+    const S=new Sessao({pista:P,cat:C,tipo:corrida?'corrida':e.t,voltas:V,duracao:corrida?0:mult*vr,participantes:L,dificuldade:this.dif,semente:(this.semente||1)*31+this.i*977+1,sprint:e.t==='curta',pontos:this.pontos,clima:{modo:this.clima},regras:{...this.regras,formacao:corrida&&this.regras.formacao},escDes:this.durab||1,semParadas:this.extra.semParadas,travaLargada:op.trava,tempoDecisao:op.tempoDecisao,ajudaAsa:false});
+    S.rotulo=e.t==='treino'?'Treino':e.q?'Q'+e.q:'Classificação';const eu=this.meuId||this.meusIds?.find(i=>S.porId[i]);S.meu=eu?S.porId[eu]||null:null;return S}
+  conclui(S){const e=this.atual,R=S.resultado();e.res=R;e.feito=true;e.voltas=S.voltas;
+    if(e.t==='quali'){const ids=R.map(r=>r.id);if(e.q===0||e.q===3){this.grid=[...ids,...(this.elim||[])];this.pole=ids[0]}else{this.vivos=ids.slice(0,e.corte);this.elim=[...ids.slice(e.corte),...(this.elim||[])]}}
+    const eu=S.porId[this.meuId||this.meusIds?.find(i=>S.porId[i])];if(eu&&(e.t==='treino'||e.t==='quali'))this.opiniao=opina(S,eu,this);
+    this.i++;return R}
+  get fim(){return this.i>=this.etapas.length}
+}
+export function opina(S,a,ev){ // opinião do piloto a partir do comportamento medido na pista
+  const o=[],ac=ev.acerto,su=a.subN>40?a.sub/a.subN:0;if(a.subN<40)return['Preciso de mais voltas para opinar.'];
+  if(su>.006)o.push('O carro sai de frente no meio da curva. Eu colocaria mais asa dianteira.');else if(su<-.006)o.push('A traseira está solta. Mais asa traseira ajudaria.');else o.push('O equilíbrio entre frente e traseira está bom.');
+  const L=[...S.comps].filter(b=>b.vmax>0).sort((x,y)=>y.vmax-x.vmax),i=L.indexOf(a);if(i>L.length*.66)o.push('Estamos lentos na reta. Menos asa ou marchas mais longas.');else if(i<L.length*.2&&ac.asaT<ev.asaIdeal)o.push('Na reta estamos rápidos, mas falta apoio nas curvas.');
+  if(ac.susp>7)o.push('A suspensão está dura e castiga os pneus nas zebras.');else if(ac.susp<3)o.push('A suspensão está mole e o carro demora a responder.');if(Math.abs(ac.freio-5)>2)o.push(ac.freio>5?'O freio está muito para a frente, as rodas dianteiras travam fácil.':'O freio está muito para trás, a traseira escapa na freada.');return o}

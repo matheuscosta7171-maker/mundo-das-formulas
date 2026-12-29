@@ -1,0 +1,36 @@
+// Teclado e gamepad, com teclas configuráveis
+import {clamp,lerp} from '../sim/util.js';
+export const ACOES={acelera:['Acelerar',['KeyW','ArrowUp']],freia:['Frear e ré',['KeyS','ArrowDown']],esq:['Virar à esquerda',['KeyA','ArrowLeft']],dir:['Virar à direita',['KeyD','ArrowRight']],sobe:['Subir marcha',['KeyE']],desce:['Descer marcha',['KeyQ']],boost:['Energia extra',['Space']],energia:['Trocar modo de energia',['KeyF']],box:['Pedir ou cancelar parada',['KeyB']],pneu:['Escolher próximo pneu',['KeyN']],ataque:['Modo de ataque (Fórmula E)',['KeyG']],modo:['Trocar modo de controle',['KeyM']],camera:['Próxima câmera',['KeyC']],tras:['Olhar para trás',['KeyV']],volta:['Voltar à pista',['KeyR']],pausa:['Pausar',['KeyP']],layout:['Trocar painéis',['KeyH']],mais:['Acelerar o tempo',['Equal','NumpadAdd']],menos:['Reduzir o tempo',['Minus','NumpadSubtract']],menu:['Menu',['Escape']]};
+export const nomeTecla=c=>({ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Espaço',Escape:'Esc',Equal:'+',Minus:'-',NumpadAdd:'Num +',NumpadSubtract:'Num -',ShiftLeft:'Shift'}[c]||c.replace(/^Key|^Digit/,''));
+export class Entrada{
+  constructor(app){this.app=app;this.k=new Set();this.u=0;this.ace=0;this.fre=0;this.gp=null;this.gpAnt=[];
+    addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.code!=='Escape')return;if(this.captura){e.preventDefault();this.captura(e.code);this.captura=null;return}
+      if(app.emPista&&(e.code==='Space'||e.code.startsWith('Arrow')))e.preventDefault();if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;this.k.add(e.code);const a=this.acaoDe(e.code);if(a)app.acao(a);else if(app.emPista&&/^Digit[1-6]$/.test(e.code))app.camera(+e.code[5]-1)});
+    addEventListener('keyup',e=>this.k.delete(e.code));addEventListener('blur',()=>this.k.clear())}
+  teclas(a){return this.app.cfg.teclas?.[a]||ACOES[a][1]}
+  acaoDe(c){for(const a in ACOES)if(this.teclas(a).includes(c))return a}
+  ap(a){return this.teclas(a).some(c=>this.k.has(c))}
+  leGamepad(){const g=[...(navigator.getGamepads?.()||[])].find(g=>g&&g.connected);this.gp=g||null;if(!g)return;const b=g.buttons.map(x=>x.pressed),n=i=>b[i]&&!this.gpAnt[i];const M={0:'sobe',2:'desce',5:'sobe',4:'desce',3:'modo',8:'camera',9:'pausa',12:'energia',13:'box',14:'pneu',15:'ataque',11:'volta'};for(const i in M)if(n(+i))this.app.acao(M[i]);this.gpAnt=b}
+  // lê os comandos do carro no modo manual
+  dirige(dt,v){const g=this.gp;let alvo=(this.ap('dir')?1:0)-(this.ap('esq')?1:0),ace=this.ap('acelera')?1:0,fre=this.ap('freia')?1:0,an=false,bo=this.ap('boost');
+    if(g){const x=g.axes[0]||0,z=.09;if(Math.abs(x)>z){alvo=Math.sign(x)*Math.pow((Math.abs(x)-z)/(1-z),1.5);an=true}ace=Math.max(ace,g.buttons[7]?.value||0);fre=Math.max(fre,g.buttons[6]?.value||0);bo=bo||g.buttons[1]?.pressed}
+    if(an)this.u+=(alvo-this.u)*Math.min(1,dt*14);else{const ret=alvo===0||Math.sign(alvo)!==Math.sign(this.u);const r=(ret?5.5:2.6+1.4*clamp(1-v/70,0,1))*dt;this.u+=clamp(alvo-this.u,-r,r)}
+    this.ace+=clamp(ace-this.ace,-dt*9,dt*6);this.fre+=clamp(fre-this.fre,-dt*12,dt*7);return{u:this.u,ace:this.ace,fre:this.fre,boost:bo}}
+}
+// Transforma os comandos do jogador em volante, com três níveis de dirigibilidade
+export function dirigirManual(app,S,a,dt){
+  const c=a.c,v=Math.max(c.vx,0),E=app.entrada.dirige(dt,v),cfg=app.cfg,P=S.pista,dg=cfg.dirig;
+  c.autoMarcha=cfg.autoMarcha;c.abs=cfg.abs||dg==='arcade';c.tc=cfg.tc||dg==='arcade';let u=E.u;
+  const lim=v<5?.42:Math.min(.42,Math.atan(S.cat.L*c.ayMax()/(v*v))+.085);
+  const ayA=u*c.ayMax()*(dg==='arcade'?1.1:1.02);const dA=v>8?c.volantePara(ayA):u*.42;const dS=u*lim*(dg==='sim'?1.02:1.12);
+  let d=dg==='arcade'?dA*.75+dS*.25:dg==='inter'?dA*.6+dS*.4:dS;c.est=dg==='arcade'?1:dg==='inter'?.55:.18;c.rAlvo=v>6?ayA/v:0;
+  if(dg!=='sim'&&v>8)d-=.05*(c.r-c.rAlvo);
+  if(cfg.ajudaDir&&v>10){const e=a.d-P.amostra(P.linha,a.s),th=P.dir(a.s+v*.1),er=Math.atan2(Math.sin(c.th-th),Math.cos(c.th-th));d+=clamp(-(e*.004+er*.35)*(1-Math.abs(u)*.8),-.05,.05)}
+  c.cmd.dir=clamp(d,-.43,.43);let ace=E.ace,fre=E.fre;
+  if(cfg.ajudaFreio&&!a.trilho){const vr=S.pf.v(a.s+v*.08,c.gripGeral()*.95);if(v>vr*1.02){fre=Math.max(fre,clamp((v-vr)*.12,0,1));ace=0}}
+  if(c.marcha>=1&&c.vx<1.2&&E.fre>.5&&E.ace<.1&&S.estado!=='luzes'){c.marcha=-1;c.tMarcha=.1}
+  if(c.marcha===-1){const t=ace;ace=E.fre;fre=t;if(E.ace>.3&&c.vx>-1.5){c.marcha=1;c.tMarcha=0}}
+  c.cmd.ace=ace;c.cmd.fre=fre;c.boost=E.boost&&c.bat>3e4&&c.vx>15?1:0;
+  if(S.estado==='luzes'&&cfg.travaLargada){c.cmd.fre=1;c.cmd.ace=ace;c.vx=0;c.rpm+=((.35+.55*E.ace)*S.cat.rpm-c.rpm)*.1}
+  if(a.fim&&S.estado==='final'){c.cmd.ace=Math.min(c.cmd.ace,.4)}
+}

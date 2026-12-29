@@ -1,0 +1,8 @@
+// Progresso no navegador (localStorage) e fotos (IndexedDB), com exportar e importar
+const K='mundo-das-formulas';let db=null;export const fotos={};
+export function le(){try{return JSON.parse(localStorage.getItem(K)||'null')}catch{return null}}
+export function grava(o){try{localStorage.setItem(K,JSON.stringify(o));return true}catch{return false}}
+export async function abreFotos(){try{db=await new Promise((ok,er)=>{const r=indexedDB.open(K,1);r.onupgradeneeded=()=>r.result.createObjectStore('fotos');r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)});await new Promise(ok=>{const c=db.transaction('fotos').objectStore('fotos').openCursor();c.onsuccess=()=>{const q=c.result;if(q){fotos[q.key]=q.value;q.continue()}else ok()};c.onerror=()=>ok()})}catch{db=null}}
+export function poeFoto(k,v){if(v)fotos[k]=v;else delete fotos[k];try{const s=db?.transaction('fotos','readwrite').objectStore('fotos');v?s?.put(v,k):s?.delete(k)}catch{}}
+export function reduz(arq,max=560){return new Promise((ok,er)=>{const u=URL.createObjectURL(arq),i=new Image();i.onload=()=>{const e=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*e);c.height=Math.round(i.height*e);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};i.onerror=()=>{URL.revokeObjectURL(u);er(new Error('imagem'))};i.src=u})}
+export function baixa(nome,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}

@@ -1,0 +1,17 @@
+{
+  "name": "mundo-das-formulas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Jogo 3D de corrida em um único arquivo HTML",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/corrida.mjs cat=f1 v=5 quiet=1 && node test/temporadas.mjs"
+  },
+  "dependencies": {
+    "@fontsource/saira-condensed": "^6.0.1",
+    "@fontsource/saira-extra-condensed": "^6.0.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}

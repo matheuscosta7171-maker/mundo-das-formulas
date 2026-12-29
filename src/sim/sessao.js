@@ -148,7 +148,7 @@ export class Sessao{
     if(vn>0){wx-=nx*vn*1.25;wz-=nz*vn*1.25;const f=1-Math.min(.25,vn*.02+.004);wx*=f;wz*=f;c.vx=wx*co+wz*si;c.vy=-wx*si+wz*co;
       const er=ang(c.th-t-(Math.abs(ang(c.th-t))>Math.PI/2?Math.PI:0));c.r=c.r*.6-er*Math.min(4,vn*.4);
       if(vn>2.2){const f=this.regras.danos*(vn-2)*.02;const frente=Math.cos(ang(c.th-t))*0+Math.abs(Math.sin(er))>.35;c.dano[frente?'frente':'lado']+=f*(frente?1:.8);if(!frente)c.dano.traseira+=f*.35;this._limDano(a);
-        this.evento('batida',{id:a.id,f:vn,x:c.x,z:c.z});if(vn>7)this.msg(`${a.piloto.sigla} bate no muro (${P.local(a.s)})`,'alerta',a.id);if(c.danoTotal>.66||vn>24)this.abandona(a,'batida')}}
+        a.fBat=Math.max(vn,(a.fBat||0)*.5);this.evento('batida',{id:a.id,f:vn,x:c.x,z:c.z});if(vn>7)this.msg(`${a.piloto.sigla} bate no muro (${P.local(a.s)})`,'alerta',a.id);if(c.danoTotal>.66||vn>24)this.abandona(a,'batida')}}
   }
   _limDano(a){const d=a.c.dano;for(const k in d)d[k]=clamp(d[k],0,1)}
   _colisoes(){const C=this.comps,n=C.length,L=this.pista.L;
@@ -162,13 +162,13 @@ export class Sessao{
     const xa=ra[0]*bz-ra[1]*bx,xb=rb[0]*bz-rb[1]*bx,J=1.12*vn/(1/A.massa+1/B.massa+xa*xa/A.Iz*.4+xb*xb/B.Iz*.4);
     const ap=(c,co,si,s,x)=>{const wx=-s*J*bx/c.massa,wz=-s*J*bz/c.massa;c.vx+=wx*co+wz*si;c.vy+=-wx*si+wz*co;c.r-=s*J*x/c.Iz*.4};ap(A,ca,sa,1,xa);ap(B,cb,sb,-1,xb);
     if(vn>1.6){const D=this.regras.danos*(this.tipo==='corrida'?1:.3)*Math.max(0,vn-2.2)*.014;const parte=(c,co,si,r)=>{const f=r[0]*co+r[1]*si;return f>1.1?'frente':f<-1.1?'traseira':'lado'};const pa=parte(A,ca,sa,ra),pb=parte(B,cb,sb,rb);
-      A.dano[pa]+=D*(pa==='lado'?.5:1);B.dano[pb]+=D*(pb==='lado'?.5:.8);this._limDano(a);this._limDano(b);this.evento('batida',{id:a.id,id2:b.id,f:vn,x:px,z:pz});
+      A.dano[pa]+=D*(pa==='lado'?.5:1);B.dano[pb]+=D*(pb==='lado'?.5:.8);this._limDano(a);this._limDano(b);a.fBat=Math.max(vn,(a.fBat||0)*.5);b.fBat=Math.max(vn,(b.fBat||0)*.5);this.evento('batida',{id:a.id,id2:b.id,f:vn,x:px,z:pz});
       if(vn>3.2&&(this.dbgT&&this.dbgT(a,b,vn,pa,pb),1)&&this.t-(a.tToque||-9)>6&&this.t-(b.tToque||-9)>6){a.tToque=b.tToque=this.t;this.msg(`Toque entre ${a.piloto.sigla} e ${b.piloto.sigla} (${this.pista.local(a.s)})`,'alerta',a.id);
         const culp=pa==='frente'&&pb!=='frente'?a:pb==='frente'&&pa!=='frente'?b:null;if(this.regras.punicoes&&this.estado==='corrida'&&vn>4.2){const inv={a,b,culp,t:this.t+this.rng.faixa(14,30),f:vn};(this.invs=this.invs||[]).push(inv);a.invest=b.invest=inv;this.msg(`Incidente ${a.piloto.sigla} e ${b.piloto.sigla} sob investigação`,'info')}}
       for(const q of[a,b])if(q.c.danoTotal>.66)this.abandona(q,'batida')}
   }
   punir(a,s,motivo){a.punPend+=s;a.punicao+=s;this.msg(`${a.piloto.sigla}: punição de ${s} s, ${motivo}`,'punicao',a.id)}
-  abandona(a,motivo){if(a.fora||a.fim)return;a.fora=true;a.motivo=motivo;a.tFora=this.t;a.distFora=a.dist;if(a===this.meu&&a.modo==='manual')this.evento('perdeuControle',{});
+  abandona(a,motivo){if(a.fora||a.fim)return;a.fora=true;a.motivo=motivo;a.fBat=motivo==='batida'?Math.max(a.fBat||0,6):0;a.tFora=this.t;a.distFora=a.dist;if(a===this.meu&&a.modo==='manual')this.evento('perdeuControle',{});
     this.msg(`${a.piloto.nome} abandona: ${motivo}`,'alerta',a.id);this.evento('abandono',{id:a.id,motivo});if(this.estado==='corrida')this._avaliaNeutra(a,motivo)}
   _avaliaNeutra(a,motivo){const P=this.pista,rest=this.voltas-this.voltaLider;this.nFora=(this.nFora||[]).filter(t=>this.t-t<25);this.nFora.push(this.t);
     this.amarela(a.s,14+this.rng.faixa(0,8));if(!this.regras.sc||this.neutra||rest<2)return;
@@ -316,7 +316,7 @@ export class Sessao{
     const ideal=this.melhorPneu(clamp(w+this.clima.tendencia*.1,0,1)),gA=gripAgua(c.pneu.c,w)*PNEUS[c.pneu.c].grip,gI=gripAgua(ideal,w)*PNEUS[ideal].grip,molh=k=>k==='I'||k==='W';
     const humano=a===this.meu&&a.modo!=='auto';
     if(molh(ideal)!==molh(c.pneu.c)&&gI-gA>.03||(c.pneu.c==='I'&&ideal==='W'&&gI-gA>.05)||(c.pneu.c==='W'&&ideal==='I'&&gI-gA>.03)){
-      if(humano)this._pergunta(a,'clima',molh(ideal)?'A pista está molhando':'A pista está secando',`O ${PNEUS[ideal].nome.toLowerCase()} já rende mais que o pneu atual.`,[
+      if(humano)this._pergunta(a,'clima',molh(ideal)?'A pista está molhando':'A pista está secando',`O pneu de ${PNEUS[ideal].nome.toLowerCase()} já rende mais que o pneu atual.`,[
         {t:`Parar e pôr ${PNEUS[ideal].nome}`,g:`+${((gI-gA)*62).toFixed(1)} s por volta`,r:`perde ${this.previsao(a).perda.toFixed(0)} s, volta em ${this.previsao(a).pos}º`,f:()=>{a.pedido=ideal}},{t:'Esperar mais uma volta',g:'não perde posição agora',r:'alto risco de erro',f:()=>{}}],0);
       else if(this.rng.chance(.12+a.piloto.at.chuva*.002))a.pedido=ideal;return}
     if(molh(c.pneu.c)){if(des>.85&&!humano)a.pedido=ideal;return}
@@ -343,7 +343,7 @@ export class Sessao{
   acabou(){if(this.tipo==='corrida')return (this.bandeirada!=null||this.comps.every(a=>a.fora))&&this.comps.every(a=>a.fim||a.fora);if(this.tipo==='solo')return false;
     return this.t>this.duracao&&this.comps.every(a=>a.garagem||a.fora||(!a.naVolta&&a.lento!=='saida'))}
   resultado(){this._ordena();const pts=this.o.sprint?this.cat.pontosSprint:this.o.pontos||this.cat.pontos;
-    return this.ordem.map((a,i)=>({pos:i+1,id:a.id,piloto:a.piloto,equipe:a.equipe,grid:a.grid,voltas:a.fim?a.fim.voltas:a.voltas,tempo:a.fim?a.fim.t-this.tVerde0()+a.punicao:null,gap:a.fim&&i?a.gapL:null,gapVoltas:a.gapVoltas||0,melhor:a.melhorV,setores:a.setMelhor,paradas:a.paradas,stints:a.stints,punicao:a.punicao,fora:a.fora&&!a.fim,motivo:a.motivo,pontos:this.tipo==='corrida'&&!(a.fora&&!a.fim)?pts[i]||0:0,ultrap:a.ultrap,erros:a.erros,jogador:a.jogador,vmax:a.vmax*3.6}))}
+    return this.ordem.map((a,i)=>({pos:i+1,id:a.id,piloto:a.piloto,equipe:a.equipe,grid:a.grid,voltas:a.fim?a.fim.voltas:a.voltas,tempo:a.fim?a.fim.t-this.tVerde0()+a.punicao:null,gap:a.fim&&i?a.gapL:null,gapVoltas:a.gapVoltas||0,melhor:a.melhorV,setores:a.setMelhor,paradas:a.paradas,stints:a.stints,punicao:a.punicao,fora:a.fora&&!a.fim,motivo:a.motivo,fBat:a.fBat,pontos:this.tipo==='corrida'&&!(a.fora&&!a.fim)?pts[i]||0:0,ultrap:a.ultrap,erros:a.erros,jogador:a.jogador,vmax:a.vmax*3.6}))}
   aoVivo(){ // pontos se a corrida acabasse agora
     const pts=this.o.sprint?this.cat.pontosSprint:this.o.pontos||this.cat.pontos;return this.ordem.map((a,i)=>({id:a.id,pts:a.fora&&!a.fim?0:pts[i]||0}))}
 }

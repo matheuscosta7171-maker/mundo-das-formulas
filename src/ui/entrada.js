@@ -14,6 +14,7 @@ export class Entrada{
   // lê os comandos do carro no modo manual
   dirige(dt,v){const g=this.gp;let alvo=(this.ap('dir')?1:0)-(this.ap('esq')?1:0),ace=this.ap('acelera')?1:0,fre=this.ap('freia')?1:0,an=false,bo=this.ap('boost');
     if(g){const x=g.axes[0]||0,z=.09;if(Math.abs(x)>z){alvo=Math.sign(x)*Math.pow((Math.abs(x)-z)/(1-z),1.5);an=true}ace=Math.max(ace,g.buttons[7]?.value||0);fre=Math.max(fre,g.buttons[6]?.value||0);bo=bo||g.buttons[1]?.pressed}
+    const q=this.app.tq?.le();if(q){if(q.u||q.an&&!alvo){alvo=q.u;an=q.an}ace=Math.max(ace,q.ace);fre=Math.max(fre,q.fre);bo=bo||q.boost}
     if(an)this.u+=(alvo-this.u)*Math.min(1,dt*14);else{const ret=alvo===0||Math.sign(alvo)!==Math.sign(this.u);const r=(ret?5.5:2.6+1.4*clamp(1-v/70,0,1))*dt;this.u+=clamp(alvo-this.u,-r,r)}
     this.ace+=clamp(ace-this.ace,-dt*9,dt*6);this.fre+=clamp(fre-this.fre,-dt*12,dt*7);return{u:this.u,ace:this.ace,fre:this.fre,boost:bo}}
 }

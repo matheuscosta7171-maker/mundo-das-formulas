@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {clamp,lerp,ang,suave} from '../sim/util.js';
 import {Pista3D} from './pista3d.js';
+import {EquipeBox} from './equipeBox.js';
 import {Carro3D,Rodas,carroSeguranca,volanteCockpit} from './carro3d.js';
 import {Particulas,Chuva} from './efeitos.js';
 export const CAMERAS=[['tv','TV'],['heli','Helicóptero'],['perseg','Perseguição'],['cockpit','Cockpit'],['box','Boxes'],['livre','Livre'],['tcam','T-cam'],['capo','Bico']];
@@ -23,13 +24,13 @@ export class Cena{
     this._ev();this.tamanho()}
   _ev(){const c=this.canvas;let b=0,x=0,y=0,mv=0;c.addEventListener('pointerdown',e=>{b=1;x=e.clientX;y=e.clientY;mv=0;try{c.setPointerCapture(e.pointerId)}catch{}});c.addEventListener('pointermove',e=>{if(!b)return;const dx=e.clientX-x,dy=e.clientY-y;mv+=Math.abs(dx)+Math.abs(dy);x=e.clientX;y=e.clientY;if(this.modo==='livre'){this.livre.y-=dx*.0035;this.livre.x=clamp(this.livre.x-dy*.0035,-1.5,1.2)}else{this.orb.y-=dx*.006;this.orb.x=clamp(this.orb.x+dy*.004,-.25,1.1)}});
     c.addEventListener('pointerup',e=>{b=0;if(mv<6&&this.aoClicar)this.aoClicar(this.pega(e.clientX,e.clientY))});c.addEventListener('wheel',e=>{e.preventDefault();if(this.modo==='livre')this.livre.p.addScaledVector(this.cam.getWorldDirection(V()),-e.deltaY*.08);else this.orb.z=clamp(this.orb.z*(1+e.deltaY*.001),.45,3.2)},{passive:false})}
-  tamanho(){const w=this.canvas.clientWidth||innerWidth,h=this.canvas.clientHeight||innerHeight;this.r.setPixelRatio(Math.min(devicePixelRatio||1,[.8,1,1.6][this.q]));this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();this.part.m.material.uniforms.esc.value=h*.9}
+  tamanho(){const w=this.canvas.clientWidth||innerWidth,h=this.canvas.clientHeight||innerHeight;this.r.setPixelRatio(Math.min(devicePixelRatio||1,(this.toque?[1.3,1.7,2.2]:[.8,1,1.6])[this.q]));this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();this.part.m.material.uniforms.esc.value=h*.9}
   pega(cx,cy){const w=this.canvas.clientWidth,h=this.canvas.clientHeight;let m=34,id=null;const v=V();for(const k of this.carros||[]){if(!k.g.visible)continue;v.copy(k.g.position);v.y+=.5;v.project(this.cam);if(v.z>1)continue;const d=Math.hypot((v.x*.5+.5)*w-cx,(-v.y*.5+.5)*h-cy);if(d<m){m=d;id=k.comp.id}}return id}
   carrega(S,o={}){ // monta a cena para uma sessão
     this.S=S;const P=S.pista;const hora=o.hora||(P.def.noite?'noite':'dia');const eq=S.vagas.map(id=>S.comps.find(a=>a.equipe.id===id).equipe);const ch=[P.id,hora,this.q,S.cat.id,eq.map(e=>e.nome+e.cor).join()].join('|');
     if(this.ch!==ch){if(this.pista){this.s.remove(this.pista.grupo);this.pista.descarta()}this.pista=new Pista3D(P,{qualidade:this.q,noite:hora==='noite',equipes:eq,zonaAtq:S.zonaAtq});this.s.add(this.pista.grupo);this.ch=ch;this._luz(hora)}
     if(this.carros){for(const c of this.carros){this.s.remove(c.g);c.g.traverse(m=>{if(m.material?.map){m.material.map.dispose();m.material.dispose()}})}this.s.remove(this.rodas.g)}
-    this.carros=S.comps.map(a=>{const c=new Carro3D(a,S.cat);this.s.add(c.g);return c});this.rodas=new Rodas(S.comps.length+1,S.cat);this.s.add(this.rodas.g);this.porId=Object.fromEntries(this.carros.map((c,i)=>[c.comp.id,c]));
+    this.carros=S.comps.map(a=>{const c=new Carro3D(a,S.cat);this.s.add(c.g);return c});this.rodas=new Rodas(S.comps.length+1,S.cat);this.s.add(this.rodas.g);if(this.mec)this.s.remove(this.mec.g);this.mec=new EquipeBox(this.rodas.f,S.cat);this.s.add(this.mec.g);this.porId=Object.fromEntries(this.carros.map((c,i)=>[c.comp.id,c]));
     if(!this.foco||!this.porId[this.foco])this.foco=S.comps[0].id;this.tvI=-1;this.corte=true;this.pista.acendeLuzes(0);this._ceuClima(S.clima.chuva,S.clima.agua,true);
     if(this.fant){this.s.remove(this.fant.g);this.fant=null}}
   linhaIdeal(S,sim,curvas){if(this.linC!==!!curvas){this.linC=!!curvas;if(this.lin){this.s.remove(this.lin);this.lin.geometry.dispose();this.lin=null}} // faixa no asfalto: verde acelera, amarelo alivia, vermelho freia
@@ -59,12 +60,14 @@ export class Cena{
       // altura contínua entre amostras do eixo
       const t0=P.th[idx],lon=((x-P.x[idx])*Math.cos(t0)+(z-P.z[idx])*Math.sin(t0))/P.ds,j=(idx+(lon>0?1:P.N-1))%P.N;let y=lerp(P.y[idx],P.y[j],Math.min(1,Math.abs(lon)));if(Math.abs(px)>P.meia+.3)y+=.0;
       const pit=Math.atan(P.incl[idx])*Math.cos(th-t0),rol=Math.atan(P.incl[idx])*Math.sin(th-t0);const treme=(Math.abs(px)>P.meia+1.2&&vx>5&&!P.rua?.025:a.naZebra?.012:.003)*Math.min(1,vx/30);
+      const uB=poses?null:EquipeBox.andamento(S,a),troca=uB>0&&uB<1&&S.cat.troca;if(troca){y+=EquipeBox.sobe(uB);if(uB>.44&&a.pedido)pn=a.pedido}
       k.g.position.set(x,y+(Math.random()-.5)*treme,z);e.set(rol+(Math.random()-.5)*treme,-th,pit,'YXZ');k.g.rotation.copy(e);k.g.updateMatrix();
-      const cc=poses?{vx,ax:0,ay:0,fluxo:0,cmd:{fre:0},dano:c.dano}:c;k.atualiza(cc,dt*(this.vel??1),poses?poses[i].asa:c.asaAberta,cl.agua,this.tempo);this.rodas.poe(i,k.g.matrix,k.rot,dl,pn);
+      const cc=poses?{vx,ax:0,ay:0,fluxo:0,cmd:{fre:0},dano:c.dano}:c;k.atualiza(cc,dt*(this.vel??1),poses?poses[i].asa:c.asaAberta,cl.agua,this.tempo);this.rodas.poe(i,k.g.matrix,k.rot,dl,pn,troca?e=>EquipeBox.roda(uB,e):null);
       if(!poses&&(this.vel??1)>0)this._emite(k,a,c,dt*Math.min(2,this.vel??1),x,y,z,th)
     }
     if(this.fant){const f=this.fant,p=this.posFant;f.g.visible=!!p;if(p){const pr=P.projeta(p.x,p.z);f.g.position.set(p.x,P.y[pr.i],p.z);f.g.rotation.set(0,-p.th,Math.atan(P.incl[pr.i]),'YXZ')}}
     this.rodas.some(this.carros.length);this.rodas.fim();
+    this.mec.g.visible=!poses;if(!poses)this.mec.passo(S,dt,this.tempo);
     const sc=S.sc;this.sc.visible=!!sc&&!poses;if(sc&&!poses){this.sc.position.set(sc.x,sc.y,sc.z);this.sc.rotation.set(0,-sc.th,Math.atan(P.incl[P.i(sc.s)]),'YXZ');this.sc.userData.l.forEach((l,i)=>l.material.emissiveIntensity=(this.tempo*3+i*.5)%1<.5?5:.2)}
     this._camera(dt);this.part.passo(dt*Math.min(3,this.vel??1));const kF=this.porId[this.foco],f=kF?.pose||kF?.comp.c;const mv=DO_CARRO.includes(this.modo)&&f?[Math.cos(f.th)*f.vx,Math.sin(f.th)*f.vx]:[3,0];this.chuva.passo(dt,this.cam,cl.chuva,mv);
     this.ceu.position.copy(this.cam.position);this.ceu.material.uniforms.t.value=this.tempo;
@@ -85,7 +88,7 @@ export class Cena{
     const S=this.S,P=S.pista,k=this.porId[this.foco];if(!k)return;const g=k.g,c=k.pose||k.comp.c,sK=k.pose?k.sP||0:k.comp.s,p=g.position,th=-g.rotation.y,co=Math.cos(th),si=Math.sin(th),cam=this.cam;const cort=this.corte;this.corte=false;let m=this.modo;this.volante.visible=false;if(k.cap)k.cap.visible=true;
     const seg=(v,a,r)=>{if(cort)v.copy(a);else v.lerp(a,1-Math.exp(-r*dt))};const vv=Math.abs(c.vx);
     if(cam.near!==(m==='cockpit'||m==='tcam'||m==='capo'?.05:.3)){cam.near=m==='cockpit'||m==='tcam'||m==='capo'?.05:.3;cam.updateProjectionMatrix()}
-    if(m==='box'){const B=P.box,v=!k.pose&&S.comps.find(a=>a.trilho&&a.trilho.fase==='para')||null;const a=v||k.comp;const s=v?S.vagaDe(v):P.vaga(Math.floor(S.vagas.length/2),S.vagas.length);const q=P.pos(s+(v?-7:-26),B.lado*(B.muro+(v?1.2:.8)));const o=V(q.x,q.y+(v?1.9:3.4),q.z);seg(this.olho,o,3);const t=v?V(...(()=>{const z=P.pos(s+1,B.lado*B.vaga);return[z.x,z.y+.4,z.z]})()):(P.noBox(sK)?p.clone():V(...(()=>{const z=P.pos(s+40,B.lado*B.faixa*.6);return[z.x,z.y+1,z.z]})()));seg(this.alvo,t,5);cam.position.copy(this.olho);cam.up.set(0,1,0);cam.lookAt(this.alvo);this._fov(v?42:48,dt,cort);return}
+    if(m==='box'){const B=P.box,v=!k.pose&&S.comps.find(a=>a.trilho&&a.trilho.fase==='para')||null;const a=v||k.comp;const s=v?S.vagaDe(v):P.vaga(Math.floor(S.vagas.length/2),S.vagas.length);const q=P.pos(s+(v?-7:-26),B.lado*(B.muro+(v?1.2:.8)));const o=V(q.x,q.y+(v?2.5:3.4),q.z);seg(this.olho,o,3);const t=v?V(...(()=>{const z=P.pos(s+1,B.lado*B.vaga);return[z.x,z.y+.4,z.z]})()):(P.noBox(sK)?p.clone():V(...(()=>{const z=P.pos(s+40,B.lado*B.faixa*.6);return[z.x,z.y+1,z.z]})()));seg(this.alvo,t,5);cam.position.copy(this.olho);cam.up.set(0,1,0);cam.lookAt(this.alvo);this._fov(v?42:48,dt,cort);return}
     if(m==='livre'){const L=this.livre,t=this.teclas||{};const f=V(-Math.sin(L.y)*Math.cos(L.x),Math.sin(L.x),-Math.cos(L.y)*Math.cos(L.x)),r=V(Math.cos(L.y),0,-Math.sin(L.y));const u=(t.rapido?120:38)*dt;if(t.frente)L.p.addScaledVector(f,u);if(t.tras)L.p.addScaledVector(f,-u);if(t.dir)L.p.addScaledVector(r,u);if(t.esq)L.p.addScaledVector(r,-u);if(t.cima)L.p.y+=u;if(t.baixo)L.p.y-=u;const mn=this.pista.altura(L.p.x,L.p.z)+1.2;if(L.p.y<mn)L.p.y=mn;cam.position.copy(L.p);cam.up.set(0,1,0);cam.lookAt(L.p.clone().add(f));this.alvo.copy(L.p).addScaledVector(f,30);this._fov(55,dt,cort);return}
     if(m==='tv'){const T=this.pista.tvs,s=sK,L=P.L;let b=this.tvI,md=1e9;const dd=t=>{let g=t.s-s;g=((g+L*1.5)%L)-L/2;return g<-95?1e6:g<0?Math.abs(g)*1.6:g};if(b<0||cort||dd(T[b])>1e5||dd(T[b])>420){T.forEach((t,i)=>{const q=dd(t);if(q<md){md=q;b=i}})}
       if(b!==this.tvI){this.tvI=b;this.alvo.copy(p)}const t=T[b];const o=V(t.x,t.y,t.z);cam.position.copy(o);const pr=V(p.x+co*vv*.06,p.y+.5,p.z+si*vv*.06);this.alvo.lerp(pr,cort?1:1-Math.exp(-14*dt));cam.up.set(0,1,0);cam.lookAt(this.alvo);const dist=o.distanceTo(p);this._fov(clamp(2*Math.atan((7+dist*.028)/dist)*57.3*this.orb.z,5,62),dt,cort,2.5);return}
@@ -95,5 +98,5 @@ export class Cena{
     if(m==='tcam'||m==='capo'){g.updateMatrixWorld();const f=k.f,tras=this.olhaTras,al=m==='tcam'?(f.charuto?1.35:1.3):.66,xx=m==='tcam'?-.62:f.bic-.95;const o=V(tras?-f.lr-.8:xx,tras?1.1:al,0).applyMatrix4(g.matrixWorld);const vib=vv*.00006+(k.comp.naZebra&&!k.pose?.006:0);o.y+=(Math.random()-.5)*vib;const t=V(tras?-14:m==='tcam'?9:14,tras?.4:m==='tcam'?.18:.35,tras?0:c.delta*3).applyMatrix4(g.matrixWorld);cam.position.copy(o);cam.up.set(0,1,0).applyQuaternion(g.quaternion);cam.lookAt(t);if(!k.pose&&!tras)cam.rotateZ(clamp(c.ay*.0006,-.03,.03));this.alvo.copy(p);if(this.orb.y)cam.rotateY(clamp(this.orb.y,-1.6,1.6));this._fov((m==='tcam'?62:66)+Math.min(12,vv*.13),dt,cort);return}
     // perseguição
     const tr=this.olhaTras?-1:1,dist=6.4*this.orb.z,h=2.15+this.orb.x*4;this.thc=cort||this.thc==null?th:this.thc+ang(th-this.thc)*(1-Math.exp(-7*dt));const a=this.thc+this.orb.y+(tr<0?Math.PI:0);const rec=1+Math.min(.16,vv*.0016);const o=V(p.x-Math.cos(a)*dist*rec,p.y+h,p.z-Math.sin(a)*dist*rec);const mi=P.projeta(o.x,o.z,k.comp.idx);o.y=Math.max(o.y,P.y[mi.i]+1);cam.position.copy(o);if(this.tremor>0){this.tremor-=dt;cam.position.x+=(Math.random()-.5)*.12*this.tremor;cam.position.y+=(Math.random()-.5)*.12*this.tremor}const t=V(p.x+Math.cos(a)*5,p.y+.75,p.z+Math.sin(a)*5);this.alvo.copy(p);cam.up.set(0,1,0);cam.lookAt(t);this._fov(56+Math.min(14,vv*.15),dt,cort);if(!this.orbFixa&&Math.abs(vv)>5){this.orb.y*=1-dt*.6}}
-  _fov(f,dt,c,r=4){this.fov=c?f:lerp(this.fov,f,1-Math.exp(-r*dt));if(Math.abs(this.cam.fov-this.fov)>.02){this.cam.fov=this.fov;this.cam.updateProjectionMatrix()}}
+  _fov(f,dt,c,r=4){if(this.cam.aspect<1&&f>20)f=Math.min(86,f*(1.42-.42*this.cam.aspect));this.fov=c?f:lerp(this.fov,f,1-Math.exp(-r*dt));if(Math.abs(this.cam.fov-this.fov)>.02){this.cam.fov=this.fov;this.cam.updateProjectionMatrix()}}
 }

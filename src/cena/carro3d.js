@@ -97,7 +97,7 @@ export class Rodas{ // todas as rodas em poucas chamadas de desenho
     this.g=new THREE.Group();const I=(g,m,s)=>{const q=new THREE.InstancedMesh(g,m,n*2);q.frustumCulled=false;q.castShadow=!!s;this.g.add(q);return q};
     this.p=[[faz(f.rf,f.wf),aro(f.rf,f.wf,f.charuto),anel(f.rf,f.wf)],[faz(f.rr,f.wr),aro(f.rr,f.wr,f.charuto),anel(f.rr,f.wr)]].map(([a,b,c])=>[I(a,bor,1),I(b,met),I(c,an)]);this.semAnel=!!f.charuto;
     this.M=new THREE.Matrix4();this.L=new THREE.Matrix4();this.R=new THREE.Matrix4();this.cores=[]}
-  poe(i,base,rot,dir,comp){const f=this.f;for(let e=0;e<2;e++){const r=e?f.rr:f.rf,x=e?-f.lr:f.lf,z=(f.bit-(e?f.wr:f.wf)/2+.04);for(let s=0;s<2;s++){this.L.makeRotationZ(-rot);if(!e){this.R.makeRotationY(-dir);this.L.premultiply(this.R)}this.L.setPosition(x,r,s?z:-z);this.M.multiplyMatrices(base,this.L);for(const m of this.p[e])m.setMatrixAt(i*2+s,this.M)}}
+  poe(i,base,rot,dir,comp,tira){const f=this.f;for(let e=0;e<2;e++){const r=e?f.rr:f.rf,x=e?-f.lr:f.lf,z=(f.bit-(e?f.wr:f.wf)/2+.04);for(let s=0;s<2;s++){this.L.makeRotationZ(-rot);if(!e){this.R.makeRotationY(-dir);this.L.premultiply(this.R)}const q=tira?.(e*2+s);this.L.setPosition(x,r+(q?.y||0),(s?1:-1)*(z+(q?.z||0)));this.M.multiplyMatrices(base,this.L);for(const m of this.p[e])m.setMatrixAt(i*2+s,this.M)}}
     if(this.cores[i]!==comp){this.cores[i]=comp;const c=C(this.semAnel?'#1a1b1d':PNEUS[comp].cor);for(let e=0;e<2;e++)for(let s=0;s<2;s++)this.p[e][2].setColorAt(i*2+s,c);for(let e=0;e<2;e++)this.p[e][2].instanceColor.needsUpdate=true}}
   some(i){this.M.makeScale(0,0,0);for(let e=0;e<2;e++)for(const m of this.p[e])for(let s=0;s<2;s++)m.setMatrixAt(i*2+s,this.M)}
   fim(){for(let e=0;e<2;e++)for(const m of this.p[e])m.instanceMatrix.needsUpdate=true}

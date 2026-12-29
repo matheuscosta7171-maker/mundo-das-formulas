@@ -1,7 +1,12 @@
 # Mundo das Fórmulas
 
-Jogo 3D de corrida para navegador de computador, em um único arquivo: `index.html`.
-Para jogar, baixe o `index.html` e abra no Chrome ou no Edge.
+Jogo 3D de corrida para navegador de computador e de celular, em um único arquivo: `index.html`.
+
+No computador, baixe o `index.html` e abra no Chrome ou no Edge. No celular, abra pelo link do GitHub Pages (Settings, Pages, branch `main`, pasta raiz). O app Arquivos do iPhone não executa o jogo.
+
+## No celular
+
+Arraste o polegar na metade esquerda para virar; os pedais ficam à direita. Em Configurações, Celular, dá para trocar por botões, inclinar o aparelho ou acelerar sozinho. Para tela cheia no iPhone: Compartilhar, Adicionar à Tela de Início.
 
 ## Controles
 
@@ -23,6 +28,10 @@ As teclas podem ser trocadas em Configurações, Controles. O progresso fica sal
 ## Modos
 
 Carreira de chefe de equipe, Jogador (da F4 à F1), Minha Equipe (dono e piloto), Campeonato, Corrida Rápida, Contra o Relógio com fantasma, Desafios e Assistir Corrida.
+
+## Vida da temporada
+
+As equipes assinam contratos para o ano seguinte, trocam pilotos no meio do ano e chamam reservas. Batidas fortes podem deixar um piloto fora por algumas etapas. A cada acidente que tira um carro da prova há 1 chance em 1000 de ser o fim da carreira (dá para desligar em Configurações). Pilotos reais e menores de idade nunca morrem no jogo.
 
 ## Mexer no código
 

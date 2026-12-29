@@ -6,7 +6,7 @@
   "description": "Jogo 3D de corrida em um único arquivo HTML",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node test/corrida.mjs cat=f1 v=5 quiet=1 && node test/temporadas.mjs"
+    "test": "node test/corrida.mjs cat=f1 v=5 quiet=1 && node test/temporadas.mjs && node test/vida.mjs"
   },
   "dependencies": {
     "@fontsource/saira-condensed": "^6.0.1",

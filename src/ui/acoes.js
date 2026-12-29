@@ -5,6 +5,7 @@ import {DESAFIOS} from '../dados/desafios.js';
 import * as M from '../jogo/mundo.js';
 import * as J from '../jogo/jogador.js';
 import * as C from '../jogo/carreira.js';
+import * as VD from '../jogo/vida.js';
 import {Evento} from '../jogo/evento.js';
 import {poeFoto,reduz,baixa,fotos,grava} from '../jogo/salvar.js';
 import {ACOES} from './entrada.js';
@@ -20,7 +21,9 @@ function mundoNovo(A){const m=clona(A.salvo.base);M.novaTemp(m);return m}
 const voltasC=(A,d,cat)=>Math.max(3,Math.round(d.voltas*A.cfg.dist*({f2:.75,f3:.6,f4:.55,fe:.7}[cat]||1)));
 const linhas=(t,L,f)=>`<div class="lin"><h2>${t}</h2><ul class="tp">${L.map(([a,b])=>`<li>${h(a)}<b>${f(b)}</b></li>`).join('')}</ul></div>`;
 const mi=v=>`${v<0?'-':'+'}${Math.abs(v).toFixed(2).replace('.',',')} mi`;
-const registra=(m,ev,R,e)=>{if(e.t==='quali'||e.t==='treino')return;M.registra(m,ev.cat,ev.def.id,R.map(r=>({id:r.id,fora:r.fora,melhor:r.melhor})),{curta:e.t==='curta',pole:ev.pole,principal:true});if(e.t==='corrida')M.avanca(m,ev.cat)};
+const registra=(m,ev,R,e)=>{if(e.t==='quali'||e.t==='treino')return;M.registra(m,ev.cat,ev.def.id,R.map(r=>({id:r.id,fora:r.fora,melhor:r.melhor})),{curta:e.t==='curta',pole:ev.pole,principal:true});if(e.t==='corrida'){M.avanca(m,ev.cat);ev.vida=VD.passo(m,ev.cat,Object.fromEntries(R.filter(r=>r.fora&&r.motivo==='batida').map(r=>[r.id,r.fBat||8])),ctxVida(ev.ctx))}};
+// quem o jogo protege do mercado e dos acidentes em cada modo
+const ctxVida=k=>{const s=window.jogo.salvo,f=window.jogo.cfg.fatais!==false;return k==='J'?{jogadorId:s.J.j.id,fatais:f}:k==='C'?{minhaEquipe:s.C.c.eq,jogadorId:s.C.c.dono?'eu':undefined,dono:s.C.c.dono,fatais:f}:{protege:[s.K?.id],fatais:f}};
 const seguro=(b,t)=>{if(b.dataset.ok)return true;b.dataset.ok=1;b.textContent=t;b.classList.add('perigo');return false}; // confirmação no próprio botão
 // conjuntos de ajudas, do mais fácil ao mais exigente
 export const NIVEIS={casual:['Casual',{dirig:'arcade',autoMarcha:true,abs:true,tc:true,ajudaDir:true,ajudaFreio:true,linha:true,linhaC:false,asaMan:false,travaLargada:true,danos:.5,rebob:-1}],padrao:['Padrão',{dirig:'inter',autoMarcha:true,abs:true,tc:true,ajudaDir:false,ajudaFreio:false,linha:true,linhaC:true,asaMan:false,travaLargada:true,danos:1,rebob:5}],experiente:['Experiente',{dirig:'inter',autoMarcha:false,abs:true,tc:false,ajudaDir:false,ajudaFreio:false,linha:false,linhaC:true,asaMan:true,travaLargada:false,danos:1,rebob:3}],simulacao:['Simulação',{dirig:'sim',autoMarcha:false,abs:false,tc:false,ajudaDir:false,ajudaFreio:false,linha:false,linhaC:true,asaMan:true,travaLargada:false,danos:1.25,rebob:0}]};
@@ -51,8 +54,13 @@ export const AC={...acoesModos({mundoNovo,registra,Evento,regras,forca,clona}),
   etapaJ(A){const{m,j}=A.salvo.J,p=m.pilotos[j.id],T=m.temp[p.cat],def=M.acharPista(m,T.cal[T.etapa]),cu=M.ehCurta(m,p.cat,T.etapa);
     A.abreEvento(new Evento({tipo:'jogador',ctx:'J',cat:p.cat,def,voltas:voltasC(A,def,p.cat),parts:M.participantes(m,p.cat),meuId:p.id,etapas:['treino','quali',...(cu?['curta']:[]),'corrida'],dif:A.cfg.dif,regras:{...regras(A),formacao:A.cfg.formacao},forca,modo:A.cfg.modoIni,titulo:`Etapa ${T.etapa+1}: ${def.nome}`,pontos:M.pontosDa(m,p.cat),durab:p.cat==='f1'?m.regras.durab:1,volta:'jogador',semente:m.ano*50+T.etapa,
       depois:(ev,R,e,S)=>{registra(m,ev,R,e);if(e.t!=='corrida'){if(e.t==='curta')j.xp+=12;return e.t==='curta'?'<p class="nt">+12 de experiência pela corrida curta.</p>':''}const a=S.porId[j.id],eu=R.find(r=>r.id===j.id);eu.obedeceu=a.obedeceu;const o=J.aposCorrida(m,j,R);return linhas(`Experiência: +${o.xp}`,o.linhas,x=>'+'+x)+`<p class="nt">Reputação ${o.rep>=0?'+':''}${o.rep.toFixed(1)}. Uma entrevista espera por você.</p>`}}))},
-  fechaAnoJ(A){const{m,j}=A.salvo.J,b=J.fimAno(m,j);if(b.pos===1){A.salvo.stats.tit=(A.salvo.stats.tit||0)+1;A.conquistas()}M.fechaTemporada(m,{jogadorId:j.id});j.balanco=b;J.geraOfertas(m,j,b.pos);j.fase='ofertas';A.salva();A.tela('jogador')},
+  fechaAnoJ(A){const{m,j}=A.salvo.J,b=J.fimAno(m,j);if(b.pos===1){A.salvo.stats.tit=(A.salvo.stats.tit||0)+1;A.conquistas()}M.fechaTemporada(m,{jogadorId:j.id});j.balanco=b;J.geraOfertas(m,j,b.pos);j.fase='ofertas';A.salva();A.despede(m,'jogador')},
   assinaJ(A,v){const{m,j}=A.salvo.J,o=j.ofertas[+v];J.assina(m,j,o);M.preenche(m,{jogadorId:j.id,so:true});j.fase=null;J.novoAno(m,j);if(o.cat==='f1'){A.salvo.stats.f1=1;A.conquistas()}A.salva();A.tela('jogador')},
+  // etapa sem o jogador, que se recupera de uma lesão
+  passaJ(A){const{m,j}=A.salvo.J,p=m.pilotos[j.id],c=p.cat;M.rapido(m,c);M.avanca(m,c);const o=VD.passo(m,c,null,ctxVida('J'));A.salva();A.aviso(o[0]?.x||'Etapa concluída.');A.re()},
+  segueHom(A){const{fila=[],dest}=A.args;if(fila.length)A.tela('homenagem',{id:fila[0],fila:fila.slice(1),dest},1);else A.tela(dest,{},1)},
+  homenagem(A,v){A.tela('homenagem',{id:v})},homenagens(A){A.tela('homenagens')},
+  novoDepois(A){A.salvo.J=null;A.salva();A.tela('criar')},
   aposentar(A){A.tela('virar',{})},
   viraChefe(A,v,b){if(A.salvo.C){const l=SV.vaga(A.salvo,'C');if(l>=0)SV.troca(A.salvo,'C',l);else if(!seguro(b,'Substituir a carreira de equipe atual?'))return}const{m,j}=A.salvo.J,p=m.pilotos[j.id];M.aposenta(m,p);M.noticia(m,`${p.nome} vira chefe de equipe`,`Depois de ${p.st.gp} corridas no mesmo paddock, assume a ${m.equipes.f1.find(e=>e.id===v).nome}.`,'f1');const c=C.criaCarreira(m,{equipe:v,chefe:p.nome});M.preenche(m,{minhaEquipe:v,so:true});A.salvo.C={m,c};A.salvo.J=null;A.salvo.stats.chefe=1;A.conquistas();A.salva();A.tela('carreira')},
   // ---- Modo Carreira
@@ -66,9 +74,9 @@ export const AC={...acoesModos({mundoNovo,registra,Evento,regras,forca,clona}),
   patrocinio(A,v){const c=A.salvo.C.c,p=c.ofertasP.splice(+v,1)[0];if(p)c.patro.push(p);A.feito()},entraAc(A,v){const{m,c}=A.salvo.C;A.feito(C.entraAcademia(m,c,v))},saiAc(A,v){const{m,c}=A.salvo.C;C.saiAcademia(m,c,v);A.feito()},
   assedio(A,v){const{m,c}=A.salvo.C;A.aviso(C.respondeAssedio(m,c,+v));M.preenche(m,{minhaEquipe:c.eq,so:true,jogadorId:c.dono?'eu':undefined});A.feito()},
   etapaC(A){const{m,c}=A.salvo.C,T=m.temp.f1,def=M.acharPista(m,T.cal[T.etapa]),cu=M.ehCurta(m,'f1',T.etapa);M.preenche(m,{minhaEquipe:c.eq,so:true,jogadorId:c.dono?'eu':undefined});
-    A.abreEvento(new Evento({tipo:'carreira',ctx:'C',cat:'f1',def,voltas:voltasC(A,def,'f1'),parts:M.participantes(m,'f1'),meusIds:C.meusPilotos(m,c).map(p=>p.id).sort((a,b)=>(b==='eu')-(a==='eu')),etapas:['treino','quali',...(cu?['curta']:[]),'corrida'],dif:A.cfg.dif,regras:{...regras(A),formacao:A.cfg.formacao},forca,modo:c.dono?A.cfg.modoIni:'estr',titulo:`Etapa ${T.etapa+1}: ${def.nome}`,pontos:M.pontosDa(m,'f1'),durab:m.regras.durab,piaBox:{[c.eq]:C.tempoBox(c)},volta:'carreira',semente:m.ano*50+T.etapa,
+    A.abreEvento(new Evento({tipo:'carreira',ctx:'C',cat:'f1',def,voltas:voltasC(A,def,'f1'),parts:M.participantes(m,'f1'),meusIds:C.escaladosC(m,c).map(p=>p.id).sort((a,b)=>(b==='eu')-(a==='eu')),etapas:['treino','quali',...(cu?['curta']:[]),'corrida'],dif:A.cfg.dif,regras:{...regras(A),formacao:A.cfg.formacao},forca,modo:c.dono?A.cfg.modoIni:'estr',titulo:`Etapa ${T.etapa+1}: ${def.nome}`,pontos:M.pontosDa(m,'f1'),durab:m.regras.durab,piaBox:{[c.eq]:C.tempoBox(c)},volta:'carreira',semente:m.ano*50+T.etapa,
       depois:(ev,R,e)=>{registra(m,ev,R,e);if(e.t!=='corrida')return'';const o=C.aposEtapa(m,c,R);return linhas('Finanças da etapa',o.linhas,mi)+(o.prontos.length?`<p class="nt">Chegou à pista: ${o.prontos.map(p=>`${C.AREAS[p.a][0]} +${p.ganho.toFixed(1)}`).join(', ')}.</p>`:'')+(c.assedio?'<p class="nt">Um rival fez proposta por um piloto seu. Veja na visão geral.</p>':'')}}))},
-  fechaAnoC(A){const{m,c}=A.salvo.C,r=C.fimAnoC(m,c);if(r.pos===1){A.salvo.stats.tiq=(A.salvo.stats.tiq||0)+1;A.conquistas()}M.fechaTemporada(m,{minhaEquipe:c.eq,jogadorId:c.dono?'eu':undefined});c.academia=c.academia.filter(id=>m.pilotos[id]&&!m.pilotos[id].apos);c.votar=M.pauta(m);C.novoAnoC(m,c);A.aviso(`${r.pos}º no mundial de equipes. ${r.ok?'A diretoria está satisfeita.':'A meta da diretoria não foi cumprida.'}`);if(r.demitido)c.demitido=true;A.salva();r.demitido?A.tela('virar',{demitido:true}):A.tela('carreira')},
+  fechaAnoC(A){const{m,c}=A.salvo.C,r=C.fimAnoC(m,c);if(r.pos===1){A.salvo.stats.tiq=(A.salvo.stats.tiq||0)+1;A.conquistas()}M.fechaTemporada(m,{minhaEquipe:c.eq,jogadorId:c.dono?'eu':undefined});c.academia=c.academia.filter(id=>m.pilotos[id]&&!m.pilotos[id].apos);c.votar=M.pauta(m);C.novoAnoC(m,c);A.aviso(`${r.pos}º no mundial de equipes. ${r.ok?'A diretoria está satisfeita.':'A meta da diretoria não foi cumprida.'}`);if(r.demitido)c.demitido=true;A.salva();r.demitido?A.tela('virar',{demitido:true}):A.despede(m,'carreira')},
   // ---- Desafios
   desafio(A,v){const s=A.desafioSemana(),d=v===s.id?s:DESAFIOS.find(x=>x.id===v),m=M.novoMundo(777);let L=iguala(M.participantes(m,base(d.cat)),d.cat).sort((a,b)=>forca(b)-forca(a));const eu=L[Math.min(2,L.length-1)],o=L.filter(x=>x!==eu);const g=o.map(x=>x.piloto.id);g.splice(Math.min(d.pos,L.length)-1,0,eu.piloto.id);
     A.abreEvento(new Evento({tipo:'desafio',cat:d.cat,def:M.acharPista(null,d.pista),voltas:d.voltas,parts:L,meuId:eu.piloto.id,grid:g,etapas:['corrida'],clima:d.clima||'seco',hora:d.hora||null,dif:d.dif,regras:{danos:1,falhas:0,sc:0,punicoes:1},modo:A.cfg.modoIni,extra:{des:d.des,semParadas:d.semParadas},titulo:d.n||'Desafio da semana',volta:'desafios',semente:Date.now()%1e6,
@@ -89,6 +97,6 @@ export const AC={...acoesModos({mundoNovo,registra,Evento,regras,forca,clona}),
   abaCf(A,v){A.tela('config',{aba:v},1)},tecla(A,v,b){b.textContent='Aperte uma tecla';b.classList.add('pri');A.entrada.captura=c=>{if(c!=='Escape'||v==='menu'){const T=A.cfg.teclas=A.cfg.teclas||{};for(const k in ACOES)if(k!==v&&A.entrada.teclas(k).includes(c))T[k]=A.entrada.teclas(k).filter(x=>x!==c);T[v]=[c]}A.salvaCfg();A.re()}},teclasPadrao(A){A.cfg.teclas=null;A.salvaCfg();A.re()},
   // ---- Pausa e replay
   segue(A){A.fechaPausa()},voltaT(A){A.fechaPausa();A.abreVt()},
-  nivel(A,v){Object.assign(A.cfg,NIVEIS[v][1]);A.salvaCfg();A.re()},reinicia(A,v,b){if(seguro(b,'Reiniciar mesmo?'))A.reinicia()},simulaFim(A){A.fechaPausa();A.simulaAteFim()},sairPista(A,v,b){if(seguro(b,'Abandonar mesmo?'))A.sairDaPista()},pulaForm(A){A.pulaFormacao()},
+  cheia(A){A.telaCheia()},nivel(A,v){Object.assign(A.cfg,NIVEIS[v][1]);A.salvaCfg();A.re()},reinicia(A,v,b){if(seguro(b,'Reiniciar mesmo?'))A.reinicia()},simulaFim(A){A.fechaPausa();A.simulaAteFim()},sairPista(A,v,b){if(seguro(b,'Abandonar mesmo?'))A.sairDaPista()},pulaForm(A){A.pulaFormacao()},
   replay(A){A.abreReplay(false)},momentos(A){A.abreReplay(true)}
 };

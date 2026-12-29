@@ -3,6 +3,7 @@ import {Rng,clamp} from '../sim/util.js';
 import {EQUIPES_F1,PILOTOS_F1,EQUIPES_REAIS,CARROS_CAT,NOMES,CALENDARIOS,PATROCINADORES,PAISES} from '../dados/mundo.js';
 import {CATEGORIAS} from '../dados/categorias.js';
 import {PISTAS} from '../dados/pistas.js';
+import {homenageia,viraAntes,viraContratos} from './vida.js';
 export const CATS=['f1','f2','f3','f4','fe'];
 const FAIXA={f1:[82,92],f2:[73,84],f3:[67,78],f4:[58,71],fe:[78,89]};
 let R=new Rng(Date.now()%1e9);
@@ -32,7 +33,7 @@ export const pilotosDe=(m,c)=>Object.values(m.pilotos).filter(p=>p.cat===c&&p.eq
 export const equipeDe=(m,p)=>p.equipe?m.equipes[p.cat]?.find(e=>e.id===p.equipe):null;
 export function perfEquipe(e,cat){if(cat!=='f1')return{pot:1,df:1,mu:1+(e.forca||0)*.0012,conf:1};return{pot:1+(e.motor-85)*.0016,df:1+(e.aero-85)*.0028,mu:1+(e.chassi-85)*.0005,conf:.55+e.conf*.0056}}
 export const mediaEquipe=e=>Math.round(e.motor*.3+e.aero*.4+e.chassi*.2+e.conf*.1);
-export function participantes(m,cat,fotoCap){const L=[];for(const e of m.equipes[cat])for(const p of Object.values(m.pilotos).filter(p=>p.cat===cat&&p.equipe===e.id&&!p.apos).slice(0,2))L.push({piloto:p,equipe:e,perf:perfEquipe(e,cat)});return L}
+export function participantes(m,cat,fotoCap){const L=[];for(const e of m.equipes[cat])for(const p of Object.values(m.pilotos).filter(p=>p.cat===cat&&p.equipe===e.id&&!p.apos&&!p.lesao&&!p.reserva).slice(0,2))L.push({piloto:p,equipe:e,perf:perfEquipe(e,cat)});return L}
 export function pontosDa(m,cat,curta){const C=CATEGORIAS[cat];if(curta)return C.pontosSprint;return m.pontos?.[cat]||(cat==='f1'&&m.regras.pontos)||C.pontos}
 // ---- resultado de uma corrida entra no campeonato (vindo da pista 3D ou do cálculo rápido)
 export function registra(m,cat,pistaId,res,o={}){ // res:[{id,fora,melhor}] em ordem
@@ -54,20 +55,21 @@ export function avanca(m,principal){ // demais categorias acompanham o calendár
 function boato(m){const F=pilotosDe(m,'f1'),p=R.um(F),e=R.um(m.equipes.f1.filter(e=>e.id!==p.equipe));const L=[[`${e.nome} sonda ${p.nome}`,`Fontes do paddock dizem que a ${e.nome} perguntou sobre a situação do contrato de ${p.nome}, válido até ${p.ate}.`],[`Clima tenso na ${equipeDe(m,p).nome}`,`${p.nome} teria pedido mais atenção no desenvolvimento do carro.`],[`${p.nome} elogia rivais`,`"A diferença está nos detalhes", disse depois da última etapa.`]];const f2=tabela(m,'f2')[0];if(f2)L.push([`${m.pilotos[f2.id].nome} chama atenção na Fórmula 2`,`O líder da categoria tem ${m.pilotos[f2.id].idade} anos e já interessa a equipes da Fórmula 1.`]);const[t,x]=R.um(L);noticia(m,t,x,'f1','boato')}
 // ---- virada de temporada
 export function fechaTemporada(m,ctx={}){ // ctx:{jogadorId, minhaEquipe}
-  for(const c of CATS)while(m.temp[c].etapa<m.temp[c].cal.length)rapido(m,c);
+  m.homNovas=[];  for(const c of CATS)while(m.temp[c].etapa<m.temp[c].cal.length)rapido(m,c);
   const res={ano:m.ano,camp:{}},P=m.pilotos;
   for(const c of CATS){const L=tabela(m,c),E=tabelaEq(m,c);res.camp[c]={piloto:L[0].id,nome:P[L[0].id].nome,pe:equipeDe(m,P[L[0].id])?.nome,equipe:E[0].e.nome,eqId:E[0].id,pts:L[0].pts};P[L[0].id].st.tit++;L.forEach((q,i)=>{const p=P[q.id],ps=m.temp[c].pos[q.id]||[];p.hist.unshift({ano:m.ano,cat:c,eq:equipeDe(m,p)?.nome,pos:i+1,pts:q.pts,vit:ps.filter(x=>x===1).length});p.ult=i+1})}
   m.campeoes.unshift({ano:m.ano,...Object.fromEntries(CATS.map(c=>[c,{p:res.camp[c].nome,pe:res.camp[c].pe,e:res.camp[c].equipe,pts:res.camp[c].pts}]))});
   m.premios=[['Piloto do ano',res.camp.f1.nome],['Novato do ano',(pilotosDe(m,'f1').filter(p=>p.hist.filter(h=>h.cat==='f1').length===1).sort((a,b)=>a.ult-b.ult)[0]||pilotosDe(m,'f1').sort((a,b)=>a.idade-b.idade)[0]).nome],['Maior evolução',Object.values(P).filter(p=>p.cat).sort((a,b)=>(b.pot-nota(b))-(a.pot-nota(a)))[0].nome],['Equipe do ano',res.camp.f1.equipe]];
   noticia(m,`${res.camp.f1.nome} é campeão mundial de ${m.ano}`,`A ${res.camp.f1.equipe} leva o título de equipes.`,'f1','premio');
   // idade, evolução e aposentadoria
-  for(const p of Object.values(P)){if(p.apos)continue;p.idade++;if(p.id!==ctx.jogadorId)evolui(p);const lim=p.cat==='f1'||p.cat==='fe'?36:26;if(p.id!==ctx.jogadorId&&(p.idade>lim+5||(p.idade>lim&&R.chance(.12+.09*(p.idade-lim)))||(!p.cat&&R.chance(.35)))){aposenta(m,p)}}
+  m.homNovas=viraAntes(m).map(x=>x.p.id);for(const p of Object.values(P))if(!p.apos&&(p.despedida||p.fim||p.morto)&&p.id!==ctx.jogadorId){aposenta(m,p);p.despedida=false;delete p.lesao}
+  for(const p of Object.values(P)){if(p.apos)continue;p.idade++;if(p.id!==ctx.jogadorId)evolui(p);const lim=p.cat==='f1'||p.cat==='fe'?36:26;if(p.id!==ctx.jogadorId&&(p.idade>lim+5||(p.idade>lim&&R.chance(.12+.09*(p.idade-lim)))||(!p.cat&&R.chance(.35)))&&!(p.decidiu===m.ano&&p.idade<=lim+5)&&!p.prox){if(p.cat==='f1'){const x=homenageia(m,p,'apos');if(x)m.homNovas.push(p.id)}aposenta(m,p)}}
   // contratos vencidos
-  const min=ctx.minhaEquipe;for(const p of Object.values(P)){if(p.apos||!p.cat||p.id===ctx.jogadorId)continue;if(p.ate<=m.ano){const e=equipeDe(m,p);const meu=p.cat==='f1'&&p.equipe===min;const ruim=p.ult>posEsperada(m,p)+3;const fica=p.cat==='f1'||p.cat==='fe'?R.chance(ruim?.35:.72):R.chance(p.ult<=5?.12:.6);if(!meu&&fica){p.ate=m.ano+R.int(1,3);p.salario=+valor(p).toFixed(2)}else{p.livre=p.cat;p.antiga=e?.nome;p.equipe=null;if(meu)noticia(m,`${p.nome} deixa a ${e.nome}`,'O contrato terminou sem renovação.','f1')}}}
-  m.ano++;novaTemp(m);preenche(m,ctx);return res}
-export function aposenta(m,p){p.apos=m.ano;const f1=p.hist.filter(h=>h.cat==='f1').length;p.cat=null;p.equipe=null;if(p.st.tit>0||p.st.vit>=5||f1>=10){m.hall.unshift({nome:p.nome,ano:m.ano,gp:p.st.gp,vit:p.st.vit,tit:p.st.tit,pod:p.st.pod});noticia(m,`${p.nome} anuncia a aposentadoria`,`São ${p.st.vit} vitórias e ${p.st.tit} títulos na carreira.`,'f1')}}
+  const min=ctx.minhaEquipe;for(const p of Object.values(P)){if(p.apos||!p.cat||p.id===ctx.jogadorId||p.prox||p.vagaDe)continue;if(p.ate<=m.ano){const e=equipeDe(m,p);const meu=p.cat==='f1'&&p.equipe===min;const ruim=p.ult>posEsperada(m,p)+3;const fica=p.cat==='f1'||p.cat==='fe'?R.chance(ruim?.35:.72):R.chance(p.ult<=5?.12:.6);if(!meu&&fica){p.ate=m.ano+R.int(1,3);p.salario=+valor(p).toFixed(2)}else{p.livre=p.cat;p.antiga=e?.nome;p.equipe=null;if(meu)noticia(m,`${p.nome} deixa a ${e.nome}`,'O contrato terminou sem renovação.','f1')}}}
+  viraContratos(m,ctx);m.ano++;novaTemp(m);m.vis=null;m.luto=null;m.ultTroca=null;preenche(m,ctx);return res}
+export function aposenta(m,p){p.apos=m.ano;const f1=p.hist.filter(h=>h.cat==='f1').length;p.cat=null;p.equipe=null;if(p.st.tit>0||p.st.vit>=5||f1>=10){m.hall.unshift({nome:p.nome,ano:m.ano,gp:p.st.gp,vit:p.st.vit,tit:p.st.tit,pod:p.st.pod});if(p.morto||p.fim)return;noticia(m,`${p.nome} se despede das pistas`,`São ${p.st.vit} vitórias e ${p.st.tit} títulos na carreira.`,'f1')}}
 export function evolui(p,k=1){const n=nota(p),g=p.idade<=20?R.faixa(1.5,5):p.idade<=24?R.faixa(.8,3.2):p.idade<=30?R.faixa(-.3,1):p.idade<=34?R.faixa(-1.4,.3):R.faixa(-3.4,-.6);const d=(g>0?Math.min(g,Math.max(0,p.pot-n)*.6+.1):g)*k;for(const a of['vel','cons','larg','def','pneus','chuva'])p.at[a]=clamp(Math.round((p.at[a]+d*R.faixa(.5,1.5))*10)/10,35,99)}
-export function vagas(m,cat){return m.equipes[cat].flatMap(e=>{const n=Object.values(m.pilotos).filter(p=>p.cat===cat&&p.equipe===e.id&&!p.apos).length;return Array(Math.max(0,2-n)).fill(e)})}
+export function vagas(m,cat){return m.equipes[cat].flatMap(e=>{const n=Object.values(m.pilotos).filter(p=>p.cat===cat&&p.equipe===e.id&&!p.apos&&!p.reserva&&!p.subDe).length;return Array(Math.max(0,2-n)).fill(e)})}
 export function preenche(m,ctx={}){ // equipes completam os lugares vagos: melhores livres, promoções e novatos
   const P=m.pilotos;for(const c of['f1','fe','f2','f3','f4']){let V=vagas(m,c);if(c==='f1')V.sort((a,b)=>mediaEquipe(b)-mediaEquipe(a));for(const e of V){if(c==='f1'&&e.id===ctx.minhaEquipe)continue;const de={f1:['f2','fe'],fe:['f2'],f2:['f3'],f3:['f4'],f4:[]}[c];
         const L=Object.values(P).filter(p=>!p.apos&&p.id!==ctx.jogadorId&&!p.academiaDe&&((!p.equipe&&(!p.cat||p.livre||p.cat===c))||(de.includes(p.cat)&&p.equipe&&(p.ult||99)<=(c==='f1'?4:8)&&nota(p)>=FAIXA[c][0]-3))&&(c==='f1'?nota(p)>=77:c==='fe'?nota(p)>=74:p.idade<=(c==='f2'?26:c==='f3'?22:19)));

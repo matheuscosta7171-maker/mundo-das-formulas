@@ -10,7 +10,7 @@ export function criaJogador(m,d){ // substitui um piloto da equipe escolhida
   const j=novo(m,id);j.criado=true;j.rep=12;return j}
 export function assumePiloto(m,id){const j=novo(m,id),p=m.pilotos[id];j.rep=clamp((nota(p)-55)*2.2,15,95);return j}
 function novo(m,id){const j={id,rep:20,xp:0,dinheiro:.2,rel:{equipe:60,companheiro:60,imprensa:50},ofertas:[],duelo:{eu:0,ele:0},metas:null,aviso:[]};escolheRival(m,j,id);defineMetas(m,j,id);return j}
-export function companheiro(m,j){const p=m.pilotos[j.id];return pilotosDe(m,p.cat).find(q=>q.equipe===p.equipe&&q.id!==p.id)}
+export function companheiro(m,j){const p=m.pilotos[j.id];return pilotosDe(m,p.cat).find(q=>q.equipe===p.equipe&&q.id!==p.id&&!q.lesao&&!q.reserva)}
 function escolheRival(m,j,id){const p=m.pilotos[id],n=nota(p);const r=pilotosDe(m,p.cat).filter(q=>q.id!==id&&q.equipe!==p.equipe).sort((a,b)=>Math.abs(nota(a)-n)-Math.abs(nota(b)-n))[0];j.rival=r?.id;j.tensao=30;p.rival=j.rival;if(r)r.rival=id}
 export function defineMetas(m,j){const p=m.pilotos[j.id],e=posEsperada(m,p);const alvo=clamp(Math.round(e*.9),1,18);j.metas=[{t:'camp',alvo,txt:`Terminar o campeonato em ${alvo}º ou melhor`},{t:'comp',txt:'Somar mais pontos que o companheiro de equipe'},{t:'podio',alvo:alvo<=6?4:1,txt:`Conquistar ${alvo<=6?'4 pódios':'1 pódio'}`}]}
 export function metaOk(m,j,q){const p=m.pilotos[j.id],T=m.temp[p.cat];if(q.t==='camp')return tabela(m,p.cat).findIndex(x=>x.id===p.id)+1<=q.alvo&&T.etapa>0;if(q.t==='comp'){const c=companheiro(m,j);return(T.pts[p.id]||0)>(T.pts[c?.id]||0)}return(T.pos[p.id]||[]).filter(x=>x&&x<=3).length>=q.alvo}

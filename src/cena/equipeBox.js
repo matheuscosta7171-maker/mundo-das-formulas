@@ -1,0 +1,31 @@
+// Equipe de box: mecânicos, macacos e troca de rodas, acompanhando a parada real da simulação
+import * as THREE from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {clamp,lerp} from '../sim/util.js';
+import {PNEUS} from '../dados/categorias.js';
+const C=c=>new THREE.Color(c),PORG=16,MAX=6,s01=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const pinta=(g,c)=>{g=g.toNonIndexed();const n=g.attributes.position.count,k=C(c),a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([k.r,k.g,k.b],i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));g.deleteAttribute('uv');return g};
+const caps=(r,l,x,y,z,rz=0,rx=0)=>new THREE.CapsuleGeometry(r,l,3,8).rotateZ(rz).rotateX(rx).translate(x,y,z);
+// partes que recebem a cor da equipe (tinta) e partes escuras ficam em malhas separadas
+function pessoa(agacha){const t=[],e=[];if(agacha){t.push(caps(.17,.34,.02,.72,0,-.45),caps(.065,.42,.26,.66,.17,1.15),caps(.065,.42,.26,.66,-.17,1.15),new THREE.SphereGeometry(.15,12,9).translate(.2,1.09,0));e.push(caps(.085,.34,.1,.4,.13,1.2),caps(.085,.34,-.05,.3,-.13,.5),caps(.075,.3,.2,.2,.13,-.1),caps(.075,.32,-.25,.1,-.13,1.5))}
+  else{t.push(caps(.18,.42,0,1.18,0),caps(.065,.46,.14,1.18,.25,.75),caps(.065,.46,.14,1.18,-.25,.75),new THREE.SphereGeometry(.15,12,9).translate(0,1.68,0));e.push(caps(.09,.68,0,.46,.11),caps(.09,.68,0,.46,-.11))}
+  e.push(new THREE.BoxGeometry(.08,.07,.22).translate(agacha?.32:.12,agacha?1.1:1.69,0));return[mergeGeometries(t.map(g=>pinta(g,'#ffffff'))),mergeGeometries(e.map(g=>pinta(g,'#16181c')))]}
+// lugares ao redor do carro: x para a frente, z para o lado
+const LUG=f=>{const L=[];for(const x of[f.lf,-f.lr])for(const s of[-1,1]){const z=f.bit;L.push({x:x+.05,z:s*(z+.72),v:s>0?Math.PI/2:-Math.PI/2,a:1,r:.8,lado:s},{x:x+.85,z:s*(z+1.35),v:s>0?Math.PI/2+.5:-Math.PI/2-.5,a:0,r:.6,lado:s},{x:x-.85,z:s*(z+1.35),v:s>0?Math.PI/2-.5:-Math.PI/2+.5,a:0,r:.6,lado:s})}L.push({x:f.bic+.75,z:0,v:Math.PI,a:1,mac:1,r:0,lado:1},{x:-f.lr-1.7,z:0,v:0,a:1,mac:2,r:0,lado:1},{x:-.2,z:f.bit+1.0,v:-Math.PI/2,a:0,r:.5,lado:1},{x:-.2,z:-f.bit-1.0,v:Math.PI/2,a:0,r:.5,lado:-1});return L};
+export class EquipeBox{
+  constructor(f,cat){this.f=f;this.lug=LUG(f);this.g=new THREE.Group();const n=MAX*PORG,mt=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75}),I=(g,k,m=mt)=>{const q=new THREE.InstancedMesh(g,m,k);q.frustumCulled=false;q.castShadow=true;q.count=0;this.g.add(q);return q};
+    this.corpos=[pessoa(0),pessoa(1)].map(([a,b])=>[I(a,n),I(b,n)]);const mac=mergeGeometries([new THREE.BoxGeometry(1.1,.06,.08).translate(.45,.12,0),new THREE.BoxGeometry(.08,.7,.06).rotateZ(.5).translate(1.1,.42,0),new THREE.CylinderGeometry(.1,.1,.06,12).rotateX(Math.PI/2).translate(-.05,.1,0)].map(g=>pinta(g,'#d9dde0')));this.mac=I(mac,MAX*2);
+    // pneus que saem e que esperam ao lado
+    const r=(R,w)=>pinta(new THREE.CylinderGeometry(R,R,w,20).rotateX(Math.PI/2),'#1a1b1d'),anel=(R,w)=>{const g=[-1,1].map(s=>{const a=new THREE.RingGeometry(R*.72,R*.84,24);if(s<0)a.rotateY(Math.PI);return pinta(a.translate(0,0,s*(w/2+.005)),'#ffffff')});return mergeGeometries(g)};this.pn=I(r(f.rr,f.wr),MAX*8);this.an=I(anel(f.rr,f.wr),MAX*8);this.M=new THREE.Matrix4();this.L=new THREE.Matrix4();this.semTroca=!cat.troca}
+  // u: andamento da troca (0 a 1), -1 esperando o carro, 2 liberado
+  static andamento(S,a){const T=a.trilho;if(!T||S.tipo!=='corrida')return null;if(T.fase==='para')return clamp((S.t-(T.ate-T.serv))/T.serv,0,1);if(T.fase==='entra'&&a.pedido&&!T.passa)return-1;if(T.fase==='sai')return 2;return null}
+  // deslocamento lateral de cada roda e altura do carro durante a troca
+  static roda(u,e){if(u<=0||u>=1)return{z:0,y:0};const d=e*.03,s=s01(.14+d,.36+d,u)*(1-s01(.50+d,.74+d,u));return{z:s*1.05,y:Math.sin(s*Math.PI)*.12}}
+  static sobe(u){return u>0&&u<1?.075*s01(0,.1,u)*(1-s01(.86,.97,u)):0}
+  passo(S,dt,tempo){const P=S.pista,B=P.box;let n=[0,0],m=0,w=0,q=0;for(const a of S.comps){if(q>=MAX)break;const u=EquipeBox.andamento(S,a);if(u==null)continue;const vg=S.vagaDe(a),r=P.sRel(a.s);if(u===-1&&vg-r>90)continue;if(u===2&&r-vg>9)continue;q++;const p=P.pos(vg,B.lado*B.vaga),th=P.dir(((vg%P.L)+P.L)%P.L);const base=new THREE.Matrix4().makeRotationY(-th).setPosition(p.x,p.y,p.z),cor=C(a.equipe.cor),c2=C(a.equipe.cor2||'#ffffff');if(cor.getHSL({}).l<.12)cor.lerp(C('#ffffff'),.12);
+      const perto=u===-1?s01(26,3,vg-r):u===2?1-s01(0,4,r-vg):1;this.lug.forEach((l,i)=>{let x=l.x,z=l.z,v=l.v;const rec=1-perto;if(l.mac===1){z+=rec*1.9;if(u===2||u===1)z=lerp(l.z,2.1,u===2?1:s01(.97,1,u))}else if(l.mac===2)z+=rec*1.6;else z+=l.lado*l.r*rec;const agita=u>0&&u<1?Math.sin(tempo*18+i*2)*.012:0;const ag=l.a&&(u>=0&&u<=1||l.mac)?1:0;this.L.makeRotationY(-v+(l.mac?0:agita*3)).setPosition(x,agita>0?agita:0,z);this.M.multiplyMatrices(base,this.L);const K=this.corpos[ag];for(const k of K)k.setMatrixAt(n[ag],this.M);K[0].setColorAt(n[ag],l.mac?c2:cor);K[1].setColorAt(n[ag],C('#ffffff'));n[ag]++;
+        if(l.mac&&u>=0&&u<1){this.L.makeRotationY(l.mac===1?0:Math.PI).setPosition(l.mac===1?this.f.bic-.25:-this.f.lr-.6,EquipeBox.sobe(u),z);this.M.multiplyMatrices(base,this.L);this.mac.setMatrixAt(m++,this.M)}});
+      if(!this.semTroca&&S.cat.troca){const novo=PNEUS[a.pedido]?.cor||'#fff',velho=PNEUS[a.paradas[a.paradas.length-1]?.de]?.cor||'#fff';let k=0;for(const x of[this.f.lf,-this.f.lr])for(const s of[-1,1]){const mostra=u===-1||u>=0&&u<.44||u>=.44;const depois=u>=.44;/* antes: o novo espera na mão; depois: o usado fica no chão ao lado */
+          const Z=s*(this.f.bit+1.75+(1-perto)*.5),X=x+(depois?.85:-.85);this.L.makeRotationX(depois?Math.PI/2:0).setPosition(X,depois?this.f.wr/2:.75,depois?Z:Z-s*.28);this.M.multiplyMatrices(base,this.L);if(mostra){this.pn.setMatrixAt(w,this.M);this.pn.setColorAt(w,C('#ffffff'));this.an.setMatrixAt(w,this.M);this.an.setColorAt(w,C(depois?(u===2?velho:PNEUS[a.c.pneu.c]?.cor||'#fff'):novo));w++}k++}}}
+    const fim=(k,x)=>{k.count=x;k.visible=x>0;if(x){k.instanceMatrix.needsUpdate=true;if(k.instanceColor)k.instanceColor.needsUpdate=true}};for(const a of[0,1])for(const k of this.corpos[a])fim(k,n[a]);fim(this.mac,m);fim(this.pn,w);fim(this.an,w)}
+}

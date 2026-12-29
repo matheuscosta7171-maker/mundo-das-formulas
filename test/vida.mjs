@@ -1,0 +1,12 @@
+// Várias temporadas calculadas: confere grid completo, contratos, lesões, despedidas e a chance de morte
+import * as M from '../src/jogo/mundo.js';
+import * as V from '../src/jogo/vida.js';
+const anos=+(process.argv[2]||12),mundos=+(process.argv[3]||8);const n={mercado:0,luto:0,despedida:0,lesao:0,troca:0,volta:0,hom:0,morte:0,real:0};let erros=0;const ruim=t=>{if(erros++<8)console.log('ERRO',t)};
+for(let k=0;k<mundos;k++){const m=M.novoMundo(k*97+5),ctx=k%3===1?{minhaEquipe:m.equipes.f1[k%11].id}:k%3===2?{jogadorId:'p_ham'}:{};
+  for(let y=0;y<anos;y++){while(m.temp.f1.etapa<m.temp.f1.cal.length){if(ctx.minhaEquipe)M.preenche(m,{...ctx,so:true});const L=M.participantes(m,'f1');const falta=m.equipes.f1.filter(e=>L.filter(x=>x.equipe===e).length!==2&&e.id!==ctx.minhaEquipe);if(falta.length)ruim(`grid incompleto ${m.ano} et ${m.temp.f1.etapa}: ${falta.map(e=>e.nome)}`);const nu=L.map(x=>x.piloto.numero);if(new Set(nu).size!==nu.length)ruim('número repetido '+m.ano);for(const c of M.CATS)if(c!=='f1'&&M.participantes(m,c).length!==m.equipes[c].length*2)ruim('grid '+c);
+      M.rapido(m,'f1');M.avanca(m,'f1');for(const x of V.passo(m,'f1',null,ctx)){if(x.t==='Mercado')n.mercado++;if(x.t.startsWith('Troca'))n.troca++;if(x.t==='Lesão')n.lesao++;if(x.t==='De volta')n.volta++;if(x.t.startsWith('Apos'))n.despedida++;if(ctx.minhaEquipe&&x.t.startsWith('Troca')&&m.pilotos[x.id]?.equipe===ctx.minhaEquipe)ruim('mexeu na minha equipe')}}
+    M.fechaTemporada(m,ctx);if(ctx.minhaEquipe)M.preenche(m,{so:true});n.hom+=m.homNovas.length;for(const p of Object.values(m.pilotos)){if(p.prox||p.vagaDe||p.subDe||p.reserva||(p.lesao&&p.id!==ctx.jogadorId))ruim('sobra '+p.nome+JSON.stringify({p:p.prox,v:p.vagaDe,s:p.subDe,r:p.reserva,l:p.lesao}));if(p.apos&&p.equipe)ruim('aposentado com equipe')}
+    const eu=ctx.jogadorId&&m.pilotos[ctx.jogadorId];if(eu){eu.ate=m.ano+3;eu.fim=0;delete eu.lesao}JSON.stringify(m)}
+  for(const x of m.homen||[]){if(x.motivo==='morte'){n.morte++;if(x.p.real||x.idade<18)n.real++}}n.luto+=(m.homen||[]).filter(x=>x.motivo==='lesao').length;if(k===0)console.log(m.noticias.filter(x=>['mercado','despedida','luto'].includes(x.tipo)).slice(0,8).map(x=>x.t+' | '+x.x).join('\n'),'\n tamanho',JSON.stringify(m).length)}
+// chance de morte medida direto, em pilotos inventados e adultos
+let q=0,N=200000;const m=M.novoMundo(3),R=M.sorte();for(let i=0;i<N;i++)if(R.n()<V.RISCO.fatal)q++;console.log('temporadas',anos*mundos,n,'morte por mil acidentes',(q/N*1000).toFixed(2),'erros',erros);process.exit(erros||n.real?1:0);

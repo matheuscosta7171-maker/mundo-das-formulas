@@ -5419,7 +5419,11 @@ void main() {
           if (dif > 0) hi = Math.min(hi, x - f);
           else lo = Math.max(lo, x + f);
           livre = false;
-          if (g2 > 1.5 && Math.abs(dif) < 3.4 && kFrente > 4e-3) fator *= 0.965;
+          if (g2 > 1.2 && kFrente > 4e-3) {
+            const p = Math.abs(dif);
+            if (p < 2.5) fator *= 0.9;
+            else if (p < 3.4) fator *= 0.965;
+          }
         }
       }
     }
@@ -5448,12 +5452,12 @@ void main() {
           if (B2.defende && cabe(-din3)) l = -din3;
           if (!cabe(l)) l = -l;
           const vale = dc < 420 || reta;
-          if (cabe(l) && vale && S.rng.n() < (0.012 + agr * 0.05) * (rel > 1.5 ? 2.2 : 1) * (gt < 0.5 ? 1.6 : 1)) a.man = { b: B2, l, t: S.t };
+          if (cabe(l) && vale && S.rng.n() < (0.012 + agr * 0.05) * (rel > 1.5 ? 2.2 : 1) * (gt < 0.5 ? 1.6 : 1) * (reta ? 1.35 : 0.3)) a.man = { b: B2, l, t: S.t };
         }
       }
       if (a.man) {
         const M = a.man, g2 = M.b._g;
-        if (M.b.fora || S.t - M.t > 9 || g2 > 45 || g2 < -9) a.man = null;
+        if (M.b.fora || S.t - M.t > 9 || g2 > 45 || g2 < -9 || g2 > 6.5 && kFrente > 8e-3 && S.t - M.t > 0.6) a.man = null;
         else if (M.b === B2 || Math.abs(g2) < 9) {
           pref = dq(M.b) + M.l * (LARG + 0.25);
           if (Math.abs(pref) > W) pref = Math.sign(pref) * W;
@@ -5569,9 +5573,12 @@ void main() {
       } else for (const { b, g: q2 } of a.viz) {
         if (q2 <= 0 || q2 > 90 || b.trilho && !a.trilho) continue;
         const lw = Math.abs(b.d - a.d), pl = Math.abs(dq(b) - lin - a.sg);
-        if ((q2 < 4 ? lw : Math.min(lw + 0.3, pl)) > 2.2) continue;
-        const fg = q2 - 5.7 - (0.5 + v2 * 0.03) - (S.t - S.tVerde < 26 && S.tipo === "corrida" ? 2.4 : 0);
-        const lim = b.c.vx + clamp((b.c.ax - c.ax) * 0.1, -3, 0) + (fg > 0 ? Math.min(fg * 1.7, Math.sqrt(12 * fg)) : fg * 2.6);
+        if ((q2 < 4 ? lw : Math.min(lw + 0.3, pl)) > 2.2) {
+          if (q2 > 1.2 && q2 < 8 && lw < 2.75 && kFrente > 4e-3) vmax = Math.min(vmax, Math.max(2, b.c.vx - 0.8));
+          continue;
+        }
+        const ini = S.tipo === "corrida" ? 1 - suave(16, 32, S.t - S.tVerde) : 0, fg = q2 - 5.7 - (0.5 + v2 * 0.03) - ini * (1.6 + v2 * 0.085);
+        const lim = b.c.vx + clamp(b.c.ax * (0.09 + 0.1 * ini), -3 - 4 * ini, 0) + (fg > 0 ? Math.min(fg * (1.7 - 0.7 * ini), Math.sqrt((12 - 7 * ini) * fg)) : fg * (2.6 - 1 * ini));
         vmax = Math.min(vmax, Math.max(2, lim));
       }
     }
@@ -5617,7 +5624,7 @@ void main() {
     c.cmd.fre = fre;
     c.autoMarcha = true;
     c.abs = c.tc = true;
-    c.est = 0.6;
+    c.est = cat.margem < 0.92 ? 1.8 : 0.6;
     c.rAlvo = kk * v2;
     if (S.estado === "corrida" || S.estado === "livre" || S.estado === "final") {
       if (a.re > 0) {
@@ -12381,7 +12388,7 @@ return q;}`;
     // lê os comandos do carro no modo manual
     dirige(dt, v2) {
       const g = this.gp;
-      let alvo = (this.ap("dir") ? 1 : 0) - (this.ap("esq") ? 1 : 0), ace = this.ap("acelera") ? 1 : 0, fre = this.ap("freia") ? 1 : 0, an = false, bo = this.ap("boost");
+      let alvo = (this.ap("dir") ? 1 : 0) - (this.ap("esq") ? 1 : 0), ace = this.ap("acelera") ? 1 : 0, fre = this.ap("freia") ? 1 : 0, an = false, ped = false, bo = this.ap("boost");
       if (g) {
         const x = g.axes[0] || 0, z = 0.09;
         if (Math.abs(x) > z) {
@@ -12390,6 +12397,7 @@ return q;}`;
         }
         ace = Math.max(ace, g.buttons[7]?.value || 0);
         fre = Math.max(fre, g.buttons[6]?.value || 0);
+        ped = (g.buttons[7]?.value || 0) + (g.buttons[6]?.value || 0) > 0.02;
         bo = bo || g.buttons[1]?.pressed;
       }
       const q = this.app.tq?.le();
@@ -12410,7 +12418,7 @@ return q;}`;
       }
       this.ace += clamp(ace - this.ace, -dt * 9, dt * 6);
       this.fre += clamp(fre - this.fre, -dt * 12, dt * 7);
-      return { u: this.u, ace: this.ace, fre: this.fre, boost: bo };
+      return { u: this.u, ace: this.ace, fre: this.fre, boost: bo, ped };
     }
   };
   function dirigirManual(app, S, a, dt) {
@@ -12424,9 +12432,10 @@ return q;}`;
     const dA = v2 > 8 ? c.volantePara(ayA) : u * 0.42;
     const dS = u * lim * (dg === "sim" ? 1.02 : 1.12);
     let d = dg === "arcade" ? dA * 0.75 + dS * 0.25 : dg === "inter" ? dA * 0.6 + dS * 0.4 : dS;
-    c.est = dg === "arcade" ? 1 : dg === "inter" ? 0.55 : 0.18;
+    const vel = S.cat.margem < 0.92;
+    c.est = dg === "arcade" ? vel ? 1.8 : 1 : dg === "inter" ? vel ? 1.2 : 0.55 : vel ? 1.2 : 0.5;
     c.rAlvo = v2 > 6 ? ayA / v2 : 0;
-    if (dg !== "sim" && v2 > 8) d -= 0.05 * (c.r - c.rAlvo);
+    if (v2 > 8) d -= (dg === "sim" ? 0.03 : 0.05) * (c.r - c.rAlvo);
     if (cfg.ajudaDir && v2 > 10) {
       const e = a.d - P.amostra(P.linha, a.s), th = P.dir(a.s + v2 * 0.1), er = Math.atan2(Math.sin(c.th - th), Math.cos(c.th - th));
       d += clamp(-(e * 4e-3 + er * 0.35) * (1 - Math.abs(u) * 0.8), -0.05, 0.05);
@@ -12438,6 +12447,17 @@ return q;}`;
       if (v2 > vr * 1.02) {
         fre = Math.max(fre, clamp((v2 - vr) * 0.12, 0, 1));
         ace = 0;
+      }
+    }
+    if (!E.ped && v2 > 4 && c.Mf) {
+      const m = c.massa;
+      if (!c.abs && fre > 0) {
+        const g = Math.max(0.45, 1 - 0.6 * Math.pow(Math.min(1, Math.abs(c.ay) / c.ayMax()), 2));
+        fre = Math.min(fre, (c.Mf + c.Mr) * 0.88 * g / S.cat.freio);
+      }
+      if (!c.tc && ace > 0) {
+        const pt = c.potencia(), F3 = Math.min((pt.ice + pt.el) / Math.max(v2, 6), m * (S.cat.tracaoTotal ? 17 : 15)), u2 = Math.min(0.94, Math.abs(c.ay) / c.ayMax()), L = (S.cat.tracaoTotal ? c.Mf + c.Mr : c.Mr) * 0.82 * Math.sqrt(1 - u2 * u2);
+        if (F3 > L) ace = Math.min(ace, Math.max(0.12, L / F3));
       }
     }
     if (c.marcha >= 1 && c.vx < 1.2 && E.fre > 0.5 && E.ace < 0.1 && S.estado !== "luzes") {
@@ -14314,7 +14334,7 @@ return q;}`;
     b.classList.add("perigo");
     return false;
   };
-  var NIVEIS = { casual: ["Casual", { dirig: "arcade", autoMarcha: true, abs: true, tc: true, ajudaDir: true, ajudaFreio: true, linha: true, linhaC: false, asaMan: false, travaLargada: true, danos: 0.5, rebob: -1 }], padrao: ["Padrão", { dirig: "inter", autoMarcha: true, abs: true, tc: true, ajudaDir: false, ajudaFreio: false, linha: true, linhaC: true, asaMan: false, travaLargada: true, danos: 1, rebob: 5 }], experiente: ["Experiente", { dirig: "inter", autoMarcha: false, abs: true, tc: false, ajudaDir: false, ajudaFreio: false, linha: false, linhaC: true, asaMan: true, travaLargada: false, danos: 1, rebob: 3 }], simulacao: ["Simulação", { dirig: "sim", autoMarcha: false, abs: false, tc: false, ajudaDir: false, ajudaFreio: false, linha: false, linhaC: true, asaMan: true, travaLargada: false, danos: 1.25, rebob: 0 }] };
+  var NIVEIS = { casual: ["Casual", { dirig: "arcade", autoMarcha: true, abs: true, tc: true, ajudaDir: true, ajudaFreio: true, linha: true, linhaC: false, asaMan: false, travaLargada: true, danos: 0.5, rebob: -1 }], padrao: ["Padrão", { dirig: "inter", autoMarcha: true, abs: true, tc: true, ajudaDir: false, ajudaFreio: false, linha: true, linhaC: true, asaMan: false, travaLargada: true, danos: 1, rebob: 5 }], experiente: ["Experiente", { dirig: "inter", autoMarcha: false, abs: true, tc: false, ajudaDir: false, ajudaFreio: false, linha: false, linhaC: true, asaMan: true, travaLargada: false, danos: 1, rebob: 3 }], simulacao: ["Simulação", { dirig: "sim", autoMarcha: false, abs: false, tc: false, ajudaDir: false, ajudaFreio: false, linha: false, linhaC: true, asaMan: true, travaLargada: false, danos: 1.25, rebob: 3 }] };
   var AC = {
     ...acoesModos({ mundoNovo, registra: registra2, Evento, regras, forca, clona, guardaFoto }),
     abaS(A, v2) {

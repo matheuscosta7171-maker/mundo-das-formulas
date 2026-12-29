@@ -12,11 +12,11 @@ export class Entrada{
   ap(a){return this.teclas(a).some(c=>this.k.has(c))}
   leGamepad(){const g=[...(navigator.getGamepads?.()||[])].find(g=>g&&g.connected);this.gp=g||null;if(!g)return;const b=g.buttons.map(x=>x.pressed),n=i=>b[i]&&!this.gpAnt[i];if(this.app.vt){for(const[i,c]of[[14,'ArrowLeft'],[15,'ArrowRight'],[0,'Enter'],[1,'Escape']])if(n(i))this.app.teclaVt(c);this.gpAnt=b;return}const M={10:'rebobina',0:'sobe',2:'desce',5:'sobe',4:'desce',3:this.app.cfg.asaMan?'asa':'modo',8:'camera',9:'pausa',12:'energia',13:'box',14:'pneu',15:this.app.sessao?.cat.ataquePot?'ataque':'mfd',11:'volta'};for(const i in M)if(n(+i)&&!((+i===0||+i===1)&&this.app.toqueBox('Space')))this.app.acao(M[i]);this.gpAnt=b}
   // lê os comandos do carro no modo manual
-  dirige(dt,v){const g=this.gp;let alvo=(this.ap('dir')?1:0)-(this.ap('esq')?1:0),ace=this.ap('acelera')?1:0,fre=this.ap('freia')?1:0,an=false,bo=this.ap('boost');
-    if(g){const x=g.axes[0]||0,z=.09;if(Math.abs(x)>z){alvo=Math.sign(x)*Math.pow((Math.abs(x)-z)/(1-z),1.5);an=true}ace=Math.max(ace,g.buttons[7]?.value||0);fre=Math.max(fre,g.buttons[6]?.value||0);bo=bo||g.buttons[1]?.pressed}
+  dirige(dt,v){const g=this.gp;let alvo=(this.ap('dir')?1:0)-(this.ap('esq')?1:0),ace=this.ap('acelera')?1:0,fre=this.ap('freia')?1:0,an=false,ped=false,bo=this.ap('boost');
+    if(g){const x=g.axes[0]||0,z=.09;if(Math.abs(x)>z){alvo=Math.sign(x)*Math.pow((Math.abs(x)-z)/(1-z),1.5);an=true}ace=Math.max(ace,g.buttons[7]?.value||0);fre=Math.max(fre,g.buttons[6]?.value||0);ped=(g.buttons[7]?.value||0)+(g.buttons[6]?.value||0)>.02;bo=bo||g.buttons[1]?.pressed}
     const q=this.app.tq?.le();if(q){if(q.u||q.an&&!alvo){alvo=q.u;an=q.an}ace=Math.max(ace,q.ace);fre=Math.max(fre,q.fre);bo=bo||q.boost}
     if(an)this.u+=(alvo-this.u)*Math.min(1,dt*14);else{const ret=alvo===0||Math.sign(alvo)!==Math.sign(this.u);const r=(ret?5.5:2.6+1.4*clamp(1-v/70,0,1))*dt;this.u+=clamp(alvo-this.u,-r,r)}
-    this.ace+=clamp(ace-this.ace,-dt*9,dt*6);this.fre+=clamp(fre-this.fre,-dt*12,dt*7);return{u:this.u,ace:this.ace,fre:this.fre,boost:bo}}
+    this.ace+=clamp(ace-this.ace,-dt*9,dt*6);this.fre+=clamp(fre-this.fre,-dt*12,dt*7);return{u:this.u,ace:this.ace,fre:this.fre,boost:bo,ped}}
 }
 // Transforma os comandos do jogador em volante, com três níveis de dirigibilidade
 export function dirigirManual(app,S,a,dt){
@@ -24,11 +24,14 @@ export function dirigirManual(app,S,a,dt){
   c.autoMarcha=cfg.autoMarcha;c.abs=cfg.abs||dg==='arcade';c.tc=cfg.tc||dg==='arcade';let u=E.u;
   const lim=v<5?.42:Math.min(.42,Math.atan(S.cat.L*c.ayMax()/(v*v))+.085);
   const ayA=u*c.ayMax()*(dg==='arcade'?1.1:1.02);const dA=v>8?c.volantePara(ayA):u*.42;const dS=u*lim*(dg==='sim'?1.02:1.12);
-  let d=dg==='arcade'?dA*.75+dS*.25:dg==='inter'?dA*.6+dS*.4:dS;c.est=dg==='arcade'?1:dg==='inter'?.55:.18;c.rAlvo=v>6?ayA/v:0;
-  if(dg!=='sim'&&v>8)d-=.05*(c.r-c.rAlvo);
+  let d=dg==='arcade'?dA*.75+dS*.25:dg==='inter'?dA*.6+dS*.4:dS;const vel=S.cat.margem<.92;c.est=dg==='arcade'?(vel?1.8:1):dg==='inter'?(vel?1.2:.55):vel?1.2:.5;c.rAlvo=v>6?ayA/v:0;
+  if(v>8)d-=(dg==='sim'?.03:.05)*(c.r-c.rAlvo); // o volante se alinha sozinho quando a traseira escapa
   if(cfg.ajudaDir&&v>10){const e=a.d-P.amostra(P.linha,a.s),th=P.dir(a.s+v*.1),er=Math.atan2(Math.sin(c.th-th),Math.cos(c.th-th));d+=clamp(-(e*.004+er*.35)*(1-Math.abs(u)*.8),-.05,.05)}
   c.cmd.dir=clamp(d,-.43,.43);let ace=E.ace,fre=E.fre;
   if(cfg.ajudaFreio&&!a.trilho){const vr=S.pf.v(a.s+v*.08,c.gripGeral()*.95);if(v>vr*1.02){fre=Math.max(fre,clamp((v-vr)*.12,0,1));ace=0}}
+  if(!E.ped&&v>4&&c.Mf){const m=c.massa; // tecla não tem meio pedal: sem ABS e sem controle de tração, o pé dosa sozinho perto do limite, mas ainda trava e patina em curva
+    if(!c.abs&&fre>0){const g=Math.max(.45,1-.6*Math.pow(Math.min(1,Math.abs(c.ay)/c.ayMax()),2));fre=Math.min(fre,(c.Mf+c.Mr)*.88*g/S.cat.freio)}
+    if(!c.tc&&ace>0){const pt=c.potencia(),F=Math.min((pt.ice+pt.el)/Math.max(v,6),m*(S.cat.tracaoTotal?17:15)),u2=Math.min(.94,Math.abs(c.ay)/c.ayMax()),L=(S.cat.tracaoTotal?c.Mf+c.Mr:c.Mr)*.82*Math.sqrt(1-u2*u2);if(F>L)ace=Math.min(ace,Math.max(.12,L/F))}}
   if(c.marcha>=1&&c.vx<1.2&&E.fre>.5&&E.ace<.1&&S.estado!=='luzes'){c.marcha=-1;c.tMarcha=.1}
   if(c.marcha===-1){const t=ace;ace=E.fre;fre=t;if(E.ace>.3&&c.vx>-1.5){c.marcha=1;c.tMarcha=0}}
   c.cmd.ace=ace;c.cmd.fre=fre;c.boost=E.boost&&c.bat>3e4&&c.vx>15?1:0;

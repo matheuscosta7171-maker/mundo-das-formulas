@@ -26,7 +26,7 @@ export function pilotar(S,a,dt){
       if(Math.abs(b.d-(lin+a.sg))<2.6){pref=b.d>0?b.d-3.2:b.d+3.2;if(Math.abs(b.d)<W+1)vmax=Math.min(vmax,12+g*.55)}
       continue}
     const lado=Math.abs(g)<6.8+Math.max(0,(b.c.vx-c.vx)*Math.sign(-g)*.18);
-    if(lado){const bd=dq(b),dif=Math.abs(g)<3.5?b.d-a.d:bd-a.d;if(Math.abs(dif)>1.2){const f=LARG+(kFrente>.01?.3:0),x=(Math.abs(g)<3.5?b.d:bd);if(dif>0)hi=Math.min(hi,x-f);else lo=Math.max(lo,x+f);livre=false;if(g>1.5&&Math.abs(dif)<3.4&&kFrente>.004)fator*=.965}}
+    if(lado){const bd=dq(b),dif=Math.abs(g)<3.5?b.d-a.d:bd-a.d;if(Math.abs(dif)>1.2){const f=LARG+(kFrente>.01?.3:0),x=(Math.abs(g)<3.5?b.d:bd);if(dif>0)hi=Math.min(hi,x-f);else lo=Math.max(lo,x+f);livre=false;if(g>1.2&&kFrente>.004){const p=Math.abs(dif);if(p<2.5)fator*=.9;else if(p<3.4)fator*=.965}}}
   }
   const cedeAzul=atras&&S.tipo==='corrida'&&!sc&&atras.b.dist-a.dist>L*.5&&-atras.g<45&&!atras.b.lento;
   const lentoVolta=a.lento&&!sc; // volta de saída ou de retorno
@@ -44,9 +44,9 @@ export function pilotar(S,a,dt){
       if(!a.man||a.man.b!==B){const pc=P.proxCurva(a.s+20),din=pc?pc.lado:1,dc=pc?((pc.s-a.s+L)%L):999;
         const cabe=l=>l>0?W-B.d>LARG-.1:B.d+W>LARG-.1;let l=din;
         if(B.defende&&cabe(-din))l=-din;if(!cabe(l))l=-l;
-        const vale=dc<420||reta;if(cabe(l)&&vale&&S.rng.n()<(.012+agr*.05)*(rel>1.5?2.2:1)*(gt<.5?1.6:1))a.man={b:B,l,t:S.t}}
+        const vale=dc<420||reta;if(cabe(l)&&vale&&S.rng.n()<(.012+agr*.05)*(rel>1.5?2.2:1)*(gt<.5?1.6:1)*(reta?1.35:.3))a.man={b:B,l,t:S.t}}
     }
-    if(a.man){const M=a.man,g2=M.b._g;if(M.b.fora||S.t-M.t>9||g2>45||g2<-9)a.man=null;else if(M.b===B||Math.abs(g2)<9){pref=dq(M.b)+M.l*(LARG+.25);if(Math.abs(pref)>W)pref=Math.sign(pref)*W}}
+    if(a.man){const M=a.man,g2=M.b._g;if(M.b.fora||S.t-M.t>9||g2>45||g2<-9||(g2>6.5&&kFrente>.008&&S.t-M.t>.6))a.man=null;else if(M.b===B||Math.abs(g2)<9){pref=dq(M.b)+M.l*(LARG+.25);if(Math.abs(pref)>W)pref=Math.sign(pref)*W}}
   }else if(a.man&&(a.man.b._g<-9||sc))a.man=null;
   if(a.cede){const b=S.porId[a.cede];if(!b||b.fora||b.trilho||b.dist>a.dist+1||S.t-(a.cedeT??(a.cedeT=S.t))>70)a.cede=a.cedeT=null;else if(reta&&b._g>-60&&b._g<0){pref=lin>0?-W*.7:W*.7;fator*=.84}} // ordem de equipe: deixa passar
   // --- defesa
@@ -85,8 +85,8 @@ export function pilotar(S,a,dt){
     const fila=sc||S.estado==='formacao';
     if(fila){if(S.scAlvo){let q=S.scAlvo.s-a.s;q=((q+L*1.5)%L)-L/2;if(q>0&&q<gg){gg=q;vb=S.scAlvo.v;larg=0}}
       if(gg<200&&S.neutra!=='vermelha'){const alvoG=9+v*(S.estado==='formacao'?.28:.3);vmax=Math.min(vmax,Math.max(0,vb+clamp((gg-alvoG)*.55,-12,24)))}}
-    else for(const{b,g:q}of a.viz){if(q<=0||q>90||(b.trilho&&!a.trilho))continue;const lw=Math.abs(b.d-a.d),pl=Math.abs(dq(b)-lin-a.sg);if((q<4?lw:Math.min(lw+.3,pl))>2.2)continue;
-      const fg=q-5.7-(.5+v*.03)-(S.t-S.tVerde<26&&S.tipo==='corrida'?2.4:0);const lim=b.c.vx+clamp((b.c.ax-c.ax)*.1,-3,0)+(fg>0?Math.min(fg*1.7,Math.sqrt(12*fg)):fg*2.6);vmax=Math.min(vmax,Math.max(2,lim))}
+    else for(const{b,g:q}of a.viz){if(q<=0||q>90||(b.trilho&&!a.trilho))continue;const lw=Math.abs(b.d-a.d),pl=Math.abs(dq(b)-lin-a.sg);if((q<4?lw:Math.min(lw+.3,pl))>2.2){if(q>1.2&&q<8&&lw<2.75&&kFrente>.004)vmax=Math.min(vmax,Math.max(2,b.c.vx-.8));continue}
+      const ini=S.tipo==='corrida'?1-suave(16,32,S.t-S.tVerde):0,fg=q-5.7-(.5+v*.03)-ini*(1.6+v*.085);const lim=b.c.vx+clamp(b.c.ax*(.09+.1*ini),-3-4*ini,0)+(fg>0?Math.min(fg*(1.7-.7*ini),Math.sqrt((12-7*ini)*fg)):fg*(2.6-1*ini));vmax=Math.min(vmax,Math.max(2,lim))}
   }
   const vAlvo=Math.min(vr,vmax);
   const aRef=vAlvo===vr?(vr2-vr)/.12:0;let acc=clamp(aRef,-60,20)+(vAlvo-v)*(vAlvo<v?5:3.2);
@@ -106,7 +106,7 @@ export function pilotar(S,a,dt){
   // derrapagem ou rodada
   const beta=Math.atan2(c.vy,Math.max(v,2)),erroTh=ang(c.th-P.dir(a.s));
   if(Math.abs(beta)>.35&&v>6){ace=Math.min(ace,.1);if(Math.abs(erroTh)>1.2)fre=1}
-  c.cmd.ace=ace;c.cmd.fre=fre;c.autoMarcha=true;c.abs=c.tc=true;c.est=.6;c.rAlvo=kk*v;
+  c.cmd.ace=ace;c.cmd.fre=fre;c.autoMarcha=true;c.abs=c.tc=true;c.est=cat.margem<.92?1.8:.6;c.rAlvo=kk*v;
   // preso ou virado ao contrário
   if(S.estado==='corrida'||S.estado==='livre'||S.estado==='final'){
     if(a.re>0){a.re-=dt;c.marcha=-1;c.cmd.ace=.6;c.cmd.fre=0;c.cmd.dir=clamp(ang(c.th-P.dir(a.s))*1.2,-.42,.42);if(a.re<=0){c.marcha=1;c.vx=0}}

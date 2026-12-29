@@ -196,11 +196,27 @@ body:has(#dec:not([hidden])) #pn-msgs{visibility:hidden}
 .painel td .mkE{vertical-align:middle}.ln>.mkE{justify-self:start}.ln .sg{padding-left:.15em}.pista:has(#bx:not([hidden])) :is(#narr,#pn-piloto){visibility:hidden}.cel.ret.pista:has(#bx:not([hidden])) #pit,.cel.ret #pit{top:104px}
 .mkE{vertical-align:middle}.ln>.mkE{vertical-align:0}
 .pista:has(#cq:not([hidden])) #cv{display:none!important}
+/* cenas de TV: grid e pódio */
+#ctv{position:fixed;inset:0;z-index:40;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}.cine :is(#hud,#pil,#barra,#info,#narr,#faixa,#tq,#cv,#cq,#dec,#pit,#bx,#vt,#avisos,#con,#tela,#luzes){visibility:hidden!important}
+#ctv>p{position:absolute;right:max(1.6rem,env(safe-area-inset-right));top:max(1.2rem,env(safe-area-inset-top));margin:0;background:rgba(8,10,14,.62);padding:.3rem .9rem;border-radius:6px;font-weight:600}
+#ctv header{position:absolute;left:max(2.2rem,env(safe-area-inset-left));top:max(1.4rem,env(safe-area-inset-top));display:flex;align-items:center;gap:1rem;background:rgba(8,10,14,.82);border-radius:8px;padding:.6rem 1.2rem}#ctv header .lgc,#ctv header svg,#ctv header img{height:1.9rem;width:auto}#ctv header b{font-size:1.5rem}#ctv header span{color:var(--a);font-weight:600}
+.tvg,.tvp{position:absolute;left:max(2.2rem,env(safe-area-inset-left));right:max(2.2rem,env(safe-area-inset-right));bottom:max(2rem,env(safe-area-inset-bottom));display:flex;gap:1.2rem;justify-content:center}
+.tvg section,.tvp section{flex:1 1 0;max-width:31rem;min-width:0;display:flex;align-items:center;gap:1rem;background:rgba(8,10,14,.88);border-bottom:6px solid var(--e);border-radius:8px 8px 0 0;padding:.7rem 1.1rem;animation:tvs .45s ease-out both}.tvg section+section{animation-delay:.16s}@keyframes tvs{from{opacity:0;transform:translateY(1.6rem)}}
+#ctv em{font-style:normal;font-weight:700;font-size:3.6rem;line-height:1;min-width:1.2em;text-align:center}#ctv section .ft,#ctv section>svg,#ctv section>img{width:4.6rem;height:5rem;object-fit:cover;border-radius:6px;flex:none}#ctv section div{min-width:0}#ctv section div b{display:block;font-size:1.7rem;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ctv section span{color:#cfd6da;font-weight:600}#ctv section.eu{background:rgba(70,58,8,.92)}
+.tvp section:nth-child(1){order:2}.tvp section:nth-child(2){order:1}.tvp section:nth-child(3){order:3}
+.cel #ctv header{padding:5px 10px;gap:8px}.cel #ctv header b{font-size:15px}.cel #ctv header span{font-size:13px}.cel #ctv header :is(.lgc,svg,img){height:18px}.cel #ctv>p{font-size:13px;padding:4px 10px}.cel :is(.tvg,.tvp) section{padding:6px 10px;gap:8px}.cel #ctv em{font-size:30px}.cel #ctv section :is(.ft,svg.ft){width:42px;height:46px}.cel #ctv section div b{font-size:16px}.cel #ctv section span{font-size:12px}
+.cel.ret :is(.tvg,.tvp){flex-direction:column;left:12px;right:12px;gap:6px}.cel.ret .tvp section{order:0!important;flex:none;max-width:none}.cel.ret .tvg section{flex:none;max-width:none}.cel.ret #ctv>p{top:auto;bottom:calc(env(safe-area-inset-bottom) + 6px);right:12px}.cel.ret :is(.tvg,.tvp){bottom:calc(env(safe-area-inset-bottom) + 42px)}
+/* celular: tela limpa ao dirigir */
+.q-top [data-k=mais_]{display:none}.clean .q-top [data-k=mais_]{display:block}.clean .q-top:not(.ab) button:not([data-k=pausa],[data-k=mais_]){display:none}
+.clean .p-lg,.clean .p-st,.clean .p-tp dl{display:none}.clean .p-viz li:not(:has(+.eu)):not(.eu):not(.eu+li),.clean .p-viz li.eu{display:none}.clean .p-viz{width:118px;background:rgba(8,10,14,.5)}.clean .p-viz li{grid-template-columns:14px 5px 32px 1fr}.clean .p-viz .pn{display:none}.clean .p-tp{width:auto;min-width:92px;background:rgba(8,10,14,.5);padding:3px 9px}.clean .p-pos{background:rgba(8,10,14,.6);height:38px}.clean .p-n,.clean .p-n b{line-height:38px}
+.cel.clean .p-mp{top:calc(max(8px,env(safe-area-inset-top)) + 58px);width:104px;height:78px;opacity:.85}.cel.clean .p-dial,.cel.ret.clean .p-dial{top:calc(max(8px,env(safe-area-inset-top)) + 92px);width:132px;height:107px;opacity:.92}
+.clean #tq button{background:rgba(8,10,14,.36)}.clean #tq button.on,.clean #tq button[aria-pressed=true]{background:var(--o)}.clean #tq .q-f.on{background:#ff5a46}.clean #tq .q-a.on{background:#21d07a}.clean #tq [data-q=boost].on{background:#a45bff}.clean .q-tr{background:rgba(8,10,14,.32)}.clean .q-tr u{background:rgba(255,255,255,.55)}.clean .q-ac button{height:34px}.cel.clean.pista #cv:not([hidden]){background:rgba(8,10,14,.6)}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="Pista em 3D"></canvas>
 <div id="hud"></div><div id="pil" aria-label="Painel do piloto"></div><div id="barra"></div><div id="info" hidden></div><div id="narr" aria-live="polite"></div><div id="faixa"></div><div id="vt" role="dialog" aria-label="Voltar no tempo" hidden></div><div id="pit" hidden></div><div id="bx" hidden><i class="pr"><u></u></i><button aria-label="Toque para acelerar a troca de pneus"><b></b><small>Toque na tela ou aperte Espaço</small></button><i class="fo"><u></u></i></div><div id="cv" aria-live="polite" hidden></div><div id="cq" role="dialog" aria-label="Falar com o engenheiro" hidden></div><div id="tq" hidden></div><div id="cont" hidden></div><div id="luzes" hidden><i></i><i></i><i></i><i></i><i></i></div><div id="parado" hidden>Pausado</div>
+<div id="ctv" hidden></div>
 <div id="dec" role="dialog" aria-label="Decisão do engenheiro" hidden></div><div id="rep" hidden></div><main id="tela" hidden></main><div id="pausa" role="dialog" aria-label="Pausa" hidden></div><div id="carga" hidden></div><div id="avisos" role="status"></div><div id="fps" hidden></div>
 <!-- Three.js (licença MIT, © three.js authors) -->
 <script>(()=>{var Ig=Object.defineProperty;var Pg=(s,t)=>{for(var e in t)Ig(s,e,{get:t[e],enumerable:!0})};var af={};Pg(af,{ACESFilmicToneMapping:()=>Ch,AddEquation:()=>Fi,AddOperation:()=>yd,AdditiveAnimationBlendMode:()=>kh,AdditiveBlending:()=>Mh,AgXToneMapping:()=>Ph,AlphaFormat:()=>Bh,AlwaysCompare:()=>Hh,AlwaysDepth:()=>la,AlwaysStencilFunc:()=>Id,AmbientLight:()=>fo,AnimationAction:()=>Ao,AnimationClip:()=>Di,AnimationLoader:()=>Dc,AnimationMixer:()=>qc,AnimationObjectGroup:()=>Xc,AnimationUtils:()=>Lc,ArcCurve:()=>La,ArrayCamera:()=>yo,ArrowHelper:()=>ph,AttachedBindMode:()=>dc,Audio:()=>So,AudioAnalyser:()=>Wc,AudioContext:()=>wr,AudioListener:()=>Vc,AudioLoader:()=>kc,AxesHelper:()=>mh,BackSide:()=>$e,BasicDepthPacking:()=>Rd,BasicShadowMap:()=>kp,BatchedMesh:()=>Aa,BezierInterpolant:()=>ao,Bone:()=>nr,BooleanKeyframeTrack:()=>Jn,Box2:()=>To,Box3:()=>Ue,Box3Helper:()=>dh,BoxGeometry:()=>Ii,BoxHelper:()=>uh,BufferAttribute:()=>de,BufferGeometry:()=>Yt,BufferGeometryLoader:()=>vo,ByteType:()=>Nh,Cache:()=>Ln,Camera:()=>ps,CameraHelper:()=>hh,CanvasTexture:()=>Cc,CapsuleGeometry:()=>Ra,CatmullRomCurve3:()=>Da,CineonToneMapping:()=>Rh,CircleGeometry:()=>Ca,ClampToEdgeWrapping:()=>en,Clock:()=>Qc,Color:()=>bt,ColorKeyframeTrack:()=>Sr,ColorManagement:()=>ne,Compatibility:()=>Tm,CompressedArrayTexture:()=>wc,CompressedCubeTexture:()=>Rc,CompressedTexture:()=>os,CompressedTextureLoader:()=>Nc,ConeGeometry:()=>lr,ConstantAlphaFactor:()=>_d,ConstantColorFactor:()=>md,Controls:()=>_h,CubeCamera:()=>gs,CubeDepthTexture:()=>rr,CubeReflectionMapping:()=>Sn,CubeRefractionMapping:()=>Kn,CubeTexture:()=>Ci,CubeTextureLoader:()=>Uc,CubicBezierCurve:()=>cr,CubicBezierCurve3:()=>Na,CubicInterpolant:()=>so,CullFaceBack:()=>yh,CullFaceFront:()=>ju,CullFaceFrontBack:()=>zp,CullFaceNone:()=>Qu,Curve:()=>hn,CurvePath:()=>Fa,CustomBlending:()=>ed,CustomToneMapping:()=>Ih,CylinderGeometry:()=>or,Cylindrical:()=>th,Data3DTexture:()=>ns,DataArrayTexture:()=>es,DataTexture:()=>nn,DataTextureLoader:()=>Fc,DataUtils:()=>xh,DecrementStencilOp:()=>nm,DecrementWrapStencilOp:()=>sm,DefaultLoadingManager:()=>Wd,DepthFormat:()=>Dn,DepthStencilFormat:()=>Bn,DepthTexture:()=>Zn,DetachedBindMode:()=>Md,DirectionalLight:()=>uo,DirectionalLightHelper:()=>ch,DiscreteInterpolant:()=>ro,DodecahedronGeometry:()=>Ia,DoubleSide:()=>Fn,DstAlphaFactor:()=>hd,DstColorFactor:()=>dd,DynamicCopyUsage:()=>vm,DynamicDrawUsage:()=>fm,DynamicReadUsage:()=>gm,EdgesGeometry:()=>Pa,EllipseCurve:()=>ls,EqualCompare:()=>Dd,EqualDepth:()=>ha,EqualStencilFunc:()=>lm,EquirectangularReflectionMapping:()=>vs,EquirectangularRefractionMapping:()=>ys,Euler:()=>vn,EventDispatcher:()=>cn,ExternalTexture:()=>ar,ExtrudeGeometry:()=>ka,FileLoader:()=>Mn,Float16BufferAttribute:()=>Sc,Float32BufferAttribute:()=>At,FloatType:()=>Fe,Fog:()=>_a,FogExp2:()=>ga,FramebufferTexture:()=>Ec,FrontSide:()=>mi,Frustum:()=>Yn,FrustumArray:()=>ir,GLBufferAttribute:()=>$c,GLSL1:()=>Mm,GLSL3:()=>Wh,GreaterCompare:()=>Nd,GreaterDepth:()=>da,GreaterEqualCompare:()=>Vh,GreaterEqualDepth:()=>ua,GreaterEqualStencilFunc:()=>dm,GreaterStencilFunc:()=>hm,GridHelper:()=>oh,Group:()=>ci,HTMLTexture:()=>Ic,HalfFloatType:()=>bn,HemisphereLight:()=>lo,HemisphereLightHelper:()=>ah,IcosahedronGeometry:()=>Ga,ImageBitmapLoader:()=>zc,ImageLoader:()=>Ni,ImageUtils:()=>ma,IncrementStencilOp:()=>em,IncrementWrapStencilOp:()=>im,InstancedBufferAttribute:()=>qn,InstancedBufferGeometry:()=>_o,InstancedInterleavedBuffer:()=>xo,InstancedMesh:()=>ba,Int16BufferAttribute:()=>yc,Int32BufferAttribute:()=>Mc,Int8BufferAttribute:()=>_c,IntType:()=>Ro,InterleavedBuffer:()=>Ri,InterleavedBufferAttribute:()=>ui,Interpolant:()=>pi,InterpolateBezier:()=>fc,InterpolateDiscrete:()=>Zs,InterpolateLinear:()=>pa,InterpolateSmooth:()=>na,InterpolationSamplingMode:()=>Am,InterpolationSamplingType:()=>bm,InvertStencilOp:()=>rm,KeepStencilOp:()=>ia,KeyframeTrack:()=>rn,LOD:()=>ya,LatheGeometry:()=>Va,Layers:()=>is,LessCompare:()=>Ld,LessDepth:()=>ca,LessEqualCompare:()=>Gh,LessEqualDepth:()=>ji,LessEqualStencilFunc:()=>cm,LessStencilFunc:()=>om,Light:()=>Un,LightProbe:()=>mo,LightShadow:()=>fs,Line:()=>Nn,Line3:()=>nh,LineBasicMaterial:()=>Ge,LineCurve:()=>hr,LineCurve3:()=>Ua,LineDashedMaterial:()=>io,LineLoop:()=>Ta,LineSegments:()=>pn,LinearFilter:()=>ye,LinearInterpolant:()=>Mr,LinearMipMapLinearFilter:()=>Xp,LinearMipMapNearestFilter:()=>Wp,LinearMipmapLinearFilter:()=>Qn,LinearMipmapNearestFilter:()=>Dh,LinearSRGBColorSpace:()=>$s,LinearToneMapping:()=>Eh,LinearTransfer:()=>Ks,Loader:()=>He,LoaderUtils:()=>Er,LoadingManager:()=>Ar,LoopOnce:()=>Sd,LoopPingPong:()=>Ad,LoopRepeat:()=>bd,MOUSE:()=>Op,Material:()=>Le,MaterialBlending:()=>Gp,MaterialLoader:()=>go,MathUtils:()=>kd,Matrix2:()=>eh,Matrix3:()=>Xt,Matrix4:()=>Wt,MaxEquation:()=>rd,Mesh:()=>we,MeshBasicMaterial:()=>Xn,MeshDepthMaterial:()=>vr,MeshDistanceMaterial:()=>yr,MeshLambertMaterial:()=>eo,MeshMatcapMaterial:()=>no,MeshNormalMaterial:()=>to,MeshPhongMaterial:()=>Qa,MeshPhysicalMaterial:()=>Ka,MeshStandardMaterial:()=>xr,MeshToonMaterial:()=>ja,MinEquation:()=>sd,MirroredRepeatWrapping:()=>Ys,MixOperation:()=>vd,MultiplyBlending:()=>bh,MultiplyOperation:()=>Cr,NearestFilter:()=>ge,NearestMipMapLinearFilter:()=>Hp,NearestMipMapNearestFilter:()=>Vp,NearestMipmapLinearFilter:()=>wo,NearestMipmapNearestFilter:()=>Ir,NeutralToneMapping:()=>Lh,NeverCompare:()=>Pd,NeverDepth:()=>oa,NeverStencilFunc:()=>am,NoBlending:()=>Ui,NoColorSpace:()=>ti,NoNormalPacking:()=>$p,NoToneMapping:()=>On,NormalAnimationBlendMode:()=>hl,NormalBlending:()=>xs,NormalGAPacking:()=>Qp,NormalRGPacking:()=>Kp,NotEqualCompare:()=>Ud,NotEqualDepth:()=>fa,NotEqualStencilFunc:()=>um,NumberKeyframeTrack:()=>us,Object3D:()=>fe,ObjectLoader:()=>Bc,ObjectSpaceNormalMap:()=>Cd,OctahedronGeometry:()=>mr,OneFactor:()=>od,OneMinusConstantAlphaFactor:()=>xd,OneMinusConstantColorFactor:()=>gd,OneMinusDstAlphaFactor:()=>ud,OneMinusDstColorFactor:()=>fd,OneMinusSrcAlphaFactor:()=>Th,OneMinusSrcColorFactor:()=>cd,OrthographicCamera:()=>ms,PCFShadowMap:()=>Rr,PCFSoftShadowMap:()=>td,PMREMGenerator:()=>ml,Path:()=>Pi,PerspectiveCamera:()=>Ne,Plane:()=>_n,PlaneGeometry:()=>hs,PlaneHelper:()=>fh,PointLight:()=>ho,PointLightHelper:()=>rh,Points:()=>Ea,PointsMaterial:()=>sr,PolarGridHelper:()=>lh,PolyhedronGeometry:()=>fi,PositionalAudio:()=>Hc,PropertyBinding:()=>ue,PropertyMixer:()=>bo,QuadraticBezierCurve:()=>ur,QuadraticBezierCurve3:()=>dr,Quaternion:()=>ke,QuaternionKeyframeTrack:()=>ds,QuaternionLinearInterpolant:()=>oo,R11_EAC_Format:()=>Go,RED_GREEN_RGTC2_Format:()=>Or,RED_RGTC1_Format:()=>ol,REVISION:()=>Ku,RG11_EAC_Format:()=>Fr,RGBADepthPacking:()=>Yp,RGBAFormat:()=>sn,RGBAIntegerFormat:()=>Do,RGBA_ASTC_10x10_Format:()=>el,RGBA_ASTC_10x5_Format:()=>Qo,RGBA_ASTC_10x6_Format:()=>jo,RGBA_ASTC_10x8_Format:()=>tl,RGBA_ASTC_12x10_Format:()=>nl,RGBA_ASTC_12x12_Format:()=>il,RGBA_ASTC_4x4_Format:()=>Wo,RGBA_ASTC_5x4_Format:()=>Xo,RGBA_ASTC_5x5_Format:()=>qo,RGBA_ASTC_6x5_Format:()=>Yo,RGBA_ASTC_6x6_Format:()=>Zo,RGBA_ASTC_8x5_Format:()=>Jo,RGBA_ASTC_8x6_Format:()=>$o,RGBA_ASTC_8x8_Format:()=>Ko,RGBA_BPTC_Format:()=>sl,RGBA_ETC2_EAC_Format:()=>ko,RGBA_PVRTC_2BPPV1_Format:()=>Oo,RGBA_PVRTC_4BPPV1_Format:()=>Fo,RGBA_S3TC_DXT1_Format:()=>Dr,RGBA_S3TC_DXT3_Format:()=>Nr,RGBA_S3TC_DXT5_Format:()=>Ur,RGBDepthPacking:()=>Zp,RGBFormat:()=>zh,RGBIntegerFormat:()=>qp,RGB_BPTC_SIGNED_Format:()=>rl,RGB_BPTC_UNSIGNED_Format:()=>al,RGB_ETC1_Format:()=>Bo,RGB_ETC2_Format:()=>zo,RGB_PVRTC_2BPPV1_Format:()=>Uo,RGB_PVRTC_4BPPV1_Format:()=>No,RGB_S3TC_DXT1_Format:()=>Lr,RGDepthPacking:()=>Jp,RGFormat:()=>gi,RGIntegerFormat:()=>Lo,RawShaderMaterial:()=>_r,Ray:()=>di,Raycaster:()=>Kc,RectAreaLight:()=>po,RedFormat:()=>Po,RedIntegerFormat:()=>Pr,ReinhardToneMapping:()=>wh,RenderObjectRefreshType:()=>Em,RenderTarget:()=>tr,RenderTarget3D:()=>Yc,RepeatWrapping:()=>qs,ReplaceStencilOp:()=>tm,ReverseSubtractEquation:()=>id,RingGeometry:()=>Ha,SIGNED_R11_EAC_Format:()=>Vo,SIGNED_RED_GREEN_RGTC2_Format:()=>cl,SIGNED_RED_RGTC1_Format:()=>ll,SIGNED_RG11_EAC_Format:()=>Ho,SRGBColorSpace:()=>tn,SRGBTransfer:()=>he,Scene:()=>xa,ShaderChunk:()=>$t,ShaderLib:()=>zn,ShaderMaterial:()=>yn,ShadowMaterial:()=>$a,Shape:()=>Li,ShapeGeometry:()=>Wa,ShapePath:()=>gh,ShapeUtils:()=>xn,ShortType:()=>Uh,Skeleton:()=>Sa,SkeletonHelper:()=>sh,SkinnedMesh:()=>Ma,Source:()=>pc,Sphere:()=>Pe,SphereGeometry:()=>gr,Spherical:()=>jc,SphericalHarmonics3:()=>Tr,SplineCurve:()=>fr,SpotLight:()=>co,SpotLightHelper:()=>ih,Sprite:()=>va,SpriteMaterial:()=>er,SrcAlphaFactor:()=>Ah,SrcAlphaSaturateFactor:()=>pd,SrcColorFactor:()=>ld,StaticCopyUsage:()=>xm,StaticDrawUsage:()=>ul,StaticReadUsage:()=>mm,StereoCamera:()=>Gc,StreamCopyUsage:()=>ym,StreamDrawUsage:()=>pm,StreamReadUsage:()=>_m,StringKeyframeTrack:()=>$n,SubtractEquation:()=>nd,SubtractiveBlending:()=>Sh,TOUCH:()=>Bp,TangentSpaceNormalMap:()=>jn,TetrahedronGeometry:()=>Xa,Texture:()=>Te,TextureLoader:()=>Oc,TextureSource:()=>fn,TextureUtils:()=>vh,Timer:()=>Mo,TimestampQuery:()=>Sm,TorusGeometry:()=>qa,TorusKnotGeometry:()=>Ya,Triangle:()=>wi,TriangleFanDrawMode:()=>wd,TriangleStripDrawMode:()=>Ed,TrianglesDrawMode:()=>Td,TubeGeometry:()=>Za,UVMapping:()=>Eo,Uint16BufferAttribute:()=>rs,Uint32BufferAttribute:()=>as,Uint8BufferAttribute:()=>xc,Uint8ClampedBufferAttribute:()=>vc,Uniform:()=>Zc,UniformsGroup:()=>Jc,UniformsLib:()=>Mt,UniformsUtils:()=>Hd,UnsignedByteType:()=>an,UnsignedInt101111Type:()=>Oh,UnsignedInt248Type:()=>Oi,UnsignedInt5999Type:()=>Fh,UnsignedIntType:()=>mn,UnsignedShort4444Type:()=>Co,UnsignedShort5551Type:()=>Io,UnsignedShortType:()=>Ms,VSMShadowMap:()=>_s,Vector2:()=>tt,Vector3:()=>C,Vector4:()=>ae,VectorKeyframeTrack:()=>br,VideoFrameTexture:()=>Tc,VideoTexture:()=>wa,WebGL3DRenderTarget:()=>gc,WebGLArrayRenderTarget:()=>mc,WebGLCoordinateSystem:()=>ln,WebGLCubeRenderTarget:()=>zr,WebGLRenderTarget:()=>Je,WebGLRenderer:()=>rf,WebGLUtils:()=>Mg,WebGPUCoordinateSystem:()=>Ti,WebXRController:()=>ss,WireframeGeometry:()=>Ja,WrapAroundEnding:()=>Js,ZeroCurvatureEnding:()=>bi,ZeroFactor:()=>ad,ZeroSlopeEnding:()=>Ai,ZeroStencilOp:()=>jp,createCanvasElement:()=>Fd,error:()=>Pt,getConsoleFunction:()=>Im,log:()=>js,setConsoleFunction:()=>Cm,warn:()=>gt,warnOnce:()=>Ve});/**
@@ -6023,7 +6039,7 @@ void main() {
     }
     // ---------------------------------------------------------------- passo principal
     tick() {
-      const dt = DT, C5 = this.comps;
+      const dt = DT, C6 = this.comps;
       this.n++;
       this.t += dt;
       if (this.n % 12 === 0) {
@@ -6033,7 +6049,7 @@ void main() {
       }
       if (this.estado === "luzes") this._luzes();
       if (this.sc) this._safety(dt);
-      for (const a of C5) {
+      for (const a of C6) {
         if (a.recolhido) continue;
         const c = a.c;
         a.p0.x = c.x;
@@ -6046,7 +6062,7 @@ void main() {
       this._colisoes();
       if (this.n % 6 === 0) this._ordena();
       if (this.n % 120 === 0) {
-        for (const a of C5) if (!a.fora) {
+        for (const a of C6) if (!a.fora) {
           this._segundo(a);
         }
       }
@@ -6342,12 +6358,12 @@ void main() {
       for (const k in d) d[k] = clamp(d[k], 0, 1);
     }
     _colisoes() {
-      const C5 = this.comps, n = C5.length, L = this.pista.L;
+      const C6 = this.comps, n = C6.length, L = this.pista.L;
       for (let i = 0; i < n; i++) {
-        const a = C5[i];
+        const a = C6[i];
         if (a.recolhido || a.garagem) continue;
         for (let j = i + 1; j < n; j++) {
-          const b = C5[j];
+          const b = C6[j];
           if (b.recolhido || b.garagem) continue;
           const X = b.c.x - a.c.x, Z = b.c.z - a.c.z;
           if (X * X + Z * Z > 36) continue;
@@ -6719,19 +6735,19 @@ void main() {
       return ta - tb;
     }
     _ordena() {
-      const C5 = this.ordem;
+      const C6 = this.ordem;
       if (this.tipo !== "corrida") {
-        C5.sort((a, b) => (a.melhorV ?? 1e9) - (b.melhorV ?? 1e9) || (a.tMelhor || 0) - (b.tMelhor || 0) || a.i - b.i);
-        C5.forEach((a, i) => a.pos = i + 1);
-        const l2 = C5[0].melhorV;
-        C5.forEach((a, i) => {
+        C6.sort((a, b) => (a.melhorV ?? 1e9) - (b.melhorV ?? 1e9) || (a.tMelhor || 0) - (b.tMelhor || 0) || a.i - b.i);
+        C6.forEach((a, i) => a.pos = i + 1);
+        const l2 = C6[0].melhorV;
+        C6.forEach((a, i) => {
           a.gapL = a.melhorV != null && i ? a.melhorV - l2 : null;
-          a.gapF = i && a.melhorV != null ? a.melhorV - C5[i - 1].melhorV : null;
+          a.gapF = i && a.melhorV != null ? a.melhorV - C6[i - 1].melhorV : null;
         });
         return;
       }
       if (this.estado === "luzes" || this.estado === "formacao") return;
-      C5.sort((a, b) => {
+      C6.sort((a, b) => {
         const fa = a.fora && !a.fim, fb = b.fora && !b.fim;
         if (fa !== fb) return fa ? 1 : -1;
         if (fa && fb) return b.distFora - a.distFora;
@@ -6742,11 +6758,11 @@ void main() {
         }
         return b.dist - a.dist;
       });
-      for (let i = 0; i < C5.length; i++) {
-        const a = C5[i];
+      for (let i = 0; i < C6.length; i++) {
+        const a = C6[i];
         if (a.pos !== i + 1 && !a.fora && this.estado === "corrida") {
           if (a.pos > i + 1 && !a.trilho && this.t - this.tVerde > 12) {
-            const b = C5[i + 1];
+            const b = C6[i + 1];
             if (b && !b.trilho && !b.fora && b.pos === i + 1 && !this.neutra) {
               a.ultrap++;
               this.evento("ultrap", { id: a.id, sobre: b.id, pos: i + 1 });
@@ -6756,9 +6772,9 @@ void main() {
         }
         a.pos = i + 1;
       }
-      const l = C5[0];
-      for (let i = 0; i < C5.length; i++) {
-        const a = C5[i], f = C5[i - 1];
+      const l = C6[0];
+      for (let i = 0; i < C6.length; i++) {
+        const a = C6[i], f = C6[i - 1];
         if (a.fora) {
           a.gapL = a.gapF = null;
           continue;
@@ -6772,11 +6788,11 @@ void main() {
           a.gapF = i ? this.intervalo(a, f) : null;
           a.gapVoltas = l.fim ? 0 : Math.max(0, Math.floor((l.dist - a.dist) / this.pista.L));
         }
-        const t2 = C5[i + 1];
+        const t2 = C6[i + 1];
         a.gapT = t2 && !t2.fora ? this.intervalo(t2, a) : null;
       }
       if (this.voltaLider > this.historico.length) {
-        this.historico.push(Object.fromEntries(C5.map((a) => [a.id, a.pos])));
+        this.historico.push(Object.fromEntries(C6.map((a) => [a.id, a.pos])));
       }
     }
     ordemEquipe(a, b) {
@@ -7165,7 +7181,7 @@ void main() {
   };
 
   // src/cena/cena.js
-  var THREE9 = __toESM(require_three(), 1);
+  var THREE10 = __toESM(require_three(), 1);
 
   // src/cena/pista3d.js
   var THREE2 = __toESM(require_three(), 1);
@@ -7536,7 +7552,7 @@ void main() {
       const P = this.P, N = P.N, W = P.meia, ds = P.ds, g = this.grupo, noite = this.o.noite;
       const pf = P._pf ? Object.values(P._pf)[0] : null;
       this.matAsf = new THREE2.MeshStandardMaterial({ map: ruido("#77777a", 0.13, 256, 0.45), vertexColors: true, roughness: 0.93, metalness: 0 });
-      const f = new Fita(), C5 = 14;
+      const f = new Fita(), C6 = 14;
       this._faixa(f, 0, N, (i) => {
         const v2 = [];
         const l = P.linha[i];
@@ -7545,8 +7561,8 @@ void main() {
           const a = pf.t[14], q = a[i] - a[(i + 4) % N];
           fre = clamp(q * 0.5, 0, 1);
         }
-        for (let k = 0; k <= C5; k++) {
-          const d = lerp(-W, W, k / C5), x2 = Math.abs(d - l);
+        for (let k = 0; k <= C6; k++) {
+          const d = lerp(-W, W, k / C6), x2 = Math.abs(d - l);
           const e = Math.exp(-x2 * x2 / 3.2);
           const b = 0.98 - 0.4 * e - 0.2 * fre * e + 0.02 * Math.sin(i * 0.13 + k);
           v2.push([d, 0, d / 7, i * ds / 7, [b, b, b * 1.01]]);
@@ -8021,7 +8037,7 @@ void main() {
       const seco = ["BH", "SA", "AE", "QA"].includes(P.def.iso);
       const n = [220, 850, 1700][Q] * (P.rua ? 0.3 : seco ? 0.15 : 1);
       const palma = seco || ["US", "SG", "MC"].includes(P.def.iso) && P.rua;
-      const pinta3 = (g, c) => {
+      const pinta4 = (g, c) => {
         const k2 = new THREE2.Color(c), a = new Float32Array(g.attributes.position.count * 3);
         for (let i = 0; i < a.length; i += 3) {
           const v2 = 0.8 + 0.35 * (i * 7919 % 97 / 97);
@@ -8032,7 +8048,7 @@ void main() {
         g.setAttribute("color", new THREE2.BufferAttribute(a, 3));
         return g.index ? g.toNonIndexed() : g;
       };
-      const tr = pinta3(new THREE2.CylinderGeometry(0.18, 0.3, palma ? 6 : 2.6, 5), "#6b5138");
+      const tr = pinta4(new THREE2.CylinderGeometry(0.18, 0.3, palma ? 6 : 2.6, 5), "#6b5138");
       tr.translate(0, palma ? 3 : 1.3, 0);
       const partes = [tr];
       if (palma) for (let k2 = 0; k2 < 6; k2++) {
@@ -8040,7 +8056,7 @@ void main() {
         f.rotateZ(Math.PI / 2 - 0.35);
         f.translate(1.35, 5.9, 0);
         f.rotateY(k2 * 1.05);
-        partes.push(pinta3(f, "#4f7a3a"));
+        partes.push(pinta4(f, "#4f7a3a"));
       }
       else for (const [y, s, c] of [[3.6, 1.9, "#3d6b2f"], [5, 1.45, "#4a7d38"], [3.2, 1.3, "#355f2a"]]) {
         const f = new THREE2.IcosahedronGeometry(s, 1);
@@ -8051,7 +8067,7 @@ void main() {
         }
         f.translate(s === 1.3 ? 1 : 0, y, s === 1.3 ? 0.6 : 0);
         f.computeVertexNormals();
-        partes.push(pinta3(f, c));
+        partes.push(pinta4(f, c));
       }
       const geo = (0, import_BufferGeometryUtils.mergeGeometries)(partes.map((p) => {
         p.deleteAttribute("uv");
@@ -8216,16 +8232,36 @@ void main() {
   };
   var caps = (r, l, x, y, z, rz = 0, rx = 0) => new THREE3.CapsuleGeometry(r, l, 3, 8).rotateZ(rz).rotateX(rx).translate(x, y, z);
   function pessoa(agacha) {
-    const t2 = [], e = [];
+    const t2 = [], e = [], E = (g, c) => e.push(pinta(g, c)), BR = "#e9edf0", ESC2 = "#16181c", LUV = "#2b2f36", VIS = "#3a5f86";
     if (agacha) {
-      t2.push(caps(0.17, 0.34, 0.02, 0.72, 0, -0.45), caps(0.065, 0.42, 0.26, 0.66, 0.17, 1.15), caps(0.065, 0.42, 0.26, 0.66, -0.17, 1.15), new THREE3.SphereGeometry(0.15, 12, 9).translate(0.2, 1.09, 0));
-      e.push(caps(0.085, 0.34, 0.1, 0.4, 0.13, 1.2), caps(0.085, 0.34, -0.05, 0.3, -0.13, 0.5), caps(0.075, 0.3, 0.2, 0.2, 0.13, -0.1), caps(0.075, 0.32, -0.25, 0.1, -0.13, 1.5));
+      t2.push([caps(0.17, 0.34, 0.02, 0.72, 0, -0.45), 1], [caps(0.065, 0.3, 0.2, 0.75, 0.2, 1.15), 1], [caps(0.065, 0.3, 0.2, 0.75, -0.2, 1.15), 1], [new THREE3.SphereGeometry(0.155, 16, 12).translate(0.2, 1.09, 0), 1], [caps(0.085, 0.34, 0.1, 0.4, 0.13, 1.2), 0.72], [caps(0.085, 0.34, -0.05, 0.3, -0.13, 0.5), 0.72], [caps(0.075, 0.3, 0.2, 0.2, 0.13, -0.1), 0.72], [caps(0.075, 0.32, -0.25, 0.1, -0.13, 1.5), 0.72]);
+      for (const s of [-1, 1]) {
+        E(new THREE3.SphereGeometry(0.068, 8, 6).translate(0.44, 0.63, s * 0.17), LUV);
+        E(caps(0.05, 0.14, 0.36, 0.66, s * 0.18, 1.15), ESC2);
+      }
+      E(new THREE3.BoxGeometry(0.28, 0.1, 0.12).translate(0.24, 0.05, 0.13), ESC2);
+      E(new THREE3.BoxGeometry(0.12, 0.1, 0.2).translate(-0.42, 0.1, -0.13), ESC2);
+      E(new THREE3.BoxGeometry(0.14, 0.13, 0.13).translate(0.27, 0.37, 0.13), ESC2);
+      E(new THREE3.CylinderGeometry(0.176, 0.176, 0.05, 14, 1, true).rotateZ(-0.45).translate(0.06, 0.8, 0), BR);
+      E(new THREE3.CylinderGeometry(0.06, 0.05, 0.24, 10).rotateZ(1.57).translate(0.58, 0.62, 0), "#c9ced3");
+      E(new THREE3.CylinderGeometry(0.075, 0.075, 0.07, 10).rotateZ(1.57).translate(0.72, 0.62, 0), "#ff7a1a");
+      E(new THREE3.BoxGeometry(0.06, 0.2, 0.05).translate(0.5, 0.52, 0), ESC2);
+      E(new THREE3.TorusGeometry(0.5, 0.014, 5, 14, 1.9).rotateX(1.57).rotateY(2.2).translate(0.35, 0.06, 0.4), "#e8b820");
     } else {
-      t2.push(caps(0.18, 0.42, 0, 1.18, 0), caps(0.065, 0.46, 0.14, 1.18, 0.25, 0.75), caps(0.065, 0.46, 0.14, 1.18, -0.25, 0.75), new THREE3.SphereGeometry(0.15, 12, 9).translate(0, 1.68, 0));
-      e.push(caps(0.09, 0.68, 0, 0.46, 0.11), caps(0.09, 0.68, 0, 0.46, -0.11));
+      t2.push([caps(0.18, 0.42, 0, 1.18, 0), 1], [caps(0.065, 0.46, 0.14, 1.18, 0.25, 0.75), 1], [caps(0.065, 0.46, 0.14, 1.18, -0.25, 0.75), 1], [new THREE3.SphereGeometry(0.155, 16, 12).translate(0, 1.68, 0), 1], [caps(0.09, 0.68, 0, 0.46, 0.11), 0.72], [caps(0.09, 0.68, 0, 0.46, -0.11), 0.72]);
+      for (const s of [-1, 1]) {
+        E(new THREE3.SphereGeometry(0.07, 8, 6).translate(0.35, 0.96, s * 0.25), LUV);
+        E(new THREE3.BoxGeometry(0.28, 0.1, 0.12).translate(0.05, 0.05, s * 0.11), ESC2);
+        E(new THREE3.BoxGeometry(0.06, 0.14, 0.12).translate(0.075, 0.5, s * 0.11), ESC2);
+      }
+      E(new THREE3.CylinderGeometry(0.187, 0.187, 0.055, 16, 1, true).translate(0, 1.24, 0), BR);
+      E(new THREE3.CylinderGeometry(0.186, 0.186, 0.05, 16).translate(0, 0.95, 0), ESC2);
+      E(new THREE3.CylinderGeometry(0.03, 0.03, 0.06, 8).rotateX(1.57).translate(0, 1.68, 0.16), ESC2);
     }
-    e.push(new THREE3.BoxGeometry(0.08, 0.07, 0.22).translate(agacha ? 0.32 : 0.12, agacha ? 1.1 : 1.69, 0));
-    return [(0, import_BufferGeometryUtils2.mergeGeometries)(t2.map((g) => pinta(g, "#ffffff"))), (0, import_BufferGeometryUtils2.mergeGeometries)(e.map((g) => pinta(g, "#16181c")))];
+    const x = agacha ? 0.2 : 0, y = agacha ? 1.09 : 1.68;
+    E(new THREE3.SphereGeometry(0.16, 14, 8, -0.75, 1.5, 1.2, 0.62).rotateY(Math.PI).translate(x, y, 0), VIS);
+    E(new THREE3.BoxGeometry(0.07, 0.05, 0.13).translate(x + 0.13, y - 0.1, 0), ESC2);
+    return [(0, import_BufferGeometryUtils2.mergeGeometries)(t2.map(([g, k]) => pinta(g, "#" + C("#fff").multiplyScalar(k).getHexString()))), (0, import_BufferGeometryUtils2.mergeGeometries)(e)];
   }
   var LUG = (f) => {
     const L = [];
@@ -9326,13 +9362,301 @@ return q;}`;
     return g;
   }
 
-  // src/cena/efeitos.js
+  // src/cena/gente.js
   var THREE8 = __toESM(require_three(), 1);
+  var import_BufferGeometryUtils6 = __toESM(require_BufferGeometryUtils2(), 1);
+  var C5 = (c) => new THREE8.Color(c);
+  var PELES = ["#f0c9a4", "#d9a679", "#b57d50", "#8a5a38", "#5e3b25"];
+  var ROUPA = ["#e8e4d8", "#d23b34", "#f0c53a", "#2f6fd0", "#2f9a5a", "#23282d", "#e98a3a", "#9fc4e8", "#c9c4bb", "#b52f5a"];
+  var caps2 = (r, l, x, y, z, rz = 0, rx = 0, s = 8) => new THREE8.CapsuleGeometry(r, l, 3, s).rotateZ(rz).rotateX(rx).translate(x, y, z);
+  var pinta3 = (g, c) => {
+    g = g.index ? g.toNonIndexed() : g;
+    const n = g.attributes.position.count, k = C5(c), a = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3);
+    g.setAttribute("color", new THREE8.BufferAttribute(a, 3));
+    g.deleteAttribute("uv");
+    return g;
+  };
+  var pula = (uni, o, band) => {
+    const m = new THREE8.MeshStandardMaterial({ roughness: 0.9, ...o });
+    m.onBeforeCompile = (s) => {
+      s.uniforms.tp = uni.t;
+      s.uniforms.ag = uni.ag;
+      s.vertexShader = "uniform float tp,ag;\n" + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+  float fz=fract(sin(dot(instanceMatrix[3].xz,vec2(12.98,78.23)))*4375.85)*6.283;` + (band ? `transformed.z+=sin(tp*5.+fz+position.x*3.2)*.16*position.x;transformed.y+=sin(tp*2.1+fz)*.18*position.x+.1*ag*sin(tp*7.+fz);` : `float pq=max(0.,sin(tp*(5.+fz*.4)+fz));transformed.y+=pq*pq*(.03+.24*ag);transformed.x+=sin(tp*1.7+fz)*.03;`));
+    };
+    m.customProgramCacheKey = () => band ? "band" : "pula";
+    return m;
+  };
+  var Publico = class {
+    constructor(pista, q) {
+      this.uni = { t: { value: 0 }, ag: { value: 0.15 } };
+      this.g = new THREE8.Group();
+      this.ag = 0.15;
+      if (!q || !pista.trechosArq.length) return;
+      const r = new Rng(77), N = pista.P.N, ds = pista.P.ds, mod4 = (a, n) => (a % n + n) % n, M = new THREE8.Matrix4(), R2 = new THREE8.Matrix4();
+      const corpo = (0, import_BufferGeometryUtils6.mergeGeometries)([new THREE8.CylinderGeometry(0.2, 0.15, 0.62, 5, 1).translate(0, 0.62, 0), new THREE8.BoxGeometry(0.09, 0.5, 0.09).rotateX(0.35).translate(0, 0.98, 0.24), new THREE8.BoxGeometry(0.09, 0.5, 0.09).rotateX(-0.35).translate(0, 0.98, -0.24)].map((g) => {
+        g = g.toNonIndexed();
+        g.deleteAttribute("uv");
+        return g;
+      })), cab3 = new THREE8.IcosahedronGeometry(0.135, 0).translate(0, 1.09, 0), pano = new THREE8.PlaneGeometry(1.5, 0.95, 5, 1).translate(0.75, 2.3, 0);
+      const mc = pula(this.uni, {}), mb = pula(this.uni, { side: THREE8.DoubleSide, roughness: 0.7 }, true), max = q > 1 ? 300 : 130;
+      for (const t2 of pista.trechosArq) {
+        const w = t2.h * 1.7, L = (t2.b - t2.a) * ds, P = [];
+        for (let k = 0; P.length < max && k < 9; k++) {
+          const f = (k + 0.35) * 0.115;
+          if (f > 0.95) break;
+          for (let x = 0.6; x < L - 0.5 && P.length < max; x += 0.62 + r.n() * 0.3) {
+            if (r.n() < 0.14) continue;
+            const i = t2.a + x / ds, ii = mod4(Math.round(i), N), M0 = t2.l < 0 ? pista.P.muroE : pista.P.muroD, o = Math.abs(M0[ii]) + 4;
+            const i0 = Math.floor(i), fr = i - i0, A = pista.pt(i0, t2.l * (o + w * f), 1.2 + t2.h * f - 0.12), B = pista.pt(i0 + 1, t2.l * (o + w * f), 1.2 + t2.h * f - 0.12);
+            P.push([lerp(A[0], B[0], fr), lerp(A[1], B[1], fr), lerp(A[2], B[2], fr), pista.P.dir(mod4(i, N) * ds)]);
+          }
+        }
+        if (!P.length) continue;
+        const a = new THREE8.InstancedMesh(corpo, mc, P.length), b = new THREE8.InstancedMesh(cab3, mc, P.length), nb = Math.max(2, P.length / 38 | 0), c = new THREE8.InstancedMesh(pano, mb, nb);
+        P.forEach((p, i) => {
+          const e = 0.9 + r.n() * 0.2;
+          M.makeRotationY(-p[3] + (r.n() - 0.5) * 0.6 + (t2.l > 0 ? -1.57 : 1.57)).scale(new THREE8.Vector3(e, e, e)).setPosition(p[0], p[1], p[2]);
+          a.setMatrixAt(i, M);
+          b.setMatrixAt(i, M);
+          a.setColorAt(i, C5(r.um(ROUPA)));
+          b.setColorAt(i, C5(r.um(PELES)));
+        });
+        for (let i = 0; i < nb; i++) {
+          const p = P[Math.floor(r.n() * P.length)];
+          M.makeRotationY(-p[3] + (r.n() < 0.5 ? 0 : 3.14)).setPosition(p[0], p[1], p[2]);
+          c.setMatrixAt(i, M);
+          c.setColorAt(i, C5(r.um(["#d5202a", "#12a05c", "#f7d117", "#1f4fc0", "#ffffff", "#ff8000", "#00b8a0"])));
+        }
+        for (const m of [a, b, c]) {
+          m.computeBoundingSphere();
+          m.boundingSphere.radius += 2;
+          this.g.add(m);
+        }
+      }
+    }
+    passo(dt, tempo, cam, alvo) {
+      this.ag += (alvo - this.ag) * Math.min(1, dt * 1.5);
+      this.uni.t.value = tempo;
+      this.uni.ag.value = this.ag;
+      for (const m of this.g.children) m.visible = m.boundingSphere.center.distanceToSquared(cam) < 420 * 420;
+    }
+    descarta() {
+      for (const m of this.g.children) m.dispose();
+    }
+  };
+  function boneco(cor3, cor22, o = {}) {
+    const g = new THREE8.Group(), mt = new THREE8.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), M = (L) => {
+      const m = new THREE8.Mesh((0, import_BufferGeometryUtils6.mergeGeometries)(L.map(([a, c]) => pinta3(a, c))), mt);
+      m.castShadow = true;
+      return m;
+    };
+    const pele = o.pele || PELES[1], esc = "#15171a";
+    g.add(M([
+      [caps2(0.185, 0.34, 0, 1.2, 0, 0, 0, 14).scale(1, 1, 1.22), cor3],
+      [caps2(0.175, 0.1, 0, 0.95, 0, 0, 0, 14).scale(1, 1, 1.1), cor3],
+      [new THREE8.CylinderGeometry(0.196, 0.196, 0.06, 16).scale(1, 1, 1.14).translate(0, 0.99, 0), esc],
+      [new THREE8.CylinderGeometry(0.197, 0.2, 0.09, 16, 1, true).scale(1, 1, 1.22).translate(0, 1.27, 0), cor22],
+      [caps2(0.095, 0.62, 0, 0.47, 0.11, 0, 0, 10), cor3],
+      [caps2(0.095, 0.62, 0, 0.47, -0.11, 0, 0, 10), cor3],
+      [new THREE8.BoxGeometry(0.3, 0.11, 0.12).translate(0.05, 0.055, 0.11), esc],
+      [new THREE8.BoxGeometry(0.3, 0.11, 0.12).translate(0.05, 0.055, -0.11), esc],
+      [caps2(0.06, 0.06, 0, 1.56, 0, 0, 0, 10), pele],
+      [new THREE8.SphereGeometry(0.125, 16, 12).scale(1, 1.2, 0.92).translate(0.01, 1.73, 0), pele],
+      [new THREE8.BoxGeometry(0.03, 0.035, 0.03).translate(0.135, 1.72, 0), pele],
+      [new THREE8.BoxGeometry(0.012, 0.02, 0.03).translate(0.118, 1.765, 0.045), esc],
+      [new THREE8.BoxGeometry(0.012, 0.02, 0.03).translate(0.118, 1.765, -0.045), esc],
+      [new THREE8.BoxGeometry(0.012, 0.012, 0.07).translate(0.122, 1.655, 0), "#8d4a3c"],
+      [new THREE8.SphereGeometry(0.136, 16, 8, 0, 6.3, 0, 1.45).scale(1.04, 1.05, 0.98).translate(-5e-3, 1.765, 0), o.bone || cor3],
+      [new THREE8.BoxGeometry(0.13, 0.016, 0.17).rotateZ(-0.12).translate(0.175, 1.785, 0), o.bone || cor22]
+    ]));
+    const br = (s) => {
+      const b = M([[caps2(0.062, 0.24, 0, -0.14, 0, 0, 0, 10), cor3], [caps2(0.054, 0.22, 0.02, -0.42, 0, 0.12, 0, 10), cor3], [new THREE8.SphereGeometry(0.058, 10, 8).translate(0.05, -0.6, 0), pele]]);
+      b.position.set(0, 1.42, s * 0.27);
+      g.add(b);
+      return b;
+    };
+    g.userData = { e: br(-1), d: br(1) };
+    return g;
+  }
+  function trofeu(c, e) {
+    const m = new THREE8.MeshStandardMaterial({ color: c, metalness: 1, roughness: 0.22 }), p = [[0, 0], [0.09, 0], [0.09, 0.05], [0.035, 0.07], [0.03, 0.16], [0.07, 0.2], [0.11, 0.32], [0.12, 0.42], [0.105, 0.42], [0.09, 0.32], [0, 0.24]].map(([x, y]) => new THREE8.Vector2(x, y)), g = new THREE8.Group();
+    g.add(new THREE8.Mesh(new THREE8.LatheGeometry(p, 24), m));
+    for (const s of [-1, 1]) {
+      const a = new THREE8.Mesh(new THREE8.TorusGeometry(0.07, 0.012, 8, 18, Math.PI), m);
+      a.rotation.z = -s * Math.PI / 2;
+      a.position.set(s * 0.105, 0.32, 0);
+      g.add(a);
+    }
+    g.scale.setScalar(e);
+    return g;
+  }
+  var letreiro = (w, h2, f) => {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h2;
+    f(c.getContext("2d"), w, h2);
+    const t2 = new THREE8.CanvasTexture(c);
+    t2.colorSpace = THREE8.SRGBColorSpace;
+    t2.anisotropy = 8;
+    return t2;
+  };
+  var Podio = class {
+    constructor(L, o, env) {
+      const s = this.s = new THREE8.Scene();
+      s.background = C5(o.noite ? "#0a1020" : "#a9c8e6");
+      s.environment = env;
+      s.environmentIntensity = o.noite ? 0.5 : 0.75;
+      this.cam = new THREE8.PerspectiveCamera(34, 1.7, 0.1, 120);
+      this.t = 0;
+      const sol = new THREE8.DirectionalLight("#fff3dd", o.noite ? 2.2 : 2.8);
+      sol.position.set(9, 9, 5);
+      sol.castShadow = true;
+      sol.shadow.mapSize.set(1024, 1024);
+      const k = sol.shadow.camera;
+      k.left = k.bottom = -7;
+      k.right = k.top = 7;
+      sol.shadow.bias = -6e-4;
+      sol.shadow.normalBias = 0.03;
+      s.add(sol, new THREE8.HemisphereLight("#dfeaff", "#59616a", 0.9));
+      const F3 = '"Saira Condensed",sans-serif', cx3 = (x, y, z, l, h2, p, m) => {
+        const b = new THREE8.Mesh(new THREE8.BoxGeometry(l, h2, p), m);
+        b.position.set(x, y, z);
+        b.castShadow = b.receiveShadow = true;
+        s.add(b);
+        return b;
+      }, mt = (c, r2 = 0.6) => new THREE8.MeshStandardMaterial({ color: c, roughness: r2 });
+      cx3(-0.4, -0.15, 0, 5.4, 0.3, 12, mt("#23272d", 0.35));
+      cx3(-3.05, 2.6, 0, 0.2, 5.6, 12, mt("#14181d"));
+      const pn2 = new THREE8.Mesh(new THREE8.PlaneGeometry(11.4, 5.1), new THREE8.MeshStandardMaterial({ roughness: 0.55, map: letreiro(1824, 816, (x, w, h2) => {
+        const g2 = x.createLinearGradient(0, 0, w, h2);
+        g2.addColorStop(0, "#0c3d34");
+        g2.addColorStop(1, "#07231e");
+        x.fillStyle = g2;
+        x.fillRect(0, 0, w, h2);
+        x.fillStyle = "#ffd23b";
+        x.fillRect(0, h2 - 26, w, 26);
+        x.fillStyle = "#fff";
+        x.textAlign = "center";
+        x.font = "700 120px " + F3;
+        let t2 = o.nome;
+        while (x.measureText(t2).width > w - 120) x.font = `700 ${parseInt(x.font.match(/(\d+)px/)[1]) - 6}px ${F3}`;
+        x.fillText(t2, w / 2, 148);
+        x.fillStyle = "#ffd23b";
+        x.font = "600 62px " + F3;
+        x.fillText(o.sub, w / 2, 232);
+      }) }));
+      pn2.rotation.y = Math.PI / 2;
+      pn2.position.set(-2.94, 2.65, 0);
+      s.add(pn2);
+      this.b = [];
+      L.forEach((q, i) => {
+        const z = [0, 1.75, -1.75][i], h2 = [1, 0.68, 0.46][i];
+        cx3(-1.1, h2 / 2, z, 1.5, h2, 1.7, mt("#eceae3", 0.5));
+        const nu = new THREE8.Mesh(new THREE8.PlaneGeometry(1.7, h2), new THREE8.MeshStandardMaterial({ roughness: 0.5, map: letreiro(340, Math.round(340 * h2 / 1.7), (x, w, hh) => {
+          x.fillStyle = "#f4f2ea";
+          x.fillRect(0, 0, w, hh);
+          x.fillStyle = q.cor;
+          x.fillRect(0, hh - 14, w, 14);
+          x.fillStyle = "#14181d";
+          x.font = `700 ${hh * 0.8}px ${F3}`;
+          x.textAlign = "center";
+          x.fillText(i + 1, w / 2, hh * 0.79);
+        }) }));
+        nu.rotation.y = Math.PI / 2;
+        nu.position.set(-0.345, h2 / 2, z);
+        s.add(nu);
+        const b = boneco(q.cor, q.cor2, { pele: q.pele });
+        b.position.set(-1.05, h2, z);
+        b.rotation.y = [0, 0.22, -0.22][i];
+        const tr = trofeu(["#f2c14b", "#d5dbe0", "#c98a52"][i], [1.25, 1, 1][i]);
+        b.add(tr);
+        b.userData.tr = tr;
+        b.userData.y = h2;
+        s.add(b);
+        this.b.push(b);
+      });
+      const r = new Rng(9), n = 170, g = (0, import_BufferGeometryUtils6.mergeGeometries)([new THREE8.CylinderGeometry(0.2, 0.17, 0.7, 7).translate(0, 0.35, 0), caps2(0.05, 0.45, 0, 0.85, 0.22, 0, 0.3, 5), caps2(0.05, 0.45, 0, 0.85, -0.22, 0, -0.3, 5)].map((q) => {
+        q = q.toNonIndexed();
+        q.deleteAttribute("uv");
+        return q;
+      })), uni = this.uni = { t: { value: 0 }, ag: { value: 0.8 } }, pm = pula(uni, {}), A = new THREE8.InstancedMesh(g, pm, n), B = new THREE8.InstancedMesh(new THREE8.SphereGeometry(0.13, 10, 8).translate(0, 0.88, 0), pm, n), M = new THREE8.Matrix4();
+      for (let i = 0; i < n; i++) {
+        M.makeRotationY(r.n() * 0.6).setPosition(3.6 + (i / 20 | 0) * 0.62 + r.n() * 0.3, -1.55, (i % 20 - 9.5) * 0.62 + r.n() * 0.3);
+        A.setMatrixAt(i, M);
+        B.setMatrixAt(i, M);
+        A.setColorAt(i, C5(r.n() < 0.5 ? L[i % 3].cor : r.um(ROUPA)));
+        B.setColorAt(i, C5(r.n() < 0.6 ? ["#2a1c12", "#4a3020", "#15120f"][i % 3] : L[i % 3].cor));
+      }
+      for (const m of [A, B]) {
+        m.frustumCulled = false;
+        s.add(m);
+      }
+      const chao = new THREE8.Mesh(new THREE8.PlaneGeometry(60, 60), mt("#4b5056", 0.95));
+      chao.rotation.x = -Math.PI / 2;
+      chao.position.y = -1.56;
+      chao.receiveShadow = true;
+      s.add(chao);
+      const K2 = this.nc = o.q ? 320 : 140;
+      this.pp = new THREE8.InstancedMesh(new THREE8.PlaneGeometry(0.07, 0.045), new THREE8.MeshStandardMaterial({ side: THREE8.DoubleSide, roughness: 0.4 }), K2);
+      this.pp.frustumCulled = false;
+      this.pc = Array.from({ length: K2 }, (_, i) => {
+        this.pp.setColorAt(i, C5(["#ffd23b", "#ffffff", L[0].cor, L[0].cor2 || "#21d07a"][i % 4]));
+        return [r.n() * 5 - 2.6, r.n() * 7, r.n() * 9 - 4.5, r.n() * 6.28, 0.5 + r.n() * 0.7];
+      });
+      s.add(this.pp);
+      this.M = M;
+    }
+    passo(dt, asp) {
+      const t2 = this.t += dt, c = this.cam;
+      this.uni.t.value = t2;
+      const cel = asp < 1;
+      this.b.forEach((b, i) => {
+        const { e, d, tr, y } = b.userData, k = clamp((t2 - 1.2 - (2 - i) * 1.1) / 0.7, 0, 1), s = k * k * (3 - 2 * k), on = s * (0.86 + 0.14 * Math.sin(t2 * 3 + i));
+        e.rotation.z = lerp(0.15, 2.75, on);
+        d.rotation.z = lerp(0.15, 2.55, on);
+        e.rotation.x = lerp(0, -0.16, s);
+        d.rotation.x = lerp(0, 0.16, s);
+        b.position.y = y + Math.max(0, Math.sin(t2 * 5 + i * 2)) * 0.05 * s;
+        const a = e.rotation.z;
+        tr.position.set(Math.sin(a) * 0.66 + 0.03, 1.42 - Math.cos(a) * 0.66, 0);
+        tr.rotation.y = Math.PI / 2;
+      });
+      const f = clamp(t2 / 7, 0, 1), q = f * f * (3 - 2 * f);
+      c.aspect = asp;
+      c.fov = cel ? 80 : 39;
+      c.position.set(lerp(9.5, 6.4, q), lerp(3.3, 2.2, q), lerp(-4.2, 1.5, q) + Math.sin(t2 * 0.25) * 0.25);
+      c.lookAt(-1, cel ? 1.35 : 1.72, 0);
+      c.updateProjectionMatrix();
+      const M = this.M, E = new THREE8.Euler();
+      this.pc.forEach((p, i) => {
+        p[1] -= p[4] * dt * 1.3;
+        if (p[1] < -0.4) p[1] = 6.5;
+        M.makeRotationFromEuler(E.set(t2 * 2 + p[3], p[3] + t2 * 1.4, t2 + p[3]));
+        M.setPosition(p[0] + Math.sin(t2 + p[3]) * 0.3, p[1], p[2]);
+        this.pp.setMatrixAt(i, M);
+      });
+      this.pp.instanceMatrix.needsUpdate = true;
+    }
+    descarta() {
+      this.s.traverse((m) => {
+        if (m.geometry) m.geometry.dispose();
+        if (m.material) {
+          m.material.map?.dispose();
+          m.material.dispose();
+        }
+      });
+    }
+  };
+
+  // src/cena/efeitos.js
+  var THREE9 = __toESM(require_three(), 1);
   var Particulas = class {
     constructor(n, cena) {
       this.n = n;
       this.k = 0;
-      const g = new THREE8.BufferGeometry();
+      const g = new THREE9.BufferGeometry();
       this.p = new Float32Array(n * 3).fill(-999);
       this.c = new Float32Array(n * 4);
       this.t = new Float32Array(n);
@@ -9341,10 +9665,10 @@ return q;}`;
       this.tot = new Float32Array(n);
       this.cr = new Float32Array(n);
       this.al = new Float32Array(n);
-      g.setAttribute("position", new THREE8.BufferAttribute(this.p, 3));
-      g.setAttribute("cor", new THREE8.BufferAttribute(this.c, 4));
-      g.setAttribute("tam", new THREE8.BufferAttribute(this.t, 1));
-      this.m = new THREE8.Points(g, new THREE8.ShaderMaterial({ uniforms: { mapa: { value: fumaca() }, esc: { value: 600 } }, vertexShader: "attribute vec4 cor;attribute float tam;varying vec4 vc;uniform float esc;void main(){vc=cor;vec4 m=modelViewMatrix*vec4(position,1.);gl_PointSize=min(420.,tam*esc/max(.5,-m.z));gl_Position=projectionMatrix*m;}", fragmentShader: "uniform sampler2D mapa;varying vec4 vc;void main(){vec4 t=texture2D(mapa,gl_PointCoord);gl_FragColor=vec4(vc.rgb,vc.a*t.a);if(gl_FragColor.a<.01)discard;}", transparent: true, depthWrite: false }));
+      g.setAttribute("position", new THREE9.BufferAttribute(this.p, 3));
+      g.setAttribute("cor", new THREE9.BufferAttribute(this.c, 4));
+      g.setAttribute("tam", new THREE9.BufferAttribute(this.t, 1));
+      this.m = new THREE9.Points(g, new THREE9.ShaderMaterial({ uniforms: { mapa: { value: fumaca() }, esc: { value: 600 } }, vertexShader: "attribute vec4 cor;attribute float tam;varying vec4 vc;uniform float esc;void main(){vc=cor;vec4 m=modelViewMatrix*vec4(position,1.);gl_PointSize=min(420.,tam*esc/max(.5,-m.z));gl_Position=projectionMatrix*m;}", fragmentShader: "uniform sampler2D mapa;varying vec4 vc;void main(){vec4 t=texture2D(mapa,gl_PointCoord);gl_FragColor=vec4(vc.rgb,vc.a*t.a);if(gl_FragColor.a<.01)discard;}", transparent: true, depthWrite: false }));
       this.m.frustumCulled = false;
       this.m.renderOrder = 5;
       cena.add(this.m);
@@ -9390,11 +9714,11 @@ return q;}`;
         this.b[i * 3 + 1] = Math.random() * 26;
         this.b[i * 3 + 2] = (Math.random() - 0.5) * 60;
       }
-      const g = new THREE8.BufferGeometry();
-      g.setAttribute("position", new THREE8.BufferAttribute(p, 3));
+      const g = new THREE9.BufferGeometry();
+      g.setAttribute("position", new THREE9.BufferAttribute(p, 3));
       this.g = g;
       this.p = p;
-      this.m = new THREE8.LineSegments(g, new THREE8.LineBasicMaterial({ color: "#c9d6e2", transparent: true, opacity: 0.35, depthWrite: false }));
+      this.m = new THREE9.LineSegments(g, new THREE9.LineBasicMaterial({ color: "#c9d6e2", transparent: true, opacity: 0.35, depthWrite: false }));
       this.m.frustumCulled = false;
       this.m.visible = false;
       cena.add(this.m);
@@ -9425,16 +9749,16 @@ return q;}`;
   // src/cena/cena.js
   var CAMERAS = [["tv", "TV"], ["heli", "Helicóptero"], ["perseg", "Perseguição"], ["cockpit", "Cockpit"], ["box", "Boxes"], ["livre", "Livre"], ["tcam", "T-cam"], ["capo", "Bico"]];
   var DO_CARRO = ["perseg", "tcam", "cockpit", "capo"];
-  var V = (x = 0, y = 0, z = 0) => new THREE9.Vector3(x, y, z);
+  var V = (x = 0, y = 0, z = 0) => new THREE10.Vector3(x, y, z);
   var Cena = class {
     constructor(canvas, q) {
       this.canvas = canvas;
       this.q = q;
-      this.r = new THREE9.WebGLRenderer({ canvas, antialias: q > 0, powerPreference: "high-performance" });
-      this.r.outputColorSpace = THREE9.SRGBColorSpace;
-      this.r.toneMapping = THREE9.ACESFilmicToneMapping;
-      this.s = new THREE9.Scene();
-      this.cam = new THREE9.PerspectiveCamera(50, 1, 0.08, 9e3);
+      this.r = new THREE10.WebGLRenderer({ canvas, antialias: q > 0, powerPreference: "high-performance" });
+      this.r.outputColorSpace = THREE10.SRGBColorSpace;
+      this.r.toneMapping = THREE10.ACESFilmicToneMapping;
+      this.s = new THREE10.Scene();
+      this.cam = new THREE10.PerspectiveCamera(50, 1, 0.08, 9e3);
       this.modo = "tv";
       this.foco = null;
       this.livre = { p: V(0, 40, 0), y: 0, x: -0.4, v: V() };
@@ -9442,14 +9766,14 @@ return q;}`;
       this.olho = V();
       this.fov = 50;
       this.tvI = -1;
-      this.ray = new THREE9.Raycaster();
+      this.ray = new THREE10.Raycaster();
       this.cams = [];
       this.tempo = 0;
       this.tremor = 0;
       this.orb = { y: 0, x: 0, z: 1 };
-      this.sol = new THREE9.DirectionalLight("#fff3dd", 3.2);
+      this.sol = new THREE10.DirectionalLight("#fff3dd", 3.2);
       this.s.add(this.sol, this.sol.target);
-      this.hemi = new THREE9.HemisphereLight("#cfe3ff", "#6b7a55", 1.1);
+      this.hemi = new THREE10.HemisphereLight("#cfe3ff", "#6b7a55", 1.1);
       this.s.add(this.hemi);
       this.part = new Particulas(q ? 2600 : 900, this.s);
       this.chuva = new Chuva(q ? 2600 : 1e3, this.s);
@@ -9459,11 +9783,11 @@ return q;}`;
       this.sc = carroSeguranca();
       this.sc.visible = false;
       this.s.add(this.sc);
-      this.ceu = new THREE9.Mesh(new THREE9.SphereGeometry(7e3, 32, 20), new THREE9.ShaderMaterial({
-        side: THREE9.BackSide,
+      this.ceu = new THREE10.Mesh(new THREE10.SphereGeometry(7e3, 32, 20), new THREE10.ShaderMaterial({
+        side: THREE10.BackSide,
         depthWrite: false,
         fog: false,
-        uniforms: { sol: { value: V(0.4, 0.5, 0.3) }, z: { value: new THREE9.Color() }, h: { value: new THREE9.Color() }, cs: { value: new THREE9.Color() }, nuv: { value: 0.4 }, cn: { value: new THREE9.Color() }, t: { value: 0 }, est: { value: 0 } },
+        uniforms: { sol: { value: V(0.4, 0.5, 0.3) }, z: { value: new THREE10.Color() }, h: { value: new THREE10.Color() }, cs: { value: new THREE10.Color() }, nuv: { value: 0.4 }, cn: { value: new THREE10.Color() }, t: { value: 0 }, est: { value: 0 } },
         vertexShader: "varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
         fragmentShader: `varying vec3 d;uniform vec3 sol,z,h,cs,cn;uniform float nuv,t,est;float hs(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.54);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float a=0.,w=.5;for(int i=0;i<5;i++){a+=w*n(p);p*=2.1;w*=.5;}return a;}
       void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(h,z,pow(y,.45));float s=max(dot(v,normalize(sol)),0.);c+=cs*(pow(s,900.)*8.+pow(s,24.)*.35+pow(s,4.)*.12);if(v.y>.01){vec2 p=v.xz/(v.y+.12)*1.3+t*.004;float q=smoothstep(1.-nuv-.22,1.-nuv+.32,fb(p));c=mix(c,cn*(.82+.3*fb(p*2.+3.)),q*smoothstep(.0,.16,v.y)*.92);if(est>0.){vec2 g=floor(v.xz/(v.y+.3)*220.);c+=est*step(.9965,hs(g))*(1.-q);}}gl_FragColor=vec4(c,1.);
@@ -9473,7 +9797,7 @@ return q;}`;
       }));
       this.ceu.frustumCulled = false;
       this.s.add(this.ceu);
-      this.pm = new THREE9.PMREMGenerator(this.r);
+      this.pm = new THREE10.PMREMGenerator(this.r);
       this._ev();
       this.tamanho();
     }
@@ -9547,12 +9871,18 @@ return q;}`;
       const eq = S.vagas.map((id) => S.comps.find((a) => a.equipe.id === id).equipe);
       const ch = [P.id, hora, this.q, S.cat.id, eq.map((e) => e.nome + e.cor).join()].join("|");
       if (this.ch !== ch) {
+        if (this.pub) {
+          this.s.remove(this.pub.g);
+          this.pub.descarta();
+        }
         if (this.pista) {
           this.s.remove(this.pista.grupo);
           this.pista.descarta();
         }
         this.pista = new Pista3D(P, { qualidade: this.q, noite: hora === "noite", equipes: eq, zonaAtq: S.zonaAtq });
         this.s.add(this.pista.grupo);
+        this.pub = new Publico(this.pista, this.q);
+        this.s.add(this.pub.g);
         this.ch = ch;
         this._luz(hora);
       }
@@ -9627,34 +9957,34 @@ return q;}`;
           ix.push(a2, a2 + 2, a2 + 1, a2 + 1, a2 + 2, a2 + 3);
         }
       }
-      const g = new THREE9.BufferGeometry();
-      g.setAttribute("position", new THREE9.BufferAttribute(po, 3));
-      g.setAttribute("color", new THREE9.BufferAttribute(co, 3));
+      const g = new THREE10.BufferGeometry();
+      g.setAttribute("position", new THREE10.BufferAttribute(po, 3));
+      g.setAttribute("color", new THREE10.BufferAttribute(co, 3));
       g.setIndex(ix);
-      this.lin = new THREE9.Mesh(g, new THREE9.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.62, depthWrite: false, side: THREE9.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+      this.lin = new THREE10.Mesh(g, new THREE10.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.62, depthWrite: false, side: THREE10.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
       this.lin.frustumCulled = false;
       this.linS = S;
       this.s.add(this.lin);
     }
     foto(cat, equipe, piloto, g = 0) {
-      const s = new THREE9.Scene();
-      s.background = new THREE9.Color(g ? "#14171b" : "#454c53");
+      const s = new THREE10.Scene();
+      s.background = new THREE10.Color(g ? "#14171b" : "#454c53");
       s.environment = this.estudio();
       s.environmentIntensity = g ? 0.75 : 0.9;
-      const l = new THREE9.DirectionalLight("#fff", 2.1);
+      const l = new THREE10.DirectionalLight("#fff", 2.1);
       l.position.set(4, 7, 5);
-      s.add(l, new THREE9.HemisphereLight("#ffffff", "#70777c", 0.5));
-      const ch = new THREE9.Mesh(new THREE9.CircleGeometry(40, 48), new THREE9.MeshBasicMaterial({ color: g ? "#1b1f24" : "#3b4147" }));
+      s.add(l, new THREE10.HemisphereLight("#ffffff", "#70777c", 0.5));
+      const ch = new THREE10.Mesh(new THREE10.CircleGeometry(40, 48), new THREE10.MeshBasicMaterial({ color: g ? "#1b1f24" : "#3b4147" }));
       ch.rotation.x = -Math.PI / 2;
       s.add(ch);
-      s.fog = new THREE9.Fog(g ? "#14171b" : "#454c53", 9, 24);
+      s.fog = new THREE10.Fog(g ? "#14171b" : "#454c53", 9, 24);
       Carro3D.fino = true;
       const c = new Carro3D({ equipe, piloto: piloto || { numero: 1 }, i: 0, id: "foto" }, cat), r = new Rodas(1, cat);
       c.g.updateMatrix();
       r.poe(0, c.g.matrix, 0, 0.12, cat.pneus[0]);
       r.fim();
       s.add(c.g, r.g);
-      const cam = new THREE9.PerspectiveCamera(g ? 22 : 26, 1.9, 0.1, 60);
+      const cam = new THREE10.PerspectiveCamera(g ? 22 : 26, 1.9, 0.1, 60);
       cam.position.set(5.6, 2.5, 6.4);
       cam.lookAt(-0.1, 0.35, 0);
       if (g) {
@@ -9677,12 +10007,12 @@ return q;}`;
     // luz de estúdio: painéis claros que se refletem na pintura
     estudio() {
       if (this.env3) return this.env3.texture;
-      const s = new THREE9.Scene(), b = (x, y, z, l, h2, p, i) => {
-        const m = new THREE9.Mesh(new THREE9.BoxGeometry(l, h2, p), new THREE9.MeshBasicMaterial({ color: new THREE9.Color(i, i, i) }));
+      const s = new THREE10.Scene(), b = (x, y, z, l, h2, p, i) => {
+        const m = new THREE10.Mesh(new THREE10.BoxGeometry(l, h2, p), new THREE10.MeshBasicMaterial({ color: new THREE10.Color(i, i, i) }));
         m.position.set(x, y, z);
         s.add(m);
       };
-      s.add(new THREE9.Mesh(new THREE9.BoxGeometry(30, 16, 30), new THREE9.MeshBasicMaterial({ color: "#4a5056", side: THREE9.BackSide })));
+      s.add(new THREE10.Mesh(new THREE10.BoxGeometry(30, 16, 30), new THREE10.MeshBasicMaterial({ color: "#4a5056", side: THREE10.BackSide })));
       b(0, 7.6, 0, 14, 0.2, 3, 9);
       b(0, 7.6, 6, 14, 0.2, 1.2, 6);
       b(-12, 3, 0, 0.2, 5, 10, 2.4);
@@ -9696,7 +10026,7 @@ return q;}`;
       c.g.traverse((m) => {
         if (m.isMesh) {
           m.castShadow = false;
-          m.material = new THREE9.MeshBasicMaterial({ color: "#bfe9ff", transparent: true, opacity: 0.28, depthWrite: false });
+          m.material = new THREE10.MeshBasicMaterial({ color: "#bfe9ff", transparent: true, opacity: 0.28, depthWrite: false });
         }
       });
       this.s.add(c.g);
@@ -9711,7 +10041,7 @@ return q;}`;
       u.sol.value.copy(this.dSol);
       u.est.value = h2 === "noite" ? 0.8 : 0;
       this.r.shadowMap.enabled = this.q > 0;
-      this.r.shadowMap.type = THREE9.PCFShadowMap;
+      this.r.shadowMap.type = THREE10.PCFShadowMap;
       this.sol.castShadow = this.q > 0;
       const t2 = [512, 1024, 2048][this.q], c = this.sol.shadow.camera, w = this.q > 1 ? 70 : 55;
       this.sol.shadow.mapSize.set(t2, t2);
@@ -9728,7 +10058,7 @@ return q;}`;
       const n = clamp(ch * 1.3 + ag * 0.35, 0, 1);
       if (!ja && Math.abs(n - this.uC) < 0.05) return;
       this.uC = n;
-      const L = this.L, u = this.ceu.material.uniforms, cz = new THREE9.Color(this.hora === "noite" ? "#0c1119" : "#8d979f"), cc = new THREE9.Color(this.hora === "noite" ? "#161c26" : "#a9b1b6");
+      const L = this.L, u = this.ceu.material.uniforms, cz = new THREE10.Color(this.hora === "noite" ? "#0c1119" : "#8d979f"), cc = new THREE10.Color(this.hora === "noite" ? "#161c26" : "#a9b1b6");
       u.z.value.set(L.z).lerp(cz, n * 0.85);
       u.h.value.set(L.hz).lerp(cc, n * 0.85);
       u.cs.value.set(L.cs).multiplyScalar(1 - n * 0.95);
@@ -9740,8 +10070,8 @@ return q;}`;
       this.hemi.groundColor.set(L.hg);
       this.hemi.intensity = L.hi * (1 + 0.25 * n);
       this.r.toneMappingExposure = L.ex;
-      this.s.fog = new THREE9.Fog(u.h.value.clone(), lerp(500, 90, n * n), lerp(5200, 1100, n));
-      const a = new THREE9.Scene();
+      this.s.fog = new THREE10.Fog(u.h.value.clone(), lerp(500, 90, n * n), lerp(5200, 1100, n));
+      const a = new THREE10.Scene();
       a.add(this.ceu);
       const env = this.pm.fromScene(a, 0, 0.1, 8e3);
       if (this.env) this.env.dispose();
@@ -9765,9 +10095,10 @@ return q;}`;
     quadro(dt, alfa, poses) {
       const S = this.S;
       if (!S) return;
+      if (this.pod) return this._podio(dt);
       if (!poses) for (const k of this.carros) k.pose = null;
       this.tempo += dt;
-      const P = S.pista, M = new THREE9.Matrix4();
+      const P = S.pista, M = new THREE10.Matrix4();
       const cl = S.clima;
       if (!poses) {
         this.ruaMol = this.ruaMol ?? -1;
@@ -9777,7 +10108,7 @@ return q;}`;
         }
         this._ceuClima(cl.chuva, cl.agua);
       }
-      const N = V(), q = new THREE9.Quaternion(), e = new THREE9.Euler();
+      const N = V(), q = new THREE10.Quaternion(), e = new THREE10.Euler();
       for (let i = 0; i < this.carros.length; i++) {
         const k = this.carros[i], a = k.comp, c = a.c;
         let x, z, th, idx = a.idx, vx = c.vx, vis = !a.recolhido, dl = c.delta, tr = k.rot, px = a.d, pn2 = c.pneu.c;
@@ -9855,7 +10186,8 @@ return q;}`;
         this.sc.rotation.set(0, -sc.th, Math.atan(P.incl[P.i(sc.s)]), "YXZ");
         this.sc.userData.l.forEach((l, i) => l.material.emissiveIntensity = (this.tempo * 3 + i * 0.5) % 1 < 0.5 ? 5 : 0.2);
       }
-      this._camera(dt);
+      this.cine ? this._cine(dt) : this._camera(dt);
+      this.pub.passo(dt, this.tempo, this.cam.position, this.cine || S.estado === "luzes" ? 0.55 : S.estado === "final" || S.t - S.tVerde < 14 ? 1 : 0.14);
       this.part.passo(dt * Math.min(3, this.vel ?? 1));
       const kF = this.porId[this.foco], f = kF?.pose || kF?.comp.c;
       const mv = DO_CARRO.includes(this.modo) && f ? [Math.cos(f.th) * f.vx, Math.sin(f.th) * f.vx] : [3, 0];
@@ -9873,12 +10205,12 @@ return q;}`;
     _espelho(k) {
       if (!k) return;
       if (!this.esp) {
-        const rt = new THREE9.WebGLRenderTarget(640, 150, { samples: 2, type: THREE9.HalfFloatType });
-        const c = new THREE9.PerspectiveCamera(22, 640 / 150, 0.3, 900), s = new THREE9.Scene(), g2 = new THREE9.PlaneGeometry(1, 1), u = g2.attributes.uv;
+        const rt = new THREE10.WebGLRenderTarget(640, 150, { samples: 2, type: THREE10.HalfFloatType });
+        const c = new THREE10.PerspectiveCamera(22, 640 / 150, 0.3, 900), s = new THREE10.Scene(), g2 = new THREE10.PlaneGeometry(1, 1), u = g2.attributes.uv;
         for (let i = 0; i < u.count; i++) u.setX(i, 1 - u.getX(i));
-        const q2 = new THREE9.Mesh(g2, new THREE9.MeshBasicMaterial({ map: rt.texture, depthTest: false, depthWrite: false }));
+        const q2 = new THREE10.Mesh(g2, new THREE10.MeshBasicMaterial({ map: rt.texture, depthTest: false, depthWrite: false }));
         s.add(q2);
-        this.esp = { rt, c, s, q: q2, o: new THREE9.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0, 2), n: 0 };
+        this.esp = { rt, c, s, q: q2, o: new THREE10.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0, 2), n: 0 };
         q2.position.z = -1;
       }
       const E = this.esp;
@@ -9891,7 +10223,7 @@ return q;}`;
       const tm = this.r.toneMapping, v2 = this.volante.visible, sm = this.r.shadowMap.autoUpdate;
       this.r.shadowMap.autoUpdate = false;
       this.volante.visible = false;
-      this.r.toneMapping = THREE9.NoToneMapping;
+      this.r.toneMapping = THREE10.NoToneMapping;
       const q = this.ceu;
       q.scale.setScalar(0.11);
       q.position.copy(E.c.position);
@@ -10120,6 +10452,77 @@ return q;}`;
         this.orb.y *= 1 - dt * 0.6;
       }
     }
+    // ---- cenas de TV
+    // passeio pelo grid: da primeira fila até o carro da pessoa, com gente em volta dos carros
+    abreGrid(alvo) {
+      const S = this.S, L = [...S.ordem];
+      this.cine = { t: 0, n: Math.min(L.length, 10), L, alvo };
+      const g = this.genteG = new THREE10.Group(), n = this.q ? 10 : 4;
+      L.slice(0, n).concat(alvo && alvo.pos > n ? [alvo] : []).forEach((a, i) => {
+        const c = a.c, co = Math.cos(c.th), si = Math.sin(c.th), y = this.S.pista.y[a.idx];
+        [[1.9, 1.75, -2.2], [-0.4, -1.8, 1.2], [-1.9, 1.7, -1.9]].slice(0, this.q > 1 ? 3 : 2).forEach(([x, z, v2], k) => {
+          const b = boneco(a.equipe.cor, a.equipe.cor2 || "#ffffff", { pele: ["#f0c9a4", "#b57d50", "#8a5a38", "#d9a679"][(i + k) % 4] });
+          b.position.set(c.x + co * x - si * z, y, c.z + si * x + co * z);
+          b.rotation.y = -c.th + v2;
+          b.userData.e.rotation.z = 0.5 + (i + k) % 3 * 0.35;
+          b.userData.d.rotation.z = 0.25;
+          g.add(b);
+        });
+      });
+      this.s.add(g);
+      this.corte = true;
+    }
+    fechaGrid() {
+      this.cine = null;
+      this.corte = true;
+      if (this.genteG) {
+        this.s.remove(this.genteG);
+        this.genteG.traverse((m) => {
+          m.geometry?.dispose();
+          m.material?.dispose();
+        });
+        this.genteG = null;
+      }
+    }
+    _cine(dt) {
+      const K2 = this.cine, S = this.S, P = S.pista, cam = this.cam;
+      this.volante.visible = false;
+      K2.t += dt;
+      const t2 = K2.t, F3 = 2.3;
+      let f = Math.min(K2.filas - 1, Math.floor(t2 / F3));
+      K2.f = f;
+      const a = K2.vis[f][0], b = K2.vis[f][1] || a, u = clamp((t2 - f * F3) / F3, 0, 1.2), lado = (P.amostra(P.linha, 0), a.d > 0 ? -1 : 1), s = (a.s + b.s) / 2 + (a.s - b.s > P.L / 2 ? P.L / 2 : 0), em2 = cam.aspect < 1 ? 0.12 : 0.5, m = lerp(a.c.x, b.c.x, em2), n = lerp(a.c.z, b.c.z, em2), th = P.dir(a.s), co = Math.cos(th), si = Math.sin(th), y = P.y[a.idx];
+      const x = lerp(12.5, 9.6, u), z = lado * lerp(3.4, 1.2, u), h2 = lerp(1.9, 1.25, u);
+      cam.position.set(m + co * x - si * z, y + h2, n + si * x + co * z);
+      cam.up.set(0, 1, 0);
+      cam.lookAt(m + co * 1.5, y + 0.35, n + si * 1.5);
+      this.alvo.set(m, y, n);
+      if (this.cam.near !== 0.3) {
+        cam.near = 0.3;
+        cam.updateProjectionMatrix();
+      }
+      this._fov(40, dt, true);
+    }
+    abrePodio(L, o) {
+      this.fechaPodio();
+      this.r.shadowMap.enabled = this.q > 0;
+      this.pod = new Podio(L, { ...o, q: this.q, noite: this.hora === "noite" }, this.estudio());
+      this.pod.passo(0, this.cam.aspect);
+    }
+    fechaPodio() {
+      if (this.pod) {
+        this.pod.descarta();
+        this.pod = null;
+        this.corte = true;
+      }
+    }
+    _podio(dt) {
+      this.pod.passo(dt, this.cam.aspect);
+      const e = this.r.toneMappingExposure;
+      this.r.toneMappingExposure = 0.95;
+      this.r.render(this.pod.s, this.pod.cam);
+      this.r.toneMappingExposure = e;
+    }
     _fov(f, dt, c, r = 4) {
       if (this.cam.aspect < 1 && f > 20) f = Math.min(86, f * (1.42 - 0.42 * this.cam.aspect));
       this.fov = c ? f : lerp(this.fov, f, 1 - Math.exp(-r * dt));
@@ -10344,9 +10747,9 @@ return q;}`;
     if (!V2.length) return;
     const s = V2.sort((a, b) => mediaEquipe(equipeDe(m, b)) + R2.faixa(0, 8) - mediaEquipe(equipeDe(m, a)) - R2.faixa(0, 8))[0], e = equipeDe(m, s), fe = mediaEquipe(e);
     const f2 = new Set(tabela(m, "f2").slice(0, 4).map((x) => x.id));
-    const C5 = Object.values(m.pilotos).filter((p2) => !p2.apos && !p2.prox && !p2.despedida && !p2.fim && !p2.morto && p2.id !== ctx.jogadorId && p2.id !== "eu" && !p2.academiaDe && !p2.subDe && nota(p2) >= 74 && (p2.cat === "f1" && p2.equipe && !p2.reserva && (p2.ate <= m.ano || p2 === s) || !p2.cat && !p2.equipe || p2.cat === "f1" && p2.reserva || f2.has(p2.id))).filter((p2) => p2 === s ? !s.despedida && !s.fim && !s.morto : !p2.equipe || p2.cat !== "f1" || p2.reserva || p2.equipe !== s.equipe && p2.equipe !== ctx.minhaEquipe && fe >= mediaEquipe(equipeDe(m, p2)) - 3);
-    if (!C5.length) return;
-    const L = C5.map((p2) => ({ p: p2, v: interesse(m, e, p2) + (p2 === s ? 2.5 + (p2.moral - 65) * 0.05 : 0) + R2.gauss() * 1.2 })).sort((a, b) => b.v - a.v), p = L[0].p;
+    const C6 = Object.values(m.pilotos).filter((p2) => !p2.apos && !p2.prox && !p2.despedida && !p2.fim && !p2.morto && p2.id !== ctx.jogadorId && p2.id !== "eu" && !p2.academiaDe && !p2.subDe && nota(p2) >= 74 && (p2.cat === "f1" && p2.equipe && !p2.reserva && (p2.ate <= m.ano || p2 === s) || !p2.cat && !p2.equipe || p2.cat === "f1" && p2.reserva || f2.has(p2.id))).filter((p2) => p2 === s ? !s.despedida && !s.fim && !s.morto : !p2.equipe || p2.cat !== "f1" || p2.reserva || p2.equipe !== s.equipe && p2.equipe !== ctx.minhaEquipe && fe >= mediaEquipe(equipeDe(m, p2)) - 3);
+    if (!C6.length) return;
+    const L = C6.map((p2) => ({ p: p2, v: interesse(m, e, p2) + (p2 === s ? 2.5 + (p2.moral - 65) * 0.05 : 0) + R2.gauss() * 1.2 })).sort((a, b) => b.v - a.v), p = L[0].p;
     const ate = m.ano + R2.int(1, 3);
     p.prox = { eq: e.id, ate };
     if (p === s) {
@@ -10387,8 +10790,8 @@ return q;}`;
     m.luto = null;
     volta(m, o);
     for (const c of CATS) {
-      const T2 = m.temp[c], C5 = T2.res.filter((r) => !r.curta);
-      for (let i = Math.max(0, Math.min(m.vis[c], C5.length - 1)); i < C5.length; i++) if (i >= m.vis[c]) acidentes(m, c, C5[i], c === cat && i === C5.length - 1 ? forca2 : null, ctx, o);
+      const T2 = m.temp[c], C6 = T2.res.filter((r) => !r.curta);
+      for (let i = Math.max(0, Math.min(m.vis[c], C6.length - 1)); i < C6.length; i++) if (i >= m.vis[c]) acidentes(m, c, C6[i], c === cat && i === C6.length - 1 ? forca2 : null, ctx, o);
     }
     trocaNoAno(m, ctx, o);
     assinaturas(m, ctx, o);
@@ -10563,9 +10966,9 @@ return q;}`;
     return L;
   }
   function pontosDa(m, cat, curta) {
-    const C5 = CATEGORIAS[cat];
-    if (curta) return C5.pontosSprint;
-    return m.pontos?.[cat] || cat === "f1" && m.regras.pontos || C5.pontos;
+    const C6 = CATEGORIAS[cat];
+    if (curta) return C6.pontosSprint;
+    return m.pontos?.[cat] || cat === "f1" && m.regras.pontos || C6.pontos;
   }
   function registra(m, cat, pistaId, res, o = {}) {
     const T2 = m.temp[cat], pts = pontosDa(m, cat, o.curta);
@@ -11297,7 +11700,7 @@ return q;}`;
       return this.etapas[this.i];
     }
     cria(op3 = {}) {
-      const e = this.atual, C5 = this.C, P = this.pista;
+      const e = this.atual, C6 = this.C, P = this.pista;
       let L = this.parts.map((p) => ({ ...p, acerto: p.piloto.id === this.meuId || this.meusIds?.includes(p.piloto.id) ? { ...this.acerto } : { asaD: this.asaIdeal, asaT: this.asaIdeal } }));
       const corrida = e.t === "corrida" || e.t === "curta";
       if (e.q > 1) {
@@ -11309,7 +11712,7 @@ return q;}`;
         if (!g) {
           g = [...L].sort((a, b) => (this.forca?.(b) ?? 0) - (this.forca?.(a) ?? 0)).map((p) => p.piloto.id);
         }
-        if (e.t === "curta" && C5.id !== "f1") g = [...g.slice(0, 10).reverse(), ...g.slice(10)];
+        if (e.t === "curta" && C6.id !== "f1") g = [...g.slice(0, 10).reverse(), ...g.slice(10)];
         L.forEach((p) => p.grid = g.indexOf(p.piloto.id) + 1 || g.length + 1);
         L.sort((a, b) => a.grid - b.grid);
       }
@@ -11321,11 +11724,11 @@ return q;}`;
         }
         if (this.piaBox) p.equipe = { ...p.equipe, box: this.piaBox[p.equipe.id] ?? 1 };
       }
-      const V2 = corrida ? e.t === "curta" ? Math.max(3, Math.round(this.voltas * (C5.id === "f1" ? 0.33 : 0.6))) : this.voltas : 0;
+      const V2 = corrida ? e.t === "curta" ? Math.max(3, Math.round(this.voltas * (C6.id === "f1" ? 0.33 : 0.6))) : this.voltas : 0;
       const pf = P;
-      const vr = P._pf?.[C5.id]?.tempo(0.94) || 95;
+      const vr = P._pf?.[C6.id]?.tempo(0.94) || 95;
       const mult = e.t === "treino" ? 4.5 : { 0: 5.2, 1: 4.7, 2: 4.4, 3: 4.4 }[e.q];
-      const S = new Sessao({ pista: P, cat: C5, tipo: corrida ? "corrida" : e.t, voltas: V2, duracao: corrida ? 0 : mult * vr, participantes: L, dificuldade: this.dif, semente: (this.semente || 1) * 31 + this.i * 977 + 1, sprint: e.t === "curta", pontos: this.pontos, clima: { modo: this.clima }, regras: { ...this.regras, formacao: corrida && this.regras.formacao }, escDes: this.durab || 1, semParadas: this.extra.semParadas, travaLargada: op3.trava, tempoDecisao: op3.tempoDecisao, ajudaAsa: false });
+      const S = new Sessao({ pista: P, cat: C6, tipo: corrida ? "corrida" : e.t, voltas: V2, duracao: corrida ? 0 : mult * vr, participantes: L, dificuldade: this.dif, semente: (this.semente || 1) * 31 + this.i * 977 + 1, sprint: e.t === "curta", pontos: this.pontos, clima: { modo: this.clima }, regras: { ...this.regras, formacao: corrida && this.regras.formacao }, escDes: this.durab || 1, semParadas: this.extra.semParadas, travaLargada: op3.trava, tempoDecisao: op3.tempoDecisao, ajudaAsa: false });
       S.rotulo = e.t === "treino" ? e.k ? "TL" + e.k : "Treino" : e.q ? "Q" + e.q : "Classificação";
       const eu = this.meuId || this.meusIds?.find((i) => S.porId[i]);
       S.meu = eu ? S.porId[eu] || null : null;
@@ -12853,7 +13256,7 @@ return q;}`;
       raiz.innerHTML = `<div class="q-vol" aria-label="Volante: arraste para os lados"><i class="q-tr"><u></u></i></div><button class="q-s e" data-q="esq" aria-label="Virar à esquerda">◀</button><button class="q-s d" data-q="dir" aria-label="Virar à direita">▶</button><button class="q-sen" data-k="sensor">Ligar o sensor de inclinação</button>
       <div class="q-ped"><button class="q-f" data-q="fre">Freio</button><button class="q-a" data-q="ace">Acelera</button></div>
       <div class="q-ac"><button data-q="boost">Extra</button><button data-k="ataque">Ataque</button><button data-k="asa">Asa</button><button data-k="box">Box</button><button data-k="pneu">Pneu</button><button data-k="volta">Voltar à pista</button></div>
-      <div class="q-top"><button data-k="pausa" aria-label="Pausar">❚❚</button><button data-k="camera">Câmera</button><button data-k="rebobina">Voltar no tempo</button><button data-k="radio">Rádio</button><button data-k="modo">Soltar volante</button></div>`;
+      <div class="q-top"><button data-k="pausa" aria-label="Pausar">❚❚</button><button data-k="camera">Câmera</button><button data-k="rebobina">Voltar no tempo</button><button data-k="radio">Rádio</button><button data-k="modo">Soltar volante</button><button data-k="mais_" aria-label="Mais opções">•••</button></div>`;
       const q = (s) => raiz.querySelector(s);
       this.e = { vol: q(".q-vol"), bola: q(".q-tr u"), sen: q(".q-sen"), ped: q(".q-a"), top: q(".q-top") };
       for (const b of raiz.querySelectorAll("[data-k],[data-q]")) this.e[b.dataset.k || b.dataset.q] = b;
@@ -12908,6 +13311,13 @@ return q;}`;
         if (!k) return;
         this.vibra(8);
         if (k === "sensor") return this.sensor();
+        if (k === "mais_") {
+          this.e.top.classList.toggle("ab");
+          clearTimeout(this.tm);
+          this.tm = setTimeout(() => this.e.top.classList.remove("ab"), 6e3);
+          return;
+        }
+        this.e.top.classList.remove("ab");
         app.acao(k);
         this.t = 0;
       });
@@ -13961,8 +14371,8 @@ return q;}`;
   <h3>Propostas</h3>${j.ofertasP.map((q, i) => `<div class="fab"><div><b>${h(q.nome)}</b><small>${h(q.txt)}</small>${din2(q.fixo)} por etapa, bônus de ${din2(q.bonus)}, ${q.resta} etapas</div>${bt("patroJ", "Assinar", i, "sec", j.patro.length >= MAXP ? "disabled" : "")}</div>`).join("") || '<p class="nt">Novas propostas a cada duas etapas.</p>'}
   <h2>Extrato</h2><table class="tb"><tbody>${j.extrato.slice(0, 16).map(([t2, v2]) => `<tr><td>${h(t2)}</td><td class="${v2 < 0 ? "vm" : "vd"}">${din2(v2)}</td></tr>`).join("") || "<tr><td>Sem lançamentos</td></tr>"}</tbody></table></section>
   <section><h2>Quem trabalha para você</h2>${Object.entries(AJUDA).map(([k, [t2, x]]) => {
-      const s = j.ajuda[k], C5 = j.candidatos.filter((c) => c.cargo === k);
-      return `<div class="aj"><h3>${t2}</h3><p class="nt">${x}.</p>${s ? `<div class="fab"><div><b>${h(s.nome)}</b><small>Nota ${s.nota}</small>${din2(s.custo)} por etapa</div>${bt("dispensaJ", "Dispensar", k, "sec")}</div>` : C5.map((c) => `<div class="fab"><div><b>${h(c.nome)}</b><small>Nota ${c.nota}</small>${din2(c.custo)} por etapa</div>${bt("contrataJ", "Contratar", c.id, "sec")}</div>`).join("") || '<p class="nt">Novos nomes a cada duas etapas.</p>'}</div>`;
+      const s = j.ajuda[k], C6 = j.candidatos.filter((c) => c.cargo === k);
+      return `<div class="aj"><h3>${t2}</h3><p class="nt">${x}.</p>${s ? `<div class="fab"><div><b>${h(s.nome)}</b><small>Nota ${s.nota}</small>${din2(s.custo)} por etapa</div>${bt("dispensaJ", "Dispensar", k, "sec")}</div>` : C6.map((c) => `<div class="fab"><div><b>${h(c.nome)}</b><small>Nota ${c.nota}</small>${din2(c.custo)} por etapa</div>${bt("contrataJ", "Contratar", c.id, "sec")}</div>`).join("") || '<p class="nt">Novos nomes a cada duas etapas.</p>'}</div>`;
     }).join("")}</section></div>`;
   };
   var abaHist = (A) => {
@@ -15474,9 +15884,9 @@ return q;}`;
       A.abaCf = aba;
       const ck = (k, t2) => campo2(t2, `<input type="checkbox" data-m="cfg.${k}" ${c[k] ? "checked" : ""}>`);
       const corpo = {
-        jogo: () => `<div class="duas"><section class="fx"><h2>Menu</h2>${campo2("Visual do início", `<select data-m="cfg.ini">${op2(VISUAIS, c.ini)}</select>`)}<h2>Dirigibilidade</h2><p class="nt">Escolha um conjunto pronto ou ajuste cada ajuda.</p>${seg("nivel", Object.entries(NIVEIS).map(([k, v2]) => [k, v2[0]]), Object.keys(NIVEIS).find((k) => Object.entries(NIVEIS[k][1]).every(([a, b]) => c[a] === b)) || "")}${campo2("Direção", `<select data-m="cfg.dirig">${op2([["arcade", "Arcade"], ["inter", "Intermediária"], ["sim", "Simulação"]], c.dirig)}</select>`)}${ck("autoMarcha", "Câmbio automático")}${ck("abs", "Freio antitravamento")}${ck("tc", "Controle de tração")}${ck("ajudaDir", "Ajuda na direção")}${ck("ajudaFreio", "Ajuda na frenagem")}${ck("linha", "Traçado ideal na pista")}${ck("linhaC", "Traçado só nas curvas")}${ck("asaMan", "Abrir a asa móvel com um botão")}${campo2("Voltar no tempo", `<select data-m="cfg.rebob">${op2([[-1, "Sem limite"], [5, "5 por corrida"], [3, "3 por corrida"], [0, "Desligado"]], c.rebob)}</select>`)}${ck("travaLargada", "Segurar o carro até as luzes apagarem")}</section><section class="fx"><h2>Corrida</h2>${campo2(`Danos <b>${Math.round(c.danos * 100)}%</b>`, `<input type="range" min="0" max="1.5" step="0.25" data-m="cfg.danos" value="${c.danos}">`)}${ck("falhas", "Falhas mecânicas")}${ck("fatais", "Acidentes que encerram a carreira (1 em 1000)")}${ck("boxMao", "Troca de pneus depende dos seus toques")}${ck("conversa", "Conversa com o engenheiro no rádio")}${campo2("Treinos livres na Fórmula 1", `<select data-m="cfg.treinos">${op2([[3, "Três treinos"], [2, "Dois treinos"], [1, "Um treino"], [0, "Sem treinos"]], c.treinos)}</select>`)}${ck("sc", "Safety car e bandeira vermelha")}${ck("punicoes", "Punições")}${ck("formacao", "Volta de apresentação nas carreiras")}${campo2("Voltas nas carreiras", `<select data-m="cfg.dist">${op2([[0.1, "10% da distância real"], [0.15, "15%"], [0.25, "25%"], [0.5, "50%"], [1, "100%"]], c.dist)}</select>`)}${campo2(`Dificuldade das carreiras <b>${c.dif}</b>`, `<input type="range" min="0" max="100" step="5" data-m="cfg.dif" value="${c.dif}">`)}${campo2("Tempo para decidir", `<select data-m="cfg.tempoDecisao">${op2([[8, "8 segundos"], [14, "14 segundos"], [25, "25 segundos"]], c.tempoDecisao)}</select>`)}</section></div>`,
+        jogo: () => `<div class="duas"><section class="fx"><h2>Menu</h2>${campo2("Visual do início", `<select data-m="cfg.ini">${op2(VISUAIS, c.ini)}</select>`)}<h2>Dirigibilidade</h2><p class="nt">Escolha um conjunto pronto ou ajuste cada ajuda.</p>${seg("nivel", Object.entries(NIVEIS).map(([k, v2]) => [k, v2[0]]), Object.keys(NIVEIS).find((k) => Object.entries(NIVEIS[k][1]).every(([a, b]) => c[a] === b)) || "")}${campo2("Direção", `<select data-m="cfg.dirig">${op2([["arcade", "Arcade"], ["inter", "Intermediária"], ["sim", "Simulação"]], c.dirig)}</select>`)}${ck("autoMarcha", "Câmbio automático")}${ck("abs", "Freio antitravamento")}${ck("tc", "Controle de tração")}${ck("ajudaDir", "Ajuda na direção")}${ck("ajudaFreio", "Ajuda na frenagem")}${ck("linha", "Traçado ideal na pista")}${ck("linhaC", "Traçado só nas curvas")}${ck("asaMan", "Abrir a asa móvel com um botão")}${campo2("Voltar no tempo", `<select data-m="cfg.rebob">${op2([[-1, "Sem limite"], [5, "5 por corrida"], [3, "3 por corrida"], [0, "Desligado"]], c.rebob)}</select>`)}${ck("travaLargada", "Segurar o carro até as luzes apagarem")}</section><section class="fx"><h2>Corrida</h2>${campo2(`Danos <b>${Math.round(c.danos * 100)}%</b>`, `<input type="range" min="0" max="1.5" step="0.25" data-m="cfg.danos" value="${c.danos}">`)}${ck("falhas", "Falhas mecânicas")}${ck("fatais", "Acidentes que encerram a carreira (1 em 1000)")}${ck("boxMao", "Troca de pneus depende dos seus toques")}${ck("conversa", "Conversa com o engenheiro no rádio")}${ck("cenas", "Cenas de TV no grid e no pódio")}${campo2("Treinos livres na Fórmula 1", `<select data-m="cfg.treinos">${op2([[3, "Três treinos"], [2, "Dois treinos"], [1, "Um treino"], [0, "Sem treinos"]], c.treinos)}</select>`)}${ck("sc", "Safety car e bandeira vermelha")}${ck("punicoes", "Punições")}${ck("formacao", "Volta de apresentação nas carreiras")}${campo2("Voltas nas carreiras", `<select data-m="cfg.dist">${op2([[0.1, "10% da distância real"], [0.15, "15%"], [0.25, "25%"], [0.5, "50%"], [1, "100%"]], c.dist)}</select>`)}${campo2(`Dificuldade das carreiras <b>${c.dif}</b>`, `<input type="range" min="0" max="100" step="5" data-m="cfg.dif" value="${c.dif}">`)}${campo2("Tempo para decidir", `<select data-m="cfg.tempoDecisao">${op2([[8, "8 segundos"], [14, "14 segundos"], [25, "25 segundos"]], c.tempoDecisao)}</select>`)}</section></div>`,
         controles: () => `<p class="nt">Clique em um comando e aperte a nova tecla. As teclas 1 a 6 escolhem a câmera.</p><div class="tec">${Object.entries(ACOES).map(([k, [n]]) => `<div><span>${n}</span>${bt("tecla", A.entrada.teclas(k).map(nomeTecla).join(" ou "), k, "sec")}</div>`).join("")}</div>${bt("teclasPadrao", "Voltar às teclas padrão", "", "sec")}<h2>Gamepad</h2><p>Direção no analógico esquerdo, RT acelera, LT freia, RB ou A sobe marcha, LB ou X desce, B usa energia extra, Y troca o modo (ou abre a asa, se ela for manual), apertar o analógico esquerdo volta no tempo, Select troca a câmera, Start pausa. No direcional: cima muda a energia, baixo pede box, esquerda escolhe o pneu, direita troca o painel do carro ou, na Fórmula E, ativa o modo de ataque.</p><p class="nt">${A.entrada.gp ? "Controle conectado: " + h(A.entrada.gp.id) : "Nenhum controle conectado. Ligue e aperte um botão."}</p>`,
-        celular: () => `<div class="duas"><section class="fx um"><h2>Dirigir na tela</h2>${campo2("Volante", `<select data-m="cfg.tqDir">${op2([["arrasta", "Arrastar o dedo na metade esquerda"], ["botoes", "Botões de esquerda e direita"], ["inclina", "Inclinar o aparelho"]], c.tqDir)}</select>`)}${campo2("Sensibilidade do volante", `<select data-m="cfg.tqSen">${op2([[0.75, "Baixa"], [1, "Normal"], [1.3, "Alta"]], c.tqSen)}</select>`)}${ck("tqAce", "Acelerar sozinho (você só vira e freia)")}${ck("tqVib", "Vibrar nos botões e nas batidas")}${campo2("Mostrar os botões", `<select data-m="cfg.toque">${op2([["auto", "Só em telas de toque"], ["sim", "Sempre"], ["nao", "Nunca"]], c.toque)}</select>`)}</section><section><h2>Como tela cheia</h2><p>No iPhone, abra o link do jogo no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Ele passa a abrir sem as barras do navegador.</p><p>No Android, use o botão abaixo ou o mesmo caminho no menu do navegador.</p>${document.fullscreenEnabled ? bt("cheia", "Tela cheia", "", "sec") : ""}<p class="nt">O jogo funciona em pé, mas deitado mostra mais pista. A inclinação precisa do jogo aberto por um link https. O vibrador não existe no Safari do iPhone.</p></section></div>`,
+        celular: () => `<div class="duas"><section class="fx um"><h2>Dirigir na tela</h2>${campo2("Volante", `<select data-m="cfg.tqDir">${op2([["arrasta", "Arrastar o dedo na metade esquerda"], ["botoes", "Botões de esquerda e direita"], ["inclina", "Inclinar o aparelho"]], c.tqDir)}</select>`)}${campo2("Sensibilidade do volante", `<select data-m="cfg.tqSen">${op2([[0.75, "Baixa"], [1, "Normal"], [1.3, "Alta"]], c.tqSen)}</select>`)}${ck("tqAce", "Acelerar sozinho (você só vira e freia)")}${ck("tqLimpo", "Tela limpa: só o essencial enquanto você dirige")}${ck("tqVib", "Vibrar nos botões e nas batidas")}${campo2("Mostrar os botões", `<select data-m="cfg.toque">${op2([["auto", "Só em telas de toque"], ["sim", "Sempre"], ["nao", "Nunca"]], c.toque)}</select>`)}</section><section><h2>Como tela cheia</h2><p>No iPhone, abra o link do jogo no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Ele passa a abrir sem as barras do navegador.</p><p>No Android, use o botão abaixo ou o mesmo caminho no menu do navegador.</p>${document.fullscreenEnabled ? bt("cheia", "Tela cheia", "", "sec") : ""}<p class="nt">O jogo funciona em pé, mas deitado mostra mais pista. A inclinação precisa do jogo aberto por um link https. O vibrador não existe no Safari do iPhone.</p></section></div>`,
         video: () => `<div class="fx um">${campo2("Qualidade gráfica", `<select data-m="cfg.q">${op2([[0, "Baixa"], [1, "Média"], [2, "Alta"]], c.q)}</select>`)}<p class="nt">A baixa desliga sombras e reduz árvores e resolução.</p>${ck("retro", "Retrovisor no alto da tela")}<p class="nt">O retrovisor desenha a pista duas vezes e pesa mais.</p>${campo2("Painel no Manual", `<select data-m="cfg.hudP">${op2([["jogo", "Painel do piloto"], ["paineis", "Painéis de TV"], ["limpo", "Tela limpa"]], c.hudP)}</select>`)}${ck("fps", "Mostrar quadros por segundo")}</div>`,
         som: () => `<div class="fx um">${campo2(`Volume <b>${Math.round(c.vol * 100)}%</b>`, `<input type="range" min="0" max="1" step="0.05" data-m="cfg.vol" value="${c.vol}">`)}${ck("narr", "Narração por texto")}${ck("voz", "Ler a narração com a voz do navegador")}</div>`,
         acesso: () => `<div class="fx um">${campo2("Tamanho do texto", `<select data-m="cfg.texto">${op2([[0.9, "Pequeno"], [1, "Normal"], [1.15, "Grande"], [1.3, "Muito grande"]], c.texto)}</select>`)}${campo2("Cores das tabelas", `<select data-m="cfg.dalt">${op2([["", "Padrão"], ["dalt", "Para daltônicos"]], c.dalt)}</select>`)}${ck("calmo", "Reduzir movimentos da interface")}</div>`
@@ -15707,6 +16117,96 @@ return q;}`;
     }
   };
 
+  // src/ui/cenasTV.js
+  var CenasTV = class {
+    constructor(app, raiz) {
+      this.app = app;
+      this.r = raiz;
+      this.on = null;
+      raiz.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        this.pula();
+      });
+      addEventListener("keydown", (e) => {
+        if (!this.on || e.repeat) return;
+        if (["Space", "Enter", "NumpadEnter", "Escape"].includes(e.code)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          this.pula();
+        }
+      }, true);
+    }
+    _abre(k) {
+      this.on = k;
+      this.r.hidden = false;
+      this.r.className = k;
+      document.body.classList.add("cine");
+    }
+    _fecha() {
+      this.on = null;
+      this.r.hidden = true;
+      this.r.innerHTML = "";
+      document.body.classList.remove("cine");
+    }
+    grid(S) {
+      const c = this.app.cena, L = S.ordem, me = S.meu, v2 = [];
+      for (let i = 0; i < Math.min(6, L.length); i += 2) v2.push(L.slice(i, i + 2));
+      if (me && me.pos > 6) {
+        const i = me.pos - 1 & ~1;
+        v2.push(L.slice(i, i + 2));
+      }
+      c.abreGrid(me);
+      c.cine.vis = v2;
+      c.cine.filas = v2.length;
+      this.f = -1;
+      this._abre("grid");
+    }
+    podio(R2, S, o, dest) {
+      const P = R2.filter((r) => !r.fora && r.pos <= 3).sort((a, b) => a.pos - b.pos);
+      if (P.length < 3) return dest();
+      this.dest = dest;
+      const A = P.map((r) => S.porId[r.id]);
+      this.app.cena.abrePodio(A.map((a) => ({ cor: a.equipe.cor, cor2: a.equipe.cor2 || "#ffffff" })), o);
+      this.t = 0;
+      this._abre("podio");
+      this.r.className = "";
+      this.r.innerHTML = `<div class="tvp">${A.map((a, i) => `<section style="--e:${a.equipe.cor}"><em>${i + 1}</em>${retrato(a.piloto, a.equipe.cor, a.equipe.cor2)}<div><b>${h(a.piloto.nome)}</b><span>${h(a.equipe.nome)}</span></div></section>`).join("")}</div><p>${this.app.toque ? "Toque para ver o resultado" : "Aperte Espaço para ver o resultado"}</p>`;
+      this.app.som.palmas?.();
+    }
+    pula() {
+      const k = this.on, d = this.dest;
+      if (!k) return;
+      this._fecha();
+      this.dest = null;
+      if (k === "grid") this.app.cena.fechaGrid();
+      else {
+        this.app.cena.fechaPodio();
+        d && d();
+      }
+    }
+    // devolve true enquanto a corrida deve esperar
+    passo(dt) {
+      if (!this.on) return false;
+      const c = this.app.cena;
+      if (this.on === "podio") {
+        this.t += dt;
+        if (this.t > 14) this.pula();
+        return true;
+      }
+      const K2 = c.cine;
+      if (!K2 || K2.t > K2.filas * 2.3) {
+        this.pula();
+        return true;
+      }
+      if (K2.f !== this.f && K2.f != null) {
+        this.f = K2.f;
+        const S = this.app.sessao, ev = this.app.ev;
+        this.r.innerHTML = `<header>${logo(S.cat.id) || ""}<b>${h(ev?.def?.nome || S.pista.nome || "")}</b><span>Grid de largada</span></header><div class="tvg">${K2.vis[K2.f].map((a) => `<section class="${a === S.meu ? "eu" : ""}" style="--e:${a.equipe.cor}"><em>${a.pos}</em>${retrato(a.piloto, a.equipe.cor, a.equipe.cor2)}<div><b>${h(a.piloto.nome)}</b><span>${marcaE(a.equipe)}${h(a.equipe.nome)}</span></div></section>`).join("")}</div><p>${this.app.toque ? "Toque para pular" : "Aperte Espaço para pular"}</p>`;
+      }
+      return true;
+    }
+  };
+
   // src/ui/narracao.js
   var um2 = (L) => L[Math.floor(Math.random() * L.length)];
   function narra(S, e) {
@@ -15747,7 +16247,7 @@ return q;}`;
   var $3 = (s) => document.querySelector(s);
   var VEL = [1, 2, 4, 8];
   var MODOS2 = { auto: "Automático", estr: "Estrategista", manual: "Manual" };
-  var CFG = { fatais: true, boxMao: true, treinos: 3, conversa: true, toque: "auto", tqDir: "arrasta", tqAce: false, tqSen: 1, tqVib: true, asaMan: false, retro: false, linhaC: false, hudP: "jogo", camM: "perseg", rebob: 5, dirig: "inter", autoMarcha: true, abs: true, tc: true, ajudaDir: false, ajudaFreio: false, linha: true, travaLargada: true, danos: 1, falhas: true, sc: true, punicoes: true, formacao: false, dist: 0.1, dif: 70, tempoDecisao: 14, q: 1, fps: false, vol: 0.6, narr: true, voz: false, texto: 1, dalt: "", calmo: false, layout: "completo", modoIni: "manual", ini: 2 };
+  var CFG = { tqLimpo: true, cenas: true, fatais: true, boxMao: true, treinos: 3, conversa: true, toque: "auto", tqDir: "arrasta", tqAce: false, tqSen: 1, tqVib: true, asaMan: false, retro: false, linhaC: false, hudP: "jogo", camM: "perseg", rebob: 5, dirig: "inter", autoMarcha: true, abs: true, tc: true, ajudaDir: false, ajudaFreio: false, linha: true, travaLargada: true, danos: 1, falhas: true, sc: true, punicoes: true, formacao: false, dist: 0.1, dif: 70, tempoDecisao: 14, q: 1, fps: false, vol: 0.6, narr: true, voz: false, texto: 1, dalt: "", calmo: false, layout: "completo", modoIni: "manual", ini: 2 };
   var App = class {
     constructor() {
       const s = le() || {};
@@ -15795,6 +16295,7 @@ return q;}`;
       this.barra();
       this.tq = new Toque(this, $3("#tq"));
       this.conversa = new Conversa(this);
+      this.ctv = new CenasTV(this, $3("#ctv"));
       $3("#bx button").addEventListener("pointerdown", (e) => {
         e.preventDefault();
         this.som.liga();
@@ -15877,6 +16378,7 @@ return q;}`;
       this.ret = innerHeight > innerWidth;
       b.classList.toggle("toque", this.toque);
       b.classList.toggle("cel", this.cel);
+      b.classList.toggle("clean", this.cel && c.tqLimpo !== false);
       b.classList.toggle("ret", this.ret);
       if (this.cena && this.cena.toque !== (this.toque || this.cel)) {
         this.cena.toque = this.toque || this.cel;
@@ -16171,6 +16673,7 @@ return q;}`;
       this.fant = null;
       this.garAnt = null;
       if (S.tipo === "solo") this.preparaFantasma();
+      if (S.tipo === "corrida" && this.cfg.cenas && this.ev && !S.simulando) this.ctv.grid(S);
       if (this.toque && this.ret && !this.virou) {
         this.virou = true;
         setTimeout(() => this.aviso("Vire o celular de lado para ver mais da pista."), 1500);
@@ -16184,10 +16687,10 @@ return q;}`;
       }
     }
     solo(cat, pista, tuto) {
-      const m = this.salvo.base, def = acharPista(m, pista), L = participantes(m, CATS.includes(cat) ? cat : "f1"), p = L[0], C5 = CATEGORIAS[cat];
+      const m = this.salvo.base, def = acharPista(m, pista), L = participantes(m, CATS.includes(cat) ? cat : "f1"), p = L[0], C6 = CATEGORIAS[cat];
       const eu = this.salvo.J?.m.pilotos[this.salvo.J.j.id];
-      this.ev = { tipo: "solo", cat, def, C: C5, volta: tuto ? "tutorial" : "relogio", tuto };
-      const S = new Sessao({ pista: pistaSim(def), cat: C5, tipo: "solo", duracao: 1e9, infinita: true, participantes: [{ piloto: { ...p.piloto, nome: eu?.nome || "Você", sigla: eu?.sigla || "EU", id: "solo", capacete: eu?.capacete }, equipe: p.equipe, perf: { pot: 1, df: 1, mu: 1, conf: 1 }, grid: 1, jogador: true }], semente: 7, regras: { danos: 0, falhas: 0, sc: 0, punicoes: 0 }, clima: { modo: "seco", dur: 600 }, escDes: 0.02 });
+      this.ev = { tipo: "solo", cat, def, C: C6, volta: tuto ? "tutorial" : "relogio", tuto };
+      const S = new Sessao({ pista: pistaSim(def), cat: C6, tipo: "solo", duracao: 1e9, infinita: true, participantes: [{ piloto: { ...p.piloto, nome: eu?.nome || "Você", sigla: eu?.sigla || "EU", id: "solo", capacete: eu?.capacete }, equipe: p.equipe, perf: { pot: 1, df: 1, mu: 1, conf: 1 }, grid: 1, jogador: true }], semente: 7, regras: { danos: 0, falhas: 0, sc: 0, punicoes: 0 }, clima: { modo: "seco", dur: 600 }, escDes: 0.02 });
       S.meu = S.comps[0];
       S.meu.modo = "manual";
       S.meu.aquec = false;
@@ -16264,7 +16767,9 @@ return q;}`;
       const g = this.grav.dur > 5 ? `<div class="lb"><button class="bt sec" data-a="momentos">Melhores momentos</button><button class="bt sec" data-a="replay">Replay completo</button></div>` : "";
       this.salva();
       this.hudSome();
-      this.tela("resultado", { R: R2, nome: e.nome, tipo: e.t, ev, extra: x + g, depois: gr, camp: ev.camp });
+      const vai = () => this.tela("resultado", { R: R2, nome: e.nome, tipo: e.t, ev, extra: x + g, depois: gr, camp: ev.camp });
+      if (this.cfg.cenas && !S.simulando && S.tipo === "corrida") this.ctv.podio(R2, S, { nome: ev.def.nome, sub: `${S.cat.nome}${e.nome ? ", " + e.nome.toLowerCase() : ""}` }, vai);
+      else vai();
     }
     // quem fala no rádio: o engenheiro da equipe do save atual
     engenheiro() {
@@ -17084,6 +17589,10 @@ return q;}`;
       this.tq.quadro(dt);
       if (S.simulando && !S.concluida) return;
       if (this.rep) return this.passoReplay(dt);
+      if (this.ctv.passo(dt)) {
+        this.cena.vel = 0;
+        return this.cena.quadro(dt, 1);
+      }
       const me = S.meu, E = this.entrada;
       this.nf = (this.nf || 0) + 1;
       this.tf = (this.tf || 0) + dt;

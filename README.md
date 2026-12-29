@@ -29,6 +29,17 @@ As teclas podem ser trocadas em Configurações, Controles. O progresso fica sal
 
 Carreira de chefe de equipe, Jogador (da F4 à F1), Minha Equipe (dono e piloto), Campeonato, Corrida Rápida, Contra o Relógio com fantasma, Desafios e Assistir Corrida.
 
+## Modo Jogador
+
+- Crie seu piloto com uma foto sua (fica só no aparelho), cores e pintura do capacete, e comece na Fórmula 4, 3, 2, E ou direto na Fórmula 1.
+- Assine patrocínios e contrate treinador, assessoria, empresário e preparador físico.
+- O carro melhora conforme seu desempenho nas corridas e as voltas nos treinos livres.
+- O histórico guarda largada, chegada e melhor volta de cada corrida.
+
+## Nos boxes e no rádio
+
+Durante a troca de pneus, toque rápido no botão grande (ou aperte Espaço) para os mecânicos acelerarem. O botão Rádio (tecla L) abre as perguntas ao engenheiro. As duas coisas podem ser desligadas em Configurações.
+
 ## Vida da temporada
 
 As equipes assinam contratos para o ano seguinte, trocam pilotos no meio do ano e chamam reservas. Batidas fortes podem deixar um piloto fora por algumas etapas. A cada acidente que tira um carro da prova há 1 chance em 1000 de ser o fim da carreira (dá para desligar em Configurações). Pilotos reais e menores de idade nunca morrem no jogo.
@@ -48,6 +59,7 @@ npm test
 - Traçados: bacinger/f1-circuits, © Tomislav Bacinger, licença MIT.
 - Three.js, licença MIT. Fonte Saira Condensed, licença SIL OFL 1.1.
 - Logos da F1, F2 e Fórmula E: Wikimedia Commons (PD-textlogo). São marcas registradas dos donos.
+- Logos das escuderias: Simple Icons (CC0) e, para Williams, Alpine e Haas, Wikimedia Commons (PD-textlogo). As marcas pertencem às empresas.
 - Fotos dos pilotos da F1: Wikimedia Commons, recortadas e reduzidas. Autor, licença e endereço de cada uma estão em `src/dados/rostos.js` e na tela Créditos do jogo.
 
 Jogo de fã, sem ligação com a Fórmula 1, a FIA, a Fórmula E, equipes ou pilotos.

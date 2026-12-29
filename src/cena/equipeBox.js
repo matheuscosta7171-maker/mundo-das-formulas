@@ -18,7 +18,7 @@ export class EquipeBox{
     // pneus que saem e que esperam ao lado
     const r=(R,w)=>pinta(new THREE.CylinderGeometry(R,R,w,20).rotateX(Math.PI/2),'#1a1b1d'),anel=(R,w)=>{const g=[-1,1].map(s=>{const a=new THREE.RingGeometry(R*.72,R*.84,24);if(s<0)a.rotateY(Math.PI);return pinta(a.translate(0,0,s*(w/2+.005)),'#ffffff')});return mergeGeometries(g)};this.pn=I(r(f.rr,f.wr),MAX*8);this.an=I(anel(f.rr,f.wr),MAX*8);this.M=new THREE.Matrix4();this.L=new THREE.Matrix4();this.semTroca=!cat.troca}
   // u: andamento da troca (0 a 1), -1 esperando o carro, 2 liberado
-  static andamento(S,a){const T=a.trilho;if(!T||S.tipo!=='corrida')return null;if(T.fase==='para')return clamp((S.t-(T.ate-T.serv))/T.serv,0,1);if(T.fase==='entra'&&a.pedido&&!T.passa)return-1;if(T.fase==='sai')return 2;return null}
+  static andamento(S,a){const T=a.trilho;if(!T||S.tipo!=='corrida')return null;if(T.fase==='para')return T.mao?T.prog:clamp((S.t-(T.ate-T.serv))/T.serv,0,1);if(T.fase==='entra'&&a.pedido&&!T.passa)return-1;if(T.fase==='sai')return 2;return null}
   // deslocamento lateral de cada roda e altura do carro durante a troca
   static roda(u,e){if(u<=0||u>=1)return{z:0,y:0};const d=e*.03,s=s01(.14+d,.36+d,u)*(1-s01(.50+d,.74+d,u));return{z:s*1.05,y:Math.sin(s*Math.PI)*.12}}
   static sobe(u){return u>0&&u<1?.075*s01(0,.1,u)*(1-s01(.86,.97,u)):0}

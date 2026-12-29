@@ -9,7 +9,7 @@ export class Evento{
   constructor(o){ // {cat,def,voltas,parts,meuId,etapas,clima,hora,dif,regras,titulo,modo,pontos,aoFim,grid,extra}
     Object.assign(this,{clima:'dinamico',hora:null,dif:70,regras:{},modo:'estr',extra:{}},o);this.C=CATEGORIAS[o.cat];this.pista=pistaSim(o.def);this.i=0;this.res=[];this.acerto=o.acerto||{asaD:5,asaT:5,susp:5,freio:5,marchas:5};this.grid=o.grid||null;
     let reta=0;for(const r of this.pista.reta)reta+=r;this.asaIdeal=clamp(Math.round(5+(.42-reta/this.pista.N)*13),2,9);
-    const E=[];for(const t of o.etapas){if(t==='treino')E.push({t:'treino',nome:'Treino livre'});else if(t==='quali'){if(this.C.quali==='q123'&&o.parts.length>=16)E.push({t:'quali',q:1,nome:'Classificação Q1',corte:o.parts.length-Math.round((o.parts.length-10)/2)},{t:'quali',q:2,nome:'Classificação Q2',corte:10},{t:'quali',q:3,nome:'Classificação Q3',corte:0});else E.push({t:'quali',q:0,nome:'Classificação',corte:0})}else if(t==='curta')E.push({t:'curta',nome:'Corrida curta'});else E.push({t:'corrida',nome:this.C.corridas?.length===2?'Corrida principal':'Corrida'})}
+    const E=[];for(const t of o.etapas){if(t==='treino'){const n=o.etapas.filter(x=>x==='treino').length,k=E.length+1;E.push({t:'treino',k:n>1?k:0,nome:n>1?`Treino livre ${k}`:'Treino livre'})}else if(t==='quali'){if(this.C.quali==='q123'&&o.parts.length>=16)E.push({t:'quali',q:1,nome:'Classificação Q1',corte:o.parts.length-Math.round((o.parts.length-10)/2)},{t:'quali',q:2,nome:'Classificação Q2',corte:10},{t:'quali',q:3,nome:'Classificação Q3',corte:0});else E.push({t:'quali',q:0,nome:'Classificação',corte:0})}else if(t==='curta')E.push({t:'curta',nome:'Corrida curta'});else E.push({t:'corrida',nome:this.C.corridas?.length===2?'Corrida principal':'Corrida'})}
     this.etapas=E}
   get atual(){return this.etapas[this.i]}
   cria(op={}){ // sessão da etapa atual
@@ -20,10 +20,10 @@ export class Evento{
     const V=corrida?(e.t==='curta'?Math.max(3,Math.round(this.voltas*(C.id==='f1'?.33:.6))):this.voltas):0;const pf=P;const vr=P._pf?.[C.id]?.tempo(.94)||95;
     const mult=e.t==='treino'?4.5:{0:5.2,1:4.7,2:4.4,3:4.4}[e.q];
     const S=new Sessao({pista:P,cat:C,tipo:corrida?'corrida':e.t,voltas:V,duracao:corrida?0:mult*vr,participantes:L,dificuldade:this.dif,semente:(this.semente||1)*31+this.i*977+1,sprint:e.t==='curta',pontos:this.pontos,clima:{modo:this.clima},regras:{...this.regras,formacao:corrida&&this.regras.formacao},escDes:this.durab||1,semParadas:this.extra.semParadas,travaLargada:op.trava,tempoDecisao:op.tempoDecisao,ajudaAsa:false});
-    S.rotulo=e.t==='treino'?'Treino':e.q?'Q'+e.q:'Classificação';const eu=this.meuId||this.meusIds?.find(i=>S.porId[i]);S.meu=eu?S.porId[eu]||null:null;return S}
+    S.rotulo=e.t==='treino'?e.k?'TL'+e.k:'Treino':e.q?'Q'+e.q:'Classificação';const eu=this.meuId||this.meusIds?.find(i=>S.porId[i]);S.meu=eu?S.porId[eu]||null:null;return S}
   conclui(S){const e=this.atual,R=S.resultado();e.res=R;e.feito=true;e.voltas=S.voltas;
     if(e.t==='quali'){const ids=R.map(r=>r.id);if(e.q===0||e.q===3){this.grid=[...ids,...(this.elim||[])];this.pole=ids[0]}else{this.vivos=ids.slice(0,e.corte);this.elim=[...ids.slice(e.corte),...(this.elim||[])]}}
-    const eu=S.porId[this.meuId||this.meusIds?.find(i=>S.porId[i])];if(eu&&(e.t==='treino'||e.t==='quali'))this.opiniao=opina(S,eu,this);
+    const eu=S.porId[this.meuId||this.meusIds?.find(i=>S.porId[i])];if(eu&&(e.t==='treino'||e.t==='quali'))this.opiniao=opina(S,eu,this);if(eu&&e.t==='treino')this.vTreino=eu.histV.length;
     this.i++;return R}
   get fim(){return this.i>=this.etapas.length}
 }

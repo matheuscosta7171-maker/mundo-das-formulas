@@ -204,8 +204,11 @@ export class Sessao{
       if(dist<26)dAlvo=B.lado*(oc?lerp(B.faixa,B.vaga,.6):B.vaga);va=Math.min(va,Math.sqrt(2*8*Math.max(0,dist)));
       if(dist<.12&&!oc){c.vx=0;T.fase='para';a.chegouBox=this.t;
         if(this.tipo!=='corrida'){a.garagem=true;T.fase='garagem';a.lento=null;a.pedido=null;const q=this.t+this.rng.faixa(15,45);a.saida=(a.tentativas<3||this.tipo==='treino')?q:null;c.dano={frente:0,traseira:0,lado:0};return}
-        const tp=this.tempoParada(a);T.serv=tp;T.pun=a.punPend;T.ate=this.t+tp+a.punPend;a.punicao-=a.punPend;a.punPend=0;this.evento('parou',{id:a.id})}}
-    if(T.fase==='para'){c.vx=0;if(this.t>=T.ate){const novo=a.pedido;a.paradas.push({volta:Math.max(1,Math.floor(a.dist/L)+1),tempo:T.serv,pun:T.pun,de:c.pneu.c,para:novo,pos:a.pos,prev:this.previsao(a).pos});
+        const tp=this.tempoParada(a);T.serv=tp;T.pun=a.punPend;T.ate=this.t+tp+a.punPend;a.punicao-=a.punPend;a.punPend=0;if(this.boxMao&&a===this.meu&&a.modo!=='auto'){T.mao=true;T.ini=this.t+T.pun;T.base=tp;T.prog=0;T.forca=0;T.toques=0}this.evento('parou',{id:a.id})}}
+    if(T.fase==='para'){c.vx=0;
+      // parada na mão: cada toque dá força à equipe, e a força decide a velocidade da troca
+      if(T.mao&&this.t>=T.ini){T.forca=Math.max(0,T.forca-T.forca*1.15*dt);const v=lerp(1/1.45,1/.7,Math.min(1,T.forca))/T.base;T.prog=Math.min(1,T.prog+v*dt);T.serv=this.t-T.ini+(1-T.prog)/v;T.ate=T.ini+T.serv;if(T.prog>=1)T.ate=this.t}
+      if(this.t>=T.ate){const novo=a.pedido;a.paradas.push({volta:Math.max(1,Math.floor(a.dist/L)+1),tempo:T.serv,pun:T.pun,...(T.mao?{base:T.base,toques:T.toques}:{}),de:c.pneu.c,para:novo,pos:a.pos,prev:this.previsao(a).pos});
           c.pneu={c:novo,idade:0,des:[0,0],t:[78,78],voltaIni:a.voltas};a.stints.push({c:novo,ini:Math.floor(a.dist/L)+1});if(c.dano.frente>.2)c.dano.frente=0;c.dano.traseira*=.35;c.dano.lado*=.5;
           a.pedido=null;a.proxPneu=null;a.plano=a.plano.filter(q=>q.volta>a.voltas+2);if(a.planoBox)a.planoBox=null;T.fase='sai';this.msg(`${a.piloto.sigla} para ${T.serv.toFixed(1)} s: ${PNEUS[novo].nome}`,'box',a.id);this.evento('saiu',{id:a.id})}
       return}
@@ -217,6 +220,8 @@ export class Sessao{
     const d0=a.dist;a.dist+=ns-a.s;a.s=mod(ns,L);a.d=nd;a.idx=P.i(ns);this._crono(a,d0,a.dist,dt);
     if(r>=B.mFim-1&&r<B.mFim+30){a.trilho=null;a.saindoBox=true;a.sg=a.d-P.amostra(P.linha,a.s);a.sv=0;a.idx=P.projeta(c.x,c.z).i}
   }
+  // um toque da pessoa durante a troca; devolve se valeu
+  toqueBox(){const T=this.meu?.trilho;if(!T?.mao||T.fase!=='para'||this.t<T.ini||T.prog>=1)return false;if(T.ult!=null&&this.t-T.ult<.045)return false;T.ult=this.t;T.toques++;T.forca=Math.min(1.1,T.forca+.17);return true}
   perdaBox(){const B=this.pista.box,vm=this.pista.L/this.vRef*1.15;return B.comp/B.limite-B.comp/vm+this.cat.troca+1.5}
   previsao(a){const p=this.perdaBox();const f=this.neutra==='sc'?.55:this.neutra?.65:1;let pos=1;for(const b of this.ordem){if(b===a||b.fora)continue;const g=this.intervalo(b,a);if(b.pos<a.pos||(g!=null&&g<p*f&&!b.trilho))pos++}return{pos,perda:p*f}}
   // ---------------------------------------------------------------- classificação e diferenças

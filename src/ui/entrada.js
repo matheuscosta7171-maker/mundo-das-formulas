@@ -5,7 +5,7 @@ export const nomeTecla=c=>({ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowR
 export class Entrada{
   constructor(app){this.app=app;this.k=new Set();this.u=0;this.ace=0;this.fre=0;this.gp=null;this.gpAnt=[];
     addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.code!=='Escape')return;if(this.captura){e.preventDefault();this.captura(e.code);this.captura=null;return}
-      if(app.emPista&&(e.code==='Space'||e.code==='Tab'&&!app.nomeTela||e.code.startsWith('Arrow')))e.preventDefault();if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(app.toqueBox(e.code)){e.preventDefault();return}if(app.vt&&app.teclaVt(e.code)){e.preventDefault();return}this.k.add(e.code);const a=this.acaoDe(e.code);if(a)app.acao(a);else if(app.emPista&&/^Digit[1-6]$/.test(e.code))app.camera(+e.code[5]-1)});
+      if(app.emPista&&(e.code==='Space'||e.code==='Tab'&&!app.nomeTela||e.code.startsWith('Arrow')))e.preventDefault();if(e.repeat||e.ctrlKey&&!app.dois?.on||e.metaKey||e.altKey)return;if(app.dois?.on&&!app.nomeTela){if(e.code==='Escape')return app.acao('menu');if(app.pausa)return;e.preventDefault();this.k.add(e.code);return app.dois.tecla(e.code)}if(app.toqueBox(e.code)){e.preventDefault();return}if(app.vt&&app.teclaVt(e.code)){e.preventDefault();return}this.k.add(e.code);const a=this.acaoDe(e.code);if(a)app.acao(a);else if(app.emPista&&/^Digit[1-6]$/.test(e.code))app.camera(+e.code[5]-1)});
     addEventListener('keyup',e=>this.k.delete(e.code));addEventListener('blur',()=>this.k.clear())}
   teclas(a){return this.app.cfg.teclas?.[a]||ACOES[a][1]}
   acaoDe(c){for(const a in ACOES)if(this.teclas(a).includes(c))return a}

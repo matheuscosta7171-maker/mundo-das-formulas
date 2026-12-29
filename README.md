@@ -27,13 +27,16 @@ As teclas podem ser trocadas em Configurações, Controles. O progresso fica sal
 
 ## Modos
 
-Carreira de chefe de equipe, Jogador (da F4 à F1), Minha Equipe (dono e piloto), Campeonato, Corrida Rápida, Contra o Relógio com fantasma, Desafios e Assistir Corrida.
+Carreira de chefe de equipe, Jogador (da F4 à F1), Minha Equipe (dono e piloto), Campeonato, Corrida Rápida, Contra o Relógio com fantasma, Desafios, Momentos históricos (11 corridas reais, de 1967 a 2024), Dois Jogadores e Assistir Corrida.
+
+Dois Jogadores divide a tela no mesmo computador. Cada pessoa usa W A S D, as setas ou um controle. Não aparece no celular.
 
 ## Modo Jogador
 
 - Crie seu piloto com uma foto sua (fica só no aparelho), cores e pintura do capacete, e comece na Fórmula 4, 3, 2, E ou direto na Fórmula 1.
 - Assine patrocínios e contrate treinador, assessoria, empresário e preparador físico.
 - O carro melhora conforme seu desempenho nas corridas e as voltas nos treinos livres.
+- O rival tem duelo em números, provocações e apostas antes das corridas.
 - O histórico guarda largada, chegada e melhor volta de cada corrida.
 
 ## Nos boxes e no rádio

@@ -121,7 +121,8 @@ export function gerirAsa(S,a){
   const c=a.c,cat=S.cat,P=S.pista,i=P.i(a.s);
   let quer=0;if(c.cmd.ace>.9&&c.vx>38&&P.reta[i]&&P.reta[P.i(a.s+c.vx*.25)]&&S.clima.agua<.35&&!S.neutra){
     if(cat.aeroAtiva)quer=1;else if(cat.drs&&a.podeAsa)quer=1}
-  if(c.cmd.fre>0||c.cmd.ace<.3||Math.abs(P.amostra(P.kl,a.s+c.vx*.12))*c.vx*c.vx>9||Math.abs(c.ay)>11)quer=0;
+  if(c.cmd.fre>0||c.cmd.ace<.3||Math.abs(P.amostra(P.kl,a.s+c.vx*.12))*c.vx*c.vx>9||Math.abs(c.ay)>11){quer=0;if(c.cmd.fre>0)a.asaPed=false}
+  a.asaDisp=!!quer;if(S.asaManual&&a.modo==='manual'&&!a.asaPed)quer=0;
   c.asaAberta=clamp(c.asaAberta+(quer?.06:-.16),0,1);
 }
 export function decidir(S,a){ // decisões de ritmo no modo automático, 1 vez por segundo

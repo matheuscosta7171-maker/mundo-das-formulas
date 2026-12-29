@@ -1,5 +1,6 @@
 // Som gerado por código: motores por categoria, vento, pneus, chuva, torcida e avisos
 import {clamp} from '../sim/util.js';
+import {DO_CARRO} from '../cena/cena.js';
 export class Som{
   constructor(){this.on=false;this.vol=.6}
   liga(){if(this.on)return;try{const A=this.A=new (window.AudioContext||window.webkitAudioContext)();this.on=true;const m=this.m=A.createGain();m.gain.value=this.vol;const cp=A.createDynamicsCompressor();m.connect(cp);cp.connect(A.destination);
@@ -10,14 +11,14 @@ export class Som{
     const o=[['sawtooth',.5,.5],['sawtooth',1,.42],['square',.25,.16],['triangle',2,.2]].map(([t,k,v])=>{const o=A.createOscillator(),q=A.createGain();o.type=t;q.gain.value=v;o.connect(q);q.connect(sh);o.start();return{o,q,k,v}});sh.connect(f);f.connect(g);g.connect(pn);pn.connect(this.m);return{o,f,g,pn}}
   volume(v){this.vol=v;if(this.on)this.m.gain.value=v}
   cala(){if(!this.on)return;const t=this.A.currentTime;for(const v of this.v)v.g.gain.setTargetAtTime(0,t,.05);for(const k of['vento','pneu','chuva','povo','zeb'])this[k].g.gain.setTargetAtTime(0,t,.05)}
-  passo(S,cena,foco,vel){if(!this.on||!S)return;if(this.A.state==='suspended')this.A.resume();const t=this.A.currentTime,cam=cena.cam.position,dentro=cena.modo==='cockpit',P=S.pista;
-    const L=S.comps.filter(a=>!a.fora&&!a.garagem&&!a.recolhido).map(a=>({a,d:Math.hypot(a.c.x-cam.x,a.c.z-cam.z)+(Math.abs(P.y[a.idx]-cam.y))})).sort((p,q)=>p.d-q.d);const f=L.findIndex(q=>q.a===foco);if(f>0&&['cockpit','perseg'].includes(cena.modo)){const x=L.splice(f,1)[0];L.unshift(x)}
+  passo(S,cena,foco,vel){if(!this.on||!S)return;if(this.A.state==='suspended')this.A.resume();const t=this.A.currentTime,cam=cena.cam.position,dentro=cena.modo!=='perseg'&&DO_CARRO.includes(cena.modo),P=S.pista;
+    const L=S.comps.filter(a=>!a.fora&&!a.garagem&&!a.recolhido).map(a=>({a,d:Math.hypot(a.c.x-cam.x,a.c.z-cam.z)+(Math.abs(P.y[a.idx]-cam.y))})).sort((p,q)=>p.d-q.d);const f=L.findIndex(q=>q.a===foco);if(f>0&&DO_CARRO.includes(cena.modo)){const x=L.splice(f,1)[0];L.unshift(x)}
     const cat=S.cat;for(let i=0;i<4;i++){const v=this.v[i],q=L[i];if(!q||q.d>420){v.g.gain.setTargetAtTime(0,t,.08);continue}const c=q.a.c,a=q.a;
-      const vrel=(()=>{const co=Math.cos(c.th),si=Math.sin(c.th);const dx=c.x-cam.x,dz=c.z-cam.z,D=Math.max(4,q.d);if(['cockpit','perseg'].includes(cena.modo)&&a===foco)return 0;return(c.vx*co*dx+c.vx*si*dz)/D-(['cockpit','perseg'].includes(cena.modo)&&foco?foco.c.vx*(Math.cos(foco.c.th)*dx+Math.sin(foco.c.th)*dz)/D:0)})();const dop=clamp(340/(340+vrel),.72,1.4);
+      const vrel=(()=>{const co=Math.cos(c.th),si=Math.sin(c.th);const dx=c.x-cam.x,dz=c.z-cam.z,D=Math.max(4,q.d);if(DO_CARRO.includes(cena.modo)&&a===foco)return 0;return(c.vx*co*dx+c.vx*si*dz)/D-(DO_CARRO.includes(cena.modo)&&foco?foco.c.vx*(Math.cos(foco.c.th)*dx+Math.sin(foco.c.th)*dz)/D:0)})();const dop=clamp(340/(340+vrel),.72,1.4);
       let f0=cat.eletrico?180+c.vx*17:c.rpm/60*(cat.cil/2);f0*=dop;const ace=c.cmd.ace;for(const o of v.o){o.o.frequency.setTargetAtTime(f0*o.k,t,.025);o.q.gain.setTargetAtTime(cat.eletrico?(o.k===1?.22:o.k===2?.3:.02):o.v,t,.05)}
       v.f.frequency.setTargetAtTime((dentro&&a===foco?1500:2300)+ace*2600-q.d*4<300?300:(dentro&&a===foco?1500:2300)+ace*2600-q.d*4,t,.05);const g=(cat.eletrico?.16:.2)*(.45+.55*ace)/(1+(q.d/ (a===foco?26:20))**1.35)*(i?0.8:1);v.g.gain.setTargetAtTime(vel>2?g*.45:g,t,.04);
       const r=new Float32Array([0]);const e=cena.cam.matrixWorld.elements;const dx=c.x-cam.x,dz=c.z-cam.z;v.pn.pan.setTargetAtTime(clamp((dx*e[0]+dz*e[2])/Math.max(8,q.d),-1,1)*.8,t,.05)}
-    const c=foco?.c,ab=c&&['cockpit','perseg'].includes(cena.modo);this.vento.g.gain.setTargetAtTime(ab?Math.min(.16,(c.vx/90)**2*.14):.01,t,.1);this.vento.F.frequency.setTargetAtTime(ab?350+c.vx*9:300,t,.1);
+    const c=foco?.c,ab=c&&DO_CARRO.includes(cena.modo);this.vento.g.gain.setTargetAtTime(ab?Math.min(.16,(c.vx/90)**2*.14):.01,t,.1);this.vento.F.frequency.setTargetAtTime(ab?350+c.vx*9:300,t,.1);
     const d=c?Math.max(c.derrapa-.1,0)*1.8+c.trava*.5+c.patina*.35:0;this.pneu.g.gain.setTargetAtTime(ab&&S.clima.agua<.3?clamp(d,0,.13):0,t,.05);this.zeb.g.gain.setTargetAtTime(ab&&(foco.naZebra||Math.abs(foco.d)>P.meia+1)&&c.vx>10?.5:0,t,.03);
     this.chuva.g.gain.setTargetAtTime(S.clima.chuva*.1,t,.4);const pov=cena.pista?.trechosArq?.length?cena.pista.trechosArq.reduce((m,k)=>{const i=((k.a+k.b)>>1)%P.N,j=(i+P.N)%P.N;return Math.min(m,Math.hypot(P.x[j]-cam.x,P.z[j]-cam.z))},999):999;this.povo.g.gain.setTargetAtTime(clamp(.05-pov*.0002,0,.05)*(this.fest>t?3:1),t,.5)}
   bip(f=880,d=.12,v=.2){if(!this.on)return;const A=this.A,o=A.createOscillator(),g=A.createGain();o.frequency.value=f;g.gain.value=v;g.gain.setTargetAtTime(0,A.currentTime+d*.6,d*.2);o.connect(g);g.connect(this.m);o.start();o.stop(A.currentTime+d*2)}

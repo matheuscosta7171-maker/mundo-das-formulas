@@ -20,7 +20,8 @@ import {clamp} from '../sim/util.js';
 // a foto escolhida ao criar passa a pertencer só a esta carreira
 export const guardaFoto=()=>{const f=fotos['p:novo'];if(!f)return;const k='eu'+Date.now().toString(36);poeFoto('p:'+k,f);poeFoto('p:novo',null);return k};
 const clona=o=>JSON.parse(JSON.stringify(o));
-export const forca=p=>M.nota(p.piloto)*.45+(p.equipe.motor?M.mediaEquipe(p.equipe):0)*.8;
+import {forca} from '../jogo/forca.js';
+export {forca};
 const iguala=(L,cat)=>CATEGORIAS[cat].epoca?L.map(p=>({...p,perf:{pot:1,df:1,mu:1,conf:1}})):L;
 const base=cat=>M.CATS.includes(cat)?cat:'f1';
 // a Fórmula 1 tem três treinos livres, ou um só quando há corrida curta
@@ -124,6 +125,7 @@ export const AC={...acoesModos({mundoNovo,registra,Evento,regras,forca,clona,gua
   abaCf(A,v){A.tela('config',{aba:v},1)},tecla(A,v,b){b.textContent='Aperte uma tecla';b.classList.add('pri');A.entrada.captura=c=>{if(c!=='Escape'||v==='menu'){const T=A.cfg.teclas=A.cfg.teclas||{};for(const k in ACOES)if(k!==v&&A.entrada.teclas(k).includes(c))T[k]=A.entrada.teclas(k).filter(x=>x!==c);T[v]=[c]}A.salvaCfg();A.re()}},teclasPadrao(A){A.cfg.teclas=null;A.salvaCfg();A.re()},
   // ---- Pausa e replay
   segue(A){A.fechaPausa()},voltaT(A){A.fechaPausa();A.abreVt()},
+  tqModo(A,v){A.cfg.tqDir=v;A.salvaCfg();if(v==='inclina')A.tq.sensor();A.reCtrl()},tqCentro(A){if(A.tq.bruto==null)return A.tq.sensor();A.cfg.tqZero={...A.cfg.tqZero,[A.ret?'ret':'deit']:Math.round(A.tq.bruto*10)/10};A.salvaCfg();A.aviso('Centro guardado.')},tqEdita(A){A.tq.aj.abre()},
   cheia(A){A.telaCheia()},nivel(A,v){Object.assign(A.cfg,NIVEIS[v][1]);A.salvaCfg();A.re()},reinicia(A,v,b){if(seguro(b,'Reiniciar mesmo?'))A.reinicia()},simulaFim(A){A.fechaPausa();A.simulaAteFim()},sairPista(A,v,b){if(seguro(b,'Abandonar mesmo?'))A.sairDaPista()},pulaForm(A){A.pulaFormacao()},
   replay(A){A.abreReplay(false)},momentos(A){A.abreReplay(true)}
 };

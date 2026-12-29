@@ -18,7 +18,8 @@ export class Sessao{
     this.clima=new Clima(this.rng,{prob:P.def.chuva??.2,temp:P.def.temp??24,dur:durEst,...(o.clima||{})});
     this.setores=[P.def.setores?.[0]??.29,P.def.setores?.[1]??.71].map(f=>f*L);
     this.melhor={volta:Infinity,setor:[Infinity,Infinity,Infinity],quem:null};
-    const cheia=P.def.voltas||60;this.escDes=(this.voltas?(this.voltas>=8?Math.max(1,cheia/this.voltas):Math.min(cheia/this.voltas,17*4309/L/(this.voltas*1.12))):1)*(o.escDes??1);
+    const cheia=P.def.voltas||60;const V=this.voltas; // corrida curta gasta o pneu mais rápido, mas na medida de uma parada
+    this.escDes=(V?(V>=8?Math.max(1,Math.min(cheia/V,17*4309/L/(V*lerp(.55,.28,clamp((V-8)/22,0,1))))):Math.min(cheia/this.voltas,17*4309/L/(this.voltas*1.12))):1)*(o.escDes??1);
     this.regraTroca=!!this.cat.obrigaTroca&&this.tipo==='corrida'&&this.voltas>=8&&!o.sprint;
     if(this.cat.ataquePot&&this.tipo==='corrida'){let c=P.curvas.filter(c=>Math.abs(P.sRel(c.s))>300).sort((a,b)=>Math.abs(Math.abs(a.k)-.025)-Math.abs(Math.abs(b.k)-.025))[0]||P.curvas[0];if(c)this.zonaAtq={s:c.s,d:-c.lado*(P.meia-.9)}}
     this.vagas=[...new Set(o.participantes.map(p=>p.equipe.id))];
@@ -36,7 +37,8 @@ export class Sessao{
       uso:(this.cat.margem||1)*(this.pista.rua?.985:1)*(.915+at.vel*.00052+moral*.00012+dif+(p.piloto.conf!=null?(p.piloto.conf-60)*.0001:0)),humor:1,cmdo:{ritmo:1,energia:1,postura:'neutro',ordem:'livre'},
       rival:p.piloto.rival,ultima:null,melhorV:null,melhorS:[Infinity,Infinity,Infinity],setAtual:[],tIni:0,tSet:0,marcas:[],stints:[],paradas:[],punicao:0,punPend:0,limites:0,posVolta:[],gapF:null,gapL:null,gapT:null,histV:[],
       fora:false,motivo:'',fim:null,trilho:null,garagem:false,ataques:this.cat.ataquePot?2:0,podeAsa:false,ultrap:0,erros:0,sub:0,subN:0,vmax:0,invest:null};
-    c.pneu={c:p.pneu||(this.cat.pneus[0]==='S'?(this.rng.chance(.4)?'S':'M'):this.cat.pneus[0]),idade:0,des:[p.des||0,p.des||0],t:[80,80],voltaIni:0};
+    c.pneu={c:p.pneu||(this.cat.pneus[0]==='S'?(this.rng.chance(.4)&&(this.voltas>=12||this.tipo!=='corrida'||this.vidaVoltas('S')>this.voltas*1.2)?'S':'M'):this.cat.pneus[0]),idade:0,des:[p.des||0,p.des||0],t:[80,80],voltaIni:0};
+    a.passo=a.uso+(c.perf.pot-1)*.35+(c.perf.df-1)*.4+(c.perf.mu-1); // ritmo de base do conjunto, para saber quem vale a pena segurar
     c.escDes=this.escDes*(1.25-at.pneus*.0035);
     if(this.clima.agua>.12)c.pneu.c=this.melhorPneu(this.clima.agua);
     if(this.cat.eletrico){const lapE=this._energiaVolta();c.batMax=this.tipo==='corrida'?Math.max(1,this.voltas)*lapE*.94:lapE*9;c.bat=c.batMax;this.lapE=lapE}
@@ -143,7 +145,7 @@ export class Sessao{
   tVerde0(){return this.tInicio??(this.tInicio=this.tVerde)}
   // ---------------------------------------------------------------- muros e batidas
   _muro(a){const P=this.pista,c=a.c,i=a.idx,r=P.sRel(a.s),B=P.box;let e=P.muroE[i]+1,d=P.muroD[i]-1;
-    if(r>B.mIni-4&&r<B.mFim+4){if(B.lado<0){if(a.d>-(B.muro)-.2)e=-B.muro+1}else if(a.d<B.muro+.2)d=B.muro-1}
+    if(r>B.mIni+(a.pedido?9:-4)&&r<B.mFim+4){if(B.lado<0){if(a.d>-(B.muro)-.2)e=-B.muro+1}else if(a.d<B.muro+.2)d=B.muro-1}
     if(a.d>=e&&a.d<=d)return;const l=a.d>d?1:-1,lim=l>0?d:e,t=P.th[i],nx=-Math.sin(t)*l,nz=Math.cos(t)*l,pen=Math.abs(a.d-lim);
     c.x-=nx*pen;c.z-=nz*pen;a.d=lim;const co=Math.cos(c.th),si=Math.sin(c.th);let wx=c.vx*co-c.vy*si,wz=c.vx*si+c.vy*co;const vn=wx*nx+wz*nz;
     if(vn>0){wx-=nx*vn*1.25;wz-=nz*vn*1.25;const f=1-Math.min(.25,vn*.02+.004);wx*=f;wz*=f;c.vx=wx*co+wz*si;c.vy=-wx*si+wz*co;
@@ -324,10 +326,10 @@ export class Sessao{
     if(molh(ideal)!==molh(c.pneu.c)&&gI-gA>.03||(c.pneu.c==='I'&&ideal==='W'&&gI-gA>.05)||(c.pneu.c==='W'&&ideal==='I'&&gI-gA>.03)){
       if(humano)this._pergunta(a,'clima',molh(ideal)?'A pista está molhando':'A pista está secando',`O pneu de ${PNEUS[ideal].nome.toLowerCase()} já rende mais que o pneu atual.`,[
         {t:`Parar e pôr ${PNEUS[ideal].nome}`,g:`+${((gI-gA)*62).toFixed(1)} s por volta`,r:`perde ${this.previsao(a).perda.toFixed(0)} s, volta em ${this.previsao(a).pos}º`,f:()=>{a.pedido=ideal}},{t:'Esperar mais uma volta',g:'não perde posição agora',r:'alto risco de erro',f:()=>{}}],0);
-      else if(this.rng.chance(.12+a.piloto.at.chuva*.002))a.pedido=ideal;return}
+      else if(this.rng.chance(.12+a.piloto.at.chuva*.002+Math.max(0,a.passo-this.comps.reduce((s,b)=>s+b.passo,0)/this.comps.length)*4))a.pedido=ideal;return}
     if(molh(c.pneu.c)){if(des>.85&&!humano)a.pedido=ideal;return}
     const pl=a.plano[0];let motivo=null;
-    if(c.dano.frente>.3||c.dano.traseira>.45)motivo='danos';else if(des>.8&&rest>2.2)motivo='pneus';else if(pl&&volta>=pl.volta)motivo='plano';
+    if((c.dano.frente>.3||c.dano.traseira>.45)&&(rest>2.5||c.danoTotal>.55))motivo='danos';else if(des>.8&&rest>Math.max(2.2,Math.min(4,this.voltas*.35)))motivo='pneus';else if(pl&&volta>=pl.volta)motivo='plano';
     else if(pl&&(this.neutra==='sc'||this.neutra==='vsc')&&pl.volta-volta<this.voltas*.3&&rest>3)motivo='sc';
     else if(this.regraTroca&&rest<3&&new Set(a.stints.map(s=>s.c)).size<2&&!this.choveu)motivo='regra';
     if(!motivo)return;const pn=pl&&motivo!=='danos'?pl.pneu:this.escolhePneu(a);

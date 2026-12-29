@@ -6,7 +6,7 @@ No computador, baixe o `index.html` e abra no Chrome ou no Edge. No celular, abr
 
 ## No celular
 
-Arraste o polegar na metade esquerda para virar; os pedais ficam à direita. Em Configurações, Celular, dá para trocar por botões, inclinar o aparelho ou acelerar sozinho. Para tela cheia no iPhone: Compartilhar, Adicionar à Tela de Início.
+Arraste o polegar na metade esquerda para virar; os pedais ficam à direita. No Manual, o botão Controles abre os ajustes: arrastar o dedo, girar o aparelho ou setas, sensibilidade, lugar e tamanho de cada botão. O × dos painéis esconde e um botão pequeno traz de volta. Para tela cheia no iPhone: Compartilhar, Adicionar à Tela de Início.
 
 ## Controles
 

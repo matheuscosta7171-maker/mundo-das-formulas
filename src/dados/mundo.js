@@ -3,9 +3,9 @@
 // equipe F1: id,nome,sigla,país,cor,cor2,motor,aero,chassi,confiabilidade,patrocinador,carro,unidade de potência
 export const EQUIPES_F1=[
  ['mercedes','Mercedes','MER','DE','#00c9b1','#101418',95,94,93,90,'Petronas','W17 (modelo de 2026)','Mercedes'],
- ['redbull','Red Bull Racing','RBR','AT','#1d2f6f','#f5c518',92,91,91,88,'Oracle','RB22 (modelo de 2026)','Red Bull Ford'],
- ['ferrari','Ferrari','FER','IT','#d9001b','#fff3d6',91,93,92,90,'HP','SF-27','Ferrari'],
- ['mclaren','McLaren','MCL','GB','#ff8000','#17191c',95,90,91,86,'Mastercard','MCL41','Mercedes'],
+ ['redbull','Red Bull Racing','RBR','AT','#1d2f6f','#f5c518',93,93,92,88,'Oracle','RB22 (modelo de 2026)','Red Bull Ford'],
+ ['ferrari','Ferrari','FER','IT','#d9001b','#fff3d6',92,93,92,90,'HP','SF-27','Ferrari'],
+ ['mclaren','McLaren','MCL','GB','#ff8000','#17191c',95,93,92,87,'Mastercard','MCL41','Mercedes'],
  ['racingbulls','Racing Bulls','RCB','IT','#e9eefb','#1f49d8',91,83,84,85,'Visa Cash App','VCARB 03 (modelo de 2026)','Red Bull Ford'],
  ['alpine','Alpine','ALP','FR','#0a78d1','#ff7ac0',93,81,81,83,'Gucci','A527','Mercedes'],
  ['haas','Haas','HAA','US','#d8dbde','#c8102e',89,79,79,82,'Toyota Gazoo Racing','VF-26 (modelo de 2026)','Ferrari'],

@@ -144,7 +144,7 @@ body:has(#dec:not([hidden])) #pn-msgs{visibility:hidden}
 .cel .p-tp{right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));width:126px;padding:5px 9px 6px;font-size:11.5px}.cel .p-at{font-size:23px}.cel .p-dl{font-size:15px;min-height:0}.cel .p-st{margin:3px 0 4px}.cel .p-st i{height:4px}.cel .p-tp dd{font-size:13px}
 .cel .p-mp{left:auto;right:max(10px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 96px);bottom:auto;width:126px;height:92px}.cel .p-dial{right:auto;left:50%;bottom:max(6px,env(safe-area-inset-bottom));width:178px;height:144px;transform:translateX(-58%)}.cel .p-mfd{display:none}.cel .p-lad{height:90px}
 .cel #barra{height:36px;top:max(6px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));gap:6px;font-size:12.5px}.cel #barra kbd,.cel .vels [data-vel="4"]{display:none}.cam1{display:none!important}@media(max-width:1000px){.cam1{display:flex!important}}.cel .cam1{display:flex!important}.cel .cams{display:none!important}.cel #barra .pop{top:40px;max-height:calc(100vh - 60px);overflow:auto;width:13em}.cel #barra .pop button{padding:.55em .7em!important}
-.cel .painel .rs,.cel .painel:not(#pn-estrategia) .x,.cel .painel .x{display:none}.cel .painel header{cursor:default}.cel .tabs{overflow-x:auto;scrollbar-width:none}.cel .tabs button{padding:.45em .6em;white-space:nowrap}
+.cel .painel .rs{display:none}.cel .painel header{cursor:default}.cel .tabs{overflow-x:auto;scrollbar-width:none}.cel .tabs button{padding:.45em .6em;white-space:nowrap}
 .cel .painel{left:auto;right:max(8px,env(safe-area-inset-right));top:calc(max(6px,env(safe-area-inset-top)) + 42px)}.cel #pn-torre{left:max(8px,env(safe-area-inset-left));right:auto;bottom:max(8px,env(safe-area-inset-bottom))}.cel #pn-torre .cp{position:absolute;inset:24px 0 0;padding:.2em .3em}.cel #pn-torre .ln{grid-template-columns:1.5em 0 .5em 2.7em 1fr 0 1.6em 2.5em}.cel #pn-torre :is(.gf,.dp){display:none}.cel #pn-torre .ln{grid-template-columns:1.4em 2em 2.5em 1fr 1.4em 2.2em}
 .cel .painel:not(#pn-torre,#pn-piloto) .cp{max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px)}.cel .gr button{padding:.5em .15em}.cel #pn-msgs{transform:none}
 .cel #pn-piloto{left:calc(max(8px,env(safe-area-inset-left)) + 166px);right:calc(max(8px,env(safe-area-inset-right)) + clamp(230px,31vw,290px) + 8px);top:auto;bottom:max(8px,env(safe-area-inset-bottom));font-size:10.5px!important}.cel #pn-piloto header{display:none}.cel .dr :is(.ped,.dn,.eq){display:none}.cel .dr .g{grid-template-columns:4em 1.6em 1fr}.cel .dr .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cel .l3{display:none}
@@ -254,11 +254,35 @@ body:has(#dec:not([hidden])) #pn-msgs{visibility:hidden}
 .nv{display:block;width:100%;text-align:left;border-top:1px solid rgba(255,255,255,.12);margin-top:.5rem;padding:.6rem .3rem .3rem}.nv b{display:block;color:var(--o);line-height:1.15}.nv span{display:block;color:var(--a);font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nv:hover b{color:#fff}
 .nvf{max-width:34rem;display:block}.nvf .cm{display:block;margin-bottom:.9rem}.nvf .cm input{width:100%}.er{color:#ff8f7d;min-height:1.4em;margin:.2rem 0}.nvk{font-size:2.6rem;font-weight:700;letter-spacing:.04em;color:var(--o);user-select:all;-webkit-user-select:all;margin:1.4rem 0}.cel .nvk{font-size:1.75rem}.nvc section{background:#1a2421;border-radius:8px;padding:1.1rem 1.3rem}.nvc h2{margin-top:0}
 .guiando #cv,.guiando #narr{display:none!important}
+
+/* controles de toque ajustáveis */
+.ctq{display:grid;gap:.6rem;background:rgba(0,0,0,.22);border-radius:8px;padding:.8rem .9rem}.ctq .sg{display:flex;flex-wrap:wrap;gap:4px;margin:0}.ctq .sg button{flex:1 1 auto;padding:.6rem .7rem;text-align:center}.ctq label,#edt label{display:grid;gap:.15rem}.ctq label span,#edt label span{display:flex;justify-content:space-between}.ctq input,#edt input{width:100%;height:32px;accent-color:var(--o)}.ctq output,#edt output{font-weight:700;color:var(--o)}.ctq .nt{margin:0}.lb2 .bt{width:100%;text-align:center!important}
+.giro{height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}.giro:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff}.giro i{position:absolute;left:calc(50% - 9px);top:0;width:18px;height:10px}.giro i:before{content:"";position:absolute;inset:0;border-radius:5px;background:var(--o)}.giro i{width:50%;left:50%}.giro i:before{width:18px;left:-9px;right:auto}
+.cel #pausa .ctq{grid-column:1/-1}#pausa .ctq{margin:.2rem 0}
+#tq{opacity:var(--op,1)}#edt{position:fixed;z-index:42;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);width:min(30rem,calc(100vw - 20px));background:var(--v);border-radius:10px;padding:.7rem .9rem;display:grid;gap:.4rem;box-shadow:0 6px 30px rgba(0,0,0,.5)}#edt[hidden]{display:none}#edt>b{font-size:1.15rem}#edt>div{display:flex;gap:.4rem}#edt .bt{flex:1;padding:.55rem .3rem;text-align:center;font-size:.95rem}
+.cel:not(.ret) #edt{grid-template-columns:1fr 1fr;width:min(31rem,58vw);padding:.5rem .7rem}.cel:not(.ret) #edt>b,.cel:not(.ret) #edt>div{grid-column:1/-1}
+.edtq :is(#tela,#pausa,#barra,#hud,#pil,#cv,#cq,#narr,#guia,#dec,#reab,#info,#luzes,#avisos){visibility:hidden!important}.edtq #tq{z-index:41}.edtq #tq .q-top{display:none}.edtq #tq button,.edtq .q-tr{outline:2px dashed rgba(255,255,255,.7);outline-offset:3px}.edtq #tq .sel,.edtq #tq .sel .q-tr{outline:3px solid var(--o)}.edtq #tq .q-vol{pointer-events:auto!important}
+#tq.canhoto .q-vol{left:auto;right:0}#tq.canhoto .q-tr{left:var(--x,calc(100% - var(--sr) - 6.2rem))}#tq.canhoto .q-ped{right:auto;left:var(--sl);flex-direction:row-reverse}#tq.canhoto .q-ac{right:auto;left:calc(var(--sl) + 188px)}#tq.canhoto .q-s.d{left:auto;right:var(--sr)}#tq.canhoto .q-s.e{left:auto;right:calc(var(--sr) + 94px)}.cel.ret #tq.canhoto .q-ac{left:var(--sl);right:var(--sr);justify-content:flex-start}
+
+/* esconder e reabrir painéis */
+.cel .painel .x{display:block;min-width:40px;min-height:30px;font-size:19px;margin:-3px -4px -3px 0;color:#fff}.cel .painel header{gap:.3em}.cel .painel:not(#pn-torre) .ex:empty{margin:0}
+#reab{display:none}.pista #reab{display:block}#reab button{position:fixed;z-index:12;background:var(--p);color:#fff;font-weight:600;border-radius:6px;padding:.4rem .75rem;min-height:36px;font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}#reab button:hover{background:var(--v)}
+.pista.dirige #reab,.repl #reab,.dois #reab,.simul #reab{display:none}
+#reab :is(.r-barra,.r-tudo){top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
+#reab .fch{position:fixed;left:50%;top:54px;transform:translateX(-50%);display:flex;gap:6px;z-index:6}#reab .fch button{position:static}
+.esc-barra #barra,.esc-tudo :is(#hud,#barra,#narr,#cv),.cel.esc-torre #pn-torre,.cel.esc-doca .painel:not(#pn-torre,#pn-piloto){display:none!important}
+.cel #reab .r-torre{left:max(8px,env(safe-area-inset-left));top:calc(max(6px,env(safe-area-inset-top)) + 42px)}.cel #reab .r-doca{right:max(8px,env(safe-area-inset-right));top:calc(max(6px,env(safe-area-inset-top)) + 42px)}
+.cel.ret #reab .r-torre{top:calc(max(6px,env(safe-area-inset-top)) + 84px)}.cel.ret #reab .r-doca{top:auto;right:auto;left:8px;bottom:max(8px,env(safe-area-inset-bottom))}
+.cel.ret #pn-torre{height:40vh}.cel.ret #narr{bottom:calc(31vh + 58px)}
+.pista #cv{pointer-events:auto!important;cursor:pointer}.cel.ret.pista:not(.dirige) #cv:not([hidden]){left:calc(16px + 158px*var(--tx,1));right:8px;top:calc(max(6px,env(safe-area-inset-top)) + 84px)!important;bottom:auto!important;transform:none;max-width:none;width:auto}.cel.ret.esc-torre.pista:not(.dirige) #cv:not([hidden]){left:8px;top:calc(max(6px,env(safe-area-inset-top)) + 126px)!important}
+#barra [data-esc=barra]{font-size:1.05em}#barra .pop [data-esc]{border-bottom:1px solid rgba(255,255,255,.18);border-radius:4px 4px 0 0;color:#fff}
+.comfch:not(.cel) #pn-msgs{margin-top:42px}.comtq:not(.cel) .p-mp{top:15.8rem}
+.cel:not(.ret).pista:not(.dirige) #cv:not([hidden]){max-width:min(46vw,calc(100vw - 2*31vw - 24px))}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="Pista em 3D"></canvas>
-<div id="hud"></div><div id="pil" aria-label="Painel do piloto"></div><div id="barra"></div><div id="info" hidden></div><div id="guia" aria-live="polite" hidden></div><div id="narr" aria-live="polite"></div><div id="faixa"></div><div id="vt" role="dialog" aria-label="Voltar no tempo" hidden></div><div id="pit" hidden></div><div id="bx" hidden><i class="pr"><u></u></i><button aria-label="Toque para acelerar a troca de pneus"><b></b><small>Toque na tela ou aperte Espaço</small></button><i class="fo"><u></u></i></div><div id="cv" aria-live="polite" hidden></div><div id="cq" role="dialog" aria-label="Falar com o engenheiro" hidden></div><div id="tq" hidden></div><div id="cont" hidden></div><div id="luzes" hidden><i></i><i></i><i></i><i></i><i></i></div><div id="parado" hidden>Pausado</div>
+<div id="hud"></div><div id="pil" aria-label="Painel do piloto"></div><div id="barra"></div><div id="reab"></div><div id="info" hidden></div><div id="guia" aria-live="polite" hidden></div><div id="narr" aria-live="polite"></div><div id="faixa"></div><div id="vt" role="dialog" aria-label="Voltar no tempo" hidden></div><div id="pit" hidden></div><div id="bx" hidden><i class="pr"><u></u></i><button aria-label="Toque para acelerar a troca de pneus"><b></b><small>Toque na tela ou aperte Espaço</small></button><i class="fo"><u></u></i></div><div id="cv" aria-live="polite" hidden></div><div id="cq" role="dialog" aria-label="Falar com o engenheiro" hidden></div><div id="tq" hidden></div><div id="cont" hidden></div><div id="luzes" hidden><i></i><i></i><i></i><i></i><i></i></div><div id="parado" hidden>Pausado</div>
 <div id="ctv" hidden></div>
 <div id="dois" hidden></div>
 <div id="dec" role="dialog" aria-label="Decisão do engenheiro" hidden></div><div id="rep" hidden></div><main id="tela" hidden></main><div id="pausa" role="dialog" aria-label="Pausa" hidden></div><div id="carga" hidden></div><div id="avisos" role="status"></div><div id="fps" hidden></div>
@@ -5231,7 +5255,7 @@ void main() {
     }
     fatorDf() {
       const a = this.acerto;
-      return this.perf.df * (1 - 0.28 * this.dano.frente - 0.32 * this.dano.traseira - 0.12 * this.dano.lado) * (1 - 0.2 * this.arSujo) * (1 + 0.022 * ((a.asaD + a.asaT) / 2 - 5));
+      return this.perf.df * (1 - 0.28 * this.dano.frente - 0.32 * this.dano.traseira - 0.12 * this.dano.lado) * (1 - 0.13 * this.arSujo) * (1 + 0.022 * ((a.asaD + a.asaT) / 2 - 5));
     }
     fatorArrasto() {
       const a = this.acerto;
@@ -5461,6 +5485,7 @@ void main() {
   // src/sim/ia.js
   var RITMO = [{ n: "Poupar", g: 0.962, c: 0.74 }, { n: "Normal", g: 0.982, c: 1 }, { n: "Forte", g: 1, c: 1.2 }, { n: "Máximo", g: 1.013, c: 1.5 }];
   var LARG = 2.6;
+  var CV = 0.45;
   function vizinhos(S2, a) {
     const L = S2.pista.L, v2 = a.viz;
     v2.length = 0;
@@ -5496,12 +5521,14 @@ void main() {
     const sc = S2.neutra;
     let pref = null, fator = 1, vmax = 200, lo = -W, hi = W, livre = true;
     const kFrente = Math.abs(P.amostra(P.kl, a.s + v2 * 0.7)), reta = kFrente < 35e-4;
-    let alvo = null, atras = null;
+    const kTrava = clamp((Math.max(kFrente, Math.abs(P.amostra(P.kl, a.s + v2 * 0.35)), Math.abs(P.amostra(P.kl, a.s + v2 * 1.1))) - 8e-3) / 0.022, 0, 1);
+    const freia = clamp((v2 - P.perf(S2, cat).v(a.s + v2 * 1.5, 1) * 1.04) / (v2 * 0.16), 0, 1);
+    let alvo = null, atras = null, lento_ = 0;
     for (const { b, g: g2 } of a.viz) {
       if (b.trilho && !a.trilho) continue;
       if (g2 > 0 && (!alvo || g2 < alvo.g)) alvo = { b, g: g2 };
       if (g2 <= 0) atras = { b, g: g2 };
-      if (b.c.vx < a.c.vx * 0.35 && g2 > 8 && g2 < 130 && S2.estado !== "formacao" && S2.t - S2.tVerde > 6) {
+      if (b.c.vx < a.c.vx * 0.45 && g2 > 8 && g2 < 130 && S2.estado !== "formacao" && S2.t - S2.tVerde > 6) {
         if (Math.abs(b.d - (lin + a.sg)) < 2.6) {
           pref = b.d > 0 ? b.d - 3.2 : b.d + 3.2;
           if (Math.abs(b.d) < W + 1) vmax = Math.min(vmax, 12 + g2 * 0.55);
@@ -5516,6 +5543,7 @@ void main() {
           if (dif > 0) hi = Math.min(hi, x - f);
           else lo = Math.max(lo, x + f);
           livre = false;
+          lento_ = Math.max(lento_, b.passo - a.passo);
           if (g2 > 1.2 && kFrente > 4e-3) {
             const p = Math.abs(dif);
             if (p < 2.5) fator *= 0.9;
@@ -5539,7 +5567,7 @@ void main() {
     if (a.erro && S2.t < a.erro.ate) g *= a.erro.f;
     if (c.falha.cambio > 0) g *= 1 - 0.05 * c.falha.cambio;
     if (alvo && !sc && S2.estado !== "formacao" && !a.azul && !S2.amarelaEm(a.s)) {
-      const B3 = alvo.b, gt = alvo.g / v2, agr = at2.agr / 100 + a.est.agr + (a.gasFim ? 0.18 : 0) + (a.cmdo.postura === "atacar" ? 0.35 : a.cmdo.postura === "defender" ? -0.15 : 0) + (a.rival === B3.id ? 0.12 + (a.fogo || 0) * 0.3 : 0);
+      const B3 = alvo.b, gt = alvo.g / v2, agr = at2.agr / 100 + a.est.agr + (a.gasFim ? 0.18 : 0) + (a.cmdo.postura === "atacar" ? 0.35 : a.cmdo.postura === "defender" ? -0.15 : 0) + (a.rival === B3.id ? 0.12 + (a.fogo || 0) * 0.3 : 0) + clamp((a.passo - B3.passo) * 14, -0.2, 0.7);
       const rel = c.vx - B3.c.vx, ordem = S2.ordemEquipe(a, B3);
       if (!ordem && (gt < 0.55 + agr * 0.35 || rel > 4 && gt < 1.3) && alvo.g < 60 && B3.fora !== true) {
         if (!a.man || a.man.b !== B3) {
@@ -5572,13 +5600,14 @@ void main() {
     a.defende = false;
     if (pref === null && atras && !sc && S2.estado === "corrida" && !cedeAzul && S2.t - S2.tVerde > 8) {
       const gt = -atras.g / v2, pc = P.proxCurva(a.s), dc = pc ? (pc.s - a.s + L) % L : 999;
-      const q2 = at2.def / 100 * 0.5 + a.est.def + (a.gasFim ? 0.06 : 0) + (a.fogo && a.rival === atras.b.id ? a.fogo * 0.3 : 0) + (a.cmdo.postura === "defender" ? 0.6 : a.cmdo.postura === "atacar" ? -0.3 : 0);
+      const q2 = at2.def / 100 * 0.5 + a.est.def + (a.gasFim ? 0.06 : 0) + (a.fogo && a.rival === atras.b.id ? a.fogo * 0.3 : 0) + (a.cmdo.postura === "defender" ? 0.6 : a.cmdo.postura === "atacar" ? -0.3 : 0) - clamp((atras.b.passo - a.passo) * 8, 0, 0.35);
       if (gt < 0.5 && reta && dc < 330 && dc > 70 && atras.g < -5.5 && (q2 > 0.62 || a.defT === pc.s) && !S2.ordemEquipe(atras.b, a)) {
         pref = pc.lado * W * 0.42;
         a.defende = true;
         a.defT = pc.s;
       }
     }
+    if (atras && !sc && S2.estado === "corrida" && S2.t - S2.tVerde > 20 && atras.b.man?.b === a && atras.b.passo - a.passo > 0.012 && -atras.g < 14) fator *= 1 - Math.min(0.05, (atras.b.passo - a.passo) * 1.6);
     const B2 = P.box;
     let noAcesso = false;
     if (a.pedido && S2.podeBox(a) && sx > B2.ini - 90 && sx < B2.mIni + 10) {
@@ -5607,6 +5636,16 @@ void main() {
       }
     }
     if (ex) pref = lerp(a.d, lin, suave(3, 11, S2.t - S2.tVerde));
+    if (S2.estado === "corrida" && !sc && S2.t - S2.tVerde > 14 && !noAcesso && v2 < 19 && v2 < 0.6 * S2.pf.v(a.s, 0.95) && Math.abs(a.d - lin) > 2) {
+      let vem = false;
+      for (const { b, g: g2 } of a.viz) if (g2 < -5 && g2 > -70 && b.c.vx > v2 + 7 && !b.trilho) vem = true;
+      if (vem) {
+        pref = (Math.sign(a.d) || 1) * (W - 0.2);
+        vmax = Math.min(vmax, Math.abs(a.d) > W + 1 ? 5 : 14);
+        a.espera = 1;
+      } else a.espera = 0;
+    } else a.espera = 0;
+    const aperto = noAcesso && a.pedido && sx < B2.mIni ? clamp(Math.abs(a.d - B2.lado * B2.faixa) / Math.max(6, B2.mIni - 12 - sx) * 1.45, 0.075, 0.36) : 0.075;
     let T2 = pref === null ? lin : pref;
     T2 = clamp(T2, Math.min(lo, hi), Math.max(lo, hi));
     if (lo > hi) {
@@ -5614,9 +5653,9 @@ void main() {
       fator *= 0.97;
     }
     if (!noAcesso) T2 = clamp(T2, -W - 0.3, W + 0.3);
-    const linF = P.amostra(P.linha, a.s + v2 * 0.45), sAlvo = T2 === lin ? 0 : noAcesso ? T2 - lin : faixaSg(P, a.s, v2, W, T2 - (livre ? linF : lin)), w0 = noAcesso ? 1.7 : livre ? 1.15 : 2.6, amax = Math.min(noAcesso ? 7 : livre ? 3.6 : 8, 1 + v2 * 0.25);
+    const linF = P.amostra(P.linha, a.s + v2 * 0.45), sAlvo = T2 === lin ? 0 : noAcesso ? T2 - lin : faixaSg(P, a.s, v2, W, T2 - (livre ? linF : lin)), w0 = noAcesso ? 1.7 + aperto * 2.3 : livre ? 1.15 : 2.6, amax = Math.min(noAcesso ? 7 + aperto * 13 : livre ? 3.6 : 8, 1 + v2 * 0.25);
     let acS = clamp(w0 * w0 * (sAlvo - a.sg) - 2 * w0 * a.sv, -amax, amax);
-    const vlim = Math.max(0.4, v2 * 0.075);
+    const vlim = Math.max(0.4, v2 * (noAcesso ? aperto : 0.075));
     a.sv = clamp(a.sv + acS * dt, -vlim, vlim);
     a.sg += a.sv * dt;
     if (!noAcesso) {
@@ -5628,7 +5667,7 @@ void main() {
     }
     const desvio = Math.abs(a.sg);
     if (desvio > 0.6) fator *= 1 - Math.min(0.11, desvio * 0.019) * clamp(kFrente * 130, 0, 1);
-    if (!livre && kFrente > 5e-3) fator *= 0.972;
+    if (!livre && kFrente > 5e-3) fator *= lento_ > 6e-3 ? 0.972 - Math.min(0.03, (lento_ - 6e-3) * 1.6) : 0.98;
     let vr = P.perf(S2, cat).v(a.s + v2 * 0.05 + 1, g) * fator;
     const vr2 = P.perf(S2, cat).v(a.s + v2 * 0.05 + 1 + v2 * 0.12, g) * fator;
     if (S2.estado === "formacao") vmax = Math.min(vmax, 46);
@@ -5674,8 +5713,8 @@ void main() {
           if (q2 > 1.2 && q2 < 8 && lw < 2.75 && kFrente > 4e-3) vmax = Math.min(vmax, Math.max(2, b.c.vx - 0.8));
           continue;
         }
-        const ini = S2.tipo === "corrida" ? 1 - suave(16, 32, S2.t - S2.tVerde) : 0, fg = q2 - 5.7 - (0.5 + v2 * 0.03) - ini * (1.6 + v2 * 0.085);
-        const lim = b.c.vx + clamp(b.c.ax * (0.09 + 0.1 * ini), -3 - 4 * ini, 0) + (fg > 0 ? Math.min(fg * (1.7 - 0.7 * ini), Math.sqrt((12 - 7 * ini) * fg)) : fg * (2.6 - 1 * ini));
+        const ini = S2.tipo === "corrida" ? 1 - suave(16, 32, S2.t - S2.tVerde) : 0, cv = S2.tipo === "corrida" ? Math.max(kTrava * 0.6, freia) * (1 - 0.35 * ini) * (a.man && !ini ? CV : 1) : 0, fg = q2 - 5.7 - (0.5 + v2 * 0.03) - ini * (1.6 + v2 * 0.085) - cv * (0.9 + v2 * 0.035);
+        const lim = b.c.vx + clamp(b.c.ax * (0.09 + 0.1 * ini), -3 - 4 * ini, 0) + (fg > 0 ? Math.min(fg * (1.7 - 0.7 * ini), Math.sqrt((12 - 7 * ini) * (1 - 0.62 * cv) * fg)) : fg * (2.6 - 1 * ini));
         vmax = Math.min(vmax, Math.max(2, lim));
       }
     }
@@ -5713,6 +5752,11 @@ void main() {
     }
     if (a.liftar && ace > 0.5 && vr2 < vr * 0.999 && acc < 4) ace = 0;
     const beta = Math.atan2(c.vy, Math.max(v2, 2)), erroTh = ang(c.th - P.dir(a.s));
+    const solta = v2 > 9 ? clamp((Math.abs(beta) - 0.055) / 0.11, 0, 1) : 0;
+    if (solta > 0) {
+      fre *= 1 - 0.7 * solta;
+      ace *= 1 - 0.45 * solta;
+    }
     if (Math.abs(beta) > 0.35 && v2 > 6) {
       ace = Math.min(ace, 0.1);
       if (Math.abs(erroTh) > 1.2) fre = 1;
@@ -5721,7 +5765,7 @@ void main() {
     c.cmd.fre = fre;
     c.autoMarcha = true;
     c.abs = c.tc = true;
-    c.est = cat.margem < 0.92 ? 1.8 : 0.6;
+    c.est = (cat.margem < 0.92 ? 1.8 : 0.6) + solta * (1.5 + at2.cons * 0.02);
     c.rAlvo = kk * v2;
     if (S2.estado === "corrida" || S2.estado === "livre" || S2.estado === "final") {
       if (a.re > 0) {
@@ -5906,7 +5950,8 @@ void main() {
       this.setores = [P.def.setores?.[0] ?? 0.29, P.def.setores?.[1] ?? 0.71].map((f) => f * L);
       this.melhor = { volta: Infinity, setor: [Infinity, Infinity, Infinity], quem: null };
       const cheia = P.def.voltas || 60;
-      this.escDes = (this.voltas ? this.voltas >= 8 ? Math.max(1, cheia / this.voltas) : Math.min(cheia / this.voltas, 17 * 4309 / L / (this.voltas * 1.12)) : 1) * (o.escDes ?? 1);
+      const V2 = this.voltas;
+      this.escDes = (V2 ? V2 >= 8 ? Math.max(1, Math.min(cheia / V2, 17 * 4309 / L / (V2 * lerp(0.55, 0.28, clamp((V2 - 8) / 22, 0, 1))))) : Math.min(cheia / this.voltas, 17 * 4309 / L / (this.voltas * 1.12)) : 1) * (o.escDes ?? 1);
       this.regraTroca = !!this.cat.obrigaTroca && this.tipo === "corrida" && this.voltas >= 8 && !o.sprint;
       if (this.cat.ataquePot && this.tipo === "corrida") {
         let c = P.curvas.filter((c2) => Math.abs(P.sRel(c2.s)) > 300).sort((a, b) => Math.abs(Math.abs(a.k) - 0.025) - Math.abs(Math.abs(b.k) - 0.025))[0] || P.curvas[0];
@@ -5988,7 +6033,8 @@ void main() {
         vmax: 0,
         invest: null
       };
-      c.pneu = { c: p.pneu || (this.cat.pneus[0] === "S" ? this.rng.chance(0.4) ? "S" : "M" : this.cat.pneus[0]), idade: 0, des: [p.des || 0, p.des || 0], t: [80, 80], voltaIni: 0 };
+      c.pneu = { c: p.pneu || (this.cat.pneus[0] === "S" ? this.rng.chance(0.4) && (this.voltas >= 12 || this.tipo !== "corrida" || this.vidaVoltas("S") > this.voltas * 1.2) ? "S" : "M" : this.cat.pneus[0]), idade: 0, des: [p.des || 0, p.des || 0], t: [80, 80], voltaIni: 0 };
+      a.passo = a.uso + (c.perf.pot - 1) * 0.35 + (c.perf.df - 1) * 0.4 + (c.perf.mu - 1);
       c.escDes = this.escDes * (1.25 - at2.pneus * 35e-4);
       if (this.clima.agua > 0.12) c.pneu.c = this.melhorPneu(this.clima.agua);
       if (this.cat.eletrico) {
@@ -6409,7 +6455,7 @@ void main() {
     _muro(a) {
       const P = this.pista, c = a.c, i = a.idx, r = P.sRel(a.s), B2 = P.box;
       let e = P.muroE[i] + 1, d = P.muroD[i] - 1;
-      if (r > B2.mIni - 4 && r < B2.mFim + 4) {
+      if (r > B2.mIni + (a.pedido ? 9 : -4) && r < B2.mFim + 4) {
         if (B2.lado < 0) {
           if (a.d > -B2.muro - 0.2) e = -B2.muro + 1;
         } else if (a.d < B2.muro + 0.2) d = B2.muro - 1;
@@ -7188,7 +7234,7 @@ void main() {
           { t: "Esperar mais uma volta", g: "não perde posição agora", r: "alto risco de erro", f: () => {
           } }
         ], 0);
-        else if (this.rng.chance(0.12 + a.piloto.at.chuva * 2e-3)) a.pedido = ideal;
+        else if (this.rng.chance(0.12 + a.piloto.at.chuva * 2e-3 + Math.max(0, a.passo - this.comps.reduce((s, b) => s + b.passo, 0) / this.comps.length) * 4)) a.pedido = ideal;
         return;
       }
       if (molh(c.pneu.c)) {
@@ -7197,8 +7243,8 @@ void main() {
       }
       const pl = a.plano[0];
       let motivo = null;
-      if (c.dano.frente > 0.3 || c.dano.traseira > 0.45) motivo = "danos";
-      else if (des > 0.8 && rest > 2.2) motivo = "pneus";
+      if ((c.dano.frente > 0.3 || c.dano.traseira > 0.45) && (rest > 2.5 || c.danoTotal > 0.55)) motivo = "danos";
+      else if (des > 0.8 && rest > Math.max(2.2, Math.min(4, this.voltas * 0.35))) motivo = "pneus";
       else if (pl && volta4 >= pl.volta) motivo = "plano";
       else if (pl && (this.neutra === "sc" || this.neutra === "vsc") && pl.volta - volta4 < this.voltas * 0.3 && rest > 3) motivo = "sc";
       else if (this.regraTroca && rest < 3 && new Set(a.stints.map((s) => s.c)).size < 2 && !this.choveu) motivo = "regra";
@@ -7444,9 +7490,9 @@ void main() {
   // src/dados/mundo.js
   var EQUIPES_F1 = [
     ["mercedes", "Mercedes", "MER", "DE", "#00c9b1", "#101418", 95, 94, 93, 90, "Petronas", "W17 (modelo de 2026)", "Mercedes"],
-    ["redbull", "Red Bull Racing", "RBR", "AT", "#1d2f6f", "#f5c518", 92, 91, 91, 88, "Oracle", "RB22 (modelo de 2026)", "Red Bull Ford"],
-    ["ferrari", "Ferrari", "FER", "IT", "#d9001b", "#fff3d6", 91, 93, 92, 90, "HP", "SF-27", "Ferrari"],
-    ["mclaren", "McLaren", "MCL", "GB", "#ff8000", "#17191c", 95, 90, 91, 86, "Mastercard", "MCL41", "Mercedes"],
+    ["redbull", "Red Bull Racing", "RBR", "AT", "#1d2f6f", "#f5c518", 93, 93, 92, 88, "Oracle", "RB22 (modelo de 2026)", "Red Bull Ford"],
+    ["ferrari", "Ferrari", "FER", "IT", "#d9001b", "#fff3d6", 92, 93, 92, 90, "HP", "SF-27", "Ferrari"],
+    ["mclaren", "McLaren", "MCL", "GB", "#ff8000", "#17191c", 95, 93, 92, 87, "Mastercard", "MCL41", "Mercedes"],
     ["racingbulls", "Racing Bulls", "RCB", "IT", "#e9eefb", "#1f49d8", 91, 83, 84, 85, "Visa Cash App", "VCARB 03 (modelo de 2026)", "Red Bull Ford"],
     ["alpine", "Alpine", "ALP", "FR", "#0a78d1", "#ff7ac0", 93, 81, 81, 83, "Gucci", "A527", "Mercedes"],
     ["haas", "Haas", "HAA", "US", "#d8dbde", "#c8102e", 89, 79, 79, 82, "Toyota Gazoo Racing", "VF-26 (modelo de 2026)", "Ferrari"],
@@ -13597,7 +13643,7 @@ return q;}`;
         e.setAttribute("aria-label", t2);
         e.innerHTML = `<header><b>${t2}</b><span class="ex"></span><button class="x" aria-label="Fechar ${t2}" title="Fechar">×</button></header><div class="cp"></div><i class="rs" title="Redimensionar"></i>`;
         const P = this.p[id] = { e, cp: e.querySelector(".cp"), ex: e.querySelector(".ex"), w };
-        e.querySelector(".x").onclick = () => this.mostra(id, false);
+        e.querySelector(".x").onclick = () => this.app.cel ? this.app.esconde(id === "torre" ? "torre" : "doca") : this.fecha(id);
         this._arrasta(id, P);
         e.querySelector("header").addEventListener("click", (v2) => {
           const q = v2.target.closest("[data-aba]");
@@ -13720,12 +13766,25 @@ return q;}`;
         this.app.cfg.paineis = {};
       }
       this.on = new Set(L);
-      if (!ini) this.app.cfg.abertos = [...L];
+      if (!ini) {
+        this.app.cfg.abertos = [...L];
+        this.app.cfg.fechados = [];
+        this.app.cfg.esc = [];
+        this.app.pintaReab();
+      }
       this.organiza();
       this.vis();
       if (!ini) this.app.salvaCfg();
     }
+    // fechado no X: some da frente da corrida e deixa um botão para voltar
+    fecha(id) {
+      const c = this.app.cfg;
+      c.fechados = [.../* @__PURE__ */ new Set([...c.fechados || [], id])];
+      this.mostra(id, false);
+      this.app.pintaReab();
+    }
     mostra(id, v2) {
+      if (v2 && this.app.cfg.fechados) this.app.cfg.fechados = this.app.cfg.fechados.filter((x) => x !== id);
       v2 ? this.on.add(id) : this.on.delete(id);
       this.app.cfg.abertos = [...this.on];
       this.app.salvaCfg();
@@ -14260,7 +14319,9 @@ return q;}`;
         bo = bo || g.buttons[1]?.pressed;
       }
       const q = this.app.tq?.le();
+      let vb = 1;
       if (q) {
+        vb = q.vb;
         if (q.u || q.an && !alvo) {
           alvo = q.u;
           an = q.an;
@@ -14272,7 +14333,7 @@ return q;}`;
       if (an) this.u += (alvo - this.u) * Math.min(1, dt * 14);
       else {
         const ret = alvo === 0 || Math.sign(alvo) !== Math.sign(this.u);
-        const r = (ret ? 5.5 : 2.6 + 1.4 * clamp(1 - v2 / 70, 0, 1)) * dt;
+        const r = (ret ? 5.5 : 2.6 + 1.4 * clamp(1 - v2 / 70, 0, 1)) * vb * dt;
         this.u += clamp(alvo - this.u, -r, r);
       }
       this.ace += clamp(ace - this.ace, -dt * 9, dt * 6);
@@ -14872,6 +14933,177 @@ return q;}`;
     }
   };
 
+  // src/ui/ajusteTq.js
+  var NOMES2 = { vol: "Volante", esq: "Seta da esquerda", dir: "Seta da direita", fre: "Freio", ace: "Acelera", boost: "Extra", box: "Box", pneu: "Pneu", ataque: "Ataque", asa: "Asa" };
+  var BASE = { tam: 1, op: 1, canhoto: false, pos: {} };
+  var MODOS_DIR = [["arrasta", "Arrastar o dedo"], ["inclina", "Girar o aparelho"], ["botoes", "Setas"]];
+  var pct = (v2) => Math.round(v2 * 100) + "%";
+  function blocoControles(A) {
+    const c = A.cfg, m = c.tqDir, k = m === "inclina" ? "tqSenI" : m === "botoes" ? "tqSenB" : "tqSen", v2 = +c[k] || 1;
+    return `<div class="ctq"><b>Como virar o carro</b><div class="sg">${MODOS_DIR.map(([i, n]) => `<button data-a="tqModo" data-v="${i}" aria-pressed="${i === m}">${n}</button>`).join("")}</div>
+  <label><span>Sensibilidade <output>${pct(v2)}</output></span><input type="range" min="0.4" max="2" step="0.05" value="${v2}" data-tq="${k}" aria-label="Sensibilidade da direção"></label>
+  ${m === "inclina" ? `<label><span>Folga no centro <output>${(+c.tqFolga || 0).toFixed(0)}°</output></span><input type="range" min="0" max="8" step="1" value="${+c.tqFolga || 0}" data-tq="tqFolga" aria-label="Folga no centro"></label><div class="giro" aria-hidden="true"><i></i></div><div class="lb2"><button class="bt sec" data-a="tqCentro">Usar esta posição como centro</button></div><p class="nt">Segure o aparelho como um volante e gire. No iPhone, toque em Permitir quando ele pedir o sensor de movimento, e trave a rotação da tela para ela não virar junto.</p>` : ""}
+  <div class="lb2"><button class="bt sec" data-a="tqEdita">Mudar os botões de lugar e tamanho</button></div></div>`;
+  }
+  var AjusteTq = class {
+    constructor(app, tq) {
+      this.A = app;
+      this.tq = tq;
+      this.ch = "";
+      const e = this.e = document.createElement("div");
+      e.id = "edt";
+      e.hidden = true;
+      document.body.append(e);
+      addEventListener("input", (ev) => {
+        const t2 = ev.target, k = t2.dataset?.tq;
+        if (!k) return;
+        app.cfg[k] = +t2.value;
+        t2.closest("label").querySelector("output").textContent = k === "tqFolga" ? t2.value + "°" : pct(+t2.value);
+      });
+      addEventListener("change", (ev) => {
+        if (ev.target.dataset?.tq) app.salvaCfg();
+      });
+      tq.r.addEventListener("pointerdown", (ev) => this.pega(ev), true);
+      for (const n of ["pointermove", "pointerup", "pointercancel"]) tq.r.addEventListener(n, (ev) => this.move(ev), true);
+      tq.r.addEventListener("click", (ev) => {
+        if (this.on) {
+          ev.stopPropagation();
+          ev.preventDefault();
+        }
+      }, true);
+      e.addEventListener("click", (ev) => {
+        const k = ev.target.closest("[data-e]")?.dataset.e;
+        if (k === "ok") this.fecha();
+        else if (k === "zera") {
+          app.cfg.tqBot[this.ori()] = { ...BASE, pos: {} };
+          this.sel = null;
+          this.aplica(true);
+          this.pinta();
+        } else if (k === "can") {
+          const L = this.lay();
+          L.canhoto = !L.canhoto;
+          L.pos = {};
+          this.aplica(true);
+          this.pinta();
+        }
+      });
+      e.addEventListener("input", (ev) => {
+        const k = ev.target.dataset.s, L = this.lay(), v2 = +ev.target.value;
+        if (k === "tam") {
+          if (this.sel) {
+            const q = L.pos[this.sel] = L.pos[this.sel] || {};
+            q.t = v2;
+          } else L.tam = v2;
+        } else if (k === "op") L.op = v2;
+        ev.target.closest("label").querySelector("output").textContent = pct(v2);
+        this.aplica(true);
+      });
+    }
+    ori() {
+      return this.A.ret ? "ret" : "deit";
+    }
+    lay() {
+      const c = this.A.cfg;
+      c.tqBot = c.tqBot || {};
+      const o = this.ori();
+      return c.tqBot[o] = c.tqBot[o] || { ...BASE, pos: {} };
+    }
+    abre() {
+      this.on = true;
+      this.sel = null;
+      document.body.classList.add("edtq");
+      this.ch = "";
+      this.tq.mostraTudo();
+      this.aplica(true);
+      this.pinta();
+      this.e.hidden = false;
+    }
+    fecha() {
+      this.on = false;
+      document.body.classList.remove("edtq");
+      this.e.hidden = true;
+      this.marca(null);
+      this.A.salvaCfg();
+      this.tq.t = 0;
+      this.ch = "";
+      this.volta?.();
+      this.volta = null;
+    }
+    marca(k) {
+      this.sel = k;
+      for (const n in NOMES2) this.tq.e[n]?.classList.toggle("sel", n === k);
+    }
+    pinta() {
+      const L = this.lay(), s = this.sel, t2 = s ? L.pos[s]?.t ?? L.tam : L.tam;
+      this.e.innerHTML = `<b>${s ? NOMES2[s] : "Arraste cada botão para onde quiser"}</b><label><span>Tamanho ${s ? "deste botão" : "de todos"} <output>${pct(t2)}</output></span><input type="range" data-s="tam" min="0.6" max="1.8" step="0.05" value="${t2}" aria-label="Tamanho"></label><label><span>Visibilidade <output>${pct(L.op)}</output></span><input type="range" data-s="op" min="0.25" max="1" step="0.05" value="${L.op}" aria-label="Visibilidade"></label><div><button class="bt sec" data-e="can" aria-pressed="${!!L.canhoto}">${L.canhoto ? "Volante para a esquerda" : "Volante para a direita"}</button><button class="bt sec" data-e="zera">Voltar ao original</button><button class="bt pri" data-e="ok">Pronto</button></div>`;
+    }
+    acha(ev) {
+      const t2 = ev.target, b = t2.closest("[data-q],[data-k]");
+      const k = b ? b.dataset.q || b.dataset.k : t2.closest(".q-vol") ? "vol" : null;
+      return NOMES2[k] ? k : null;
+    }
+    // o volante é a barra visível; a área de toque em volta anda junto
+    alvo(k) {
+      return k === "vol" ? this.tq.e.barra : this.tq.e[k];
+    }
+    pega(ev) {
+      if (!this.on) return;
+      ev.stopPropagation();
+      ev.preventDefault();
+      const k = this.acha(ev);
+      this.marca(k);
+      this.pinta();
+      if (!k) return;
+      const r = this.alvo(k).getBoundingClientRect();
+      this.arr = { k, id: ev.pointerId, dx: ev.clientX - (r.left + r.width / 2), dy: ev.clientY - (r.top + r.height / 2), w: r.width, h: r.height };
+      this.tq.r.setPointerCapture?.(ev.pointerId);
+    }
+    move(ev) {
+      if (!this.on) return;
+      ev.stopPropagation();
+      const m = this.arr;
+      if (!m || m.id !== ev.pointerId) return;
+      if (ev.type !== "pointermove") {
+        this.arr = null;
+        this.A.salvaCfg();
+        return;
+      }
+      const L = this.lay(), q = L.pos[m.k] = L.pos[m.k] || {};
+      q.x = clamp(ev.clientX - m.dx, m.w / 2 + 4, innerWidth - m.w / 2 - 4) / innerWidth;
+      q.y = clamp(ev.clientY - m.dy, m.h / 2 + 4, innerHeight - m.h / 2 - 4) / innerHeight;
+      this.aplica(true);
+    }
+    // põe cada botão no lugar escolhido, a partir da posição natural dele na tela
+    aplica(ja) {
+      const L = this.lay(), E = this.tq.e, vis = Object.keys(NOMES2).filter((k) => E[k] && !E[k].hidden), ch = [innerWidth, innerHeight, this.A.cfg.tqDir, this.A.cfg.tqAce, this.A.cfg.tqLimpo, vis.join()].join("|");
+      if (!ja && ch === this.ch) return;
+      this.ch = ch;
+      this.tq.r.classList.toggle("canhoto", !!L.canhoto);
+      this.tq.r.style.setProperty("--op", L.op);
+      for (const k in NOMES2) {
+        const s = E[k]?.style;
+        if (s) {
+          s.translate = "";
+          s.scale = "";
+        }
+      }
+      const N2 = {};
+      for (const k of vis) {
+        const r = this.alvo(k).getBoundingClientRect();
+        N2[k] = { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+      }
+      for (const k of vis) {
+        const q = L.pos[k] || {}, t2 = q.t ?? L.tam, n = N2[k];
+        if (!n.w) continue;
+        const w = n.w * t2 / 2 + 4, h2 = n.h * t2 / 2 + 4, mx = Math.min(w, innerWidth / 2), my = Math.min(h2, innerHeight / 2);
+        const x = clamp(q.x != null ? q.x * innerWidth : n.x, mx, innerWidth - mx), y = clamp(q.y != null ? q.y * innerHeight : n.y, my, innerHeight - my);
+        E[k].style.translate = `${(x - n.x).toFixed(1)}px ${(y - n.y).toFixed(1)}px`;
+        if (k === "vol") E.barra.style.scale = t2;
+        else E[k].style.scale = t2;
+      }
+    }
+  };
+
   // src/ui/toque.js
   var temToque = () => matchMedia("(pointer:coarse)").matches || navigator.maxTouchPoints > 0 && !matchMedia("(any-pointer:fine)").matches;
   var Toque = class {
@@ -14887,9 +15119,9 @@ return q;}`;
       raiz.innerHTML = `<div class="q-vol" aria-label="Volante: arraste para os lados"><i class="q-tr"><u></u></i></div><button class="q-s e" data-q="esq" aria-label="Virar à esquerda">◀</button><button class="q-s d" data-q="dir" aria-label="Virar à direita">▶</button><button class="q-sen" data-k="sensor">Ligar o sensor de inclinação</button>
       <div class="q-ped"><button class="q-f" data-q="fre">Freio</button><button class="q-a" data-q="ace">Acelera</button></div>
       <div class="q-ac"><button data-q="boost">Extra</button><button data-k="ataque">Ataque</button><button data-k="asa">Asa</button><button data-k="box">Box</button><button data-k="pneu">Pneu</button><button data-k="volta">Voltar à pista</button></div>
-      <div class="q-top"><button data-k="pausa" aria-label="Pausar">❚❚</button><button data-k="camera">Câmera</button><button data-k="rebobina">Voltar no tempo</button><button data-k="radio">Rádio</button><button data-k="modo">Soltar volante</button><button data-k="mais_" aria-label="Mais opções">•••</button></div>`;
+      <div class="q-top"><button data-k="pausa" aria-label="Pausar">❚❚</button><button data-k="camera">Câmera</button><button data-k="rebobina">Voltar no tempo</button><button data-k="radio">Rádio</button><button data-k="modo">Soltar volante</button><button data-k="ctrl">Controles</button><button data-k="mais_" aria-label="Mais opções">•••</button></div>`;
       const q = (s) => raiz.querySelector(s);
-      this.e = { vol: q(".q-vol"), bola: q(".q-tr u"), sen: q(".q-sen"), ped: q(".q-a"), top: q(".q-top") };
+      this.e = { vol: q(".q-vol"), barra: q(".q-tr"), bola: q(".q-tr u"), sen: q(".q-sen"), ped: q(".q-a"), top: q(".q-top") };
       for (const b of raiz.querySelectorAll("[data-k],[data-q]")) this.e[b.dataset.k || b.dataset.q] = b;
       raiz.addEventListener("contextmenu", (e) => e.preventDefault());
       raiz.addEventListener("touchstart", (e) => {
@@ -14942,6 +15174,10 @@ return q;}`;
         if (!k) return;
         this.vibra(8);
         if (k === "sensor") return this.sensor();
+        if (k === "ctrl") {
+          this.e.top.classList.remove("ab");
+          return app.abrePausa();
+        }
         if (k === "mais_") {
           this.e.top.classList.toggle("ab");
           clearTimeout(this.tm);
@@ -14955,9 +15191,16 @@ return q;}`;
       this.ouve = (e) => {
         if (e.beta == null) return;
         const b = e.beta * Math.PI / 180, g = e.gamma * Math.PI / 180, dx = Math.cos(b) * Math.sin(g), dy = -Math.sin(b), a = (screen.orientation?.angle ?? window.orientation ?? 0) % 360, s = a === 90 ? -dy : a === 270 || a === -90 ? dy : a === 180 ? -dx : dx;
-        const n = Math.asin(clamp(s, -1, 1)) / 0.44;
-        this.inc = Math.abs(n) < 0.06 ? 0 : clamp(n - Math.sign(n) * 0.06, -1, 1);
+        this.bruto = Math.asin(clamp(s, -1, 1)) * 180 / Math.PI;
+        const n = this.bruto - (+app.cfg.tqZero?.[app.ret ? "ret" : "deit"] || 0), f = +app.cfg.tqFolga || 0;
+        this.inc = Math.abs(n) <= f ? 0 : clamp((n - Math.sign(n) * f) / (28 - f), -1.6, 1.6);
+        const gi = document.querySelector(".giro i");
+        if (gi) gi.style.transform = `translateX(${clamp(this.inc * (+app.cfg.tqSenI || 1), -1, 1) * 100}%)`;
       };
+      this.aj = new AjusteTq(app, this);
+      addEventListener("click", () => {
+        if (app.cfg.tqDir === "inclina" && this.inc == null && !this.pediu && app.toque) this.sensor(true);
+      });
     }
     vibra(n) {
       if (this.app.cfg.tqVib !== false) try {
@@ -14965,18 +15208,19 @@ return q;}`;
       } catch {
       }
     }
-    async sensor() {
+    async sensor(quieto) {
+      this.pediu = true;
       const D = window.DeviceOrientationEvent;
       if (!D) return this.app.aviso("Este aparelho não tem sensor de inclinação.");
       try {
-        if (D.requestPermission && await D.requestPermission() !== "granted") return this.app.aviso("Sem permissão para o sensor. Use o volante por arrasto.");
+        if (D.requestPermission && await D.requestPermission() !== "granted") return this.app.aviso("Sem permissão para o sensor. Feche a página e abra o jogo de novo para o aparelho perguntar outra vez.");
       } catch {
         return this.app.aviso("O sensor só funciona no jogo aberto por um link https.");
       }
       this.escuta();
       setTimeout(() => {
-        if (this.inc == null) this.app.aviso("O sensor não respondeu. Troque o volante em Configurações, Celular.");
-      }, 1200);
+        if (this.inc == null && !quieto) this.app.aviso("O sensor não respondeu. Confira se o jogo está aberto por um link https, ou escolha outro jeito de virar.");
+      }, 1500);
     }
     escuta() {
       removeEventListener("deviceorientation", this.ouve);
@@ -14993,9 +15237,22 @@ return q;}`;
     le() {
       if (this.r.hidden) return null;
       const c = this.app.cfg, m = c.tqDir, x = m === "botoes" ? (this.b_dir ? 1 : 0) - (this.b_esq ? 1 : 0) : m === "inclina" ? this.inc || 0 : this.x;
-      return { u: m === "botoes" ? x : Math.sign(x) * Math.pow(Math.abs(x), 1.35) * (+c.tqSen || 1), an: m !== "botoes", ace: this.b_ace || c.tqAce && !this.b_fre ? 1 : 0, fre: this.b_fre ? 1 : 0, boost: !!this.b_boost };
+      const cu = m === "inclina" ? 1.2 : 1.35, g = m === "inclina" ? +c.tqSenI || 1 : +c.tqSen || 1;
+      return { u: m === "botoes" ? x : clamp(Math.sign(x) * Math.pow(Math.abs(x), cu) * g, -1.3, 1.3), an: m !== "botoes", vb: +c.tqSenB || 1, ace: this.b_ace || c.tqAce && !this.b_fre ? 1 : 0, fre: this.b_fre ? 1 : 0, boost: !!this.b_boost };
+    }
+    mostraTudo() {
+      const c = this.app.sessao?.cat || {}, E = this.e;
+      this.r.hidden = false;
+      this.r.dataset.dir = this.app.cfg.tqDir;
+      this.r.classList.toggle("sozinho", !!this.app.cfg.tqAce);
+      for (const k of ["boost", "box", "pneu"]) E[k].hidden = false;
+      E.ataque.hidden = !c.ataquePot;
+      E.asa.hidden = !this.app.cfg.asaMan;
+      E.volta.hidden = E.sen.hidden = true;
+      if (!E.pneu.textContent) E.pneu.textContent = "Pneu";
     }
     quadro(dt) {
+      if (this.aj.on) return;
       const A = this.app, S2 = A.sessao, a = S2?.meu, on = A.toque && A.emPista && !A.nomeTela && !A.rep && !A.vt && a?.modo === "manual" && !a.fora;
       if (this.r.hidden === !!on) {
         this.r.hidden = !on;
@@ -15029,6 +15286,7 @@ return q;}`;
       }
       E.ataque.textContent = `Ataque ${a.ataques || 0}`;
       E.asa.setAttribute("aria-pressed", !!a.asaPed);
+      this.aj.aplica();
     }
   };
 
@@ -16050,7 +16308,7 @@ return q;}`;
     texto(S2, a) {
       const k = PASSOS[this.i], A = this.app, t2 = (x) => this.tecla(x), P = S2.pista;
       if (k === "largar") return S2.estado === "luzes" ? `Espere as cinco luzes vermelhas apagarem e então segure ${t2("acelera")}.` : `Segure ${t2("acelera")}!`;
-      if (k === "virar") return `${A.toque ? A.cfg.tqDir === "botoes" ? "Use as setas da tela para virar." : A.cfg.tqDir === "inclina" ? "Incline o aparelho para virar." : "Encoste o dedo no lado esquerdo da tela e arraste para virar." : A.entrada.gp ? "Vire com o analógico esquerdo." : `Vire com ${h(nomeTecla(A.entrada.teclas("esq")[0]))} e ${h(nomeTecla(A.entrada.teclas("dir")[0]))}, ou com as setas.`} Siga a faixa pintada no asfalto.`;
+      if (k === "virar") return `${A.toque ? A.cfg.tqDir === "botoes" ? "Use as setas da tela para virar." : A.cfg.tqDir === "inclina" ? "Gire o aparelho como um volante para virar." : "Encoste o dedo no lado esquerdo da tela e arraste para virar." : A.entrada.gp ? "Vire com o analógico esquerdo." : `Vire com ${h(nomeTecla(A.entrada.teclas("esq")[0]))} e ${h(nomeTecla(A.entrada.teclas("dir")[0]))}, ou com as setas.`} Siga a faixa pintada no asfalto.`;
       if (k === "frear") {
         const m = this.freia(S2, a);
         return m != null && m <= 6 && a.c.vx > 22 ? `<strong>Freie agora!</strong> Segure ${t2("freia")} em linha reta e solte ao entrar na curva.` : `Quando a faixa ficar vermelha, solte o acelerador e segure ${t2("freia")}. ${m != null && m < 220 && a.c.vx > 22 ? `Próxima freada em ${Math.round(m / 10) * 10} m.` : ""}`;
@@ -16685,6 +16943,20 @@ return q;}`;
     }
   };
 
+  // src/jogo/forca.js
+  var forca = (p) => nota(p.piloto) * 0.45 + (p.equipe.motor ? mediaEquipe(p.equipe) : 0) * 0.8;
+  var ANTES = { redbull: [92, 91, 91], ferrari: [91, 93, 92], mclaren: [95, 90, 91] };
+  function forcaReal(m) {
+    for (const e of m?.equipes?.f1 || []) {
+      const a = ANTES[e.id], n = a && EQUIPES_F1.find((x) => x.id === e.id);
+      if (n && e.motor === a[0] && e.aero === a[1] && e.chassi === a[2]) {
+        e.motor = n.motor;
+        e.aero = n.aero;
+        e.chassi = n.chassi;
+      }
+    }
+  }
+
   // src/ui/acoes.js
   var guardaFoto = () => {
     const f = fotos["p:novo"];
@@ -16695,7 +16967,6 @@ return q;}`;
     return k;
   };
   var clona = (o) => JSON.parse(JSON.stringify(o));
-  var forca = (p) => nota(p.piloto) * 0.45 + (p.equipe.motor ? mediaEquipe(p.equipe) : 0) * 0.8;
   var iguala = (L, cat) => CATEGORIAS[cat].epoca ? L.map((p) => ({ ...p, perf: { pot: 1, df: 1, mu: 1, conf: 1 } })) : L;
   var base = (cat) => CATS.includes(cat) ? cat : "f1";
   var treinos = (A, cat, cu) => Array(Math.max(0, cat === "f1" ? cu ? Math.min(1, A.cfg.treinos) : +A.cfg.treinos : Math.min(1, A.cfg.treinos))).fill("treino");
@@ -17457,6 +17728,21 @@ return q;}`;
       A.fechaPausa();
       A.abreVt();
     },
+    tqModo(A, v2) {
+      A.cfg.tqDir = v2;
+      A.salvaCfg();
+      if (v2 === "inclina") A.tq.sensor();
+      A.reCtrl();
+    },
+    tqCentro(A) {
+      if (A.tq.bruto == null) return A.tq.sensor();
+      A.cfg.tqZero = { ...A.cfg.tqZero, [A.ret ? "ret" : "deit"]: Math.round(A.tq.bruto * 10) / 10 };
+      A.salvaCfg();
+      A.aviso("Centro guardado.");
+    },
+    tqEdita(A) {
+      A.tq.aj.abre();
+    },
     cheia(A) {
       A.telaCheia();
     },
@@ -18010,7 +18296,7 @@ return q;}`;
       const corpo = {
         jogo: () => `<div class="duas"><section class="fx"><h2>Menu</h2>${campo2("Visual do início", `<select data-m="cfg.ini">${op2(VISUAIS, c.ini)}</select>`)}<h2>Dirigibilidade</h2><p class="nt">Escolha um conjunto pronto ou ajuste cada ajuda.</p>${seg("nivel", Object.entries(NIVEIS).map(([k, v2]) => [k, v2[0]]), Object.keys(NIVEIS).find((k) => Object.entries(NIVEIS[k][1]).every(([a, b]) => c[a] === b)) || "")}${campo2("Direção", `<select data-m="cfg.dirig">${op2([["arcade", "Arcade"], ["inter", "Intermediária"], ["sim", "Simulação"]], c.dirig)}</select>`)}${ck("autoMarcha", "Câmbio automático")}${ck("abs", "Freio antitravamento")}${ck("tc", "Controle de tração")}${ck("ajudaDir", "Ajuda na direção")}${ck("ajudaFreio", "Ajuda na frenagem")}${ck("linha", "Traçado ideal na pista")}${ck("linhaC", "Traçado só nas curvas")}${ck("asaMan", "Abrir a asa móvel com um botão")}${campo2("Voltar no tempo", `<select data-m="cfg.rebob">${op2([[-1, "Sem limite"], [5, "5 por corrida"], [3, "3 por corrida"], [0, "Desligado"]], c.rebob)}</select>`)}${ck("travaLargada", "Segurar o carro até as luzes apagarem")}</section><section class="fx"><h2>Corrida</h2>${campo2(`Danos <b>${Math.round(c.danos * 100)}%</b>`, `<input type="range" min="0" max="1.5" step="0.25" data-m="cfg.danos" value="${c.danos}">`)}${ck("falhas", "Falhas mecânicas")}${ck("fatais", "Acidentes que encerram a carreira (1 em 1000)")}${ck("boxMao", "Troca de pneus depende dos seus toques")}${ck("conversa", "Conversa com o engenheiro no rádio")}${ck("cenas", "Apresentação da pista, grid e pódio")}${ck("cenaSempre", "Apresentação completa também em pista já vista")}${ck("difAuto", "Ajustar a dificuldade ao meu ritmo")}${campo2("Treinos livres na Fórmula 1", `<select data-m="cfg.treinos">${op2([[3, "Três treinos"], [2, "Dois treinos"], [1, "Um treino"], [0, "Sem treinos"]], c.treinos)}</select>`)}${ck("sc", "Safety car e bandeira vermelha")}${ck("punicoes", "Punições")}${ck("formacao", "Volta de apresentação nas carreiras")}${campo2("Voltas nas carreiras", `<select data-m="cfg.dist">${op2([[0.1, "10% da distância real"], [0.15, "15%"], [0.25, "25%"], [0.5, "50%"], [1, "100%"]], c.dist)}</select>`)}${campo2(`Dificuldade das carreiras <b>${c.dif}</b>`, `<input type="range" min="0" max="100" step="5" data-m="cfg.dif" value="${c.dif}">`)}${campo2("Tempo para decidir", `<select data-m="cfg.tempoDecisao">${op2([[8, "8 segundos"], [14, "14 segundos"], [25, "25 segundos"]], c.tempoDecisao)}</select>`)}</section></div>`,
         controles: () => `<p class="nt">Clique em um comando e aperte a nova tecla. As teclas 1 a 6 escolhem a câmera.</p><div class="tec">${Object.entries(ACOES).map(([k, [n]]) => `<div><span>${n}</span>${bt("tecla", A.entrada.teclas(k).map(nomeTecla).join(" ou "), k, "sec")}</div>`).join("")}</div>${bt("teclasPadrao", "Voltar às teclas padrão", "", "sec")}<h2>Gamepad</h2><p>Direção no analógico esquerdo, RT acelera, LT freia, RB ou A sobe marcha, LB ou X desce, B usa energia extra, Y troca o modo (ou abre a asa, se ela for manual), apertar o analógico esquerdo volta no tempo, Select troca a câmera, Start pausa. No direcional: cima muda a energia, baixo pede box, esquerda escolhe o pneu, direita troca o painel do carro ou, na Fórmula E, ativa o modo de ataque.</p><p class="nt">${A.entrada.gp ? "Controle conectado: " + h(A.entrada.gp.id) : "Nenhum controle conectado. Ligue e aperte um botão."}</p>`,
-        celular: () => `<div class="duas"><section class="fx um"><h2>Dirigir na tela</h2>${campo2("Volante", `<select data-m="cfg.tqDir">${op2([["arrasta", "Arrastar o dedo na metade esquerda"], ["botoes", "Botões de esquerda e direita"], ["inclina", "Inclinar o aparelho"]], c.tqDir)}</select>`)}${campo2("Sensibilidade do volante", `<select data-m="cfg.tqSen">${op2([[0.75, "Baixa"], [1, "Normal"], [1.3, "Alta"]], c.tqSen)}</select>`)}${ck("tqAce", "Acelerar sozinho (você só vira e freia)")}${ck("tqLimpo", "Tela limpa: só o essencial enquanto você dirige")}${ck("tqVib", "Vibrar nos botões e nas batidas")}${campo2("Mostrar os botões", `<select data-m="cfg.toque">${op2([["auto", "Só em telas de toque"], ["sim", "Sempre"], ["nao", "Nunca"]], c.toque)}</select>`)}</section><section><h2>Como tela cheia</h2><p>No iPhone, abra o link do jogo no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Ele passa a abrir sem as barras do navegador.</p><p>No Android, use o botão abaixo ou o mesmo caminho no menu do navegador.</p>${document.fullscreenEnabled ? bt("cheia", "Tela cheia", "", "sec") : ""}<p class="nt">O jogo funciona em pé, mas deitado mostra mais pista. A inclinação precisa do jogo aberto por um link https. O vibrador não existe no Safari do iPhone.</p></section></div>`,
+        celular: () => `<div class="duas"><section class="fx um"><h2>Dirigir na tela</h2>${blocoControles(A)}${ck("tqAce", "Acelerar sozinho (você só vira e freia)")}${ck("tqLimpo", "Tela limpa: só o essencial enquanto você dirige")}${ck("tqVib", "Vibrar nos botões e nas batidas")}${campo2("Mostrar os botões", `<select data-m="cfg.toque">${op2([["auto", "Só em telas de toque"], ["sim", "Sempre"], ["nao", "Nunca"]], c.toque)}</select>`)}</section><section><h2>Como tela cheia</h2><p>No iPhone, abra o link do jogo no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Ele passa a abrir sem as barras do navegador.</p><p>No Android, use o botão abaixo ou o mesmo caminho no menu do navegador.</p>${document.fullscreenEnabled ? bt("cheia", "Tela cheia", "", "sec") : ""}<p class="nt">O jogo funciona em pé, mas deitado mostra mais pista. A inclinação precisa do jogo aberto por um link https. O vibrador não existe no Safari do iPhone.</p></section></div>`,
         video: () => `<div class="fx um">${campo2("Qualidade gráfica", `<select data-m="cfg.q">${op2([[0, "Baixa"], [1, "Média"], [2, "Alta"]], c.q)}</select>`)}<p class="nt">A baixa desliga sombras e reduz árvores e resolução.</p>${ck("retro", "Retrovisor no alto da tela")}<p class="nt">O retrovisor desenha a pista duas vezes e pesa mais.</p>${campo2("Painel no Manual", `<select data-m="cfg.hudP">${op2([["jogo", "Painel do piloto"], ["paineis", "Painéis de TV"], ["limpo", "Tela limpa"]], c.hudP)}</select>`)}${ck("fps", "Mostrar quadros por segundo")}</div>`,
         som: () => `<div class="fx um">${campo2(`Volume <b>${Math.round(c.vol * 100)}%</b>`, `<input type="range" min="0" max="1" step="0.05" data-m="cfg.vol" value="${c.vol}">`)}${ck("narr", "Narração por texto")}${ck("voz", "Ler a narração com a voz do navegador")}</div>`,
         acesso: () => `<div class="fx um">${campo2("Tamanho do texto", `<select data-m="cfg.texto">${op2([[0.9, "Pequeno"], [1, "Normal"], [1.15, "Grande"], [1.3, "Muito grande"]], c.texto)}</select>`)}${campo2("Cores das tabelas", `<select data-m="cfg.dalt">${op2([["", "Padrão"], ["dalt", "Para daltônicos"]], c.dalt)}</select>`)}${ck("calmo", "Reduzir movimentos da interface")}</div>`
@@ -18020,7 +18306,7 @@ return q;}`;
     tutorial(A) {
       const t2 = (k) => A.entrada.teclas(k).map(nomeTecla)[0];
       const Q = A.toque;
-      return cab2("Tutorial", "O essencial em dois minutos.", volta3()) + (Q ? `<div class="tut"><section><h2>Três modos de controle</h2><p>Os botões ficam no alto da tela e trocam durante a corrida, sem pausar.</p><ul><li><b class="m-auto">Automático</b> a IA faz tudo e você assiste.</li><li><b class="m-estr">Estrategista</b> a IA dirige e você decide ritmo, energia, pneus e paradas.</li><li><b class="m-manual">Manual</b> você dirige. Há 3 segundos de contagem antes de assumir o volante.</li></ul></section><section><h2>Dirigir com o dedo</h2><p>Encoste o polegar na metade esquerda da tela e arraste para os lados: esse é o volante. À direita ficam os pedais. Siga a faixa no asfalto: verde acelera, amarelo alivia, vermelho freia. Em Configurações, Celular, dá para usar botões, inclinar o aparelho ou acelerar sozinho.</p></section><section><h2>Boxes e energia</h2><p>Box pede a parada e Pneu escolhe o composto. O limitador é automático, mas a troca depende de você: toque bem rápido no botão grande para os mecânicos acelerarem. Segure Extra para gastar a energia da bateria.</p></section><section><h2>Errou?</h2><p>Voltar no tempo desfaz os últimos segundos. Se o carro ficou parado fora da pista, aparece o botão Voltar à pista.</p></section><section><h2>Assistir e comandar</h2><p>Toque em um piloto na tabela, no mapa ou na pista para acompanhá-lo. A coluna em abas mostra estratégia, pista, rádio e tempos. O botão da câmera troca a vista.</p></section><section><h2>Engenheiro</h2><p>Ele fala com você durante a sessão. Toque em Rádio para perguntar sobre pneus, diferença, chuva, plano ou carro. Quando aparecer uma decisão, você tem alguns segundos. Sem resposta, a IA escolhe a opção recomendada.</p></section></div><div class="lb">${bt("guiaVai", "Fazer a corrida guiada", "", "pri")}${bt("tutorialVai", "Só uma volta de treino", "", "sec")}</div>` : `<div class="tut"><section><h2>Três modos de controle</h2><p>Aperte <kbd>${t2("modo")}</kbd> para alternar durante a corrida, sem pausar.</p><ul><li><b class="m-auto">Automático</b> a IA faz tudo e você assiste.</li><li><b class="m-estr">Estrategista</b> a IA dirige e você decide ritmo, energia, pneus e paradas.</li><li><b class="m-manual">Manual</b> você dirige. Há 3 segundos de contagem antes de assumir o volante.</li></ul></section><section><h2>Dirigir</h2><p><kbd>${t2("acelera")}</kbd> acelera, <kbd>${t2("freia")}</kbd> freia, <kbd>${t2("esq")}</kbd> e <kbd>${t2("dir")}</kbd> viram. As setas também servem. <kbd>${t2("boost")}</kbd> usa energia extra. Siga a faixa no asfalto: verde acelera, amarelo alivia, vermelho freia.</p></section><section><h2>Voltar no tempo e painel</h2><p>Errou no Manual? <kbd>${t2("rebobina")}</kbd> volta alguns segundos da corrida. <kbd>${t2("mfd")}</kbd> troca a página do painel do carro. Se preferir abrir a asa você mesmo, ligue a opção em Configurações, Jogo, e use <kbd>${t2("asa")}</kbd> na zona de reta.</p></section><section><h2>Boxes</h2><p><kbd>${t2("box")}</kbd> pede a parada e <kbd>${t2("pneu")}</kbd> escolhe o pneu. No Manual, entre na faixa dos boxes: o limitador é automático e o volante volta na saída. Na troca de pneus, aperte <kbd>Espaço</kbd> bem rápido, ou clique no botão, para os mecânicos acelerarem. <kbd>${t2("radio")}</kbd> abre as perguntas ao engenheiro.</p></section><section><h2>Transmissão</h2><p><kbd>1</kbd> a <kbd>6</kbd> trocam a câmera. Clique em um piloto na pista, na tabela ou no mapa para acompanhá-lo. <kbd>${t2("pausa")}</kbd> pausa, <kbd>+</kbd> e <kbd>-</kbd> mudam a velocidade fora do Manual, <kbd>${t2("layout")}</kbd> troca os painéis entre Completo, TV e Limpo. Arraste os painéis pelo título e redimensione pelo canto.</p></section><section><h2>Engenheiro</h2><p>Quando aparecer uma decisão, você tem alguns segundos. Sem resposta, a IA escolhe a opção recomendada.</p></section></div><div class="lb">${bt("guiaVai", "Fazer a corrida guiada", "", "pri")}${bt("tutorialVai", "Só uma volta de treino", "", "sec")}</div>`);
+      return cab2("Tutorial", "O essencial em dois minutos.", volta3()) + (Q ? `<div class="tut"><section><h2>Três modos de controle</h2><p>Os botões ficam no alto da tela e trocam durante a corrida, sem pausar.</p><ul><li><b class="m-auto">Automático</b> a IA faz tudo e você assiste.</li><li><b class="m-estr">Estrategista</b> a IA dirige e você decide ritmo, energia, pneus e paradas.</li><li><b class="m-manual">Manual</b> você dirige. Há 3 segundos de contagem antes de assumir o volante.</li></ul></section><section><h2>Dirigir com o dedo</h2><p>Encoste o polegar na metade esquerda da tela e arraste para os lados: esse é o volante. À direita ficam os pedais. Siga a faixa no asfalto: verde acelera, amarelo alivia, vermelho freia. </p></section><section><h2>Do seu jeito</h2><p>No Manual, toque em Controles no menu do alto (ou no botão •••). Lá você escolhe entre arrastar o dedo, girar o aparelho como um volante ou usar setas, ajusta a sensibilidade e muda cada botão de lugar e de tamanho.</p></section><section><h2>Tela livre</h2><p>O × fecha a classificação, o painel de baixo ou a barra de botões. No lugar deles fica um botão pequeno que traz tudo de volta. Em Painéis, Esconder tudo deixa só a corrida.</p></section><section><h2>Boxes e energia</h2><p>Box pede a parada e Pneu escolhe o composto. O limitador é automático, mas a troca depende de você: toque bem rápido no botão grande para os mecânicos acelerarem. Segure Extra para gastar a energia da bateria.</p></section><section><h2>Errou?</h2><p>Voltar no tempo desfaz os últimos segundos. Se o carro ficou parado fora da pista, aparece o botão Voltar à pista.</p></section><section><h2>Assistir e comandar</h2><p>Toque em um piloto na tabela, no mapa ou na pista para acompanhá-lo. A coluna em abas mostra estratégia, pista, rádio e tempos. O botão da câmera troca a vista.</p></section><section><h2>Engenheiro</h2><p>Ele fala com você durante a sessão. Toque em Rádio para perguntar sobre pneus, diferença, chuva, plano ou carro. Quando aparecer uma decisão, você tem alguns segundos. Sem resposta, a IA escolhe a opção recomendada.</p></section></div><div class="lb">${bt("guiaVai", "Fazer a corrida guiada", "", "pri")}${bt("tutorialVai", "Só uma volta de treino", "", "sec")}</div>` : `<div class="tut"><section><h2>Três modos de controle</h2><p>Aperte <kbd>${t2("modo")}</kbd> para alternar durante a corrida, sem pausar.</p><ul><li><b class="m-auto">Automático</b> a IA faz tudo e você assiste.</li><li><b class="m-estr">Estrategista</b> a IA dirige e você decide ritmo, energia, pneus e paradas.</li><li><b class="m-manual">Manual</b> você dirige. Há 3 segundos de contagem antes de assumir o volante.</li></ul></section><section><h2>Dirigir</h2><p><kbd>${t2("acelera")}</kbd> acelera, <kbd>${t2("freia")}</kbd> freia, <kbd>${t2("esq")}</kbd> e <kbd>${t2("dir")}</kbd> viram. As setas também servem. <kbd>${t2("boost")}</kbd> usa energia extra. Siga a faixa no asfalto: verde acelera, amarelo alivia, vermelho freia.</p></section><section><h2>Voltar no tempo e painel</h2><p>Errou no Manual? <kbd>${t2("rebobina")}</kbd> volta alguns segundos da corrida. <kbd>${t2("mfd")}</kbd> troca a página do painel do carro. Se preferir abrir a asa você mesmo, ligue a opção em Configurações, Jogo, e use <kbd>${t2("asa")}</kbd> na zona de reta.</p></section><section><h2>Boxes</h2><p><kbd>${t2("box")}</kbd> pede a parada e <kbd>${t2("pneu")}</kbd> escolhe o pneu. No Manual, entre na faixa dos boxes: o limitador é automático e o volante volta na saída. Na troca de pneus, aperte <kbd>Espaço</kbd> bem rápido, ou clique no botão, para os mecânicos acelerarem. <kbd>${t2("radio")}</kbd> abre as perguntas ao engenheiro.</p></section><section><h2>Transmissão</h2><p><kbd>1</kbd> a <kbd>6</kbd> trocam a câmera. Clique em um piloto na pista, na tabela ou no mapa para acompanhá-lo. <kbd>${t2("pausa")}</kbd> pausa, <kbd>+</kbd> e <kbd>-</kbd> mudam a velocidade fora do Manual, <kbd>${t2("layout")}</kbd> troca os painéis entre Completo, TV e Limpo. Arraste os painéis pelo título e redimensione pelo canto. O × fecha um painel ou a barra, e um botão pequeno no alto traz de volta.</p></section><section><h2>Engenheiro</h2><p>Quando aparecer uma decisão, você tem alguns segundos. Sem resposta, a IA escolhe a opção recomendada.</p></section></div><div class="lb">${bt("guiaVai", "Fazer a corrida guiada", "", "pri")}${bt("tutorialVai", "Só uma volta de treino", "", "sec")}</div>`);
     },
     creditos() {
       const F3 = Object.entries(CREDITOS_FOTOS);
@@ -18098,6 +18384,11 @@ return q;}`;
       const k = this.A.engenheiro?.();
       this.eng = k || "Engenheiro";
       this.ini = false;
+    }
+    cala() {
+      this.fila = [];
+      this.atual = null;
+      this.e.hidden = true;
     }
     some() {
       this.e.hidden = true;
@@ -18818,7 +19109,7 @@ return q;}`;
   var $3 = (s) => document.querySelector(s);
   var VEL = [1, 2, 4, 8];
   var MODOS2 = { auto: "Automático", estr: "Estrategista", manual: "Manual" };
-  var CFG = { guia: false, difAuto: true, cenaSempre: false, mfd: false, tqLimpo: true, cenas: true, fatais: true, boxMao: true, treinos: 3, conversa: true, toque: "auto", tqDir: "arrasta", tqAce: false, tqSen: 1, tqVib: true, asaMan: false, retro: false, linhaC: false, hudP: "jogo", camM: "perseg", rebob: 5, dirig: "inter", autoMarcha: true, abs: true, tc: true, ajudaDir: false, ajudaFreio: false, linha: true, travaLargada: true, danos: 1, falhas: true, sc: true, punicoes: true, formacao: false, dist: 0.1, dif: 70, tempoDecisao: 14, q: 1, fps: false, vol: 0.6, narr: true, voz: false, texto: 1, dalt: "", calmo: false, layout: "tv", modoIni: "manual", ini: 2 };
+  var CFG = { guia: false, difAuto: true, cenaSempre: false, mfd: false, tqLimpo: true, cenas: true, fatais: true, boxMao: true, treinos: 3, conversa: true, toque: "auto", tqDir: "arrasta", tqAce: false, tqSen: 1, tqSenI: 1, tqSenB: 1, tqFolga: 2, esc: [], tqVib: true, asaMan: false, retro: false, linhaC: false, hudP: "jogo", camM: "perseg", rebob: 5, dirig: "inter", autoMarcha: true, abs: true, tc: true, ajudaDir: false, ajudaFreio: false, linha: true, travaLargada: true, danos: 1, falhas: true, sc: true, punicoes: true, formacao: false, dist: 0.1, dif: 70, tempoDecisao: 14, q: 1, fps: false, vol: 0.6, narr: true, voz: false, texto: 1, dalt: "", calmo: false, layout: "tv", modoIni: "manual", ini: 2 };
   var App = class {
     constructor() {
       const s = le() || {};
@@ -18827,6 +19118,7 @@ return q;}`;
       if (this.cfg.layout === "completo" && !this.cfg.abertos) this.cfg.layout = "tv";
       this.salvo = { base: null, J: null, C: null, recordes: {}, stats: {}, conq: {}, desafios: {}, fant: {}, vistas: {}, ...s.salvo };
       arruma(this.salvo);
+      for (const m of [this.salvo.base, this.salvo.J?.m, this.salvo.C?.m]) forcaReal(m);
       const b = this.salvo.base;
       if (!b) this.salvo.base = novoMundo();
       else if (b.v < 2) {
@@ -18880,6 +19172,7 @@ return q;}`;
       this.pil = new Pilotagem(this, $3("#pil"));
       this.hud = new Hud(this, $3("#hud"));
       this.aplica();
+      this.pintaReab();
       this.liga();
       this.VD = vida_exports;
       this.demo();
@@ -18968,6 +19261,14 @@ return q;}`;
       if (!c.voz && "speechSynthesis" in window) speechSynthesis.cancel();
       $3("#fps").hidden = !c.fps;
       this.hud?.organiza();
+      if (this.hud) {
+        this.pintaReab();
+        if (this.tq.aj.on) {
+          this.tq.aj.ch = "";
+          this.tq.aj.aplica(true);
+          this.tq.aj.pinta();
+        }
+      }
     }
     // ---------------------------------------------------------------- telas
     tela(n, args = {}, sub) {
@@ -19643,6 +19944,23 @@ return q;}`;
       }
       this.barraMuda();
     }
+    // esconder e reabrir o que fica na frente da corrida: 'torre', 'doca' e 'barra' no celular, 'barra' e 'tudo' em qualquer tela
+    esconde(k, v2 = true) {
+      const L = (this.cfg.esc || []).filter((x) => x !== k);
+      if (v2) L.push(k);
+      this.cfg.esc = k === "tudo" && !v2 ? [] : L;
+      this.salvaCfg();
+      this.pintaReab();
+      this.hud.t = 0;
+    }
+    pintaReab() {
+      const e = $3("#reab"), L = this.cfg.esc || [], b = document.body.classList, t2 = L.includes("tudo");
+      for (const k of ["torre", "doca", "barra", "tudo"]) b.toggle("esc-" + k, L.includes(k) && (this.cel || k === "barra" || k === "tudo"));
+      const F3 = this.cel || t2 ? [] : (this.cfg.fechados || []).filter((id) => PAINEIS[id]);
+      b.toggle("comfch", F3.length > 0);
+      const bt3 = (k, n, a) => `<button class="r-${k}" data-${a || "re"}="${k}" aria-label="Mostrar ${n}">${n}</button>`;
+      e.innerHTML = t2 ? bt3("tudo", "Mostrar painéis") : (this.cel ? (L.includes("torre") ? bt3("torre", "Classificação") : "") + (L.includes("doca") ? bt3("doca", "Pista e rádio") : "") : "") + (L.includes("barra") ? bt3("barra", "Botões") : "") + (F3.length ? `<div class="fch">${F3.map((id) => bt3(id, PAINEIS[id][0], "rp")).join("")}</div>` : "");
+    }
     _camM() {
       const i = CAMERAS.findIndex((c) => c[0] === this.cfg.camM);
       return i < 0 ? 2 : i;
@@ -19831,9 +20149,13 @@ return q;}`;
       this.som.cala();
       const S2 = this.sessao, p = $3("#pausa"), b = (a, t2, c = "") => `<button class="bt ${c}" data-a="${a}">${t2}</button>`;
       p.hidden = false;
-      p.innerHTML = `<div><h2>${h(this.ev?.def?.nome || "")}</h2>${b("segue", "Continuar", "pri")}${S2.estado === "formacao" ? b("pulaForm", "Pular a volta de apresentação") : ""}${S2.tipo !== "solo" ? b("simulaFim", "Simular até o fim") : ""}${this.vtq?.tem && S2.meu?.modo === "manual" && this.usosVt() > 0 ? b("voltaT", "Voltar no tempo") : ""}${this.grav.dur > 5 ? b("momentos", "Melhores momentos") + b("replay", "Replay") : ""}${this.toque && document.fullscreenEnabled ? b("cheia", "Tela cheia") : ""}<button class="bt" data-a="tela" data-v="config">Configurações</button>${b("reinicia", "Reiniciar a sessão")}${b("sairPista", this.ev?.ctx ? "Sair para o fim de semana" : "Abandonar")}</div>`;
+      p.innerHTML = `<div><h2>${h(this.ev?.def?.nome || "")}</h2>${b("segue", "Continuar", "pri")}${S2.estado === "formacao" ? b("pulaForm", "Pular a volta de apresentação") : ""}${S2.tipo !== "solo" ? b("simulaFim", "Simular até o fim") : ""}${this.vtq?.tem && S2.meu?.modo === "manual" && this.usosVt() > 0 ? b("voltaT", "Voltar no tempo") : ""}${this.grav.dur > 5 ? b("momentos", "Melhores momentos") + b("replay", "Replay") : ""}${this.toque && document.fullscreenEnabled ? b("cheia", "Tela cheia") : ""}${this.toque && S2.meu && S2.meu.modo !== "auto" ? blocoControles(this) : ""}<button class="bt" data-a="tela" data-v="config">Configurações</button>${b("reinicia", "Reiniciar a sessão")}${b("sairPista", this.ev?.ctx ? "Sair para o fim de semana" : "Abandonar")}</div>`;
       p.querySelector(".pri").focus();
       this.barraMuda();
+    }
+    reCtrl() {
+      if (this.nomeTela) this.re();
+      else if (!$3("#pausa").hidden) this.abrePausa();
     }
     fechaPausa() {
       $3("#pausa").hidden = true;
@@ -19844,7 +20166,16 @@ return q;}`;
     // ---------------------------------------------------------------- barra superior
     barra() {
       const b = $3("#barra");
-      b.innerHTML = `<div class="modos" role="group" aria-label="Modo de controle">${Object.entries(MODOS2).map(([k, n]) => `<button class="m-${k}" data-modo="${k}">${n}</button>`).join("")}<kbd></kbd></div><div class="vels" role="group" aria-label="Velocidade"><button data-p title="Pausar">❚❚</button>${VEL.map((v2) => `<button data-vel="${v2}">${v2}x</button>`).join("")}</div><div class="cams" role="group" aria-label="Câmera">${CAMERAS.map(([m, n], i) => `<button data-cam="${i}" title="Tecla ${i + 1}">${n}</button>`).join("")}<button data-dir title="A transmissão escolhe carro e câmera">Direção</button></div><div class="cam1"><button data-camp aria-label="Trocar a câmera"></button></div><div class="pans"><button data-radio>Rádio</button><button data-pans aria-expanded="false">Painéis</button><div class="pop" hidden><div class="sg">${[["completo", "Completo"], ["tv", "TV"], ["limpo", "Limpo"]].map(([k, n]) => `<button data-lay="${k}">${n}</button>`).join("")}</div>${Object.entries(PAINEIS).map(([k, [n]]) => `<button data-pn="${k}">${n}</button>`).join("")}</div><button data-menu>Menu</button></div>`;
+      $3("#reab").onclick = (e) => {
+        const d = e.target.closest("button")?.dataset;
+        if (!d) return;
+        if (d.rp) {
+          this.hud.mostra(d.rp, true);
+          this.pintaReab();
+        } else this.esconde(d.re, false);
+      };
+      $3("#cv").onclick = () => this.conversa.cala();
+      b.innerHTML = `<div class="modos" role="group" aria-label="Modo de controle">${Object.entries(MODOS2).map(([k, n]) => `<button class="m-${k}" data-modo="${k}">${n}</button>`).join("")}<kbd></kbd></div><div class="vels" role="group" aria-label="Velocidade"><button data-p title="Pausar">❚❚</button>${VEL.map((v2) => `<button data-vel="${v2}">${v2}x</button>`).join("")}</div><div class="cams" role="group" aria-label="Câmera">${CAMERAS.map(([m, n], i) => `<button data-cam="${i}" title="Tecla ${i + 1}">${n}</button>`).join("")}<button data-dir title="A transmissão escolhe carro e câmera">Direção</button></div><div class="cam1"><button data-camp aria-label="Trocar a câmera"></button></div><div class="pans"><button data-esc="barra" title="Esconder estes botões" aria-label="Esconder estes botões">✕</button><button data-radio>Rádio</button><button data-pans aria-expanded="false">Painéis</button><div class="pop" hidden><button data-esc="tudo"><b>Esconder tudo</b></button><div class="sg">${[["completo", "Completo"], ["tv", "TV"], ["limpo", "Limpo"]].map(([k, n]) => `<button data-lay="${k}">${n}</button>`).join("")}</div>${Object.entries(PAINEIS).map(([k, [n]]) => `<button data-pn="${k}">${n}</button>`).join("")}</div><button data-menu>Menu</button></div>`;
       b.addEventListener("click", (e) => {
         const t2 = e.target.closest("button");
         if (!t2) return;
@@ -19857,14 +20188,24 @@ return q;}`;
         else if ("dir" in d) {
           this.dir = { t: 0, on: !this.dir.on || !!this.dir.fixa };
           this.barraMuda();
+        } else if (d.esc) {
+          b.querySelector(".pop").hidden = true;
+          this.esconde(d.esc);
         } else if ("radio" in d) this.conversa.menu();
         else if ("pans" in d) {
           const p = b.querySelector(".pop");
           p.hidden = !p.hidden;
           t2.setAttribute("aria-expanded", !p.hidden);
         } else if (d.lay) this.layout(d.lay);
-        else if (d.pn) this.hud.mostra(d.pn, !this.hud.on.has(d.pn));
-        else if ("menu" in d) this.abrePausa();
+        else if (d.pn) {
+          const on = this.hud.on.has(d.pn), k = d.pn === "torre" ? "torre" : "doca";
+          if (this.cel && on && this.cfg.esc?.includes(k)) this.esconde(k, false);
+          else {
+            this.hud.mostra(d.pn, !on);
+            if (!on && this.cel) this.esconde(k, false);
+            if (!on) this.pintaReab();
+          }
+        } else if ("menu" in d) this.abrePausa();
         t2.blur();
       });
       $3("#dec").addEventListener("click", (e) => {

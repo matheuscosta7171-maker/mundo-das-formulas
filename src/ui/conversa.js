@@ -15,6 +15,7 @@ const PERG={
 export class Conversa{
   constructor(A){this.A=A;this.e=$('#cv');this.q=$('#cq');this.fila=[];this.q.addEventListener('click',e=>{const k=e.target.closest('[data-q]')?.dataset.q;if(k==='x')return this.fecha();if(k)this.pergunta(k)})}
   nova(S){this.S=S;this.fila=[];this.ate=0;this.t=0;this.prox=S.t+(S.tipo==='corrida'?0:4);this.m={pos:null,volta:-1,fatos:{}};this.some();const k=this.A.engenheiro?.();this.eng=k||'Engenheiro';this.ini=false}
+  cala(){this.fila=[];this.atual=null;this.e.hidden=true}
   some(){this.e.hidden=true;this.q.hidden=true;this.atual=null;this.fila=[]}
   fecha(){this.q.hidden=true}
   menu(){const S=this.A.sessao;if(!S?.meu||!this.A.emPista||S.meu.fora||S.tipo==='solo')return;if(!this.q.hidden)return this.fecha();this.q.hidden=false;this.fechaEm=9;this.q.innerHTML=`<b>Falar com ${this.eng==="Engenheiro"?"o engenheiro":h(this.eng)}</b>${Object.entries(PERG).map(([k,[t]])=>`<button data-q="${k}">${t}</button>`).join('')}<button data-q="x" class="x">Fechar</button>`}

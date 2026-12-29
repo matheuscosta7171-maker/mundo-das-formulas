@@ -31,7 +31,7 @@ export class Carro{
   // aderência relativa usada pela IA para escolher velocidades
   gripGeral(){const g=Math.min(this.gripPneu(0),this.gripPneu(1));const df=this.fatorDf();
     return g*this.perf.mu*(1+.72*(df-1))*Math.pow((this.cat.massa+15)/this.massa,.5)}
-  fatorDf(){const a=this.acerto;return this.perf.df*(1-.28*this.dano.frente-.32*this.dano.traseira-.12*this.dano.lado)*(1-.2*this.arSujo)*(1+.022*((a.asaD+a.asaT)/2-5))}
+  fatorDf(){const a=this.acerto;return this.perf.df*(1-.28*this.dano.frente-.32*this.dano.traseira-.12*this.dano.lado)*(1-.13*this.arSujo)*(1+.022*((a.asaD+a.asaT)/2-5))}
   fatorArrasto(){const a=this.acerto;return this.perf.arr*(1-.33*this.vacuo)*(1+.016*((a.asaD+a.asaT)/2-5))*(1+.12*this.dano.traseira)}
   potencia(){const c=this.cat;let p=c.ice*this.perf.pot*(1-.55*this.falha.motor);let el=0;
     if(c.eletrico)el=(c.ele+(this.ataque>0?c.ataquePot||0:0))*this.perf.pot*(1-.6*this.falha.energia)*(this.bat>0?1:.12)*(this.limPot||1);

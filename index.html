@@ -8203,7 +8203,7 @@ void main() {
           if (a.q[i][2] === 1 || a.q[(i + 1) % a.p.length][2] === 1) continue;
           const [x, z] = a.p[i], [x2, z2] = a.p[(i + 1) % a.p.length], l = Math.hypot(x2 - x, z2 - z);
           if (l > 420) continue;
-          cs.push([B(l + 2, 5, 3.2).rotateY(-Math.atan2(z2 - z, x2 - x)).translate((x + x2) / 2, a.n - 3.4, (z + z2) / 2), "#cfcabd"], [B(l + 2, 0.35, 0.5).rotateY(-Math.atan2(z2 - z, x2 - x)).translate((x + x2) / 2, a.n + 1.6, (z + z2) / 2), "#efece2"]);
+          cs.push([B(l + 2, 5, 3.2).rotateY(-Math.atan2(z2 - z, x2 - x)).translate((x + x2) / 2, a.n - 2.75, (z + z2) / 2), "#cfcabd"], [B(l + 2, 0.35, 0.5).rotateY(-Math.atan2(z2 - z, x2 - x)).translate((x + x2) / 2, a.n + 2.25, (z + z2) / 2), "#efece2"]);
         }
       }
       if (cs.length) this._poe(cs);

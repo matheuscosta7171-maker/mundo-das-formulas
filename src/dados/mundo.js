@@ -89,9 +89,9 @@ export const NOMES={
  CH:['Nico Loris Elia','Baumann Favre Zanetti'],SE:['Linus Axel Vilgot Elsa','Lindqvist Bergström Nyberg'],DK:['Frederik Mikkel Asger','Holm Kjær Thorsen'],NZ:['Finn Callum Tane','Ngata Sutherland McKay'],CN:['Wei Jun Hao','Zhao Lin Shen'],IN:['Arjun Kabir Ishaan','Mehra Kapoor Rao'],
  TH:['Anan Krit Nat','Suksai Wattana Chaiyo'],ZA:['Ruan Themba Liam','Botha Dlamini Venter'],CO:['Juan Mateo Sebastián','Restrepo Uribe Cardona'],PL:['Kacper Jakub Filip','Nowicki Zieliński Wrona'],NO:['Emil Sander Odin','Hauge Solberg Dahl'],CL:['Benjamín Vicente Martín','Arancibia Fuenzalida Soto']};
 export const PATROCINADORES=['Motta Energia','Banco Meridiano','Volt9','Loma Telecom','Café Serra Alta','Oliva Seguros','Hoshi Eletrônicos','Ranger Oil','Reef Data','Guará Bebidas','Trilho Logística','Nimbus Cloud','Pedra Azul Relógios','Vento Sul Aéreas','Kora Tintas','Ferro & Fibra'];
-// Calendários oficiais de 2027 com as pistas que o jogo tem. Faltam Suzuka (cruza sobre si mesma) e, na Fórmula E, Sanya, Berlim, Brands Hatch, Jarama e Tóquio.
+// Calendários oficiais de 2027 com as pistas que o jogo tem. Faltam, na Fórmula E, Sanya, Berlim, Brands Hatch, Jarama e Tóquio.
 export const CALENDARIOS={
- f1:['bh-2002','sa-2021','au-1953','cn-2004','us-2022','ca-1978','mc-1929','pt-2008','gb-1948','at-1969','be-1925','hu-1986','it-1922','es-2026','az-2016','tr-2005','sg-2008','us-2012','mx-1962','br-1940','us-2023','qa-2004','ae-2009'],
+ f1:['bh-2002','sa-2021','au-1953','jp-1962','cn-2004','us-2022','ca-1978','mc-1929','pt-2008','gb-1948','at-1969','be-1925','hu-1986','it-1922','es-2026','az-2016','tr-2005','sg-2008','us-2012','mx-1962','br-1940','us-2023','qa-2004','ae-2009'],
  f2:['bh-2002','sa-2021','au-1953','ca-1978','mc-1929','gb-1948','at-1969','it-1922','es-2026','az-2016','tr-2005','mx-1962','qa-2004','ae-2009'],
  f3:['bh-2002','sa-2021','au-1953','ca-1978','mc-1929','gb-1948','at-1969','it-1922','es-2026','tr-2005'],
  f4:['br-1940','it-1914','de-1932','pt-1972','fr-1969','it-1953','br-1977','ar-1952'],

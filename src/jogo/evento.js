@@ -20,7 +20,7 @@ export class Evento{
     const V=corrida?(e.t==='curta'?Math.max(3,Math.round(this.voltas*(C.id==='f1'?.33:.6))):this.voltas):0;const pf=P;const vr=P._pf?.[C.id]?.tempo(.94)||95;
     const mult=e.t==='treino'?4.5:{0:5.2,1:4.7,2:4.4,3:4.4}[e.q];
     const S=new Sessao({pista:P,cat:C,tipo:corrida?'corrida':e.t,voltas:V,duracao:corrida?0:mult*vr,participantes:L,dificuldade:this.dif,semente:(this.semente||1)*31+this.i*977+1,sprint:e.t==='curta',pontos:this.pontos,clima:{modo:this.clima},regras:{...this.regras,formacao:corrida&&this.regras.formacao},escDes:this.durab||1,semParadas:this.extra.semParadas,travaLargada:op.trava,tempoDecisao:op.tempoDecisao,ajudaAsa:false});
-    S.rotulo=e.t==='treino'?e.k?'TL'+e.k:'Treino':e.q?'Q'+e.q:'Classificação';const eu=this.meuId||this.meusIds?.find(i=>S.porId[i]);S.meu=eu?S.porId[eu]||null:null;return S}
+    S.rotulo=e.t==='treino'?e.k?'TL'+e.k:'Treino':e.q?'Q'+e.q:'Classificação';const eu=this.meuId||this.meusIds?.find(i=>S.porId[i]);S.meu=eu?S.porId[eu]||null:null;const rv=S.porId[this.rivalId];if(rv&&S.meu){rv.rival=S.meu.id;S.meu.rival=rv.id;rv.fogo=this.tensao||0;S.rivalId=rv.id}return S}
   conclui(S){const e=this.atual,R=S.resultado();e.res=R;e.feito=true;e.voltas=S.voltas;
     if(e.t==='quali'){const ids=R.map(r=>r.id);if(e.q===0||e.q===3){this.grid=[...ids,...(this.elim||[])];this.pole=ids[0]}else{this.vivos=ids.slice(0,e.corte);this.elim=[...ids.slice(e.corte),...(this.elim||[])]}}
     const eu=S.porId[this.meuId||this.meusIds?.find(i=>S.porId[i])];if(eu&&(e.t==='treino'||e.t==='quali'))this.opiniao=opina(S,eu,this);if(eu&&e.t==='treino')this.vTreino=eu.histV.length;

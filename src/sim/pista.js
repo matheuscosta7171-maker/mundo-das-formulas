@@ -7,6 +7,8 @@ function suavizaCirc(v,sigma,n=3){ // média móvel repetida ~ gaussiana
   for(let k=0;k<n;k++){const b=new Float64Array(N);let s=0;for(let i=-r;i<=r;i++)s+=a[mod(i,N)];for(let i=0;i<N;i++){b[i]=s/(2*r+1);s+=a[mod(i+r+1,N)]-a[mod(i-r,N)]}a=b}
   return a;
 }
+// trechos em que a linha ideal guarda distância da borda: [de, até, folga em metros]
+const FOLGA={'jp-1962':[[2490,2665,2.6]]};
 export class Pista{
   constructor(def){
     this.def=def;this.id=def.id;this.nome=def.nome;this.rua=!!def.rua;
@@ -39,7 +41,7 @@ export class Pista{
     this.k=suavizaCirc(K,2,2);
     this.nx=T.map(t=>-Math.sin(t));this.nz=T.map(t=>Math.cos(t));
     this.meia=(def.largura||13)/2;
-    this._relevo(def);this._limites();this._box(def);this._zebras();
+    this._relevo(def);this._cruzamentos();this._limites();this._box(def);this._zebras();
     this.linha=this._tracado(this.meia-1.05+(this.rua?-.25:.25));
     this._geoLinha();this._curvas(def);
     let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<N;i++){x0=Math.min(x0,X[i]);x1=Math.max(x1,X[i]);z0=Math.min(z0,Z[i]);z1=Math.max(z1,Z[i])}
@@ -60,6 +62,9 @@ export class Pista{
     this.y=suavizaCirc(y,22,3);this.incl=new Float64Array(N);
     for(let i=0;i<N;i++)this.incl[i]=(this.y[(i+1)%N]-this.y[mod(i-1,N)])/(2*this.ds);
   }
+  _cruzamentos(){ // onde o traçado passa por cima dele mesmo (Suzuka): {a: índice de baixo, b: índice de cima}
+    const N=this.N,X=this.x,Z=this.z,G=new Map();this.cruz=[];const c=40;for(let i=0;i<N;i++){const k=Math.floor(X[i]/c)+'|'+Math.floor(Z[i]/c);(G.get(k)||G.set(k,[]).get(k)).push(i)}
+    for(const L of G.values())for(let p=0;p<L.length;p++)for(let q=p+1;q<L.length;q++){const i=L[p],j=L[q],g=Math.min(j-i,N-j+i);if(g<120)continue;const a=(i+1)%N,b=(j+1)%N,s=(A,B,C)=>(X[B]-X[A])*(Z[C]-Z[A])-(Z[B]-Z[A])*(X[C]-X[A]);if(s(i,a,j)*s(i,a,b)<=0&&s(j,b,i)*s(j,b,a)<=0)this.cruz.push(this.y[i]<this.y[j]?{a:i,b:j}:{a:j,b:i})}}
   _livre(i,lado,off){ // distância mínima do ponto lateral a outros trechos
     const N=this.N,px=this.x[i]+this.nx[i]*lado*off,pz=this.z[i]+this.nz[i]*lado*off;let m=1e9;const loc=Math.round((off*2.2+30)/this.ds);
     for(let j=0;j<N;j+=4){const k=Math.min(mod(j-i,N),mod(i-j,N));if(k<loc)continue;const dx=this.x[j]-px,dz=this.z[j]-pz,q=dx*dx+dz*dz;if(q<m)m=q}
@@ -105,15 +110,16 @@ export class Pista{
       if(Math.abs(k)>.004&&Math.abs(this.k[mod(i+12,N)])<.004){for(let j=0;j<26;j++)(k>0?this.zebE:this.zebD)[mod(i+j,N)]=1}}
     if(this.box){for(let i=0;i<N;i++){const r=this.sRel(i*this.ds);if(r>this.box.ini-5&&r<this.box.fim+5)(this.box.lado<0?this.zebE:this.zebD)[i]=0}}
   }
-  _tracado(w){ // mínimo de curvatura por refinamento progressivo (suaviza a curvatura entre vizinhos)
+  _tracado(w0){ // mínimo de curvatura por refinamento progressivo (suaviza a curvatura entre vizinhos)
     const N=this.N,d=new Float64Array(N),px=new Float64Array(N),pz=new Float64Array(N);
+    const lim=new Float64Array(N).fill(w0);for(const[a,b,m]of FOLGA[this.id]||[])for(let i=Math.floor(a/this.ds);i<b/this.ds;i++)lim[i%N]=w0-m;
     const put=i=>{px[i]=this.x[i]+this.nx[i]*d[i];pz[i]=this.z[i]+this.nz[i]*d[i]};for(let i=0;i<N;i++)put(i);
     const curv=(a,b,c)=>{const x1=px[b]-px[a],z1=pz[b]-pz[a],x2=px[c]-px[b],z2=pz[c]-pz[b],x3=px[c]-px[a],z3=pz[c]-pz[a];const q=Math.sqrt((x1*x1+z1*z1)*(x2*x2+z2*z2)*(x3*x3+z3*z3));return q<1e-9?0:2*(x1*z2-z1*x2)/q};
     const ajusta=(a,i,b,kAlvo)=>{const o=d[i];
       const tx=px[b]-px[a],tz=pz[b]-pz[a],den=tx*this.nz[i]-tz*this.nx[i];if(Math.abs(den)<1e-6)return;
       const d0=-(tx*(this.z[i]-pz[a])-tz*(this.x[i]-px[a]))/den; // ponto sobre a corda
       d[i]=d0;put(i);const h=.05;d[i]=d0+h;put(i);const dk=curv(a,i,b);d[i]=o;
-      if(Math.abs(dk)>1e-9){d[i]=clamp(d0+h*kAlvo/dk,-w,w)}put(i)};
+      if(Math.abs(dk)>1e-9){const w=lim[i];d[i]=clamp(d0+h*kAlvo/dk,-w,w)}put(i)};
     for(let passo=64;passo>=1;passo>>=1){const it=Math.round(60*Math.sqrt(passo));const idx=[];for(let i=0;i<N-passo/2;i+=passo)idx.push(i);const M=idx.length;
       for(let q=0;q<it;q++)for(let j=0;j<M;j++){const p2=idx[mod(j-2,M)],p1=idx[mod(j-1,M)],i=idx[j],n1=idx[(j+1)%M],n2=idx[(j+2)%M];
         const k1=curv(p2,p1,i),k2=curv(i,n1,n2),l1=Math.hypot(px[i]-px[p1],pz[i]-pz[p1]),l2=Math.hypot(px[i]-px[n1],pz[i]-pz[n1]);ajusta(p1,i,n1,(k1*l2+k2*l1)/(l1+l2))}

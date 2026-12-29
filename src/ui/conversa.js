@@ -36,7 +36,8 @@ export class Conversa{
     if(S.estado==='luzes'){if(!this.ini){this.ini=true;this.troca(`Você larga em ${a.grid}º. Cuidado na primeira curva e traga o carro inteiro.`,['Copiado, vamos para cima.','Pronto para a largada.'],5)}return}
     if(S.estado!=='corrida')return;const volta=Math.max(0,a.voltas),falta=S.voltas-volta;
     if(m.pos==null){m.pos=a.grid;m.pv=a.pos}
-    const t0=S.t-S.tVerde;
+    const t0=S.t-S.tVerde,rv=S.porId[S.rivalId];
+    if(rv&&!rv.fora&&t0>30){if((a.toqRiv||0)>(m.tr||0)){m.tr=a.toqRiv;return this.troca(`Toque com ${sob(rv)}. A direção de prova está olhando.`,['Ele fechou a porta em cima de mim!','Isso não vai ficar assim.'],5)}if(rv===S.ordem[a.pos-2]&&a.gapF<1.2&&this.uma('rvF',70))return this.troca(`É ${sob(rv)} na sua frente, a ${v1(Math.max(0,a.gapF))} s.`,['É esse que eu quero.','Deixa comigo.'],4);if(rv===S.ordem[a.pos]&&a.gapT!=null&&a.gapT<1&&this.uma('rvT',70))return this.troca(`${sob(rv)} está colado em você. Ele vai tentar.`,['Por aqui ele não passa.','Já vi no espelho.'],4)}
     if(t0>22&&!m.larg){m.larg=1;const g=a.grid-a.pos;m.pv=a.pos;return this.troca(g>0?`Ótima largada, ganhou ${g} ${g>1?'posições':'posição'}. P${a.pos}.`:g<0?`Perdemos ${-g} ${g<-1?'posições':'posição'} na largada. P${a.pos}. Calma, a corrida é longa.`:`Largada limpa, P${a.pos}. Mantenha o foco.`,g>0?['Isso! Vamos em busca do próximo.']:g<0?['Fiquei preso no tráfego. Vou recuperar.']:['Copiado.'],5)}
     if(t0<24||a.trilho)return;
     if(m.np!==a.paradas.length){const ja=m.np!=null;m.np=a.paradas.length;m.pv=a.pos;if(ja&&m.np){const q=a.paradas[m.np-1];return this.troca(`Parada de ${v1(q.tempo)} s. ${q.base?q.tempo<q.base?'A equipe voou!':'Dava para ser mais rápido.':''} Pneu ${pn(q.para)}, você volta em ${a.pos}º.`.replace('  ',' '),['Boa, pessoal!','Pneus novos, vamos atacar.'],5)}}

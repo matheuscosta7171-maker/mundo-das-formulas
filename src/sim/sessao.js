@@ -153,7 +153,7 @@ export class Sessao{
   _limDano(a){const d=a.c.dano;for(const k in d)d[k]=clamp(d[k],0,1)}
   _colisoes(){const C=this.comps,n=C.length,L=this.pista.L;
     for(let i=0;i<n;i++){const a=C[i];if(a.recolhido||a.garagem)continue;for(let j=i+1;j<n;j++){const b=C[j];if(b.recolhido||b.garagem)continue;
-      const X=b.c.x-a.c.x,Z=b.c.z-a.c.z;if(X*X+Z*Z>36)continue;if((a.trilho||b.trilho))continue;this._toca(a,b)}}}
+      const X=b.c.x-a.c.x,Z=b.c.z-a.c.z;if(X*X+Z*Z>36)continue;if(this.pista.cruz.length){const g=Math.abs(a.s-b.s);if(Math.min(g,L-g)>80)continue}if((a.trilho||b.trilho))continue;this._toca(a,b)}}}
   _toca(a,b){const A=a.c,B=b.c,ca=Math.cos(A.th),sa=Math.sin(A.th),cb=Math.cos(B.th),sb=Math.sin(B.th);let m=0,bx,bz,px,pz;const R=1.86;
     for(const p of[-1.8,0,1.8])for(const q of[-1.8,0,1.8]){const ax=A.x+ca*p,az=A.z+sa*p,dx=B.x+cb*q-ax,dz=B.z+sb*q-az,D=Math.hypot(dx,dz)||.01,o=R-D;if(o>m){m=o;bx=dx/D;bz=dz/D;px=ax+dx/2;pz=az+dz/2}}
     if(m<=0)return;A.x-=bx*m*.5;A.z-=bz*m*.5;B.x+=bx*m*.5;B.z+=bz*m*.5;
@@ -163,7 +163,7 @@ export class Sessao{
     const ap=(c,co,si,s,x)=>{const wx=-s*J*bx/c.massa,wz=-s*J*bz/c.massa;c.vx+=wx*co+wz*si;c.vy+=-wx*si+wz*co;c.r-=s*J*x/c.Iz*.4};ap(A,ca,sa,1,xa);ap(B,cb,sb,-1,xb);
     if(vn>1.6){const D=this.regras.danos*(this.tipo==='corrida'?1:.3)*Math.max(0,vn-2.2)*.014;const parte=(c,co,si,r)=>{const f=r[0]*co+r[1]*si;return f>1.1?'frente':f<-1.1?'traseira':'lado'};const pa=parte(A,ca,sa,ra),pb=parte(B,cb,sb,rb);
       A.dano[pa]+=D*(pa==='lado'?.5:1);B.dano[pb]+=D*(pb==='lado'?.5:.8);this._limDano(a);this._limDano(b);a.fBat=Math.max(vn,(a.fBat||0)*.5);b.fBat=Math.max(vn,(b.fBat||0)*.5);this.evento('batida',{id:a.id,id2:b.id,f:vn,x:px,z:pz});
-      if(vn>3.2&&(this.dbgT&&this.dbgT(a,b,vn,pa,pb),1)&&this.t-(a.tToque||-9)>6&&this.t-(b.tToque||-9)>6){a.tToque=b.tToque=this.t;this.msg(`Toque entre ${a.piloto.sigla} e ${b.piloto.sigla} (${this.pista.local(a.s)})`,'alerta',a.id);
+      if(vn>3.2&&(this.dbgT&&this.dbgT(a,b,vn,pa,pb),1)&&this.t-(a.tToque||-9)>6&&this.t-(b.tToque||-9)>6){a.tToque=b.tToque=this.t;if(this.rivalId&&(a===this.meu&&b.id===this.rivalId||b===this.meu&&a.id===this.rivalId)){this.meu.toqRiv=(this.meu.toqRiv||0)+1;this.evento('rival',{id:a.id})}this.msg(`Toque entre ${a.piloto.sigla} e ${b.piloto.sigla} (${this.pista.local(a.s)})`,'alerta',a.id);
         const culp=pa==='frente'&&pb!=='frente'?a:pb==='frente'&&pa!=='frente'?b:null;if(this.regras.punicoes&&this.estado==='corrida'&&vn>4.2){const inv={a,b,culp,t:this.t+this.rng.faixa(14,30),f:vn};(this.invs=this.invs||[]).push(inv);a.invest=b.invest=inv;this.msg(`Incidente ${a.piloto.sigla} e ${b.piloto.sigla} sob investigação`,'info')}}
       for(const q of[a,b])if(q.c.danoTotal>.66)this.abandona(q,'batida')}
   }

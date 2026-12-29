@@ -38,7 +38,7 @@ export function pilotar(S,a,dt){
   if(c.falha.cambio>0)g*=1-.05*c.falha.cambio;
   // --- ultrapassagem
   if(alvo&&!sc&&S.estado!=='formacao'&&!a.azul&&!S.amarelaEm(a.s)){
-    const B=alvo.b,gt=alvo.g/v,agr=at.agr/100+(a.cmdo.postura==='atacar'?.35:a.cmdo.postura==='defender'?-.15:0)+(a.rival===B.id?.12:0);
+    const B=alvo.b,gt=alvo.g/v,agr=at.agr/100+(a.cmdo.postura==='atacar'?.35:a.cmdo.postura==='defender'?-.15:0)+(a.rival===B.id?.12+(a.fogo||0)*.3:0);
     const rel=c.vx-B.c.vx,ordem=S.ordemEquipe(a,B);
     if(!ordem&&(gt<.55+agr*.35||(rel>4&&gt<1.3))&&alvo.g<60&&B.fora!==true){
       if(!a.man||a.man.b!==B){const pc=P.proxCurva(a.s+20),din=pc?pc.lado:1,dc=pc?((pc.s-a.s+L)%L):999;
@@ -52,7 +52,7 @@ export function pilotar(S,a,dt){
   // --- defesa
   a.defende=false;
   if(pref===null&&atras&&!sc&&S.estado==='corrida'&&!cedeAzul&&S.t-S.tVerde>8){const gt=-atras.g/v,pc=P.proxCurva(a.s),dc=pc?((pc.s-a.s+L)%L):999;
-    const q=at.def/100*.5+(a.cmdo.postura==='defender'?.6:a.cmdo.postura==='atacar'?-.3:0);
+    const q=at.def/100*.5+(a.fogo&&a.rival===atras.b.id?a.fogo*.3:0)+(a.cmdo.postura==='defender'?.6:a.cmdo.postura==='atacar'?-.3:0);
     if(gt<.5&&reta&&dc<330&&dc>70&&atras.g<-5.5&&(q>.62||a.defT===pc.s)&&!S.ordemEquipe(atras.b,a)){pref=pc.lado*W*.42;a.defende=true;a.defT=pc.s}}
   // --- boxes: caminho de entrada e saída
   const B=P.box;let noAcesso=false;

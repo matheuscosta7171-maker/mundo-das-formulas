@@ -5,6 +5,7 @@ import {clamp,lerp,suave,Rng} from '../sim/util.js';
 import * as T from './texturas.js';
 import {PATROCINADORES} from '../dados/mundo.js';
 const mod=(a,n)=>((a%n)+n)%n;
+const difN=(a,n)=>{a=mod(a,n);return a>n/2?a-n:a};
 const cor=h=>new THREE.Color(h);
 class Fita{ // malha em faixa ao longo da pista: perfil de colunas (deslocamento, altura)
   constructor(){this.p=[];this.u=[];this.c=[];this.i=[];this.n=0}
@@ -18,10 +19,15 @@ class Fita{ // malha em faixa ao longo da pista: perfil de colunas (deslocamento
 export class Pista3D{
   constructor(P,o){ // o:{qualidade 0..2, noite, hora, equipes, zonaAtq}
     this.P=P;this.o=o;const g=this.grupo=new THREE.Group();this.r=new Rng(P.N*7+3);const Q=o.qualidade;this.tvs=[];this.luzes=[];
-    this._asfalto();this._terreno();this._muros();this._boxes();this._portico();this._arquibancadas();this._verde(Q);this._cidade(Q);this._tvs();
+    this._asfalto();this._terreno();this._muros();this._boxes();this._pontes();this._portico();this._arquibancadas();this._verde(Q);this._cidade(Q);this._tvs();
     if(o.noite)this._postes();
     g.traverse(m=>{if(m.isMesh){m.matrixAutoUpdate=false;m.updateMatrix()}});
   }
+  // ponte onde o traçado passa por cima dele mesmo: laje, laterais e pilares, com vão livre sobre a pista de baixo
+  _pontes(){const P=this.P,W=P.meia;if(!P.cruz.length)return;const f=new Fita(),fl=new Fita();for(const c of P.cruz){const R=Math.round(this.vao/P.ds)+4,livre=(i,d)=>{const q=this.pt(i,d);let m=1e9;for(let k=-60;k<=60;k++){const j=mod(c.a+k,P.N);m=Math.min(m,Math.hypot(P.x[j]-q[0],P.z[j]-q[2]))}return m>W+3.2};
+      this._faixa(fl,c.b-R,c.b+R,i=>{const e=P.muroE[i]-1.5,d=P.muroD[i]+1.5;return[[d,-1.5,1,i/8],[e,-1.5,0,i/8]]});
+      for(const l of[-1,1]){const M=l<0?P.muroE:P.muroD;this._faixa(fl,c.b-R,c.b+R,i=>[[M[i]+l*.36,1.05,0,i/8],[M[i]+l*1.5,-1.5,1,i/8]].sort((a,b)=>0));let a=null;for(let i=c.b-R;i<=c.b+R+1;i++){const on=i<=c.b+R&&livre(i,M[mod(i,P.N)]+l*1.45);if(on&&a==null)a=i;if(!on&&a!=null){if(i-1>a)this._faixa(f,a,i-1,ii=>[[M[ii]+l*1.45,-1.45,0,ii/6],[M[ii]+l*1.45,-14,2,ii/6]]);for(const e of[a,i-1])if(e>c.b-R&&e<c.b+R){const n=8,A=[],B=[];for(let k=0;k<=n;k++){const d=lerp(P.muroE[mod(e,P.N)]-1.45,P.muroD[mod(e,P.N)]+1.45,k/n);A.push([...this.pt(e,d,-1.45),k/2,0]);B.push([...this.pt(e,d,-14),k/2,2])}f.add([A,B],n+1)}a=null}}}}
+    const m=new THREE.MeshStandardMaterial({color:'#a9adab',roughness:.9,side:2}),a=f.malha(m),b=fl.malha(new THREE.MeshStandardMaterial({color:'#c3c7c6',roughness:.8,side:2}));a.castShadow=b.castShadow=true;a.receiveShadow=b.receiveShadow=true;this.grupo.add(a,b)}
   pt(i,d,h=0){const P=this.P;i=mod(i,P.N);return[P.x[i]+P.nx[i]*d,P.y[i]+h,P.z[i]+P.nz[i]*d]}
   _faixa(f,i0,i1,cols,passo=1){const L=[];for(let i=i0;i<=i1;i+=passo){const v=cols(mod(i,this.P.N),i);L.push(v.map(([d,h,u,w,c])=>{const q=this.pt(i,d,h);return[...q,u,w,...(c||[1,1,1])]}))}if(L.length>1)f.add(L,L[0].length)}
   _asfalto(){
@@ -61,10 +67,10 @@ export class Pista3D{
   _terreno(){
     const P=this.P,bb=P.bb,mg=330,x0=bb.x0-mg,x1=bb.x1+mg,z0=bb.z0-mg,z1=bb.z1+mg;const cel=Math.max(7.5,Math.sqrt((x1-x0)*(z1-z0)/(this.o.qualidade?46000:22000)));
     const nx=this.tnx=Math.ceil((x1-x0)/cel)+1,nz=this.tnz=Math.ceil((z1-z0)/cel)+1;this.tc=cel;this.tx0=x0;this.tz0=z0;const H=this.alt=new Float32Array(nx*nz),D=this.distP=new Float32Array(nx*nz);
-    const S=[];for(let i=0;i<P.N;i+=4)S.push(i);const m=S.length,sx=S.map(i=>P.x[i]),sz=S.map(i=>P.z[i]),sy=S.map(i=>P.y[i]);
+    this.vao=42;const S=[];for(let i=0;i<P.N;i+=4)S.push(i);const alto=S.map(i=>P.cruz.some(c=>Math.abs(difN(i-c.b,P.N))*P.ds<this.vao)),m=S.length,sx=S.map(i=>P.x[i]),sz=S.map(i=>P.z[i]),sy=S.map(i=>P.y[i]);
     const r=this.r,f=[[.006,r.faixa(0,6),r.faixa(0,6),1],[.013,r.faixa(0,6),r.faixa(0,6),.5]],amp=P.rua?1:9+(P.def.relevo||P.def.elev?10:0);
-    for(let b=0;b<nz;b++)for(let a=0;a<nx;a++){const x=x0+a*cel,z=z0+b*cel;let w=0,h=0,mn=1e12,mi=0;for(let k=0;k<m;k++){const dx=x-sx[k],dz=z-sz[k],q=dx*dx+dz*dz+4;const u=1/(q*q);w+=u;h+=u*sy[k];if(q<mn){mn=q;mi=k}}
-      const d=Math.sqrt(mn),id=b*nx+a;D[id]=d;let y=h/w;y=lerp(sy[mi],y,suave(10,34,d));let n=0;for(const[k,p,q,g]of f)n+=(Math.sin(x*k+p)*Math.cos(z*k*1.1+q)+.35)*g;
+    for(let b=0;b<nz;b++)for(let a=0;a<nx;a++){const x=x0+a*cel,z=z0+b*cel;let w=0,h=0,mn=1e12,mi=0,mt=1e12;for(let k=0;k<m;k++){const dx=x-sx[k],dz=z-sz[k],q=dx*dx+dz*dz+4;if(alto[k]){if(q<mt)mt=q;continue}const u=1/(q*q);w+=u;h+=u*sy[k];if(q<mn){mn=q;mi=k}}
+      const d=Math.sqrt(mn),id=b*nx+a;D[id]=Math.sqrt(Math.min(mn,mt));let y=h/w;y=lerp(sy[mi],y,suave(10,34,d));let n=0;for(const[k,p,q,g]of f)n+=(Math.sin(x*k+p)*Math.cos(z*k*1.1+q)+.35)*g;
       y+=-.75*(1-suave(26,44,d))+n*amp*suave(50,300,d);H[id]=y}
     // perto do muro o chão fica abaixo da faixa de escape
     const g=new THREE.BufferGeometry(),p=new Float32Array(nx*nz*3),uv=new Float32Array(nx*nz*2);for(let b=0;b<nz;b++)for(let a=0;a<nx;a++){const i=b*nx+a;p[i*3]=x0+a*cel;p[i*3+1]=H[i];p[i*3+2]=z0+b*cel;uv[i*2]=p[i*3]/14;uv[i*2+1]=p[i*3+2]/14}

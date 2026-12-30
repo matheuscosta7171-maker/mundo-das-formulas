@@ -3,6 +3,7 @@ import {CATEGORIAS} from '../dados/categorias.js';
 import {Sessao} from '../sim/sessao.js';
 import {Pista} from '../sim/pista.js';
 import {clamp} from '../sim/util.js';
+import {fases} from './fase.js';
 const cacheP=new Map();
 export function pistaSim(def){const k=def.id+(def.rev||'');if(!cacheP.has(k)){if(cacheP.size>8)cacheP.delete(cacheP.keys().next().value);cacheP.set(k,new Pista(def))}return cacheP.get(k)}
 export class Evento{
@@ -10,12 +11,14 @@ export class Evento{
     Object.assign(this,{clima:'dinamico',hora:null,dif:70,regras:{},modo:'estr',extra:{}},o);this.C=CATEGORIAS[o.cat];this.pista=pistaSim(o.def);this.i=0;this.res=[];this.acerto=o.acerto||{asaD:5,asaT:5,susp:5,freio:5,marchas:5};this.grid=o.grid||null;
     let reta=0;for(const r of this.pista.reta)reta+=r;this.asaIdeal=clamp(Math.round(5+(.42-reta/this.pista.N)*13),2,9);
     const E=[];for(const t of o.etapas){if(t==='treino'){const n=o.etapas.filter(x=>x==='treino').length,k=E.length+1;E.push({t:'treino',k:n>1?k:0,nome:n>1?`Treino livre ${k}`:'Treino livre'})}else if(t==='quali'){if(this.C.quali==='q123'&&o.parts.length>=16)E.push({t:'quali',q:1,nome:'Classificação Q1',corte:o.parts.length-Math.round((o.parts.length-10)/2)},{t:'quali',q:2,nome:'Classificação Q2',corte:10},{t:'quali',q:3,nome:'Classificação Q3',corte:0});else E.push({t:'quali',q:0,nome:'Classificação',corte:0})}else if(t==='curta')E.push({t:'curta',nome:'Corrida curta'});else E.push({t:'corrida',nome:this.C.corridas?.length===2?'Corrida principal':'Corrida'})}
-    this.etapas=E}
+    this.etapas=E;if(!['dois','guia','desafio'].includes(o.tipo))Object.assign(this,{fase:null},(f=>({fase:f.F,zebra:f.zebra,erra:f.erra}))(fases(o.parts,(this.semente||1)+(o.mundo||0))))}
+  // força para montar o grid quando não há classificação, já com a fase do fim de semana
+  forcaHoje(p){return(this.forca?.(p)??0)+(this.fase?.[p.piloto.id]||0)*450}
   get atual(){return this.etapas[this.i]}
   cria(op={}){ // sessão da etapa atual
-    const e=this.atual,C=this.C,P=this.pista;let L=this.parts.map(p=>({...p,acerto:p.piloto.id===this.meuId||this.meusIds?.includes(p.piloto.id)?{...this.acerto}:{asaD:this.asaIdeal,asaT:this.asaIdeal}}));const corrida=e.t==='corrida'||e.t==='curta';
+    const e=this.atual,C=this.C,P=this.pista;let L=this.parts.map(p=>({...p,fase:this.fase?.[p.piloto.id]||0,acerto:p.piloto.id===this.meuId||this.meusIds?.includes(p.piloto.id)?{...this.acerto}:{asaD:this.asaIdeal,asaT:this.asaIdeal}}));const corrida=e.t==='corrida'||e.t==='curta';
     if(e.q>1){const v=this.vivos;L=L.filter(p=>v.includes(p.piloto.id))}
-    let g=this.grid;if(corrida){if(!g){g=[...L].sort((a,b)=>(this.forca?.(b)??0)-(this.forca?.(a)??0)).map(p=>p.piloto.id)}if(e.t==='curta'&&C.id!=='f1')g=[...g.slice(0,10).reverse(),...g.slice(10)];L.forEach(p=>p.grid=g.indexOf(p.piloto.id)+1||g.length+1);L.sort((a,b)=>a.grid-b.grid)}
+    let g=this.grid;if(corrida){if(!g){g=[...L].sort((a,b)=>this.forcaHoje(b)-this.forcaHoje(a)).map(p=>p.piloto.id)}if(e.t==='curta'&&C.id!=='f1')g=[...g.slice(0,10).reverse(),...g.slice(10)];L.forEach(p=>p.grid=g.indexOf(p.piloto.id)+1||g.length+1);L.sort((a,b)=>a.grid-b.grid)}
     for(const p of L){if(p.piloto.id===this.meuId||this.meusIds?.includes(p.piloto.id)){p.jogador=true;if(corrida&&op.pneu)p.pneu=op.pneu;if(this.extra.des&&corrida)p.des=this.extra.des}if(this.piaBox)p.equipe={...p.equipe,box:this.piaBox[p.equipe.id]??1}}
     const V=corrida?(e.t==='curta'?Math.max(3,Math.round(this.voltas*(C.id==='f1'?.33:.6))):this.voltas):0;const pf=P;const vr=P._pf?.[C.id]?.tempo(.94)||95;
     const mult=e.t==='treino'?4.5:{0:5.2,1:4.7,2:4.4,3:4.4}[e.q];

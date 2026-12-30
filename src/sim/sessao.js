@@ -34,7 +34,7 @@ export class Sessao{
     const moral=(p.piloto.moral??70)-70,meuP=p.jogador;
     const dif=meuP?0:(this.dif-70)*.00055-Math.max(0,40-this.dif)*.0009; // abaixo de 40 o grid fica bem mais lento, para quem está começando
     const a={id:p.id||p.piloto.id,i,piloto:{...p.piloto,at},equipe:p.equipe,c,jogador:!!meuP,modo:'auto',viz:[],s:0,d:0,idx:0,dist:0,voltas:0,grid:p.grid??i+1,pos:i+1,sg:0,sv:0,
-      uso:(this.cat.margem||1)*(this.pista.rua?.985:1)*(.915+at.vel*.00052+moral*.00012+dif+(p.piloto.conf!=null?(p.piloto.conf-60)*.0001:0)),humor:1,cmdo:{ritmo:1,energia:1,postura:'neutro',ordem:'livre'},
+      uso:(this.cat.margem||1)*(this.pista.rua?.985:1)*(.915+at.vel*.00052+moral*.00012+dif+(p.piloto.conf!=null?(p.piloto.conf-60)*.0001:0)+(p.fase||0)),humor:1,cmdo:{ritmo:1,energia:1,postura:'neutro',ordem:'livre'},
       rival:p.piloto.rival,ultima:null,melhorV:null,melhorS:[Infinity,Infinity,Infinity],setAtual:[],tIni:0,tSet:0,marcas:[],stints:[],paradas:[],punicao:0,punPend:0,limites:0,posVolta:[],gapF:null,gapL:null,gapT:null,histV:[],
       fora:false,motivo:'',fim:null,trilho:null,garagem:false,ataques:this.cat.ataquePot?2:0,podeAsa:false,ultrap:0,erros:0,sub:0,subN:0,vmax:0,invest:null};
     c.pneu={c:p.pneu||(this.cat.pneus[0]==='S'?(this.rng.chance(.4)&&(this.voltas>=12||this.tipo!=='corrida'||this.vidaVoltas('S')>this.voltas*1.2)?'S':'M'):this.cat.pneus[0]),idade:0,des:[p.des||0,p.des||0],t:[80,80],voltaIni:0};

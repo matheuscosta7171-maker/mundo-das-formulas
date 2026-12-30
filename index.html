@@ -5998,7 +5998,7 @@ void main() {
         pos: i + 1,
         sg: 0,
         sv: 0,
-        uso: (this.cat.margem || 1) * (this.pista.rua ? 0.985 : 1) * (0.915 + at2.vel * 52e-5 + moral * 12e-5 + dif + (p.piloto.conf != null ? (p.piloto.conf - 60) * 1e-4 : 0)),
+        uso: (this.cat.margem || 1) * (this.pista.rua ? 0.985 : 1) * (0.915 + at2.vel * 52e-5 + moral * 12e-5 + dif + (p.piloto.conf != null ? (p.piloto.conf - 60) * 1e-4 : 0) + (p.fase || 0)),
         humor: 1,
         cmdo: { ritmo: 1, energia: 1, postura: "neutro", ordem: "livre" },
         rival: p.piloto.rival,
@@ -11998,6 +11998,32 @@ return q;}`;
     }
   };
 
+  // src/jogo/fase.js
+  var FASE = { eq: 32e-4, pil: 28e-4, zebra: 0.45, erra: 0.35 };
+  var media = (e) => e.motor ? (e.motor + e.aero + e.chassi) / 3 : null;
+  function fases(parts, semente2) {
+    const R2 = new Rng((semente2 || 1) * 2654435761 % 4294967296), Q = [...new Map(parts.map((p) => [p.equipe.id, p.equipe])).values()], F3 = {}, eq = {};
+    let zebra2 = null, erra = null;
+    for (let i = 0; i < 5; i++) R2.n();
+    for (const e of Q) eq[e.id] = clamp(R2.gauss(), -2.2, 2.2) * FASE.eq;
+    const M = Q.map(media), top = Math.max(...M);
+    if (top && Q.length > 5) {
+      const men = Q.filter((e) => media(e) < top - 5).sort((a, b) => media(b) - media(a)), gr = Q.filter((e) => media(e) >= top - 5);
+      if (men.length && R2.chance(FASE.zebra)) {
+        const e = men[Math.min(men.length - 1, Math.floor(R2.n() ** 1.4 * men.length))];
+        zebra2 = e.id;
+        eq[e.id] = clamp((top - media(e)) * 21e-4, 0.012, 0.03) + R2.faixa(-5e-3, 5e-3);
+      }
+      if (gr.length > 1 && R2.chance(FASE.erra)) {
+        const e = R2.um(gr);
+        erra = e.id;
+        eq[e.id] = -R2.faixa(6e-3, 0.014);
+      }
+    }
+    for (const p of parts) F3[p.piloto.id] = eq[p.equipe.id] + clamp(R2.gauss(), -2.2, 2.2) * FASE.pil;
+    return { F: F3, zebra: zebra2, erra };
+  }
+
   // src/dados/pistas.js
   var PISTAS = [
     { "id": "au-1953", "nome": "Melbourne", "pais": "Austrália", "iso": "AU", "comprimento": 5278, "altitude": 10, "inaugurada": 1953, "rua": true, "relevo": 4, "chuva": 0.2, "temp": 22, "noite": false, "voltas": 58, "largura": 13, "pontos": [0, 0, -894, -878, -2218, -2220, -2294, -2298, -2327, -2404, -2321, -2450, -2299, -2494, -2255, -2602, -2180, -2734, -2133, -2902, -2107, -3109, -2102, -3261, -2148, -3556, -2206, -3707, -2297, -3864, -2403, -3990, -2639, -4224, -2918, -4478, -3312, -4857, -3792, -5366, -3985, -5571, -4496, -6209, -4750, -6547, -5013, -6957, -5518, -7837, -5643, -8084, -5719, -8269, -5709, -8372, -5666, -8445, -5560, -8498, -5203, -8560, -4528, -8697, -4450, -8728, -4400, -8760, -4367, -8807, -4318, -8952, -4308, -9105, -4354, -10415, -4370, -10895, -4358, -10936, -4215, -11102, -4084, -11201, -3080, -11921, -2858, -12049, -1821, -12469, -1430, -12610, -1076, -12822, -807, -12985, -687, -13006, -591, -13007, -502, -12955, -385, -12818, -243, -12694, -50, -12558, 196, -12466, 515, -12427, 803, -12414, 1048, -12377, 1320, -12283, 1561, -12169, 1827, -11973, 2006, -11814, 2184, -11583, 2351, -11295, 2445, -11002, 2504, -10775, 2534, -10584, 2777, -9266, 2779, -9101, 2752, -8903, 2687, -8701, 2611, -8528, 2474, -8335, 2349, -8183, 2211, -7997, 2141, -7862, 2081, -7709, 2035, -7535, 1760, -6084, 1739, -5907, 1727, -5697, 1727, -5504, 1744, -5154, 1784, -4883, 1859, -4572, 1951, -4271, 2071, -4012, 2196, -3772, 2403, -3449, 2542, -3245, 2820, -2952, 3738, -2139, 3883, -2028, 4020, -1954, 4120, -1906, 4314, -1847, 4501, -1832, 4727, -1841, 4932, -1842, 5131, -1849, 5300, -1844, 5444, -1809, 5588, -1739, 5686, -1683, 5861, -1528, 6876, -669, 7254, -354, 7439, -134, 7576, 24, 7726, 260, 7877, 610, 8028, 1048, 8429, 2427, 8669, 3304, 8714, 3547, 8740, 3670, 8743, 3745, 8679, 3779, 8491, 3851, 7588, 4214, 6657, 4582, 6585, 4602, 6469, 4614, 6327, 4604, 6181, 4545, 6034, 4446, 5946, 4366, 5863, 4237, 5311, 3224, 4977, 2686, 4932, 2614, 4886, 2572, 4839, 2554, 4759, 2551, 4703, 2583, 4103, 3258, 4020, 3341, 3930, 3393, 3818, 3438, 3717, 3461, 3628, 3460, 3520, 3439, 3372, 3387, 3262, 3309, 3219, 3267] },
@@ -12165,7 +12191,7 @@ return q;}`;
       }
     }
   }
-  var media = (m, p) => {
+  var media2 = (m, p) => {
     const L = (m.temp[p.cat].pos[p.id] || []).slice(-4);
     return L.length ? L.reduce((s, x) => s + (x || 18), 0) / L.length : 10;
   };
@@ -12173,10 +12199,10 @@ return q;}`;
     const R2 = sorte(), T2 = m.temp.f1, f = T2.etapa / T2.cal.length;
     if (T2.etapa < 4 || f > 0.8 || (m.ultTroca ?? -9) > m.semana - 4 || !R2.chance(0.16)) return;
     const livre = (p2) => !p2.lesao && !p2.reserva && !p2.subDe && p2.id !== ctx.jogadorId && p2.equipe !== ctx.minhaEquipe && !ctx.protege?.includes(p2.id) && !p2.despedida;
-    const F3 = pilotosDe(m, "f1").filter(livre), mal = F3.map((p2) => ({ p: p2, d: media(m, p2) - posEsperada(m, p2) - (p2.moral - 70) * 0.05 })).filter((x) => x.d > 3.5).sort((a, b) => b.d - a.d)[0];
+    const F3 = pilotosDe(m, "f1").filter(livre), mal = F3.map((p2) => ({ p: p2, d: media2(m, p2) - posEsperada(m, p2) - (p2.moral - 70) * 0.05 })).filter((x) => x.d > 3.5).sort((a, b) => b.d - a.d)[0];
     if (!mal) return;
     const p = mal.p, e = equipeDe(m, p), fe = mediaEquipe(e);
-    const q = F3.filter((q2) => q2.equipe !== p.equipe && mediaEquipe(equipeDe(m, q2)) < fe - 2 && nota(q2) >= nota(p) - 1 && media(m, q2) - posEsperada(m, q2) < 1).sort((a, b) => nota(b) - media(m, b) * 0.3 - nota(a) + media(m, a) * 0.3)[0];
+    const q = F3.filter((q2) => q2.equipe !== p.equipe && mediaEquipe(equipeDe(m, q2)) < fe - 2 && nota(q2) >= nota(p) - 1 && media2(m, q2) - posEsperada(m, q2) < 1).sort((a, b) => nota(b) - media2(m, b) * 0.3 - nota(a) + media2(m, a) * 0.3)[0];
     if (q) {
       const eq = equipeDe(m, q);
       [p.equipe, q.equipe] = [q.equipe, p.equipe];
@@ -12202,7 +12228,7 @@ return q;}`;
     }
   }
   function interesse(m, e, p) {
-    const forma = p.cat === "f1" && p.equipe ? clamp(posEsperada(m, p) - media(m, p), -6, 6) * 0.5 : 0, fe = mediaEquipe(e), caro = Math.max(0, valor(p) - Math.max(2, (fe - 68) * 1.7)) * 0.35;
+    const forma = p.cat === "f1" && p.equipe ? clamp(posEsperada(m, p) - media2(m, p), -6, 6) * 0.5 : 0, fe = mediaEquipe(e), caro = Math.max(0, valor(p) - Math.max(2, (fe - 68) * 1.7)) * 0.35;
     return nota(p) + (p.pot - nota(p)) * (p.idade < 25 ? 0.4 : 0.15) + forma - Math.max(0, p.idade - 34) * 1.3 - caro;
   }
   function assinaturas(m, ctx, o) {
@@ -12471,6 +12497,16 @@ return q;}`;
       T2.etapa++;
       const w = m.pilotos[res[0].id], nm = acharPista(m, pistaId)?.nome || pistaId;
       if (cat === "f1" || o.principal || R.chance(0.4)) noticia(m, `${w.nome} vence em ${nm}`, frase(m, cat, res, T2), cat);
+      if (cat === "f1") {
+        const top = Math.max(...m.equipes.f1.map(mediaEquipe)), i = res.slice(0, 3).findIndex((r) => {
+          const e = equipeDe(m, m.pilotos[r.id]);
+          return e && !r.fora && mediaEquipe(e) < top - 5;
+        });
+        if (i >= 0) {
+          const p = m.pilotos[res[i].id];
+          noticia(m, i ? `Zebra no pódio em ${nm}` : `Zebra vence em ${nm}`, `${p.nome} leva a ${equipeDe(m, p).nome} ao ${i + 1}º lugar, à frente de carros bem mais fortes.`, cat);
+        }
+      }
     }
   }
   function frase(m, cat, res, T2) {
@@ -12495,8 +12531,9 @@ return q;}`;
   function rapido(m, cat) {
     const T2 = m.temp[cat];
     if (T2.etapa >= T2.cal.length) return;
-    const L = participantes(m, cat).map(({ piloto: p, equipe: e }) => {
-      const b = (cat === "f1" ? mediaEquipe(e) * 1.1 : (e.forca || 0) * 1.5) + nota(p) + (p.moral - 70) * 0.04;
+    const Q = participantes(m, cat), F3 = fases(Q, R.int(1, 1e6)).F;
+    const L = Q.map(({ piloto: p, equipe: e }) => {
+      const b = (cat === "f1" ? mediaEquipe(e) * 1.1 : (e.forca || 0) * 1.5) + nota(p) + (p.moral - 70) * 0.04 + F3[p.id] * 620;
       return { id: p.id, s: b + R.gauss() * (cat === "f1" ? 4 : 5.2), q: b + R.gauss() * 3, fora: R.chance(0.05 + (100 - p.at.cons) * 12e-4) };
     });
     const pole = [...L].sort((a, b) => b.q - a.q)[0].id;
@@ -13181,13 +13218,18 @@ return q;}`;
         else E.push({ t: "corrida", nome: this.C.corridas?.length === 2 ? "Corrida principal" : "Corrida" });
       }
       this.etapas = E;
+      if (!["dois", "guia", "desafio"].includes(o.tipo)) Object.assign(this, { fase: null }, ((f) => ({ fase: f.F, zebra: f.zebra, erra: f.erra }))(fases(o.parts, (this.semente || 1) + (o.mundo || 0))));
+    }
+    // força para montar o grid quando não há classificação, já com a fase do fim de semana
+    forcaHoje(p) {
+      return (this.forca?.(p) ?? 0) + (this.fase?.[p.piloto.id] || 0) * 450;
     }
     get atual() {
       return this.etapas[this.i];
     }
     cria(op3 = {}) {
       const e = this.atual, C7 = this.C, P = this.pista;
-      let L = this.parts.map((p) => ({ ...p, acerto: p.piloto.id === this.meuId || this.meusIds?.includes(p.piloto.id) ? { ...this.acerto } : { asaD: this.asaIdeal, asaT: this.asaIdeal } }));
+      let L = this.parts.map((p) => ({ ...p, fase: this.fase?.[p.piloto.id] || 0, acerto: p.piloto.id === this.meuId || this.meusIds?.includes(p.piloto.id) ? { ...this.acerto } : { asaD: this.asaIdeal, asaT: this.asaIdeal } }));
       const corrida = e.t === "corrida" || e.t === "curta";
       if (e.q > 1) {
         const v2 = this.vivos;
@@ -13196,7 +13238,7 @@ return q;}`;
       let g = this.grid;
       if (corrida) {
         if (!g) {
-          g = [...L].sort((a, b) => (this.forca?.(b) ?? 0) - (this.forca?.(a) ?? 0)).map((p) => p.piloto.id);
+          g = [...L].sort((a, b) => this.forcaHoje(b) - this.forcaHoje(a)).map((p) => p.piloto.id);
         }
         if (e.t === "curta" && C7.id !== "f1") g = [...g.slice(0, 10).reverse(), ...g.slice(10)];
         L.forEach((p) => p.grid = g.indexOf(p.piloto.id) + 1 || g.length + 1);
@@ -16974,6 +17016,7 @@ return q;}`;
   function mundoNovo(A) {
     const m = clona(A.salvo.base);
     novaTemp(m);
+    m.sem = Math.floor(Math.random() * 1e6);
     return m;
   }
   var voltasC = (A, d, cat) => Math.max(3, Math.round(d.voltas * A.cfg.dist * ({ f2: 0.75, f3: 0.6, f4: 0.55, fe: 0.7 }[cat] || 1)));
@@ -17291,6 +17334,7 @@ return q;}`;
         durab: p.cat === "f1" ? m.regras.durab : 1,
         volta: "jogador",
         semente: m.ano * 50 + T2.etapa,
+        mundo: m.sem,
         depois: (ev, R2, e, S2) => {
           if (e.t === "treino") {
             const n = ev.vTreino || 0, r = n && aposTreino(m, j, n);
@@ -17501,6 +17545,7 @@ return q;}`;
         piaBox: { [c.eq]: tempoBox(c) },
         volta: "carreira",
         semente: m.ano * 50 + T2.etapa,
+        mundo: m.sem,
         depois: (ev, R2, e) => {
           if (e.t === "treino") {
             const g = aposTreinoC(c, ev.vTreino || 0);
@@ -17930,6 +17975,10 @@ return q;}`;
   var barra3 = (v2, t2 = "", c = "") => `<div class="ba ${c}"><span>${t2}</span><i><u style="width:${Math.max(0, Math.min(100, v2))}%"></u></i><b>${Math.round(v2)}</b></div>`;
   var seg = (a, L, s) => `<div class="sg">${L.map(([v2, t2]) => `<button data-a="${a}" data-v="${h(v2)}" aria-pressed="${String(v2) === String(s)}">${t2}</button>`).join("")}</div>`;
   var pistas = (m) => [...PISTAS, ...m?.pistasExtra || []].sort((a, b) => a.nome.localeCompare(b.nome));
+  var faseTxt = (ev) => {
+    const n = (id) => h(ev.parts.find((p) => p.equipe.id === id)?.equipe.nome || "");
+    return ev.zebra || ev.erra ? `<p class="nt">${ev.zebra ? `A equipe ${n(ev.zebra)} acertou o carro e pode surpreender neste fim de semana.` : ""}${ev.erra ? ` A equipe ${n(ev.erra)} está com dificuldade para achar o acerto.` : ""}</p>` : "";
+  };
   var volta3 = (a = "inicio") => bt("tela", "Voltar", a, "sec");
   var sit = (m, p) => {
     const L = [];
@@ -18022,7 +18071,7 @@ return q;}`;
       const meu = ev.meuId || ev.meusIds?.length;
       const ac = ev.acerto;
       return cab2(h(ev.titulo || ev.def.nome), `${ev.C.nome} em ${h(ev.def.nome)}`, logo(ev.C.id, "gr") + bt("saiEvento", "Abandonar evento", "", "sec")) + `<ol class="etp">${ev.etapas.map((x, i) => `<li class="${x.feito ? "ok" : i === ev.i ? "at" : ""}"><button data-a="verEtapa" data-v="${i}" ${x.feito ? "" : "disabled"}>${x.nome}</button></li>`).join("")}</ol>
-    ${e ? `<div class="duas"><section><h2>${e.nome}</h2><p class="ds">${{ treino: "Volta livre para conhecer a pista e ajustar o carro. O piloto dá a opinião dele no fim.", quali: "Volta de saída, volta rápida e volta aos boxes. Vale o melhor tempo dentro do limite.", curta: `${Math.max(3, Math.round(ev.voltas * (ev.C.id === "f1" ? 0.33 : 0.6)))} voltas, sem parada obrigatória.${ev.C.id !== "f1" ? " Os dez primeiros largam em ordem invertida." : ""}`, corrida: `${ev.voltas} voltas.${ev.C.obrigaTroca && ev.voltas >= 8 ? " É obrigatório usar dois compostos no seco." : ""}` }[e.t]}</p>
+    ${e ? `<div class="duas"><section><h2>${e.nome}</h2><p class="ds">${{ treino: "Volta livre para conhecer a pista e ajustar o carro. O piloto dá a opinião dele no fim.", quali: "Volta de saída, volta rápida e volta aos boxes. Vale o melhor tempo dentro do limite.", curta: `${Math.max(3, Math.round(ev.voltas * (ev.C.id === "f1" ? 0.33 : 0.6)))} voltas, sem parada obrigatória.${ev.C.id !== "f1" ? " Os dez primeiros largam em ordem invertida." : ""}`, corrida: `${ev.voltas} voltas.${ev.C.obrigaTroca && ev.voltas >= 8 ? " É obrigatório usar dois compostos no seco." : ""}` }[e.t]}</p>${faseTxt(ev)}
       ${corr && ev.grid ? `<h3>Grid de largada</h3>${TELAS._grid(ev)}` : ""}${meu && corr ? `<h3>Pneu para a largada</h3>${seg("pneuIni", ev.C.pneus.map((k) => [k, pneuI(k, " " + PNEUS[k].nome)]), ev.pneu || "")}<p class="nt">Sem escolha, o engenheiro decide conforme o clima.</p>` : ""}
       <div class="lb">${bt("correr", corr ? "Ir para o grid" : "Ir para a pista", "", "pri")}${bt("simular", "Simular esta sessão", "", "sec")}${e.t === "treino" ? bt("pularTreino", "Pular este treino", "", "sec") + (ev.etapas[ev.i + 1]?.t === "treino" ? bt("pularTreino", "Ir para a classificação", "todos", "sec") : "") : ""}</div></section>
       <section>${meu ? `<h2>Acerto do carro</h2>${ev.opiniao ? `<blockquote>${ev.opiniao.map(h).join(" ")}</blockquote>` : '<p class="nt">Corra um treino ou a classificação para ouvir o piloto.</p>'}${[["asaD", "Asa dianteira", "Menos", "Mais apoio"], ["asaT", "Asa traseira", "Menos", "Mais apoio"], ["susp", "Suspensão", "Mole", "Dura"], ["freio", "Balanço de freio", "Atrás", "Frente"], ["marchas", "Marchas", "Curtas", "Longas"]].map(([k, n, a, b]) => `<label class="ac5"><span>${n} <b>${ac[k]}</b></span><small>${a}</small><input type="range" min="1" max="10" step="1" value="${ac[k]}" data-m="ev.acerto.${k}"><small>${b}</small></label>`).join("")}` : TELAS._pista(ev.def)}</section></div>` : `<div class="lb">${bt("fimEvento", "Continuar", "", "pri")}</div>`}`;

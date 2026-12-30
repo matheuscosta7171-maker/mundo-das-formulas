@@ -1,6 +1,7 @@
 // Mundo vivo: temporadas de todas as categorias, carreiras dos pilotos, mercado, notícias e história
 import {Rng,clamp} from '../sim/util.js';
 import {EQUIPES_F1,PILOTOS_F1,EQUIPES_REAIS,CARROS_CAT,NOMES,CALENDARIOS,PATROCINADORES,PAISES} from '../dados/mundo.js';
+import {fases} from './fase.js';
 import {CATEGORIAS} from '../dados/categorias.js';
 import {PISTAS} from '../dados/pistas.js';
 import {homenageia,viraAntes,viraContratos} from './vida.js';
@@ -42,13 +43,14 @@ export function registra(m,cat,pistaId,res,o={}){ // res:[{id,fora,melhor}] em o
     const esp=posEsperada(m,p);p.moral=clamp(p.moral+(r.fora?-3:clamp((esp-i-1)*.8,-5,7)),20,100);p.conf=clamp(p.conf+(r.fora?-2:clamp((esp-i-1)*.6,-4,6)),20,100)});
   if(o.pole&&m.pilotos[o.pole]&&!o.curta){m.pilotos[o.pole].st.pol++;if(CATEGORIAS[cat].pontosPole){T.pts[o.pole]=(T.pts[o.pole]||0)+3}}
   T.res.push({p:pistaId,curta:!!o.curta,pole:o.pole,vr:vr?.id,vt:vr?.melhor,ord:res.map(r=>r.fora?'-'+r.id:r.id)});
-  if(!o.curta){T.etapa++;const w=m.pilotos[res[0].id],nm=acharPista(m,pistaId)?.nome||pistaId;if(cat==='f1'||o.principal||R.chance(.4))noticia(m,`${w.nome} vence em ${nm}`,frase(m,cat,res,T),cat)}}
+  if(!o.curta){T.etapa++;const w=m.pilotos[res[0].id],nm=acharPista(m,pistaId)?.nome||pistaId;if(cat==='f1'||o.principal||R.chance(.4))noticia(m,`${w.nome} vence em ${nm}`,frase(m,cat,res,T),cat);
+    if(cat==='f1'){const top=Math.max(...m.equipes.f1.map(mediaEquipe)),i=res.slice(0,3).findIndex(r=>{const e=equipeDe(m,m.pilotos[r.id]);return e&&!r.fora&&mediaEquipe(e)<top-5});if(i>=0){const p=m.pilotos[res[i].id];noticia(m,i?`Zebra no pódio em ${nm}`:`Zebra vence em ${nm}`,`${p.nome} leva a ${equipeDe(m,p).nome} ao ${i+1}º lugar, à frente de carros bem mais fortes.`,cat)}}}}
 function frase(m,cat,res,T){const n=id=>m.pilotos[id]?.nome,L=tabela(m,cat);const a=res.filter(r=>r.fora).length;return`${n(res[1].id)} e ${n(res[2].id)} completam o pódio da ${CATEGORIAS[cat].nome}. ${n(L[0].id)} lidera o campeonato com ${L[0].pts} pontos${a?`. ${a} ${a>1?'carros abandonaram':'carro abandonou'}`:''}.`}
 export function tabela(m,cat){const T=m.temp[cat];return pilotosDe(m,cat).map(p=>({id:p.id,pts:T.pts[p.id]||0,v:(T.pos[p.id]||[]).filter(x=>x===1).length,b:Math.min(99,...(T.pos[p.id]||[]).filter(x=>x))})).sort((a,b)=>b.pts-a.pts||b.v-a.v||a.b-b.b)}
 export function tabelaEq(m,cat){const T=m.temp[cat];return m.equipes[cat].map(e=>({id:e.id,e,pts:T.eq[e.id]||0})).sort((a,b)=>b.pts-a.pts)}
 export function posEsperada(m,p){if(!p.equipe)return 12;const c=p.cat,f=q=>(c==='f1'?mediaEquipe(equipeDe(m,q))*.75:0)+nota(q)*(c==='f1'?.4:1);const v=f(p);return pilotosDe(m,c).filter(q=>f(q)>v).length+1}
 export function rapido(m,cat){ // corrida das outras categorias, calculada por força e sorte (não é a simulação 3D)
-  const T=m.temp[cat];if(T.etapa>=T.cal.length)return;const L=participantes(m,cat).map(({piloto:p,equipe:e})=>{const b=(cat==='f1'?mediaEquipe(e)*1.1:(e.forca||0)*1.5)+nota(p)+(p.moral-70)*.04;return{id:p.id,s:b+R.gauss()*(cat==='f1'?4:5.2),q:b+R.gauss()*3,fora:R.chance(.05+(100-p.at.cons)*.0012)}});const pole=[...L].sort((a,b)=>b.q-a.q)[0].id;L.forEach(x=>{if(x.id===pole)x.s+=1.5});L.sort((a,b)=>a.fora-b.fora||b.s-a.s);registra(m,cat,T.cal[T.etapa],L,{pole})}
+  const T=m.temp[cat];if(T.etapa>=T.cal.length)return;const Q=participantes(m,cat),F=fases(Q,R.int(1,1e6)).F;const L=Q.map(({piloto:p,equipe:e})=>{const b=(cat==='f1'?mediaEquipe(e)*1.1:(e.forca||0)*1.5)+nota(p)+(p.moral-70)*.04+F[p.id]*620;return{id:p.id,s:b+R.gauss()*(cat==='f1'?4:5.2),q:b+R.gauss()*3,fora:R.chance(.05+(100-p.at.cons)*.0012)}});const pole=[...L].sort((a,b)=>b.q-a.q)[0].id;L.forEach(x=>{if(x.id===pole)x.s+=1.5});L.sort((a,b)=>a.fora-b.fora||b.s-a.s);registra(m,cat,T.cal[T.etapa],L,{pole})}
 export function avanca(m,principal){ // demais categorias acompanham o calendário da principal
   const P=m.temp[principal],f=P.etapa/P.cal.length;for(const c of CATS){if(c===principal)continue;const T=m.temp[c];while(T.etapa<Math.round(f*T.cal.length))rapido(m,c)}
   m.semana++;if(R.chance(.55))boato(m)}

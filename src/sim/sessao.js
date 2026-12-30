@@ -97,7 +97,7 @@ export class Sessao{
     c.agua=this.clima.agua;c.borracha=this.clima.borracha;c.tar=this.clima.temp;
     c.incl=P.incl[a.idx];c.energia=a.cmdo.energia;c.cuidado=RITMO[a.cmdo.ritmo].c;c.boost=0;
     if(a.modo==='manual'&&!(parado&&this.o.travaLargada)){this.manual&&this.manual(a,dt);a.sg=a.d-P.amostra(P.linha,a.s);a.sv=0;c.cuidado=1.05;if(!this.o.ajudaAsa)gerirAsa(this,a)}
-    else if(parado){c.cmd.ace=this.luz>=4?.4:0;c.cmd.fre=1;c.cmd.dir=0;if(Math.abs(c.vx)<.5){c.vx=c.vy=c.r=0;c.rpm+=((this.luz>=4?.78:.35)*this.cat.rpm-c.rpm)*.05;a.v0=0;this._proj(a,dt);return}}
+    else if(parado){const pe=a.modo==='manual'&&this.estado==='luzes'&&this.pedal?this.pedal(a,dt):-1;c.cmd.ace=pe>=0?pe:this.luz>=4?.4:0;c.cmd.fre=1;c.cmd.dir=0;if(Math.abs(c.vx)<.5){c.vx=c.vy=c.r=0;c.rpm+=(pe>=0?(.35+.52*pe+(pe>.5?.05*Math.sin(this.t*21):0))*this.cat.rpm-c.rpm:(this.luz>=4?.78:.35)*this.cat.rpm-c.rpm)*(pe>=0?.09:.05);a.v0=0;this._proj(a,dt);return}}
     else{if((this.n+a.i)&1){pilotar(this,a,dt*2);if(this.estado==='corrida'&&this.t-this.tVerde<3.2)c.cmd.ace*=a.traLarg||1}c.boost=(a.cmdo.energia===2&&a.podeAsa&&this.cat.ultrapassagem)?1:0}
     if(this.estado==='formacao'){const at=this.t0F+a.grid*.45;if(this.t<at){c.cmd.ace=0;c.cmd.fre=1}
       if(a.paraEm-a.dist<.9&&c.vx<4){const q=this.slot(a.grid);if(Math.abs(c.vx)<1.2||a.paraEm-a.dist<.05){this.coloca(a,q.s,q.d);a.noSlot=true;a.trilho={fase:'slot'}}}}

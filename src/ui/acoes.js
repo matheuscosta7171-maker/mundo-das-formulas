@@ -56,6 +56,8 @@ export const AC={...acoesModos({mundoNovo,registra,Evento,regras,forca,clona,gua
   // corrida guiada: oito carros, sem falhas nem punições
   guiaVai(A){A.cfg.guia=true;A.salva();const m=A.salvo.base,def=M.acharPista(m,'br-1940'),T=M.participantes(m,'f1').sort((a,b)=>forca(b)-forca(a)),L=T.slice(8,16),b=L[4],eu=A.salvo.J?.m.pilotos[A.salvo.J.j.id];L[4]={...b,piloto:{...b.piloto,id:'guia',nome:eu?.nome||'Você',sigla:eu?.sigla||'EU',capacete:eu?.capacete||{cor:'#ffd23b',cor2:'#0d5a4a',estilo:1},foto:null,fotoId:eu?.fotoId}};
     A.abreEvento(new Evento({tipo:'guia',cat:'f1',def,voltas:4,parts:L,meuId:'guia',grid:L.map(p=>p.piloto.id),etapas:['corrida'],clima:'seco',dif:25,regras:{danos:.25,falhas:0,sc:0,punicoes:0},forca,modo:'manual',volta:'inicio',semente:11,depois:()=>A.guia.resumo()}),true)},
+  modoEv(A,v){const e=A.ev;e.modo=v;if(e.ctx==='K')A.salvo.K.modo=v;else if(e.ctx!=='C'||A.salvo.C.c.dono)A.cfg.modoIni=v;A.salva();A.re()},
+  modoP(A,v){A.fechaPausa();A.modo(v)},
   correr(A){A.correEtapa()},simular(A){A.correEtapa(true)},pularTreino(A,v){const e=A.ev;do e.i++;while(v==='todos'&&e.atual?.t==='treino');A.tela('evento')},
   saiEvento(A,v,b){if(!seguro(b,'Abandonar mesmo?'))return;A.ev=null;A.vaiInicio(A.ctxM==='J'?'jogador':A.ctxM==='C'?'carreira':A.ctxM==='K'?'camp':'inicio')},
   fimEvento(A){A.fechaEvento()},continua(A){if(A.args?.camp&&A.args.aba!=='camp'&&!A.args.velho&&!A.args.visto){A.args.visto=1;return A.tela('resultado',{...A.args,aba:'camp'},1)}if(A.args?.velho||!A.ev?.fim)A.tela('evento');else A.fechaEvento()},

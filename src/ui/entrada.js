@@ -21,6 +21,8 @@ export class Entrada{
 // Transforma os comandos do jogador em volante, com três níveis de dirigibilidade
 export function dirigirManual(app,S,a,dt){
   const c=a.c,v=Math.max(c.vx,0),E=app.entrada.dirige(dt,v),cfg=app.cfg,P=S.pista,dg=cfg.dirig;
+  // largada automática: segura o acelerador depois das luzes, até a pessoa pisar em um pedal ou passarem 4 segundos
+  if(cfg.largAuto&&S.tipo==='corrida'&&S.estado==='corrida'&&S.t-S.tVerde<4&&!a.pisou&&!a.trilho&&a.dist<250){if(E.fre>.1||E.ace>.9&&S.t-S.tVerde>.6)a.pisou=true;else E.ace=1}
   c.autoMarcha=cfg.autoMarcha;c.abs=cfg.abs||dg==='arcade';c.tc=cfg.tc||dg==='arcade';let u=E.u;
   const lim=v<5?.42:Math.min(.42,Math.atan(S.cat.L*c.ayMax()/(v*v))+.085);
   const ayA=u*c.ayMax()*(dg==='arcade'?1.1:1.02);const dA=v>8?c.volantePara(ayA):u*.42;const dS=u*lim*(dg==='sim'?1.02:1.12);

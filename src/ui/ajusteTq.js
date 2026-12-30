@@ -13,7 +13,7 @@ export function blocoControles(A){const c=A.cfg,m=c.tqDir,k=m==='inclina'?'tqSen
 export class AjusteTq{
   constructor(app,tq){this.A=app;this.tq=tq;this.ch='';const e=this.e=document.createElement('div');e.id='edt';e.hidden=true;document.body.append(e);
     // sliders dos blocos, na pausa e nas configurações
-    addEventListener('input',ev=>{const t=ev.target,k=t.dataset?.tq;if(!k)return;app.cfg[k]=+t.value;t.closest('label').querySelector('output').textContent=k==='tqFolga'?t.value+'°':pct(+t.value)});
+    addEventListener('input',ev=>{const t=ev.target,k=t.dataset?.tq;if(!k)return;if(t.type==='checkbox'){app.cfg[k]=t.checked;return}app.cfg[k]=+t.value;if(k==='vol')app.som.volume(+t.value);t.closest('label').querySelector('output').textContent=k==='tqFolga'?t.value+'°':pct(+t.value)});
     addEventListener('change',ev=>{if(ev.target.dataset?.tq)app.salvaCfg()});
     tq.r.addEventListener('pointerdown',ev=>this.pega(ev),true);for(const n of['pointermove','pointerup','pointercancel'])tq.r.addEventListener(n,ev=>this.move(ev),true);tq.r.addEventListener('click',ev=>{if(this.on){ev.stopPropagation();ev.preventDefault()}},true);
     e.addEventListener('click',ev=>{const k=ev.target.closest('[data-e]')?.dataset.e;if(k==='ok')this.fecha();else if(k==='zera'){app.cfg.tqBot[this.ori()]={...BASE,pos:{}};this.sel=null;this.aplica(true);this.pinta()}else if(k==='can'){const L=this.lay();L.canhoto=!L.canhoto;L.pos={};this.aplica(true);this.pinta()}});

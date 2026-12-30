@@ -1,0 +1,42 @@
+{
+ "name": "Mundo das Fórmulas",
+ "short_name": "Fórmulas",
+ "description": "Jogo 3D de corrida e carreira nas fórmulas.",
+ "lang": "pt-BR",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#101614",
+ "theme_color": "#101614",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "icones/app-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icones/app-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icones/app-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icones/app-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

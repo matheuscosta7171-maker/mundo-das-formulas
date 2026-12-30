@@ -1,5 +1,5 @@
 // Junta tudo em um único HTML (index.html): npm run build
-import esbuild from 'esbuild';import fs from 'fs';
+import './icones/escolhe.mjs';import esbuild from 'esbuild';import fs from 'fs';
 const three=await esbuild.build({stdin:{contents:"import * as T from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';window.THREE_=T;window.THREE_U={mergeGeometries}",resolveDir:'.'},bundle:true,minify:true,write:false,format:'iife',legalComments:'inline'});
 const ext={name:'three-global',setup(b){b.onResolve({filter:/^three(\/.*)?$/},a=>({path:a.path,namespace:'g'}));b.onLoad({filter:/.*/,namespace:'g'},a=>({contents:a.path==='three'?'module.exports=window.THREE_':'module.exports=window.THREE_U',loader:'js'}))}};
 const jogo=await esbuild.build({entryPoints:['src/main.js'],bundle:true,write:false,format:'iife',plugins:[ext],charset:'utf8',legalComments:'inline'});

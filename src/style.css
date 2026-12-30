@@ -269,3 +269,4 @@ body:has(#dec:not([hidden])) #pn-msgs{visibility:hidden}
 .comfch:not(.cel) #pn-msgs{margin-top:42px}.comtq:not(.cel) .p-mp{top:15.8rem}
 .cel:not(.ret).pista:not(.dirige) #cv:not([hidden]){max-width:min(46vw,calc(100vw - 2*31vw - 24px))}
 .pta{min-height:calc(100dvh - 5rem);display:flex;flex-direction:column;justify-content:center;max-width:30rem;margin:0 auto}.ptm{font-size:2.9rem;font-weight:700;line-height:1;margin:0 0 1.6rem;color:#fff}.ptm b{color:var(--o)}.pta .cab h1{font-size:1.7rem}.pta .nvf{max-width:none}.pta .bt.pri{min-width:9rem}
+.ftm{width:3.4rem;height:3.4rem;object-fit:cover;border-radius:6px}

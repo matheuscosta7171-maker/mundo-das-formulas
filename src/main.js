@@ -71,7 +71,7 @@ class App{
   setas(e){if(this.nomeTela!=='inicio'||/INPUT|SELECT/.test(e.target.tagName))return;const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();if(this.cfg.ini===4&&/Left|Right/.test(e.key))return AC.vit(this,String(d));const B=[...document.querySelectorAll('#tela button')],i=B.indexOf(document.activeElement);B[(i+d+B.length)%B.length]?.focus()}
   escondeTela(){$('#tela').hidden=true;this.nomeTela=null;this.pilha=[]}
   aviso(t,c=''){const d=document.createElement('div');d.className='av '+c;d.textContent=t;$('#avisos').append(d);setTimeout(()=>d.remove(),4200)}
-  pegaArquivo(tp,f){const i=document.createElement('input');i.type='file';i.accept=tp;i.onchange=()=>i.files[0]&&f(i.files[0]);i.click()}
+  pegaArquivo(tp,f){const i=document.createElement('input');i.type='file';i.accept=tp;i.hidden=true;i.id='arq';document.getElementById('arq')?.remove();document.body.append(i);i.onchange=()=>{const q=i.files[0];i.remove();q&&f(q)};i.click()}
   liga(){addEventListener('keydown',e=>this.setas(e));
     document.addEventListener('click',e=>{this.som.liga();const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=AC[b.dataset.a];if(f)f(this,b.dataset.v,b);b.blur&&this.emPista&&this.nomeTela==null&&b.blur()});addEventListener('keydown',()=>this.som.liga(),{once:true});
     const poe=(raiz,cam,v)=>{const p=cam.split('.'),u=p.pop();let o=raiz;for(const k of p)o=o[k];const a=o[u];o[u]=typeof v==='boolean'?v:typeof a==='number'||(v!==''&&!isNaN(v)&&typeof a!=='string')?+v:v;return o[u]};

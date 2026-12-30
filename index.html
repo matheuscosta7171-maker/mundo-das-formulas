@@ -280,6 +280,7 @@ body:has(#dec:not([hidden])) #pn-msgs{visibility:hidden}
 .comfch:not(.cel) #pn-msgs{margin-top:42px}.comtq:not(.cel) .p-mp{top:15.8rem}
 .cel:not(.ret).pista:not(.dirige) #cv:not([hidden]){max-width:min(46vw,calc(100vw - 2*31vw - 24px))}
 .pta{min-height:calc(100dvh - 5rem);display:flex;flex-direction:column;justify-content:center;max-width:30rem;margin:0 auto}.ptm{font-size:2.9rem;font-weight:700;line-height:1;margin:0 0 1.6rem;color:#fff}.ptm b{color:var(--o)}.pta .cab h1{font-size:1.7rem}.pta .nvf{max-width:none}.pta .bt.pri{min-width:9rem}
+.ftm{width:3.4rem;height:3.4rem;object-fit:cover;border-radius:6px}
 </style>
 </head>
 <body>
@@ -13554,23 +13555,61 @@ return q;}`;
     } catch {
     }
   }
-  function reduz(arq, max = 560) {
-    return new Promise((ok2, er) => {
-      const u = URL.createObjectURL(arq), i = new Image();
-      i.onload = () => {
-        const e = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement("canvas");
-        c.width = Math.round(i.width * e);
-        c.height = Math.round(i.height * e);
-        c.getContext("2d").drawImage(i, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(u);
-        ok2(c.toDataURL("image/jpeg", 0.82));
-      };
-      i.onerror = () => {
-        URL.revokeObjectURL(u);
-        er(new Error("imagem"));
-      };
-      i.src = u;
-    });
+  var lib = null;
+  var heif = () => lib = lib || new Promise((ok2, er) => {
+    const s = document.createElement("script");
+    s.src = "heic/libheif.js";
+    s.onload = () => Promise.resolve(window.libheif()).then(ok2, er);
+    s.onerror = () => {
+      lib = null;
+      er(new Error("heic"));
+    };
+    document.head.append(s);
+  });
+  async function ehHeic(arq) {
+    const t2 = new TextDecoder("latin1").decode(await arq.slice(4, 40).arrayBuffer());
+    return t2.startsWith("ftyp") && /hei[cxms]|hev[cx]|mif1|msf1/.test(t2);
+  }
+  async function leHeic(arq) {
+    const L = await heif(), d = new L.HeifDecoder().decode(new Uint8Array(await arq.arrayBuffer())), i = d?.[0];
+    if (!i) throw new Error("imagem");
+    const c = document.createElement("canvas");
+    c.width = i.get_width();
+    c.height = i.get_height();
+    const g = c.getContext("2d"), q = g.createImageData(c.width, c.height);
+    await new Promise((ok2, er) => i.display(q, (r) => r ? ok2() : er(new Error("imagem"))));
+    g.putImageData(q, 0, 0);
+    d.forEach((x) => x.free?.());
+    return c;
+  }
+  var abreImg = (arq) => new Promise((ok2, er) => {
+    const u = URL.createObjectURL(arq), i = new Image();
+    i.onload = () => {
+      ok2(i);
+      setTimeout(() => URL.revokeObjectURL(u), 2e3);
+    };
+    i.onerror = () => {
+      URL.revokeObjectURL(u);
+      er(new Error("imagem"));
+    };
+    i.src = u;
+  });
+  async function reduz(arq, max = 560) {
+    let i;
+    try {
+      i = await abreImg(arq);
+    } catch (e2) {
+      if (!await ehHeic(arq)) throw e2;
+      i = await leHeic(arq);
+    }
+    const e = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(i.width * e));
+    c.height = Math.max(1, Math.round(i.height * e));
+    const g = c.getContext("2d");
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(i, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.82);
   }
   function baixa(nome2, txt) {
     const a = document.createElement("a");
@@ -17213,17 +17252,21 @@ return q;}`;
       A.tela("fichaEq", { cat, id });
     },
     foto(A, v2) {
-      A.pegaArquivo("image/*", async (f) => {
+      A.pegaArquivo("image/*,.heic,.heif", async (f) => {
+        A.aviso("Abrindo a foto...");
         try {
           poeFoto(v2, await reduz(f));
+          A.salva();
           A.re();
-        } catch {
-          A.aviso("Não consegui abrir essa imagem.");
+          A.aviso("Foto colocada.");
+        } catch (e) {
+          A.aviso(e.message === "heic" ? "Não consegui abrir a foto do iPhone (HEIC). Confira a internet ou use uma foto JPG." : "Não consegui abrir essa imagem. Use uma foto JPG, PNG ou HEIC.");
         }
       });
     },
     semFoto(A, v2) {
       poeFoto(v2, null);
+      A.salva();
       A.re();
     },
     fotoNovo(A) {
@@ -17967,6 +18010,7 @@ return q;}`;
   };
 
   // src/ui/telas.js
+  var mini = (k) => fotos[k] ? `<img class="ftm" src="${fotos[k]}" alt="Sua foto">` : "";
   var PAIS_H = { RU: "Rússia" };
   var bt = (a, t2, v2 = "", c = "", x = "") => `<button class="bt ${c}" data-a="${a}" data-v="${h(v2)}" ${x}>${t2}</button>`;
   var op2 = (L, s) => L.map(([v2, t2]) => `<option value="${h(v2)}" ${String(v2) === String(s) ? "selected" : ""}>${h(t2)}</option>`).join("");
@@ -18208,7 +18252,7 @@ return q;}`;
       n.idade = n.cat === "f1" || n.cat === "fe" ? Math.max(18, +n.idade) : Math.min(n.cat === "f2" ? 24 : 20, +n.idade);
       if (!A.salvo.base.equipes[n.cat].some((e) => e.id === n.equipe)) n.equipe = "";
       return cab2("Criar personagem", "Comece desde cedo, na base, ou direto na Fórmula 1.", volta3("jogador")) + `<div class="duas"><section class="fx">${campo2("Nome", `<input data-m="novo.nome" maxlength="28" value="${h(n.nome)}" placeholder="Nome e sobrenome">`)}${campo2("País", `<select data-m="novo.pais">${op2(Object.entries(PAISES).sort((a, b) => a[1].localeCompare(b[1])), n.pais)}</select>`)}${campo2("Idade", `<select data-m="novo.idade">${op2([15, 16, 17, 18, 19, 20, 21, 22, 24, 26, 28, 30].filter((x) => n.cat === "f1" || n.cat === "fe" ? x >= 18 : n.cat === "f2" ? x <= 24 : x <= 20).map((x) => [x, x + " anos"]), n.idade)}</select>`)}${campo2("Número", `<input type="number" min="1" max="99" data-m="novo.numero" value="${n.numero}">`)}${campo2("Onde começar", `<select data-m="novo.cat">${op2([["f4", "Desde cedo, na Fórmula 4"], ["f3", "Na Fórmula 3"], ["f2", "Na Fórmula 2"], ["f1", "Direto na Fórmula 1"], ["fe", "Na Fórmula E"]], n.cat)}</select>`)}${campo2("Equipe", `<select data-m="novo.equipe">${op2([["", "A equipe escolhe você"], ...A.salvo.base.equipes[n.cat].map((e) => [e.id, e.nome])], n.equipe || "")}</select>`)}${campo2("Estilo", `<select data-m="novo.estilo">${op2(Object.entries(ESTILOS).map(([k, v2]) => [k, v2[0]]), n.estilo)}</select>`)}<p class="nt">${ESTILOS[n.estilo][2]}</p>
-    <h2>Seu rosto</h2><div class="lb">${bt("fotoNovo", fotos["p:novo"] ? "Trocar a foto" : "Usar uma foto minha", "", "sec")}${fotos["p:novo"] ? bt("semFoto", "Tirar a foto", "p:novo", "sec") : ""}</div><p class="nt">${fotos["p:novo"] ? "A foto fica só neste aparelho e aparece no lugar do desenho." : "Escolha uma foto da galeria ou monte um desenho abaixo."}</p>
+    <h2>Seu rosto</h2><div class="lb">${mini("p:novo")}${bt("fotoNovo", fotos["p:novo"] ? "Trocar a foto" : "Usar uma foto minha", "", "sec")}${fotos["p:novo"] ? bt("semFoto", "Tirar a foto", "p:novo", "sec") : ""}</div><p class="nt">${fotos["p:novo"] ? "A foto aparece no lugar do desenho e fica salva com o seu jogo." : "Escolha uma foto da galeria ou monte um desenho abaixo."}</p>
     ${[["pele", "Tom de pele", 6], ["est", "Cabelo", 5], ["cab", "Cor do cabelo", 6], ["barba", "Barba", 4], ["rosto", "Rosto", 3]].map(([k, t2, q]) => campo2(t2, `<input type="range" min="0" max="${q - 1}" data-m="novo.aparencia.${k}" value="${n.aparencia[k]}">`)).join("")}
     ${formCap("novo", n)}</section><section class="lad prv">${retrato({ id: "novo", nome: n.nome || "seu piloto", aparencia: n.aparencia, macacao: n.macacao }, n.capacete.cor, n.capacete.cor2)}${capacete(n.capacete)}${bt("criaJ", "Assinar o primeiro contrato", "", "pri")}</section></div>`;
     },
@@ -18217,7 +18261,7 @@ return q;}`;
       p.capacete = p.capacete || { cor: e?.cor2 || "#ffffff", cor2: e?.cor || "#0f6b5c", estilo: p.numero % 3 };
       p.macacao = p.macacao || e?.cor || "#0f6b5c";
       A.salva();
-      return cab2("Foto e capacete", h(p.nome), volta3("jogador")) + `<div class="duas"><section class="fx"><h2>Foto</h2><div class="lb">${bt("foto", fotos[k] ? "Trocar a foto" : "Usar uma foto minha", k, "sec")}${fotos[k] ? bt("semFoto", "Tirar a foto", k, "sec") : ""}</div>${formCap(`salvo.J.m.pilotos.${p.id}`, p)}</section><section class="lad">${retrato(p, p.capacete.cor, p.capacete.cor2)}${capacete(p.capacete)}</section></div>`;
+      return cab2("Foto e capacete", h(p.nome), volta3("jogador")) + `<div class="duas"><section class="fx"><h2>Foto</h2><div class="lb">${mini(k)}${bt("foto", fotos[k] ? "Trocar a foto" : "Usar uma foto minha", k, "sec")}${fotos[k] ? bt("semFoto", "Tirar a foto", k, "sec") : ""}</div>${formCap(`salvo.J.m.pilotos.${p.id}`, p)}</section><section class="lad">${retrato(p, p.capacete.cor, p.capacete.cor2)}${capacete(p.capacete)}</section></div>`;
     },
     escolher(A) {
       const m = A.salvo.base, cat = A.escCat || "f1";
@@ -18361,7 +18405,7 @@ return q;}`;
     },
     creditos() {
       const F3 = Object.entries(CREDITOS_FOTOS);
-      return cab2("Créditos", "", volta3()) + `<div class="tut"><section><h2>Sons</h2>${Object.values(SONS).map((x) => `<p>${h(x.nome)}, de ${h(x.autor)}, ${h(x.lic)}. No jogo: ${h(x.muda)}. <a href="${x.url}" target="_blank" rel="noopener">Original</a></p>`).join("")}<p>Vento, chuva, carros elétricos e avisos são gerados pelo código do jogo.</p></section><section><h2>Traçados</h2><p>bacinger/f1-circuits, © 2019-2025 Tomislav Bacinger, licença MIT. Relevo, largura, zebras, boxes e arquibancadas são aproximados.</p></section><section><h2>Tecnologia</h2><p>Three.js, licença MIT. Fonte Saira Condensed, Omnibus-Type, licença SIL OFL 1.1. Carros, cenários e ilustrações são gerados por código. As pinturas dos carros da F1 são desenhos próprios inspirados nas de 2026, sem patrocinadores; os logos pertencem às equipes.</p></section><section><h2>Fotos dos pilotos</h2><ul>${Object.values(ROSTOS).map((f) => `<li>${h(f.nome)}: ${h(f.autor)}, <a href="${f.lic.startsWith("CC") ? `https://creativecommons.org/licenses/${f.lic.slice(3).toLowerCase().replace(" ", "/")}/` : "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"}" target="_blank" rel="noopener">${h(f.lic)}</a>, <a href="${h(f.url)}" target="_blank" rel="noopener">Wikimedia Commons</a></li>`).join("")}</ul><p>Recortadas e reduzidas para o jogo.</p></section><section><h2>Fotos de autódromos</h2>${F3.length ? `<ul>${F3.map(([k, f]) => `<li>${h(acharPista(null, k).nome)}: ${h(f.autor)}, ${h(f.lic)}, ${h(f.fonte)}</li>`).join("")}</ul>` : "<p>Nenhuma foto incluída. As fichas usam o traçado como ilustração, e você pode adicionar as suas.</p>"}</section><section><h2>Logos</h2><ul>${Object.values(LOGOS).map((l) => `<li>${l.nome}: ${h(l.autor)}. ${h(l.fonte)}, domínio público (PD-textlogo), marca registrada do dono.</li>`).join("")}</ul><p>Escuderias (${Object.values(LOGOS_EQ).map((x) => h(x[0])).join(", ")}): desenhos em uma cor só. Williams, Alpine e Haas vêm do Wikimedia Commons, domínio público (PD-textlogo). Os demais são do pacote Simple Icons, licença CC0. As marcas pertencem às empresas. Equipes sem logo livre, como a Racing Bulls, aparecem com iniciais e escudo do jogo.</p></section><section><h2>Nomes reais</h2><p>Equipes, pilotos, carros, campeões e recordes são de dezembro de 2026, com base em Wikipedia, f1-fansite.com, formulaonehistory.com, racingnews365.com e outros. Idades são aproximadas. As notas de pilotos e carros são estimativas do jogo. Os pilotos da Fórmula 4 e os lugares sem anúncio são inventados. Jogo de fã, sem ligação com a Fórmula 1, a FIA, a Fórmula E, equipes ou pilotos.</p></section></div>`;
+      return cab2("Créditos", "", volta3()) + `<div class="tut"><section><h2>Programas</h2><p>Three.js, licença MIT. libheif-js, licença LGPL 3.0, para abrir fotos HEIC.</p></section><section><h2>Sons</h2>${Object.values(SONS).map((x) => `<p>${h(x.nome)}, de ${h(x.autor)}, ${h(x.lic)}. No jogo: ${h(x.muda)}. <a href="${x.url}" target="_blank" rel="noopener">Original</a></p>`).join("")}<p>Vento, chuva, carros elétricos e avisos são gerados pelo código do jogo.</p></section><section><h2>Traçados</h2><p>bacinger/f1-circuits, © 2019-2025 Tomislav Bacinger, licença MIT. Relevo, largura, zebras, boxes e arquibancadas são aproximados.</p></section><section><h2>Tecnologia</h2><p>Three.js, licença MIT. Fonte Saira Condensed, Omnibus-Type, licença SIL OFL 1.1. Carros, cenários e ilustrações são gerados por código. As pinturas dos carros da F1 são desenhos próprios inspirados nas de 2026, sem patrocinadores; os logos pertencem às equipes.</p></section><section><h2>Fotos dos pilotos</h2><ul>${Object.values(ROSTOS).map((f) => `<li>${h(f.nome)}: ${h(f.autor)}, <a href="${f.lic.startsWith("CC") ? `https://creativecommons.org/licenses/${f.lic.slice(3).toLowerCase().replace(" ", "/")}/` : "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"}" target="_blank" rel="noopener">${h(f.lic)}</a>, <a href="${h(f.url)}" target="_blank" rel="noopener">Wikimedia Commons</a></li>`).join("")}</ul><p>Recortadas e reduzidas para o jogo.</p></section><section><h2>Fotos de autódromos</h2>${F3.length ? `<ul>${F3.map(([k, f]) => `<li>${h(acharPista(null, k).nome)}: ${h(f.autor)}, ${h(f.lic)}, ${h(f.fonte)}</li>`).join("")}</ul>` : "<p>Nenhuma foto incluída. As fichas usam o traçado como ilustração, e você pode adicionar as suas.</p>"}</section><section><h2>Logos</h2><ul>${Object.values(LOGOS).map((l) => `<li>${l.nome}: ${h(l.autor)}. ${h(l.fonte)}, domínio público (PD-textlogo), marca registrada do dono.</li>`).join("")}</ul><p>Escuderias (${Object.values(LOGOS_EQ).map((x) => h(x[0])).join(", ")}): desenhos em uma cor só. Williams, Alpine e Haas vêm do Wikimedia Commons, domínio público (PD-textlogo). Os demais são do pacote Simple Icons, licença CC0. As marcas pertencem às empresas. Equipes sem logo livre, como a Racing Bulls, aparecem com iniciais e escudo do jogo.</p></section><section><h2>Nomes reais</h2><p>Equipes, pilotos, carros, campeões e recordes são de dezembro de 2026, com base em Wikipedia, f1-fansite.com, formulaonehistory.com, racingnews365.com e outros. Idades são aproximadas. As notas de pilotos e carros são estimativas do jogo. Os pilotos da Fórmula 4 e os lugares sem anúncio são inventados. Jogo de fã, sem ligação com a Fórmula 1, a FIA, a Fórmula E, equipes ou pilotos.</p></section></div>`;
     }
   };
   TELAS.assistir = TELAS.rapida;
@@ -19081,7 +19125,7 @@ return q;}`;
         this.app.aviso(k === "criar" ? "Conta criada." : "Você entrou.");
         this.app.re();
         await this.sinc();
-        if (!this.cod && !this.conf && !this.app.trava) this.app.tela("inicio");
+        if (!this.cod && !this.conf && !this.app.trava && this.app.nomeTela === "conta") this.app.tela("inicio");
       } catch (e) {
         diz(erro(e));
       }
@@ -19449,7 +19493,15 @@ return q;}`;
       const i = document.createElement("input");
       i.type = "file";
       i.accept = tp;
-      i.onchange = () => i.files[0] && f(i.files[0]);
+      i.hidden = true;
+      i.id = "arq";
+      document.getElementById("arq")?.remove();
+      document.body.append(i);
+      i.onchange = () => {
+        const q = i.files[0];
+        i.remove();
+        q && f(q);
+      };
       i.click();
     }
     liga() {

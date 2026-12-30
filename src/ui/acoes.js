@@ -65,7 +65,7 @@ export const AC={...acoesModos({mundoNovo,registra,Evento,regras,forca,clona,gua
   histCat(A,v){A.tela('historia',{...A.histArgs,cat:v},1)},histAba(A,v){A.tela('historia',{...A.histArgs,aba:v},1)},
   campCat(A,v){A.tela('campeonato',{...A.campArgs,cat:v},1)},campAba(A,v){A.tela('campeonato',{...A.campArgs,aba:v},1)},
   ficha(A,v){A.tela('ficha',{id:v})},fichaEq(A,v){const[cat,id]=v.split('|');A.tela('fichaEq',{cat,id})},
-  foto(A,v){A.pegaArquivo('image/*',async f=>{try{poeFoto(v,await reduz(f));A.re()}catch{A.aviso('Não consegui abrir essa imagem.')}})},semFoto(A,v){poeFoto(v,null);A.re()},
+  foto(A,v){A.pegaArquivo('image/*,.heic,.heif',async f=>{A.aviso('Abrindo a foto...');try{poeFoto(v,await reduz(f));A.salva();A.re();A.aviso('Foto colocada.')}catch(e){A.aviso(e.message==='heic'?'Não consegui abrir a foto do iPhone (HEIC). Confira a internet ou use uma foto JPG.':'Não consegui abrir essa imagem. Use uma foto JPG, PNG ou HEIC.')}})},semFoto(A,v){poeFoto(v,null);A.salva();A.re()},
   fotoNovo(A){AC.foto(A,'p:novo')},palCap(A,v){const[q,a,b]=v.split('|'),o=q.split('.').reduce((x,k)=>x[k],A);o.capacete.cor=a;o.capacete.cor2=b;o.macacao=a;if(q!=='novo')A.salva();A.re()},
   // ---- Modo Jogador
   abaJ(A,v){A.tela('jogador',{aba:v},1)},

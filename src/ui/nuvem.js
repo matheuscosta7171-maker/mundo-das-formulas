@@ -48,7 +48,7 @@ export class Nuvem{
   // ---- formulários
   async manda_(f){const D=new FormData(f),k=f.dataset.f,em=String(D.get('em')||this.u?.email||'').trim(),sn=D.get('sn'),b=f.querySelector('.pri');this.em=em;b.disabled=true;const diz=t=>{this.msg=t;const e=f.querySelector('.er');if(e)e.textContent=t;b.disabled=false};
     try{const j=await(await this.pede(k,k==='recuperar'?{em,sn,cod:D.get('cod')}:k==='apagar'?{sn}:{em,sn})).json();this.msg='';if(k==='apagar'){this.u=null;this.poeN({});this.conf=null;this.tela='entrar';this.app.aviso('Conta apagada. O jogo salvo neste aparelho fica guardado nele.');return this.app.re()}
-      this.u=j.u;this.cod=j.cod||'';document.activeElement?.blur();this.app.aviso(k==='criar'?'Conta criada.':'Você entrou.');this.app.re();await this.sinc();if(!this.cod&&!this.conf&&!this.app.trava)this.app.tela('inicio')}catch(e){diz(erro(e))}}
+      this.u=j.u;this.cod=j.cod||'';document.activeElement?.blur();this.app.aviso(k==='criar'?'Conta criada.':'Você entrou.');this.app.re();await this.sinc();if(!this.cod&&!this.conf&&!this.app.trava&&this.app.nomeTela==='conta')this.app.tela('inicio')}catch(e){diz(erro(e))}}
   async novoCodigo(){try{this.cod=(await(await this.pede('codigo')).json()).cod;this.app.re()}catch(e){this.app.aviso(erro(e))}}
   async sai(){await this.manda();try{await this.pede('sair')}catch(e){return this.app.aviso(erro(e))}this.u=null;this.conf=null;this.tela='entrar';this.app.re()}
   estado(){return this.falha?this.falha+' Seu progresso continua salvo neste aparelho.':this.N.em?`Progresso salvo na nuvem em ${dia(this.N.em)}.`:this.st||'Salvando o progresso na nuvem.'}

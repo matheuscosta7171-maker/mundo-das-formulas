@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Fórmulas"><meta name="theme-color" content="#101614"><meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="app.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icones/app-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icones/app-192.png"><link rel="apple-touch-icon" href="icones/app-180.png">
 <title>Mundo das Fórmulas</title>
@@ -12,7 +12,7 @@
 <style>:root{--v:#0d201d;--p:rgba(13,32,29,.88);--p2:rgba(24,54,48,.75);--l:rgba(243,239,226,.13);--t:#f3efe2;--a:#a9beb4;--o:#ffd23b;--auto:#4fa3d8;--estr:#f2c14e;--manual:#ff6b4d;--rx:#d48bff;--vd:#4fd18a;--am:#ffd23b;--vm:#ff7a68}
 .dalt{--vd:#56b4e9;--vm:#e69f00;--am:#f0e442;--rx:#e28ac0}
 *{box-sizing:border-box}[hidden]{display:none!important}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--v);color:var(--t);font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:500}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--v);color:var(--t);font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:500}
 body{font-size:1rem;line-height:1.35}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;touch-action:none}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}button:disabled{opacity:.4;cursor:default}
@@ -131,7 +131,7 @@ body:has(#dec:not([hidden])) #pn-msgs{visibility:hidden}
 .hom{max-width:56rem;margin:4vh auto 0}.hom .hm{font-size:1.5rem;color:var(--o);font-weight:600}.hom.morte .hm{color:#d5dbd8}.hc{display:flex;gap:2.2rem;align-items:flex-start}.hc>.ft{width:17rem}.hom h1{font-size:4rem;line-height:.95;margin:0 0 .8rem}.hc .cap{width:7rem;margin-top:.6rem}.hom.morte .hc>.ft{filter:grayscale(1)}.hom dl{display:flex;flex-wrap:wrap;gap:2.4rem;margin:2rem 0}.hom dt{color:var(--a)}.hom dd{margin:0;font-size:2.6rem;font-weight:700;line-height:1}.lb.meio{max-width:56rem;margin:1.4rem auto}
 .nots .luto h3{color:#d5dbd8}.nots .mercado h3{color:#8fd0ff}
 /* ---------------- toque e celular */
-.toque{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}.toque.pista,#tq,#barra,#hud{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.toque button,.toque select{touch-action:manipulation}.toque :is(input,select,textarea){font-size:max(16px,1rem)!important}.toque .p-aj{display:none}
+.toque{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}.toque.pista,#tq,#barra,#hud{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.toque button,.toque select{touch-action:pan-x pan-y}.toque :is(input,select,textarea){font-size:max(16px,1rem)!important}.toque .p-aj{display:none}
 #tq{position:fixed;inset:0;z-index:10;pointer-events:none;--sb:max(10px,env(safe-area-inset-bottom));--sl:max(12px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-inset-right));font-size:14px;touch-action:none}#tq>*,#tq button{pointer-events:auto;touch-action:none}#tq button{background:rgba(8,10,14,.62);border-radius:10px;font-weight:600;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)}#tq button.on,#tq button[aria-pressed=true]{background:var(--o);color:#14160c}#tq button:focus-visible{outline:0}
 .q-vol{position:absolute;left:0;bottom:0;width:44%;height:60%}.q-tr{position:absolute;left:var(--x,calc(var(--sl) + 6.2rem));bottom:calc(var(--sb) + 14px);width:11rem;height:3.6rem;margin-left:-5.5rem;border-radius:2rem;background:rgba(8,10,14,.5);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)}.q-tr:before,.q-tr:after{content:"◀";position:absolute;left:.7rem;top:50%;transform:translateY(-50%);font-style:normal;color:rgba(255,255,255,.55);font-size:.8rem}.q-tr:after{content:"▶";left:auto;right:.7rem}.q-tr u{position:absolute;left:50%;top:50%;width:3rem;height:3rem;margin:-1.5rem 0 0 -1.5rem;border-radius:50%;background:rgba(255,255,255,.8)}.q-vol.on .q-tr u{background:var(--o)}
 #tq[data-dir=botoes] .q-vol,#tq:not([data-dir=botoes]) .q-s,#tq[data-dir=lados] .q-vol{display:none}#tq[data-dir=inclina] .q-vol{pointer-events:none}.q-s{position:absolute;bottom:calc(var(--sb) + 8px);width:84px;height:96px;font-size:26px}.q-s.e{left:var(--sl)}.q-s.d{left:calc(var(--sl) + 94px)}.q-sen{position:absolute;left:50%;top:34%;transform:translateX(-50%);padding:.9em 1.3em}
@@ -169,9 +169,9 @@ body:has(#dec:not([hidden])) #pn-msgs{visibility:hidden}
 .cel.ret .i1 header{flex-wrap:wrap}.cel.ret .i1 .lat{grid-column:auto}
 .cel.pista #avisos{top:134px}.cel.ret.pista #avisos{top:42%}body:has(#vt:not([hidden])) #dec{display:none!important}
 /* parada nos boxes na mão */
-#bx{display:none}.pista #bx:not([hidden]){display:grid;position:fixed;left:50%;bottom:9%;transform:translateX(-50%);z-index:16;width:min(24rem,70vw);gap:6px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#bx{display:none}.pista #bx:not([hidden]){display:grid;position:fixed;left:50%;bottom:9%;transform:translateX(-50%);z-index:16;width:min(24rem,70vw);gap:6px;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}
 #bx i{display:block;height:9px;background:rgba(8,10,14,.82);border-radius:5px;overflow:hidden}#bx u{display:block;height:100%;width:0;background:#21d07a}#bx .fo u{background:linear-gradient(90deg,#ff5a47,var(--o) 45%,#21d07a);background-size:24rem 100%}
-#bx button{background:rgba(8,10,14,.88);color:#fff;border:3px solid rgba(255,255,255,.35);border-radius:12px;padding:1rem;text-align:center;touch-action:manipulation}#bx button b,#bx button small{display:block}#bx button b{font-size:2.1rem;line-height:1.05}#bx button small{font-size:1rem;color:#c3cad1}
+#bx button{background:rgba(8,10,14,.88);color:#fff;border:3px solid rgba(255,255,255,.35);border-radius:12px;padding:1rem;text-align:center;touch-action:pan-x pan-y}#bx button b,#bx button small{display:block}#bx button b{font-size:2.1rem;line-height:1.05}#bx button small{font-size:1rem;color:#c3cad1}
 #bx.vale button{background:var(--o);color:#15180c;border-color:#fff}#bx.vale button small{color:#3b3410}#bx button.t{animation:tbx .11s}@keyframes tbx{50%{transform:scale(.96);filter:brightness(1.25)}}
 .pista:has(#bx:not([hidden])) #pit{bottom:calc(9% + 11.5rem)}
 /* conversa pelo rádio */
@@ -198,7 +198,7 @@ body:has(#dec:not([hidden])) #pn-msgs{visibility:hidden}
 .mkE{vertical-align:middle}.ln>.mkE{vertical-align:0}
 .pista:has(#cq:not([hidden])) #cv{display:none!important}
 /* cenas de TV: grid e pódio */
-#ctv{position:fixed;inset:0;z-index:40;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}.cine :is(#lados,#hud,#pil,#barra,#info,#narr,#faixa,#tq,#cv,#cq,#dec,#pit,#bx,#vt,#avisos,#con,#tela,#luzes){visibility:hidden!important}
+#ctv{position:fixed;inset:0;z-index:40;cursor:pointer;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}.cine :is(#lados,#hud,#pil,#barra,#info,#narr,#faixa,#tq,#cv,#cq,#dec,#pit,#bx,#vt,#avisos,#con,#tela,#luzes){visibility:hidden!important}
 #ctv>p{position:absolute;right:max(1.6rem,env(safe-area-inset-right));top:max(1.2rem,env(safe-area-inset-top));margin:0;background:rgba(8,10,14,.62);padding:.3rem .9rem;border-radius:6px;font-weight:600}
 #ctv header{position:absolute;left:max(2.2rem,env(safe-area-inset-left));top:max(1.4rem,env(safe-area-inset-top));display:flex;align-items:center;gap:1rem;background:rgba(8,10,14,.82);border-radius:8px;padding:.6rem 1.2rem}#ctv header .lgc,#ctv header svg,#ctv header img{height:1.9rem;width:auto}#ctv header b{font-size:1.5rem}#ctv header span{color:var(--a);font-weight:600}
 .tvg,.tvp{position:absolute;left:max(2.2rem,env(safe-area-inset-left));right:max(2.2rem,env(safe-area-inset-right));bottom:max(2rem,env(safe-area-inset-bottom));display:flex;gap:1.2rem;justify-content:center}
@@ -294,7 +294,7 @@ body #tq[data-dir=lados] .q-ped{left:calc(50% + 58px);right:auto;bottom:var(--sb
 .como{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.4rem 0 .9rem}.como button{background:var(--p2);border-radius:8px;padding:.9rem;text-align:left;display:grid;gap:.25rem;align-content:start}.como b{font-size:1.25rem;line-height:1.1}.como span{color:var(--a)}.como [aria-pressed=true]{background:#f3eedf;color:#12261f}.como [aria-pressed=true] span{color:#3c5148}.cel.ret .como{grid-template-columns:1fr}
 .eqj{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.6rem;margin:.4rem 0 1.4rem}.eqj button{display:grid;grid-template-columns:auto 1fr;column-gap:.8rem;align-items:center;text-align:left;background:var(--p2);border-radius:8px;padding:.7rem .8rem}.eqj .esc{grid-row:1/3;width:3rem}.eqj button:first-child>*{grid-column:1/-1}.eqj b{font-size:1.15rem;line-height:1.1}.eqj small{color:var(--a)}.eqj [aria-pressed=true]{background:#f3eedf;color:#12261f}.eqj [aria-pressed=true] small{color:#3c5148}
 .olh>div{display:grid;grid-template-columns:auto 1fr 5.5rem;gap:.7rem;align-items:center;margin:.45rem 0}.olh b{display:block;line-height:1.1}.olh small{color:var(--a)}.olh i{height:.5rem;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}.olh u{display:block;height:100%;background:var(--o)}.cel.ret .eqj{grid-template-columns:1fr 1fr}.cel.ret .eqj .esc{width:2.2rem}.cel.ret .eqj b{font-size:1rem}
-#vista{position:fixed;inset:0;width:100%;height:100%;z-index:2;cursor:pointer;touch-action:manipulation}#vista[hidden]{display:none}.vmapa :is(#pn-mapa,#pn-piloto,#esp){display:none!important}body[data-modo=manual] #barra .c-mapa{display:none}
+#vista{position:fixed;inset:0;width:100%;height:100%;z-index:2;cursor:pointer;touch-action:pan-x pan-y}#vista[hidden]{display:none}.vmapa :is(#pn-mapa,#pn-piloto,#esp){display:none!important}body[data-modo=manual] #barra .c-mapa{display:none}
 .plvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,23rem),1fr));gap:.6rem;margin:.4rem 0 1.2rem}.plv{display:grid;grid-template-columns:3.6rem 1fr auto;gap:.2rem .8rem;align-items:center;background:var(--p2);border-radius:8px;padding:.7rem}.plv .ft{width:3.6rem;height:3.9rem;object-fit:cover;border-radius:6px}.plv b{display:block;font-size:1.12rem;line-height:1.15}.plv small{display:block;color:var(--a)}.plv span:not(.ft):not(.mkE){font-size:.92rem;line-height:1.25}.plv strong{font-size:1.5rem}.plv .lb{grid-column:1/-1;margin:.35rem 0 0}
 .cel.ret.vmapa #pn-torre{display:none}
 
@@ -312,6 +312,11 @@ body #tq[data-dir=lados] .q-ped{left:calc(50% + 58px);right:auto;bottom:var(--sb
 #dec button>b{display:block;margin:0 0 .3rem!important}#dec kbd{margin-right:.4rem}#dec button .pc{margin-bottom:.2rem}#dec:has([data-o="2"]){width:min(46rem,66vw)}#dec.res{border-top-color:var(--a);width:min(30rem,60vw)}#dec.res.ok{border-top-color:var(--vd)}#dec.res.no{border-top-color:var(--vm)}#dec.res p{margin:.1rem 0 0}
 .cel .pin{font-size:.86rem;padding:.25rem .6rem .25rem .4rem}.cel .pin.esq{padding:.25rem .4rem .25rem .6rem}.cel #dec button{padding:.4rem .5rem}.cel #dec button span{font-size:.84rem;line-height:1.15}
 .cel.ret .vis{grid-template-columns:minmax(0,1fr)}.cel.ret .pin b{font-weight:600}.cel.ret .pin s{display:none}.cel.ret .evq summary{grid-template-columns:1.2rem auto minmax(0,1fr) 2rem;gap:.5rem .6rem}.cel.ret .evq summary i{display:none}.cel.ret .evq .df{grid-column:3/-1}.cel.ret .perg h2{font-size:1.4rem}.cel.ret .perg .ft{width:4.4rem;height:5rem}.cel.ret #dec>div{gap:.35rem}.cel.ret #dec button{display:grid;grid-template-columns:1fr auto;gap:0 .5rem}.cel.ret #dec button span{grid-column:1/-1}.cel.ret #dec:has([data-o="2"]),.cel.ret #dec.res{width:94vw}.cel.ret .cqs{grid-template-columns:1fr}
+
+/* tela travada no toque: rola o que tem rolagem, sem zoom e sem recarregar ao puxar */
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}:where(body,body *){touch-action:pan-x pan-y}#tela{overscroll-behavior:contain}
+.toque{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.toque :is(input,textarea,.nvk){-webkit-user-select:text;user-select:text}
+@media(pointer:coarse){#tela :is(input:not([type=range],[type=checkbox],[type=color]),select,textarea){font-size:max(16px,1em)}}
 </style>
 </head>
 <body>
@@ -17062,7 +17067,7 @@ return q;}`;
     const k = chave(m, modo === "J" ? m.pilotos[x.id].cat : "f1");
     return x.conv?.k === k ? Math.max(0, POR_ETAPA - x.conv.n) : POR_ETAPA;
   }
-  var op = (t2, p, ok2, no, sim, nao) => ({ t: t2, p: c1(p), ok: ok2, no, sim, nao });
+  var op = (t2, p, ok2, no, sim, nao2) => ({ t: t2, p: c1(p), ok: ok2, no, sim, nao: nao2 });
   function pessoas(m, x, modo) {
     if (modo === "J") {
       const t3 = x.tec, r2 = x.rel, p = m.pilotos[x.id], co = companheiro(m, x), n2 = (k) => t3[k]?.nota || 60;
@@ -19584,6 +19589,77 @@ return q;}`;
     };
   }
 
+  // src/ui/trava.js
+  var VP = "width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover";
+  var nao = { passive: false };
+  function rola(e, dx, dy) {
+    const hz = Math.abs(dx) > Math.abs(dy);
+    for (; e && e !== document.body && e.nodeType === 1; e = e.parentElement) {
+      const s = getComputedStyle(e), o = hz ? s.overflowX : s.overflowY;
+      if (!/auto|scroll/.test(o)) continue;
+      const max2 = hz ? e.scrollWidth - e.clientWidth : e.scrollHeight - e.clientHeight, p = hz ? e.scrollLeft : e.scrollTop, d = hz ? dx : dy;
+      if (max2 > 1 && (d > 0 ? p > 0 : p < max2 - 1)) return true;
+    }
+    return false;
+  }
+  function trava(app) {
+    const d = document, para = (e) => {
+      if (e.cancelable) e.preventDefault();
+    };
+    let x = 0, y = 0, livre = null;
+    for (const n of ["gesturestart", "gesturechange", "gestureend"]) d.addEventListener(n, para, nao);
+    d.addEventListener("touchstart", (e) => {
+      if (e.touches.length > 1) return;
+      x = e.touches[0].clientX;
+      y = e.touches[0].clientY;
+      livre = null;
+    }, { passive: true, capture: true });
+    d.addEventListener("touchmove", (e) => {
+      if (e.touches.length > 1) return para(e);
+      const t2 = e.target;
+      if (t2.type === "range") return;
+      const a = e.touches[0].clientX - x, b = e.touches[0].clientY - y;
+      if (!a && !b) return;
+      livre ??= rola(t2, a, b);
+      if (!livre) para(e);
+    }, { passive: false, capture: true });
+    const v2 = window.visualViewport, m = d.querySelector("meta[name=viewport]");
+    let tz = 0;
+    v2?.addEventListener("resize", () => {
+      if (!app.toque || v2.scale < 1.02) return;
+      clearTimeout(tz);
+      tz = setTimeout(() => {
+        m.content = VP + ",minimum-scale=1.001";
+        requestAnimationFrame(() => m.content = VP);
+      }, 150);
+    });
+    addEventListener("beforeunload", (e) => {
+      if (app.emPista && !app.trava && app.ev) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+    const arma = () => {
+      if (app.toque && !history.state?.mf) try {
+        history.pushState({ mf: 1 }, "");
+      } catch {
+      }
+    };
+    d.addEventListener("click", arma, true);
+    d.addEventListener("touchend", arma, { passive: true, capture: true });
+    addEventListener("popstate", () => {
+      if (!app.toque || history.state?.mf) return;
+      if (app.emPista) {
+        arma();
+        if (!app.pausa) app.abrePausa();
+        return;
+      }
+      if (app.nomeTela === "inicio") return app.aviso("Volte mais uma vez para sair do jogo.");
+      arma();
+      [...d.querySelectorAll("#tela .cab .ac button")].find((b) => /^(Voltar|Menu)$/.test(b.textContent.trim()))?.click();
+    });
+  }
+
   // src/ui/conversa.js
   var $2 = (s) => document.querySelector(s);
   var um = (L) => L[Math.floor(Math.random() * L.length)];
@@ -20772,6 +20848,7 @@ return q;}`;
       this.aplica();
       this.pintaReab();
       this.liga();
+      trava(this);
       this.VD = vida_exports;
       this.demo();
       this.tela("inicio");

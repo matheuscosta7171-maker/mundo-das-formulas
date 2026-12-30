@@ -279,6 +279,7 @@ body:has(#dec:not([hidden])) #pn-msgs{visibility:hidden}
 #barra [data-esc=barra]{font-size:1.05em}#barra .pop [data-esc]{border-bottom:1px solid rgba(255,255,255,.18);border-radius:4px 4px 0 0;color:#fff}
 .comfch:not(.cel) #pn-msgs{margin-top:42px}.comtq:not(.cel) .p-mp{top:15.8rem}
 .cel:not(.ret).pista:not(.dirige) #cv:not([hidden]){max-width:min(46vw,calc(100vw - 2*31vw - 24px))}
+.pta{min-height:calc(100dvh - 5rem);display:flex;flex-direction:column;justify-content:center;max-width:30rem;margin:0 auto}.ptm{font-size:2.9rem;font-weight:700;line-height:1;margin:0 0 1.6rem;color:#fff}.ptm b{color:var(--o)}.pta .cab h1{font-size:1.7rem}.pta .nvf{max-width:none}.pta .bt.pri{min-width:9rem}
 </style>
 </head>
 <body>
@@ -18834,6 +18835,7 @@ return q;}`;
         this.N = {};
       }
       if (!/^https?:/.test(location.protocol)) return;
+      this.espera = !/\.github\.io$/.test(location.hostname);
       this.inicia();
       addEventListener("online", () => this.sinc());
       document.addEventListener("visibilitychange", () => {
@@ -18853,18 +18855,48 @@ return q;}`;
       }
       return r;
     }
+    // no site, ninguém passa daqui sem entrar. Quem já entrou neste aparelho pode jogar sem conexão; corrida em andamento não é interrompida
+    porta() {
+      const A = this.app;
+      return (this.espera || this.on && !this.u) && !A.emPista && !A.ev;
+    }
     async inicia() {
+      let r, j;
+      this.semRede = false;
       try {
-        const r = await fetch("/api/eu", { credentials: "same-origin" }), j = await r.json();
-        if (!j.u && j.e !== "login") return;
-        this.on = true;
-        this.u = j.u || null;
-        this.pinta();
-        if (this.u) await this.sinc();
+        r = await fetch("/api/eu", { credentials: "same-origin", signal: AbortSignal.timeout?.(12e3) });
       } catch {
+        return this.semSite();
       }
+      try {
+        j = await r.json();
+      } catch {
+        if (r.status >= 500) return this.semSite();
+        return this.abre();
+      }
+      if (!j.u && j.e !== "login") return r.status >= 500 ? this.semSite() : this.abre();
+      this.on = true;
+      this.u = j.u || null;
+      if (this.u) this.abre();
+      else {
+        this.espera = false;
+        this.pinta();
+      }
+      if (this.u) await this.sinc();
+    }
+    semSite() {
+      if (this.N.uid) return this.abre();
+      this.semRede = true;
+      this.pinta();
+    }
+    abre() {
+      const a = this.espera;
+      this.espera = false;
+      if (a && this.app.nomeTela === "conta") this.app.tela("inicio");
+      else this.pinta();
     }
     pinta() {
+      if (this.porta() && this.app.nomeTela && this.app.nomeTela !== "conta") return this.app.tela("conta");
       if (["inicio", "conta", "saves", "mais"].includes(this.app.nomeTela) && !document.activeElement?.matches?.("#tela input")) this.app.re();
     }
     poeN(n) {
@@ -19040,7 +19072,7 @@ return q;}`;
           this.poeN({});
           this.conf = null;
           this.tela = "entrar";
-          this.app.aviso("Conta apagada. O progresso continua só neste aparelho.");
+          this.app.aviso("Conta apagada. O jogo salvo neste aparelho fica guardado nele.");
           return this.app.re();
         }
         this.u = j.u;
@@ -19085,8 +19117,13 @@ return q;}`;
       return this.on ? `<button data-a="tela" data-v="conta">${this.u ? "Minha conta" : "Entrar"}</button>` : "";
     }
     html() {
+      const t2 = this.corpo_();
+      return this.porta() ? `<div class="pta"><p class="ptm">Mundo das <b>Fórmulas</b></p>${t2}</div>` : t2;
+    }
+    corpo_() {
       const bt3 = (v2, t2, c = "sec") => `<button type="button" class="bt ${c}" data-a="nuvem" data-v="${v2}">${t2}</button>`, campo3 = (l, x) => `<label class="cm"><span>${l}</span><input ${x} required></label>`, er = `<p class="er" role="alert">${h(this.msg)}</p>`;
-      const cab3 = (t2, s) => `<div class="cab"><div><h1>${t2}</h1>${s ? `<p>${s}</p>` : ""}</div><div class="ac"><button class="bt sec" data-a="tela" data-v="inicio">Voltar</button></div></div>`;
+      const cab3 = (t2, s) => `<div class="cab"><div><h1>${t2}</h1>${s ? `<p>${s}</p>` : ""}</div>${this.porta() || this.conf || this.cod ? "" : '<div class="ac"><button class="bt sec" data-a="tela" data-v="inicio">Voltar</button></div>'}</div>`;
+      if (this.espera) return cab3(this.semRede ? "Sem conexão" : "Um instante", this.semRede ? "Não consegui falar com o site. Confira a internet e tente de novo." : "Abrindo o jogo") + (this.semRede ? `<div class="lb">${bt3("denovo", "Tentar de novo", "pri")}</div>` : "");
       if (!this.on) return cab3("Minha conta", "Esta cópia do jogo guarda o progresso só neste aparelho.");
       if (this.conf && this.u) {
         const a = this.conf;
@@ -19094,11 +19131,11 @@ return q;}`;
       }
       if (this.u && this.cod) return cab3("Guarde este código", "Ele é o único jeito de trocar a senha se você esquecer. Tire uma foto ou anote.") + `<p class="nvk">${h(this.cod)}</p><div class="lb">${bt3("copia", "Copiar")}${bt3("guardei", "Já guardei", "pri")}</div>`;
       if (this.u) return cab3("Minha conta", h(this.u.email)) + `<div class="fx um nvf"><p>${h(this.estado())}</p><p class="nt">Entre com este e-mail no celular, no tablet ou em outro computador para continuar de onde parou. Vídeo, controles e painéis são ajustados em cada aparelho.</p><div class="lb">${bt3("agora", "Salvar agora", "pri")}${bt3("codigo", "Novo código de recuperação")}${bt3("sair", "Sair da conta")}</div>${this.antes ? `<h2>Versão anterior</h2><p>${h(this.antes.r)}, salva em ${dia(this.antes.em)}.</p><div class="lb">${bt3("antes", "Voltar para esta versão")}</div>` : ""}
-      <h2>Apagar a conta</h2>${this.tela === "apagar" ? `<form data-f="apagar"><p>Apaga o e-mail, a senha e o progresso da nuvem. Não dá para desfazer. O jogo continua neste aparelho.</p>${campo3("Digite a sua senha", 'type="password" name="sn" autocomplete="current-password"')}${er}<div class="lb"><button class="bt pri perigo">Apagar para sempre</button>${bt3("t:", "Cancelar")}</div></form>` : `<div class="lb">${bt3("t:apagar", "Apagar a conta")}</div>`}</div>`;
+      <h2>Apagar a conta</h2>${this.tela === "apagar" ? `<form data-f="apagar"><p>Apaga o e-mail, a senha e o progresso da nuvem. Não dá para desfazer. O jogo salvo neste aparelho fica guardado nele.</p>${campo3("Digite a sua senha", 'type="password" name="sn" autocomplete="current-password"')}${er}<div class="lb"><button class="bt pri perigo">Apagar para sempre</button>${bt3("t:", "Cancelar")}</div></form>` : `<div class="lb">${bt3("t:apagar", "Apagar a conta")}</div>`}</div>`;
       const q = this.tela, em2 = campo3("E-mail", `type="email" name="em" autocomplete="username" inputmode="email" autocapitalize="none" maxlength="140" value="${h(this.em)}"`);
       if (q === "recuperar") return cab3("Esqueci a senha", "Use o código que você guardou ao criar a conta.") + `<form class="fx um nvf" data-f="recuperar">${em2}${campo3("Código de recuperação", 'name="cod" autocomplete="off" autocapitalize="characters" maxlength="40" placeholder="AAAA-AAAA-AAAA-AAAA"')}${campo3("Senha nova, com 8 caracteres ou mais", 'type="password" name="sn" minlength="8" maxlength="72" autocomplete="new-password"')}${er}<div class="lb"><button class="bt pri">Trocar a senha e entrar</button>${bt3("t:entrar", "Voltar")}</div></form>`;
       const cr2 = q === "criar";
-      return cab3(cr2 ? "Criar conta" : "Entrar", "Seu progresso fica salvo no site e abre em qualquer aparelho.") + `<form class="fx um nvf" data-f="${cr2 ? "criar" : "entrar"}">${em2}${campo3(cr2 ? "Senha, com 8 caracteres ou mais" : "Senha", `type="password" name="sn" ${cr2 ? 'minlength="8" ' : ""}maxlength="72" autocomplete="${cr2 ? "new" : "current"}-password"`)}${er}<div class="lb"><button class="bt pri">${cr2 ? "Criar conta" : "Entrar"}</button>${cr2 ? bt3("t:entrar", "Já tenho conta") : bt3("t:criar", "Criar conta") + bt3("t:recuperar", "Esqueci a senha")}</div>${cr2 ? '<p class="nt">O site guarda o seu e-mail, a senha embaralhada e o progresso do jogo, com as fotos que você usou nele. Você pode apagar tudo quando quiser.</p>' : '<p class="nt">Dá para jogar sem conta. Nesse caso o progresso fica só neste aparelho.</p>'}</form>`;
+      return cab3(cr2 ? "Criar conta" : "Entrar no jogo", cr2 ? "Você usa este e-mail e esta senha para entrar em qualquer aparelho." : "Use o seu e-mail e a sua senha. É a primeira vez? Toque em Criar conta.") + `<form class="fx um nvf" data-f="${cr2 ? "criar" : "entrar"}">${em2}${campo3(cr2 ? "Senha, com 8 caracteres ou mais" : "Senha", `type="password" name="sn" ${cr2 ? 'minlength="8" ' : ""}maxlength="72" autocomplete="${cr2 ? "new" : "current"}-password"`)}${er}<div class="lb"><button class="bt pri">${cr2 ? "Criar conta" : "Entrar"}</button>${cr2 ? bt3("t:entrar", "Já tenho conta") : bt3("t:criar", "Criar conta") + bt3("t:recuperar", "Esqueci a senha")}</div>${cr2 ? '<p class="nt">O site guarda o seu e-mail, a senha embaralhada e o progresso do jogo, com as fotos que você usou nele. Você pode apagar tudo quando quiser.</p>' : this.temLocal() ? '<p class="nt">Há um jogo salvo neste aparelho. Ele vai para a sua conta quando você entrar.</p>' : ""}</form>`;
     }
     acao(v2, b) {
       if (v2.startsWith("t:")) {
@@ -19108,7 +19145,11 @@ return q;}`;
         if (e) this.em = e.value;
         return this.app.re();
       }
-      ({ daqui: () => this.escolhe("daqui"), nuvem: () => this.escolhe("nuvem"), copia: () => navigator.clipboard?.writeText(this.cod).then(() => this.app.aviso("Código copiado."), () => this.app.aviso("Não deu para copiar. Anote o código.")), guardei: () => {
+      ({ denovo: () => {
+        this.semRede = false;
+        this.app.re();
+        this.inicia();
+      }, daqui: () => this.escolhe("daqui"), nuvem: () => this.escolhe("nuvem"), copia: () => navigator.clipboard?.writeText(this.cod).then(() => this.app.aviso("Código copiado."), () => this.app.aviso("Não deu para copiar. Anote o código.")), guardei: () => {
         this.cod = "";
         this.app.tela("inicio");
       }, agora: async () => {
@@ -19322,6 +19363,10 @@ return q;}`;
     }
     // ---------------------------------------------------------------- telas
     tela(n, args = {}, sub) {
+      if (n !== "conta" && this.nuvem?.porta()) {
+        n = "conta";
+        args = {};
+      }
       const c = { jogador: "J", criar: "base", escolher: "base", evoluir: "J", noticiasJ: "J", campJ: "J", virar: this.salvo.J ? "J" : "C", carreira: "C", campC: "C", negociar: "C", inicio: "base", saves: "base", rapida: "base", dois: "base", assistir: "base", editor: "base", desafios: "base", momentos: "base", recordes: "base", relogio: "base", mais: "base", conta: "base", camp: "K", campK: "K" }[n];
       if (c) this.ctxM = c;
       if (this.nomeTela === "recordes" && n === "campeonato") {
@@ -19342,6 +19387,7 @@ return q;}`;
       this.pinta(true);
     }
     voltar() {
+      if (this.nuvem.porta()) return this.tela("conta");
       const p = this.pilha.pop();
       if (!p) return this.tela("inicio");
       [this.nomeTela, this.args] = p;

@@ -75,7 +75,7 @@ Jogo de fã, sem ligação com a Fórmula 1, a FIA, a Fórmula E, equipes ou pil
 
 ## Site com login
 
-`servidor/` guarda contas e progresso no Cloudflare Workers (Durable Objects com SQLite), separado do jogo. O jogo é o mesmo `index.html`: quando ele abre em um endereço que tem o servidor, aparece Entrar com e-mail; no GitHub Pages ou como arquivo, o progresso fica só no aparelho.
+`servidor/` guarda contas e progresso no Cloudflare Workers (Durable Objects com SQLite), separado do jogo. O jogo é o mesmo `index.html`: quando ele abre em um endereço que tem o servidor, o e-mail e a senha são pedidos antes de tudo; no GitHub Pages ou como arquivo, o progresso fica só no aparelho.
 
 - `npm run site`: abre o site no computador, em http://localhost:8140
 - `node test/servidor.mjs`: testa contas e progresso com o site aberto

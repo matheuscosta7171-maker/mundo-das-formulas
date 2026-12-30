@@ -72,8 +72,17 @@ export const EQUIPES_REAIS={
   ['zero','Fortescue Zero Racing','#24303c','#ff5f1f',.1,[['Dan Ticktum','TIC','GB',20,27,84]],'Jaguar I-Type 08'],
   ['fusion','Fusion','#1bb6c1','#1a1330',-.2,[['Ayhancan Güven','GUV','TR',90,29,78]],'Porsche 975 RSE']]
 };
+// Pilotos em atividade sem vaga de titular para 2027 nas categorias do jogo (notícias até dezembro de 2026): nome,sigla,país,número,idade,nota,números na F1,situação
+export const LIVRES_REAIS=[
+ ['Esteban Ocon','OCO','FR',31,30,82,[1,0,0],'Saiu da Haas no fim de 2026'],['Yuki Tsunoda','TSO','JP',22,26,82,[0,0,0],'Era reserva da Red Bull, sem programa anunciado'],
+ ['Zhou Guanyu','ZHO','CN',24,27,78,[0,0,0],'Foi reserva da Cadillac em 2026'],['Nikola Tsolov','TSV','BG',18,20,81,[0,0,0],'Reserva da Red Bull, sem vaga de titular'],
+ ['Leonardo Fornaroli','FOR','IT',61,22,80,[0,0,0],'Reserva da McLaren, sem vaga de titular'],['Luke Browning','BRO','GB',46,24,80,[0,0,0],'Reserva da Williams, sem vaga de titular'],
+ ['Dino Beganovic','BEG','SE',38,22,79,[0,0,0],'Reserva da Ferrari, sem vaga de titular'],['Gabriele Minì','MIN','IT',47,21,79,[0,0,0],'Terminou a passagem pela Fórmula 2'],
+ ['Kush Maini','MAI','IN',49,26,76,[0,0,0],'Terminou a passagem pela Fórmula 2'],['Ritomo Miyata','MIY','JP',37,27,76,[0,0,0],'Terminou a passagem pela Fórmula 2'],
+ ['Taylor Barnard','BAR','GB',58,22,83,[0,0,0],'Ficou sem equipe quando a DS Penske deixou a Fórmula E'],['Norman Nato','NAT','FR',17,34,82,[0,0,0],'Saiu da Nissan na Fórmula E'],
+ ['Joel Eriksson','ERI','SE',56,28,80,[0,0,0],'Ficou sem vaga na Fórmula E']];
 export const CARROS_CAT={f2:'Dallara F2 2024',f3:'Dallara F3 2025',f4:'Tatuus F4 T-421',fe:'Gen4'};
-export const PAISES={BR:'Brasil',GB:'Reino Unido',IT:'Itália',FR:'França',ES:'Espanha',DE:'Alemanha',NL:'Países Baixos',JP:'Japão',AU:'Austrália',US:'Estados Unidos',MX:'México',AR:'Argentina',FI:'Finlândia',CA:'Canadá',PT:'Portugal',AT:'Áustria',BE:'Bélgica',CH:'Suíça',SE:'Suécia',DK:'Dinamarca',NZ:'Nova Zelândia',CN:'China',IN:'Índia',TH:'Tailândia',MC:'Mônaco',ZA:'África do Sul',CO:'Colômbia',PL:'Polônia',NO:'Noruega',CL:'Chile',PY:'Paraguai',AE:'Emirados Árabes Unidos',LK:'Sri Lanka',BB:'Barbados',IL:'Israel',TR:'Turquia',IE:'Irlanda'};
+export const PAISES={BR:'Brasil',GB:'Reino Unido',IT:'Itália',FR:'França',ES:'Espanha',DE:'Alemanha',NL:'Países Baixos',JP:'Japão',AU:'Austrália',US:'Estados Unidos',MX:'México',AR:'Argentina',FI:'Finlândia',CA:'Canadá',PT:'Portugal',AT:'Áustria',BE:'Bélgica',CH:'Suíça',SE:'Suécia',DK:'Dinamarca',NZ:'Nova Zelândia',CN:'China',IN:'Índia',TH:'Tailândia',MC:'Mônaco',ZA:'África do Sul',CO:'Colômbia',PL:'Polônia',NO:'Noruega',CL:'Chile',PY:'Paraguai',AE:'Emirados Árabes Unidos',LK:'Sri Lanka',BB:'Barbados',IL:'Israel',TR:'Turquia',IE:'Irlanda',BG:'Bulgária'};
 export const NOMES={
  BR:['Rafael Caio Thiago Enzo Gabriel Pedro Bruno Vitor João Davi Luana Helena Bianca Marina','Siqueira Falcão Prado Azevedo Moura Teixeira Rezende Camargo Barros Vilela Nogueira Pacheco'],
  GB:['Jack Harry Oliver Archie Toby Freddie Jamie Alfie Ella Poppy','Whitlock Harcourt Bramwell Fenwick Ashby Thorne Kingsley Marlowe Radcliffe Holloway'],

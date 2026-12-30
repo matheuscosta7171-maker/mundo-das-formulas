@@ -1,10 +1,10 @@
 // Mundo vivo: temporadas de todas as categorias, carreiras dos pilotos, mercado, notícias e história
 import {Rng,clamp} from '../sim/util.js';
-import {EQUIPES_F1,PILOTOS_F1,EQUIPES_REAIS,CARROS_CAT,NOMES,CALENDARIOS,PATROCINADORES,PAISES} from '../dados/mundo.js';
+import {EQUIPES_F1,PILOTOS_F1,EQUIPES_REAIS,LIVRES_REAIS,CARROS_CAT,NOMES,CALENDARIOS,PATROCINADORES,PAISES} from '../dados/mundo.js';
 import {fases} from './fase.js';
 import {CATEGORIAS} from '../dados/categorias.js';
 import {PISTAS} from '../dados/pistas.js';
-import {homenageia,viraAntes,viraContratos} from './vida.js';
+import {homenageia,viraAntes,viraContratos,devolveTodos} from './vida.js';
 export const CATS=['f1','f2','f3','f4','fe'];
 const FAIXA={f1:[82,92],f2:[73,84],f3:[67,78],f4:[58,71],fe:[78,89]};
 let R=new Rng(Date.now()%1e9);
@@ -23,8 +23,17 @@ export function novoMundo(sem){R=new Rng(sem||Date.now()%1e9);const m={v:2,ano:2
   for(const c in EQUIPES_REAIS)for(const [t,,,,,P] of EQUIPES_REAIS[c])for(const [nome,sg,pais,numero,idade,n] of P){const v=(a=3)=>Math.round(clamp(n+R.gauss()*a,45,96)),id=c+'_'+sg.toLowerCase();const at={vel:v(1.5),agr:R.int(60,90),cons:v(),larg:v(),def:v(),pneus:v(),chuva:v(4)};m.pilotos[id]={id,nome,sigla:sg,pais,numero,idade,at,real:[0,0,0],pot:clamp(Math.round(nota({at})+(idade<22?R.faixa(5,15):idade<26?R.faixa(2,7):0)),60,96),moral:70,conf:60,cat:c,equipe:c+'_'+t,ate:2027+R.int(0,1),hist:[],st:novoSt()}}
   for(const c of['f2','f3','f4','fe'])for(const e of vagas(m,c)){const p=geraPiloto(m,c);p.cat=c;p.equipe=e.id;p.ate=m.ano+R.int(0,1)}
   for(const p of Object.values(m.pilotos)){p.salario=+valor(p).toFixed(2);if(p.cat!=='f1')continue;p.rival=R.um(PILOTOS_F1.filter(q=>q.id!==p.id&&q.equipe!==p.equipe)).id}
-  for(let i=0;i<10;i++){const p=geraPiloto(m,R.um(['f1','f2','fe']));p.cat=null;p.equipe=null}
-  novaTemp(m);noticia(m,'A temporada '+m.ano+' vai começar',`As cinco categorias abrem o calendário. ${m.pilotos.p_ant.nome} defende o título da Fórmula 1.`,'f1');return m}
+  for(let i=0;i<10;i++){const p=geraPiloto(m,R.um(['f2','f2','fe']));p.cat=null;p.equipe=null}
+  poeLivres(m);novaTemp(m);noticia(m,'A temporada '+m.ano+' vai começar',`As cinco categorias abrem o calendário. ${m.pilotos.p_ant.nome} defende o título da Fórmula 1.`,'f1');return m}
+// pilotos reais que ainda correm e estão sem contrato; entram também nos mundos já começados
+export function poeLivres(m){if(!m||m.livR||(m.v||0)<2||!m.pilotos)return;m.livR=1;const P=Object.values(m.pilotos),nomes=new Set(P.map(p=>p.nome)),us=new Set(P.map(p=>p.sigla)),r=new Rng(m.sem||77);
+  // livres inventados não ficam acima dos reais
+  for(const p of P)if(p.id[0]==='g'&&!p.cat&&!p.equipe&&!p.apos&&!p.st.gp&&nota(p)>80){const d=nota(p)-80+r.int(0,4);for(const k of['vel','cons','larg','def','pneus','chuva'])p.at[k]=clamp(p.at[k]-d,40,96)}
+  for(const [nome,sg,pais,numero,idade,n,real,txt] of LIVRES_REAIS){if(nomes.has(nome))continue;const v=(a=2)=>Math.round(clamp(n+r.gauss()*a,45,96)),at={vel:v(1),agr:r.int(60,88),cons:v(),larg:v(),def:v(),pneus:v(),chuva:v(3)},id='l_'+sg.toLowerCase(),i=idade+Math.max(0,m.ano-2027);
+    m.pilotos[id]={id,nome,sigla:us.has(sg)?sigla(nome,us):sg,pais,numero,idade:i,at,real,pot:clamp(Math.round(nota({at})+(i<23?r.faixa(3,9):i<26?2:0)),60,95),moral:65,conf:60,cat:null,equipe:null,livreTxt:txt,salario:0,ate:m.ano-1,hist:[],st:novoSt()}}}
+// quem perde a vaga fica livre, com a última equipe anotada
+export function dispensa(m,p){const e=equipeDe(m,p);if(e)p.saiu={ano:m.ano,cat:p.cat,eq:e.nome,cor:e.cor};delete p.livreTxt;delete p.vagaDe;p.cat=null;p.equipe=null}
+export const livres=m=>Object.values(m.pilotos).filter(p=>!p.cat&&!p.equipe&&!p.apos&&!p.morto&&!p.fim&&!p.criado).sort((a,b)=>((b.saiu?.ano===m.ano)-(a.saiu?.ano===m.ano))||!!b.real-!!a.real||nota(b)-nota(a));
 // vitórias e títulos na F1 somando a carreira real (até 2026) e o que aconteceu neste mundo
 export function f1Total(m,p){const T=m.temp.f1,H=p.hist.filter(x=>x.cat==='f1');return{vit:(p.real?.[0]||0)+H.reduce((s,x)=>s+(x.vit||0),0)+(p.cat==='f1'?(T.pos[p.id]||[]).filter(x=>x===1).length:0),tit:(p.real?.[2]||0)+H.filter(x=>x.pos===1).length}}
 export function novaTemp(m){for(const c of CATS){m.temp[c]={cal:(m.cal?.[c]||CALENDARIOS[c]).filter(id=>acharPista(m,id)),etapa:0,pts:{},eq:{},res:[],pos:{}}}}
@@ -57,7 +66,7 @@ export function avanca(m,principal){ // demais categorias acompanham o calendár
 function boato(m){const F=pilotosDe(m,'f1'),p=R.um(F),e=R.um(m.equipes.f1.filter(e=>e.id!==p.equipe));const L=[[`${e.nome} sonda ${p.nome}`,`Fontes do paddock dizem que a ${e.nome} perguntou sobre a situação do contrato de ${p.nome}, válido até ${p.ate}.`],[`Clima tenso na ${equipeDe(m,p).nome}`,`${p.nome} teria pedido mais atenção no desenvolvimento do carro.`],[`${p.nome} elogia rivais`,`"A diferença está nos detalhes", disse depois da última etapa.`]];const f2=tabela(m,'f2')[0];if(f2)L.push([`${m.pilotos[f2.id].nome} chama atenção na Fórmula 2`,`O líder da categoria tem ${m.pilotos[f2.id].idade} anos e já interessa a equipes da Fórmula 1.`]);const[t,x]=R.um(L);noticia(m,t,x,'f1','boato')}
 // ---- virada de temporada
 export function fechaTemporada(m,ctx={}){ // ctx:{jogadorId, minhaEquipe}
-  m.homNovas=[];  for(const c of CATS)while(m.temp[c].etapa<m.temp[c].cal.length)rapido(m,c);
+  m.homNovas=[];  for(const c of CATS)while(m.temp[c].etapa<m.temp[c].cal.length)rapido(m,c);devolveTodos(m);
   const res={ano:m.ano,camp:{}},P=m.pilotos;
   for(const c of CATS){const L=tabela(m,c),E=tabelaEq(m,c);res.camp[c]={piloto:L[0].id,nome:P[L[0].id].nome,pe:equipeDe(m,P[L[0].id])?.nome,equipe:E[0].e.nome,eqId:E[0].id,pts:L[0].pts};P[L[0].id].st.tit++;L.forEach((q,i)=>{const p=P[q.id],ps=m.temp[c].pos[q.id]||[];p.hist.unshift({ano:m.ano,cat:c,eq:equipeDe(m,p)?.nome,pos:i+1,pts:q.pts,vit:ps.filter(x=>x===1).length});p.ult=i+1})}
   m.campeoes.unshift({ano:m.ano,...Object.fromEntries(CATS.map(c=>[c,{p:res.camp[c].nome,pe:res.camp[c].pe,e:res.camp[c].equipe,pts:res.camp[c].pts}]))});
@@ -65,20 +74,20 @@ export function fechaTemporada(m,ctx={}){ // ctx:{jogadorId, minhaEquipe}
   noticia(m,`${res.camp.f1.nome} é campeão mundial de ${m.ano}`,`A ${res.camp.f1.equipe} leva o título de equipes.`,'f1','premio');
   // idade, evolução e aposentadoria
   m.homNovas=viraAntes(m).map(x=>x.p.id);for(const p of Object.values(P))if(!p.apos&&(p.despedida||p.fim||p.morto)&&p.id!==ctx.jogadorId){aposenta(m,p);p.despedida=false;delete p.lesao}
-  for(const p of Object.values(P)){if(p.apos)continue;p.idade++;if(p.id!==ctx.jogadorId)evolui(p);const lim=p.cat==='f1'||p.cat==='fe'?36:26;if(p.id!==ctx.jogadorId&&(p.idade>lim+5||(p.idade>lim&&R.chance(.12+.09*(p.idade-lim)))||(!p.cat&&R.chance(.35)))&&!(p.decidiu===m.ano&&p.idade<=lim+5)&&!p.prox){if(p.cat==='f1'){const x=homenageia(m,p,'apos');if(x)m.homNovas.push(p.id)}aposenta(m,p)}}
+  for(const p of Object.values(P)){if(p.apos)continue;p.idade++;if(p.id!==ctx.jogadorId)evolui(p);const lim=p.cat==='f1'||p.cat==='fe'?36:26;if(p.id!==ctx.jogadorId&&(p.idade>lim+5||(p.idade>lim&&R.chance(.12+.09*(p.idade-lim)))||(!p.cat&&p.saiu?.ano!==m.ano&&R.chance(p.real||p.hist.length?.18:.35)))&&!(p.decidiu===m.ano&&p.idade<=lim+5)&&!p.prox){if(p.cat==='f1'){const x=homenageia(m,p,'apos');if(x)m.homNovas.push(p.id)}aposenta(m,p)}}
   // contratos vencidos
   const min=ctx.minhaEquipe;for(const p of Object.values(P)){if(p.apos||!p.cat||p.id===ctx.jogadorId||p.prox||p.vagaDe)continue;if(p.ate<=m.ano){const e=equipeDe(m,p);const meu=p.cat==='f1'&&p.equipe===min;const ruim=p.ult>posEsperada(m,p)+3;const fica=p.cat==='f1'||p.cat==='fe'?R.chance(ruim?.35:.72):R.chance(p.ult<=5?.12:.6);if(!meu&&fica){p.ate=m.ano+R.int(1,3);p.salario=+valor(p).toFixed(2)}else{p.livre=p.cat;p.antiga=e?.nome;p.equipe=null;if(meu)noticia(m,`${p.nome} deixa a ${e.nome}`,'O contrato terminou sem renovação.','f1')}}}
   viraContratos(m,ctx);m.ano++;novaTemp(m);m.vis=null;m.luto=null;m.ultTroca=null;preenche(m,ctx);return res}
 export function aposenta(m,p){p.apos=m.ano;const f1=p.hist.filter(h=>h.cat==='f1').length;p.cat=null;p.equipe=null;if(p.st.tit>0||p.st.vit>=5||f1>=10){m.hall.unshift({nome:p.nome,ano:m.ano,gp:p.st.gp,vit:p.st.vit,tit:p.st.tit,pod:p.st.pod});if(p.morto||p.fim)return;noticia(m,`${p.nome} se despede das pistas`,`São ${p.st.vit} vitórias e ${p.st.tit} títulos na carreira.`,'f1')}}
 export function evolui(p,k=1){const n=nota(p),g=p.idade<=20?R.faixa(1.5,5):p.idade<=24?R.faixa(.8,3.2):p.idade<=30?R.faixa(-.3,1):p.idade<=34?R.faixa(-1.4,.3):R.faixa(-3.4,-.6);const d=(g>0?Math.min(g,Math.max(0,p.pot-n)*.6+.1):g)*k;for(const a of['vel','cons','larg','def','pneus','chuva'])p.at[a]=clamp(Math.round((p.at[a]+d*R.faixa(.5,1.5))*10)/10,35,99)}
-export function vagas(m,cat){return m.equipes[cat].flatMap(e=>{const n=Object.values(m.pilotos).filter(p=>p.cat===cat&&p.equipe===e.id&&!p.apos&&!p.reserva&&!p.subDe).length;return Array(Math.max(0,2-n)).fill(e)})}
+export function vagas(m,cat){return m.equipes[cat].flatMap(e=>{const n=Object.values(m.pilotos).filter(p=>(p.orig?p.orig.cat===cat&&p.orig.equipe===e.id:p.cat===cat&&p.equipe===e.id&&!p.reserva&&!p.subDe)&&!p.apos).length;return Array(Math.max(0,2-n)).fill(e)})}
 export function preenche(m,ctx={}){ // equipes completam os lugares vagos: melhores livres, promoções e novatos
   const P=m.pilotos;for(const c of['f1','fe','f2','f3','f4']){let V=vagas(m,c);if(c==='f1')V.sort((a,b)=>mediaEquipe(b)-mediaEquipe(a));for(const e of V){if(c==='f1'&&e.id===ctx.minhaEquipe)continue;const de={f1:['f2','fe'],fe:['f2'],f2:['f3'],f3:['f4'],f4:[]}[c];
-        const L=Object.values(P).filter(p=>!p.apos&&p.id!==ctx.jogadorId&&!p.academiaDe&&((!p.equipe&&(!p.cat||p.livre||p.cat===c))||(de.includes(p.cat)&&p.equipe&&(p.ult||99)<=(c==='f1'?4:8)&&nota(p)>=FAIXA[c][0]-3))&&(c==='f1'?nota(p)>=77:c==='fe'?nota(p)>=74:p.idade<=(c==='f2'?26:c==='f3'?22:19)));
+        const L=Object.values(P).filter(p=>!p.apos&&p.id!==ctx.jogadorId&&!p.academiaDe&&!p.orig&&!p.subDe&&!(ctx.so&&(p.lesao||p.reserva))&&!(ctx.so&&p.saiu?.ano===m.ano)&&((!p.equipe&&(!p.cat||p.livre||p.cat===c))||(de.includes(p.cat)&&p.equipe&&(p.ult||99)<=(c==='f1'?4:8)&&nota(p)>=FAIXA[c][0]-3))&&(c==='f1'?nota(p)>=77:c==='fe'?nota(p)>=74:p.idade<=(c==='f2'?26:c==='f3'?22:19)));
         L.sort((a,b)=>(nota(b)+(b.pot-nota(b))*.35+(b.antiga===e.nome?-6:0))-(nota(a)+(a.pot-nota(a))*.35+(a.antiga===e.nome?-6:0)));const p=L.length?L[Math.min(L.length-1,R.int(0,Math.min(2,L.length-1)))]:geraPiloto(m,c);const era=p.cat;p.cat=c;p.equipe=e.id;p.livre=null;p.ate=m.ano+R.int(0,2);p.salario=+valor(p).toFixed(2);if([...pilotosDe(m,c)].some(q=>q!==p&&q.numero===p.numero))p.numero=numeroLivre(m,c);if(c==='f1')noticia(m,`${p.nome} assina com a ${e.nome}`,era&&era!=='f1'?`Promovido da ${CATEGORIAS[era].nome} aos ${p.idade} anos.`:`Contrato até ${p.ate}.`,'f1')}}
-  for(const p of Object.values(P))if(!p.equipe&&p.cat&&!p.apos&&p.id!==ctx.jogadorId){p.cat=null;p.livre=null}
+  for(const p of Object.values(P))if(!p.equipe&&p.cat&&!p.apos&&p.id!==ctx.jogadorId){p.saiu={ano:m.ano,cat:p.cat,eq:p.antiga||p.hist[0]?.eq||''};p.cat=null;p.livre=null}
   if(ctx.so)return; // só completa vagas, no meio da temporada
-  const liv=Object.values(P).filter(p=>!p.cat&&!p.apos);while(liv.length>26){const p=liv.sort((a,b)=>nota(a)-nota(b)).shift();if(p.st.gp<1&&!p.hist.length)delete P[p.id];else aposenta(m,p)}
+  const liv=Object.values(P).filter(p=>!p.cat&&!p.apos);while(liv.length>26){const p=liv.sort((a,b)=>(a.saiu?.ano===m.ano)-(b.saiu?.ano===m.ano)||nota(a)-nota(b)).shift();if(!p.real&&p.st.gp<1&&!p.hist.length)delete P[p.id];else aposenta(m,p)}
   // enxuga aposentados sem história
   for(const p of Object.values(P))if(p.apos&&p.apos<m.ano-1&&!p.st.tit&&p.st.vit<5&&p.id!==ctx.jogadorId&&p.id[0]==='g')delete P[p.id];
   for(const e of m.equipes.f1){if(e.id===ctx.minhaEquipe)continue;for(const k of['motor','aero','chassi','conf'])e[k]=clamp(Math.round((e[k]+R.gauss()*2.4+(84-e[k])*.12)*10)/10,66,98)}for(const c of['f2','f3','f4','fe'])for(const e of m.equipes[c])e.forca=clamp(e.forca+R.gauss()*.5,-1.5,1.5)}

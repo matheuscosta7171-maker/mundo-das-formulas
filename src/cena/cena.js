@@ -6,7 +6,7 @@ import {EquipeBox} from './equipeBox.js';
 import {Carro3D,Rodas,carroSeguranca,volanteCockpit} from './carro3d.js';
 import {Publico,Podio,boneco} from './gente.js';
 import {Particulas,Chuva} from './efeitos.js';
-export const CAMERAS=[['tv','TV'],['heli','Helicóptero'],['perseg','Perseguição'],['cockpit','Cockpit'],['box','Boxes'],['livre','Livre'],['tcam','T-cam'],['capo','Bico']];
+export const CAMERAS=[['tv','TV'],['heli','Helicóptero'],['perseg','Perseguição'],['cockpit','Cockpit'],['box','Boxes'],['livre','Livre'],['tcam','T-cam'],['capo','Bico'],['mapa','Pista inteira']];
 export const DO_CARRO=['perseg','tcam','cockpit','capo'];
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 export class Cena{
@@ -75,7 +75,7 @@ export class Cena{
     const dv=this.div&&!this.cine&&!poses;if(this.div&&!dv){const a=this.canvas.clientWidth/this.canvas.clientHeight;if(Math.abs(this.cam.aspect-a)>.001){this.cam.aspect=a;this.cam.updateProjectionMatrix()}}if(!dv)this.cine?this._cine(dt):this._camera(dt);this.pub.passo(dt,this.tempo,this.cam.position,this.cine||S.estado==='luzes'?.55:S.estado==='final'||S.t-S.tVerde<14?1:.14);this.part.passo(dt*Math.min(3,this.vel??1));if(dv)return this._divide(dt,cl);const kF=this.porId[this.foco],f=kF?.pose||kF?.comp.c;const mv=DO_CARRO.includes(this.modo)&&f?[Math.cos(f.th)*f.vx,Math.sin(f.th)*f.vx]:[3,0];this.chuva.passo(dt,this.cam,cl.chuva,mv);
     this.ceu.position.copy(this.cam.position);this.ceu.material.uniforms.t.value=this.tempo;
     const at=this.alvo;this.sol.target.position.copy(at);this.sol.position.copy(at).addScaledVector(this.dSol,180);
-    if(this.retro)this._espelho(kF);this.r.render(this.s,this.cam);if(this.retro&&this.modo!=='livre')this._poeEspelho()}
+    if(this.oculta)return;if(this.retro)this._espelho(kF);this.r.render(this.s,this.cam);if(this.retro&&this.modo!=='livre')this._poeEspelho()}
   // retrovisor: a cena vista para trás, invertida, no alto da tela
   _espelho(k){if(!k)return;if(!this.esp){const rt=new THREE.WebGLRenderTarget(this.q?640:384,this.q?150:90,{samples:2,type:THREE.HalfFloatType});const c=new THREE.PerspectiveCamera(22,640/150,.3,900),s=new THREE.Scene(),g=new THREE.PlaneGeometry(1,1),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setX(i,1-u.getX(i));const q=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:rt.texture,depthTest:false,depthWrite:false}));s.add(q);this.esp={rt,c,s,q,o:new THREE.OrthographicCamera(-.5,.5,.5,-.5,0,2),n:0};q.position.z=-1}
     const E=this.esp;if(E.n++%(this.q?2:3))return;const g=k.g;g.updateMatrixWorld();E.c.position.copy(V(-k.f.lr-.95,1.12,0).applyMatrix4(g.matrixWorld));E.c.up.set(0,1,0);E.c.lookAt(V(-30,.7,0).applyMatrix4(g.matrixWorld));const tm=this.r.toneMapping,v=this.volante.visible,sm=this.r.shadowMap.autoUpdate;this.r.shadowMap.autoUpdate=false;this.volante.visible=false;this.r.toneMapping=THREE.NoToneMapping;const q=this.ceu;q.scale.setScalar(.11);q.position.copy(E.c.position);this.r.setRenderTarget(E.rt);this.r.render(this.s,E.c);q.scale.setScalar(1);q.position.copy(this.cam.position);this.r.setRenderTarget(null);this.r.toneMapping=tm;this.volante.visible=v;this.r.shadowMap.autoUpdate=sm}
@@ -98,7 +98,7 @@ export class Cena{
       const x=lado?i*W:0,y=lado?0:(1-i)*H;r.setViewport(x,y,W,H);r.setScissor(x,y,W,H);r.render(this.s,this.cam);for(const k of K)v[k]=this[k];for(const k of K)this[k]=g[k];this.olhaTras=g.t});
     r.setScissorTest(false);r.setViewport(0,0,w,h)}
   _camera(dt){
-    const S=this.S,P=S.pista,k=this.porId[this.foco];if(!k)return;const g=k.g,c=k.pose||k.comp.c,sK=k.pose?k.sP||0:k.comp.s,p=g.position,th=-g.rotation.y,co=Math.cos(th),si=Math.sin(th),cam=this.cam;const cort=this.corte;this.corte=false;let m=this.modo;this.volante.visible=false;if(k.cap)k.cap.visible=true;
+    const S=this.S,P=S.pista,k=this.porId[this.foco];if(!k)return;const g=k.g,c=k.pose||k.comp.c,sK=k.pose?k.sP||0:k.comp.s,p=g.position,th=-g.rotation.y,co=Math.cos(th),si=Math.sin(th),cam=this.cam;const cort=this.corte;this.corte=false;let m=this.modo==='mapa'?'tv':this.modo;this.volante.visible=false;if(k.cap)k.cap.visible=true;
     const seg=(v,a,r)=>{if(cort)v.copy(a);else v.lerp(a,1-Math.exp(-r*dt))};const vv=Math.abs(c.vx);
     if(cam.near!==(m==='cockpit'||m==='tcam'||m==='capo'?.05:.3)){cam.near=m==='cockpit'||m==='tcam'||m==='capo'?.05:.3;cam.updateProjectionMatrix()}
     if(m==='box'){const B=P.box,v=!k.pose&&S.comps.find(a=>a.trilho&&a.trilho.fase==='para')||null;const a=v||k.comp;const s=v?S.vagaDe(v):P.vaga(Math.floor(S.vagas.length/2),S.vagas.length);const q=P.pos(s+(v?-7:-26),B.lado*(B.muro+(v?1.2:.8)));const o=V(q.x,q.y+(v?2.5:3.4),q.z);seg(this.olho,o,3);const t=v?V(...(()=>{const z=P.pos(s+1,B.lado*B.vaga);return[z.x,z.y+.4,z.z]})()):(P.noBox(sK)?p.clone():V(...(()=>{const z=P.pos(s+40,B.lado*B.faixa*.6);return[z.x,z.y+1,z.z]})()));seg(this.alvo,t,5);cam.position.copy(this.olho);cam.up.set(0,1,0);cam.lookAt(this.alvo);this._fov(v?42:48,dt,cort);return}

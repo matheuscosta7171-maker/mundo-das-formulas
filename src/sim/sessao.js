@@ -170,7 +170,7 @@ export class Sessao{
         const culp=pa==='frente'&&pb!=='frente'?a:pb==='frente'&&pa!=='frente'?b:null;if(this.regras.punicoes&&this.estado==='corrida'&&vn>4.2){const inv={a,b,culp,t:this.t+this.rng.faixa(14,30),f:vn};(this.invs=this.invs||[]).push(inv);a.invest=b.invest=inv;this.msg(`Incidente ${a.piloto.sigla} e ${b.piloto.sigla} sob investigação`,'info')}}
       for(const q of[a,b])if(q.c.danoTotal>.66)this.abandona(q,'batida')}
   }
-  punir(a,s,motivo){a.punPend+=s;a.punicao+=s;this.msg(`${a.piloto.sigla}: punição de ${s} s, ${motivo}`,'punicao',a.id)}
+  punir(a,s,motivo){a.lic=(a.lic||0)+(/toque/.test(motivo)?s>=10?3:2:/limites/.test(motivo)?1:0);a.punPend+=s;a.punicao+=s;this.msg(`${a.piloto.sigla}: punição de ${s} s, ${motivo}`,'punicao',a.id)}
   abandona(a,motivo){if(a.fora||a.fim)return;a.fora=true;a.motivo=motivo;a.fBat=motivo==='batida'?Math.max(a.fBat||0,6):0;a.tFora=this.t;a.distFora=a.dist;if(a===this.meu&&a.modo==='manual')this.evento('perdeuControle',{});
     this.msg(`${a.piloto.nome} abandona: ${motivo}`,'alerta',a.id);this.evento('abandono',{id:a.id,motivo});if(this.estado==='corrida')this._avaliaNeutra(a,motivo)}
   _avaliaNeutra(a,motivo){const P=this.pista,rest=this.voltas-this.voltaLider;this.nFora=(this.nFora||[]).filter(t=>this.t-t<25);this.nFora.push(this.t);
@@ -351,7 +351,7 @@ export class Sessao{
   acabou(){if(this.tipo==='corrida')return (this.bandeirada!=null||this.comps.every(a=>a.fora))&&this.comps.every(a=>a.fim||a.fora);if(this.tipo==='solo')return false;
     return this.t>this.duracao&&this.comps.every(a=>a.garagem||a.fora||(!a.naVolta&&a.lento!=='saida'))}
   resultado(){this._ordena();const pts=this.o.sprint?this.cat.pontosSprint:this.o.pontos||this.cat.pontos;
-    return this.ordem.map((a,i)=>({pos:i+1,id:a.id,piloto:a.piloto,equipe:a.equipe,grid:a.grid,voltas:a.fim?a.fim.voltas:a.voltas,tempo:a.fim?a.fim.t-this.tVerde0()+a.punicao:null,gap:a.fim&&i?a.gapL:null,gapVoltas:a.gapVoltas||0,melhor:a.melhorV,setores:a.setMelhor,paradas:a.paradas,stints:a.stints,punicao:a.punicao,fora:a.fora&&!a.fim,motivo:a.motivo,fBat:a.fBat,pontos:this.tipo==='corrida'&&!(a.fora&&!a.fim)?pts[i]||0:0,ultrap:a.ultrap,erros:a.erros,jogador:a.jogador,vmax:a.vmax*3.6}))}
+    return this.ordem.map((a,i)=>({pos:i+1,id:a.id,piloto:a.piloto,equipe:a.equipe,grid:a.grid,voltas:a.fim?a.fim.voltas:a.voltas,tempo:a.fim?a.fim.t-this.tVerde0()+a.punicao:null,gap:a.fim&&i?a.gapL:null,gapVoltas:a.gapVoltas||0,melhor:a.melhorV,setores:a.setMelhor,paradas:a.paradas,stints:a.stints,punicao:a.punicao,fora:a.fora&&!a.fim,motivo:a.motivo,fBat:a.fBat,lic:a.lic||0,pontos:this.tipo==='corrida'&&!(a.fora&&!a.fim)?pts[i]||0:0,ultrap:a.ultrap,erros:a.erros,jogador:a.jogador,vmax:a.vmax*3.6}))}
   aoVivo(){ // pontos se a corrida acabasse agora
     const pts=this.o.sprint?this.cat.pontosSprint:this.o.pontos||this.cat.pontos;return this.ordem.map((a,i)=>({id:a.id,pts:a.fora&&!a.fim?0:pts[i]||0}))}
 }

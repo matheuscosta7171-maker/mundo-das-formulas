@@ -5,11 +5,12 @@ import {deOlho,olha,aposCorridaO,forcaEq} from './olheiros.js';
 import {soltaSubs} from './vida.js';
 import {CATEGORIAS} from '../dados/categorias.js';
 export const ESTILOS={veloz:['Veloz',{vel:5,cons:-3},'Rápido em uma volta, menos regular.'],regular:['Regular',{cons:6,agr:-8},'Erra pouco e cuida dos pneus.'],agressivo:['Agressivo',{agr:16,larg:4,pneus:-4},'Larga bem e ataca sempre.'],chuva:['Mestre da chuva',{chuva:12,vel:-1},'Cresce quando a pista molha.']};
-// quem perde a vaga para o jogador
-export const saiPara=(m,cat,eq)=>pilotosDe(m,cat).filter(p=>p.equipe===eq).sort((a,b)=>nota(a)-nota(b))[0];
+// os dois titulares da equipe onde o jogador vai entrar: ele escolhe quem fica, e o outro vai para a aba Livres
+export const dupla=(m,cat,eq)=>pilotosDe(m,cat).filter(p=>p.equipe===eq&&p.id!=='eu'&&!p.reserva&&!p.subDe).sort((a,b)=>nota(b)-nota(a));
+function abreVaga(m,cat,eq,eu,fica){const D=dupla(m,cat,eq).filter(p=>p.id!==eu);if(D.length<2)return;const sai=D.find(p=>p.id!==(D.some(q=>q.id===fica)?fica:D[0].id));soltaSubs(m,sai);delete sai.lesao;delete sai.tl;delete sai.prox;dispensa(m,sai);return sai}
 export function criaJogador(m,d){ // substitui um piloto da equipe escolhida
   const base={f4:63,f3:69,f2:75,fe:78,f1:79}[d.cat]||63,E=ESTILOS[d.estilo][1],at={vel:base+4,agr:62,cons:base,larg:base+2,def:base,pneus:base-1,chuva:base+1};for(const k in E)at[k]=clamp(at[k]+E[k],35,95);
-  const us=new Set(Object.values(m.pilotos).map(p=>p.sigla)),id='eu';let eq=[...m.equipes[d.cat]].sort((a,b)=>a.forca-b.forca)[4];const escolhida=m.equipes[d.cat].find(e=>e.id===d.equipe);if(escolhida)eq=escolhida;const sai=pilotosDe(m,d.cat).filter(p=>p.equipe===eq.id).sort((a,b)=>nota(a)-nota(b))[0];if(sai)dispensa(m,sai);
+  const us=new Set(Object.values(m.pilotos).map(p=>p.sigla)),id='eu';let eq=[...m.equipes[d.cat]].sort((a,b)=>a.forca-b.forca)[4];const escolhida=m.equipes[d.cat].find(e=>e.id===d.equipe);if(escolhida)eq=escolhida;abreVaga(m,d.cat,eq.id,id,d.fica);
   const nn=+d.numero||7,uu=new Set(pilotosDe(m,d.cat).map(q=>q.numero)),dn=pilotosDe(m,d.cat).find(q=>q.numero===nn);if(dn){let n;do n=sorte().int(2,99);while(uu.has(n));dn.numero=n}
   m.pilotos[id]={id,nome:d.nome,sigla:sigla(d.nome,us),pais:d.pais,numero:+d.numero||7,idade:Math.max(d.cat==='f1'||d.cat==='fe'?18:15,+d.idade),fotoId:d.fotoId,at,pot:96,moral:75,conf:60,cat:d.cat,equipe:eq.id,ate:m.ano+(d.cat==='f1'?1:0),salario:d.cat==='f1'?1.5:d.cat==='fe'?.8:.1,hist:[],st:{gp:0,vit:0,pol:0,pod:0,pts:0,vr:0,aba:0,tit:0},aparencia:d.aparencia,capacete:d.capacete,macacao:d.macacao,criado:true};
   const j=novo(m,id);j.criado=true;j.rep={f4:12,f3:18,f2:28,fe:35,f1:38}[d.cat]||12;return j}
@@ -58,6 +59,6 @@ export function geraOfertas(m,j,pos){
   // quem termina no pódio do campeonato na base sempre recebe um convite para subir
   const up={f4:'f3',f3:'f2'}[c];if(up&&pos<=3&&!L.some(o=>o.cat===up))for(const x of deOlho(m,j,0).filter(x=>x.cat===up).slice(0,2))of(up,x.e,'Promoção',x.v);
   if(!L.length)for(const e of[...m.equipes[c]].filter(e=>e.id!==atual?.id).sort((a,b)=>forcaEq(a,c)-forcaEq(b,c)).slice(0,2))of(c,e,'Última vaga',20);j.ofertas=L;return L}
-export function assina(m,j,o){const p=m.pilotos[j.id];if(!(o.atual)){const oc=pilotosDe(m,o.cat).filter(q=>q.equipe===o.eq&&q.id!==j.id).sort((a,b)=>nota(a)-nota(b));if(oc.length>=2)dispensa(m,oc[0])}
+export function assina(m,j,o,fica){const p=m.pilotos[j.id];if(!(o.atual))abreVaga(m,o.cat,o.eq,j.id,fica);
   p.cat=o.cat;p.equipe=o.eq;p.ate=o.ate;p.salario=o.salario;j.ofertas=[];j.duelo={eu:0,ele:0};if(!o.atual){j.forma=[];j.rel.equipe=60}j.olho=null;if([...pilotosDe(m,p.cat)].some(q=>q.id!==p.id&&q.numero===p.numero))pilotosDe(m,p.cat).find(q=>q.id!==p.id&&q.numero===p.numero).numero=sorte().int(100,199);if(!o.atual)noticia(m,`${p.nome} fecha com a ${o.nome}`,`O piloto corre na ${CATEGORIAS[o.cat].nome} em ${m.ano}.`,o.cat)}
 export function novoAno(m,j){j.rel.companheiro=60;escolheRival(m,j,j.id);defineMetas(m,j)}

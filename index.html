@@ -297,6 +297,8 @@ body #tq[data-dir=lados] .q-ped{left:calc(50% + 58px);right:auto;bottom:var(--sb
 #vista{position:fixed;inset:0;width:100%;height:100%;z-index:2;cursor:pointer;touch-action:manipulation}#vista[hidden]{display:none}.vmapa :is(#pn-mapa,#pn-piloto,#esp){display:none!important}body[data-modo=manual] #barra .c-mapa{display:none}
 .plvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,23rem),1fr));gap:.6rem;margin:.4rem 0 1.2rem}.plv{display:grid;grid-template-columns:3.6rem 1fr auto;gap:.2rem .8rem;align-items:center;background:var(--p2);border-radius:8px;padding:.7rem}.plv .ft{width:3.6rem;height:3.9rem;object-fit:cover;border-radius:6px}.plv b{display:block;font-size:1.12rem;line-height:1.15}.plv small{display:block;color:var(--a)}.plv span:not(.ft):not(.mkE){font-size:.92rem;line-height:1.25}.plv strong{font-size:1.5rem}.plv .lb{grid-column:1/-1;margin:.35rem 0 0}
 .cel.ret.vmapa #pn-torre{display:none}
+
+.parc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:.6rem;margin:.4rem 0 1.4rem;max-width:60rem}.parc button{display:grid;grid-template-columns:6rem 1fr;gap:1rem;align-items:center;text-align:left;background:var(--p2);border-radius:8px;padding:.8rem}.parc .ft{width:6rem;height:7rem;object-fit:cover;border-radius:6px}.parc b{display:block;font-size:1.4rem;line-height:1.1}.parc small{display:block;color:var(--a);margin:.2rem 0 .5rem}.parc em{font-style:normal;font-weight:600}.parc [aria-pressed=true]{background:#f3eedf;color:#12261f}.parc [aria-pressed=true] small{color:#3c5148}.parc .sai .ft{opacity:.45}.parc .sai em{color:var(--a)}
 </style>
 </head>
 <body>
@@ -16037,7 +16039,18 @@ return q;}`;
 
   // src/jogo/jogador.js
   var ESTILOS = { veloz: ["Veloz", { vel: 5, cons: -3 }, "Rápido em uma volta, menos regular."], regular: ["Regular", { cons: 6, agr: -8 }, "Erra pouco e cuida dos pneus."], agressivo: ["Agressivo", { agr: 16, larg: 4, pneus: -4 }, "Larga bem e ataca sempre."], chuva: ["Mestre da chuva", { chuva: 12, vel: -1 }, "Cresce quando a pista molha."] };
-  var saiPara = (m, cat, eq) => pilotosDe(m, cat).filter((p) => p.equipe === eq).sort((a, b) => nota(a) - nota(b))[0];
+  var dupla = (m, cat, eq) => pilotosDe(m, cat).filter((p) => p.equipe === eq && p.id !== "eu" && !p.reserva && !p.subDe).sort((a, b) => nota(b) - nota(a));
+  function abreVaga(m, cat, eq, eu, fica) {
+    const D = dupla(m, cat, eq).filter((p) => p.id !== eu);
+    if (D.length < 2) return;
+    const sai = D.find((p) => p.id !== (D.some((q) => q.id === fica) ? fica : D[0].id));
+    soltaSubs(m, sai);
+    delete sai.lesao;
+    delete sai.tl;
+    delete sai.prox;
+    dispensa(m, sai);
+    return sai;
+  }
   function criaJogador(m, d) {
     const base2 = { f4: 63, f3: 69, f2: 75, fe: 78, f1: 79 }[d.cat] || 63, E = ESTILOS[d.estilo][1], at2 = { vel: base2 + 4, agr: 62, cons: base2, larg: base2 + 2, def: base2, pneus: base2 - 1, chuva: base2 + 1 };
     for (const k in E) at2[k] = clamp(at2[k] + E[k], 35, 95);
@@ -16045,8 +16058,7 @@ return q;}`;
     let eq = [...m.equipes[d.cat]].sort((a, b) => a.forca - b.forca)[4];
     const escolhida = m.equipes[d.cat].find((e) => e.id === d.equipe);
     if (escolhida) eq = escolhida;
-    const sai = pilotosDe(m, d.cat).filter((p) => p.equipe === eq.id).sort((a, b) => nota(a) - nota(b))[0];
-    if (sai) dispensa(m, sai);
+    abreVaga(m, d.cat, eq.id, id, d.fica);
     const nn = +d.numero || 7, uu = new Set(pilotosDe(m, d.cat).map((q) => q.numero)), dn = pilotosDe(m, d.cat).find((q) => q.numero === nn);
     if (dn) {
       let n;
@@ -16238,12 +16250,9 @@ return q;}`;
     j.ofertas = L;
     return L;
   }
-  function assina(m, j, o) {
+  function assina(m, j, o, fica) {
     const p = m.pilotos[j.id];
-    if (!o.atual) {
-      const oc = pilotosDe(m, o.cat).filter((q) => q.equipe === o.eq && q.id !== j.id).sort((a, b) => nota(a) - nota(b));
-      if (oc.length >= 2) dispensa(m, oc[0]);
-    }
+    if (!o.atual) abreVaga(m, o.cat, o.eq, j.id, fica);
     p.cat = o.cat;
     p.equipe = o.eq;
     p.ate = o.ate;
@@ -17414,6 +17423,7 @@ return q;}`;
     return k;
   };
   var clona = (o) => JSON.parse(JSON.stringify(o));
+  var mostraParc = () => document.querySelector("#parc")?.scrollIntoView({ block: "center" });
   var iguala = (L, cat) => CATEGORIAS[cat].epoca ? L.map((p) => ({ ...p, perf: { pot: 1, df: 1, mu: 1, conf: 1 } })) : L;
   var base = (cat) => CATS.includes(cat) ? cat : "f1";
   var treinos = (A, cat, cu) => Array(Math.max(0, cat === "f1" ? cu ? Math.min(1, A.cfg.treinos) : +A.cfg.treinos : Math.min(1, A.cfg.treinos))).fill("treino");
@@ -17697,6 +17707,7 @@ return q;}`;
       const n = A.novo;
       n.cat = v2 === "base" ? "f4" : v2 === "f1" ? "f1" : ["f3", "f2", "fe"].includes(n.cat) ? n.cat : "f3";
       n.equipe = "";
+      n.fica = "";
       A.re();
     },
     catJ(A, v2) {
@@ -17705,12 +17716,23 @@ return q;}`;
       A.re();
     },
     equipeJ(A, v2) {
-      A.novo.equipe = v2;
+      const n = A.novo;
+      if (n.equipe !== v2) n.fica = "";
+      n.equipe = v2;
+      A.re();
+      mostraParc();
+    },
+    ficaJ(A, v2) {
+      A.novo.fica = v2;
       A.re();
     },
     criaJ(A) {
       const n = A.novo;
       if (n.nome.trim().length < 3) return A.aviso("Escreva o nome do seu piloto.");
+      if (n.equipe && !dupla(A.salvo.base, n.cat, n.equipe).some((p) => p.id === n.fica)) {
+        mostraParc();
+        return A.aviso("Escolha quem corre com você na equipe.");
+      }
       const m = mundoNovo(A), j = criaJogador(m, { ...clona(n), nome: n.nome.trim(), fotoId: guardaFoto() });
       preenche(m, { jogadorId: "eu", so: true });
       if (n.cat === "f1") {
@@ -17811,9 +17833,14 @@ return q;}`;
       A.salva();
       A.despede(m, "jogador");
     },
-    assinaJ(A, v2) {
+    assinaJ(A, v2, b, fica) {
       const { m, j } = A.salvo.J, o = j.ofertas[+v2];
-      assina(m, j, o);
+      if (!o) return;
+      if (!fica && !o.atual && dupla(m, o.cat, o.eq).filter((p) => p.id !== j.id).length > 1) {
+        A.iOf = +v2;
+        return A.tela("parceiroJ");
+      }
+      assina(m, j, o, fica);
       preenche(m, { jogadorId: j.id, so: true });
       j.fase = null;
       novoAno(m, j);
@@ -17823,6 +17850,9 @@ return q;}`;
       }
       A.salva();
       A.tela("jogador");
+    },
+    ficaOf(A, v2) {
+      AC.assinaJ(A, A.iOf, null, v2);
     },
     chamaC(A, v2, b) {
       const { m, j } = A.salvo.J, q = m.pilotos[v2], at2 = titularC(m, j);
@@ -18679,9 +18709,19 @@ return q;}`;
       const m = A.salvo.base, cam = n.cat === "f4" ? "base" : n.cat === "f1" ? "f1" : "outro", O = [["base", "Passar por todas as categorias", "Comece na Fórmula 4 e suba para a 3, a 2 e a Fórmula 1."], ["f1", "Ir direto para a Fórmula 1", "Estreie na categoria principal, na equipe que você escolher."], ["outro", "Começar em outra categoria", "Fórmula 3, Fórmula 2 ou Fórmula E."]], E = [...m.equipes[n.cat]].sort((a, b) => forcaEq(b, n.cat) - forcaEq(a, n.cat));
       return `<h2>1. Seu caminho</h2><div class="como">${O.map(([v2, t2, d]) => `<button data-a="caminhoJ" data-v="${v2}" aria-pressed="${v2 === cam}"><b>${t2}</b><span>${d}</span></button>`).join("")}</div>${cam === "outro" ? seg("catJ", [["f3", "Fórmula 3"], ["f2", "Fórmula 2"], ["fe", "Fórmula E"]], n.cat) : ""}
     <h2>2. Sua equipe na ${CATEGORIAS[n.cat].nome}</h2><div class="eqj"><button data-a="equipeJ" data-v="" aria-pressed="${!n.equipe}"><b>A equipe escolhe você</b><small>Uma equipe do fim do grid faz o convite.</small></button>${E.map((e) => {
-        const g = degrau(m, n.cat, e), sai = saiPara(m, n.cat, e.id);
-        return `<button data-a="equipeJ" data-v="${h(e.id)}" aria-pressed="${n.equipe === e.id}">${escudo(e)}<b>${h(e.nome)}</b><small>${g >= 0.7 ? "Briga por vitórias" : g >= 0.35 ? "Meio do grid" : "Fim do grid"}${sai ? `, vaga de ${h(sai.nome)}` : ""}</small></button>`;
-      }).join("")}</div>`;
+        const g = degrau(m, n.cat, e), D = dupla(m, n.cat, e.id);
+        return `<button data-a="equipeJ" data-v="${h(e.id)}" aria-pressed="${n.equipe === e.id}">${escudo(e)}<b>${h(e.nome)}</b><small>${g >= 0.7 ? "Briga por vitórias" : g >= 0.35 ? "Meio do grid" : "Fim do grid"}${D.length ? `<br>${D.map((p) => h(p.nome)).join(" e ")}` : ""}</small></button>`;
+      }).join("")}</div>${n.equipe ? `<section id="parc">${TELAS._parceiro(m, n.cat, n.equipe, "ficaJ", n.fica)}</section>` : ""}`;
+    },
+    // os dois titulares da equipe nova: um fica com você, o outro vai para a aba Livres
+    _parceiro(m, cat, eq, a, fica) {
+      const D = dupla(m, cat, eq), e = m.equipes[cat].find((x) => x.id === eq);
+      return `<h2>Quem corre com você na ${h(e.nome)}?</h2><p class="nt">Toque em quem fica. O outro perde a vaga para você e vai para a aba Livres.</p><div class="parc">${D.map((p) => `<button data-a="${a}" data-v="${p.id}" aria-pressed="${p.id === fica}" class="${fica && p.id !== fica ? "sai" : ""}">${retrato(p, e.cor, e.cor2)}<span><b>${h(p.nome)}</b><small>${p.idade} anos, geral ${nota(p)}</small><em>${!fica ? "Escolher como companheiro" : p.id === fica ? "Corre com você" : "Vai para Livres"}</em></span></button>`).join("")}</div>`;
+    },
+    parceiroJ(A) {
+      const { m, j } = A.salvo.J, o = j.ofertas?.[A.iOf];
+      if (!o || j.fase !== "ofertas") return TELAS.jogador(A);
+      return cab2("Equipe nova", "Falta só escolher o seu companheiro.", volta3("jogador")) + TELAS._parceiro(m, o.cat, o.eq, "ficaOf", "");
     },
     // quem acompanha o piloto e o que falta para virar proposta
     _olheiros(A) {

@@ -2,6 +2,7 @@
 import {clamp} from '../sim/util.js';
 import {sigla,nota,valor,sorte,equipeDe,pilotosDe,mediaEquipe,noticia,tabelaEq,geraPiloto,vagas,dispensa} from './mundo.js';
 import {soltaSubs} from './vida.js';
+import {guarda,pecaDe} from './evolui.js';
 import {PATROCINADORES,NOMES} from '../dados/mundo.js';
 export const AREAS={motor:['Motor','Potência na reta'],aero:['Aerodinâmica','Aderência em curva rápida'],chassi:['Chassi','Aderência mecânica'],conf:['Confiabilidade','Menos quebras']};
 export const FABRICA={tunel:['Túnel de vento','aero','Projetos de aerodinâmica rendem mais'],dina:['Banco de motores','motor','Projetos de motor rendem mais'],oficina:['Oficina','chassi','Projetos de chassi rendem mais'],qualidade:['Controle de qualidade','conf','Projetos de confiabilidade rendem mais'],simulador:['Simulador','','Pilotos evoluem mais rápido'],box:['Treino de box','','Paradas mais rápidas'],academia:['Academia','','Mais vagas e evolução dos jovens'],marketing:['Marketing','','Patrocínios pagam mais']};
@@ -26,7 +27,7 @@ export const tetoAtual=(m,c)=>mi(c.teto*m.regras.teto);
 export function lanca(c,t,v,teto){c.caixa=mi(c.caixa+v);if(teto&&v<0)c.gasto=mi(c.gasto-v);c.extrato.unshift([t,v]);if(c.extrato.length>40)c.extrato.length=40}
 export function custoProjeto(m,c,a,tam){const e=minhaEq(m,c);return mi((tam===2?9:4)*(1+Math.max(0,e[a]-80)*.035))}
 export function iniciaProjeto(m,c,a,tam){const cu=custoProjeto(m,c,a,tam);if(c.projetos.length>=3)return'Já há três projetos em andamento.';if(c.projetos.some(p=>p.a===a))return'Essa área já tem um projeto em andamento.';if(c.caixa<cu)return'Caixa insuficiente.';if(c.gasto+cu>tetoAtual(m,c))return'O projeto passa do teto de gastos.';
-  const f=Object.keys(FABRICA).find(k=>FABRICA[k][1]===a),t=c.pessoal.tecnico?.nota||45,b=(c.fabrica[f]||1)*.16,g=(tam===2?2.6:1.1)*(1+b)*(.6+t/160)*(1+(({motor:c.pessoal.motores,chassi:c.pessoal.chassis,conf:c.pessoal.dados}[a]?.nota||50)-50)*.004);const et=tam===2?4:2,rap=a==='aero'&&(c.pessoal.aerod?.nota||0)>78?1:0;lanca(c,`Projeto de ${AREAS[a][0].toLowerCase()}`,-cu,true);c.projetos.push({a,tam,resta:Math.max(1,et-rap),ganho:mi(g)});return null}
+  const f=Object.keys(FABRICA).find(k=>FABRICA[k][1]===a),t=c.pessoal.tecnico?.nota||45,b=(c.fabrica[f]||1)*.16,g=(tam===2?2.6:1.1)*(1+b)*(.6+t/160)*(1+(({motor:c.pessoal.motores,chassi:c.pessoal.chassis,conf:c.pessoal.dados}[a]?.nota||50)-50)*.004);const et=tam===2?4:2,rap=a==='aero'&&(c.pessoal.aerod?.nota||0)>78?1:0;lanca(c,`Projeto de ${AREAS[a][0].toLowerCase()}`,-cu,true);c.projetos.push({a,n:tam===2?`Pacote de ${AREAS[a][0].toLowerCase()}`:pecaDe(a),tam,tot:Math.max(1,et-rap),resta:Math.max(1,et-rap),ganho:mi(g)});return null}
 export const custoFabrica=n=>mi(6+n*n*3.2);
 export function melhoraFabrica(m,c,k){const n=c.fabrica[k],cu=custoFabrica(n);if(n>=8)return'Nível máximo.';if(c.caixa<cu)return'Caixa insuficiente.';lanca(c,'Obra: '+FABRICA[k][0],-cu);c.fabrica[k]++;return null}
 export function contrataStaff(c,id){const s=c.candidatos.find(x=>x.id===id);if(!s)return;const a=c.pessoal[s.cargo];if(a)lanca(c,`Rescisão de ${a.nome}`,-mi(a.salario*.4));c.pessoal[s.cargo]=s;c.candidatos=c.candidatos.filter(x=>x!==s)}
@@ -50,8 +51,7 @@ export function aposEtapa(m,c,res){const e=minhaEq(m,c),n=m.temp.f1.cal.length,R
   const dan=res.filter(r=>r.equipe.id===c.eq).reduce((s,r)=>s+(r.fora&&r.motivo==='batida'?.9:0),0);if(dan)L('Reparos',-dan,true);
   // embalo: chegar acima da meta melhora e acelera os projetos, ficar abaixo atrapalha
   {const q=clamp((c.meta.pos*2-(mel===99?22:mel))*.035,-.25,.3);c.embalo=mi((c.embalo??0)*.55+q*.45);o.embalo=c.embalo}
-  o.prontos=[];for(const p of c.projetos){p.resta--;if(mel<=3&&p.resta>1&&R.chance(.5))p.resta--;if(p.resta<=0)p.ganho=mi(p.ganho*(1+c.embalo));if(p.resta<=0){e[p.a]=clamp(mi(e[p.a]+p.ganho),50,99);o.prontos.push(p)}}c.projetos=c.projetos.filter(p=>p.resta>0);
-  for(const x of m.equipes.f1)if(x.id!==c.eq&&R.chance(.22)){const a=R.um(['motor','aero','chassi','conf']);x[a]=clamp(mi(x[a]+R.faixa(.3,1.2)),60,98)}
+  o.prontos=[];for(const p of c.projetos){p.resta--;if(mel<=3&&p.resta>1&&R.chance(.5))p.resta--;if(p.resta<=0)p.ganho=mi(p.ganho*(1+c.embalo));if(p.resta<=0){e[p.a]=clamp(mi(e[p.a]+p.ganho),50,99);o.prontos.push(p);guarda(m,e,p.a,p.n||pecaDe(p.a),p.ganho,p.tam)}}c.projetos=c.projetos.filter(p=>p.resta>0);
   const alvo=c.meta.pos*2;c.confianca=clamp(mi(c.confianca+clamp((alvo-(mel===99?20:mel))*(mel<=alvo?.45:.25),-2.5,4)+(c.caixa<0?-4:0)),0,100);if(m.temp.f1.etapa%3===0){novosPatro(m,c);novosCandidatos(c);olheiro(m,c)}
   for(const p of meusPilotos(m,c))if(c.fabrica.simulador>2&&nota(p)<p.pot&&R.chance(.06*c.fabrica.simulador)){const k=R.um(['vel','cons','pneus','def']);p.at[k]=Math.min(99,p.at[k]+.6)}for(const id of c.academia){const p=m.pilotos[id];if(p&&nota(p)<p.pot&&R.chance(.1+.06*c.fabrica.academia)){const k=R.um(['vel','cons','larg','pneus','chuva']);p.at[k]=Math.min(99,p.at[k]+.8)}}
   if(c.pessoal.fisico)for(const p of meusPilotos(m,c))p.moral=clamp(p.moral+c.pessoal.fisico.nota*.025,0,100);

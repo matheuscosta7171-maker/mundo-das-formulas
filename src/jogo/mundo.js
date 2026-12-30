@@ -5,6 +5,7 @@ import {fases} from './fase.js';
 import {CATEGORIAS} from '../dados/categorias.js';
 import {PISTAS} from '../dados/pistas.js';
 import {homenageia,viraAntes,viraContratos,devolveTodos} from './vida.js';
+import {viraEquipes} from './evolui.js';
 export const CATS=['f1','f2','f3','f4','fe'];
 const FAIXA={f1:[82,92],f2:[73,84],f3:[67,78],f4:[58,71],fe:[78,89]};
 let R=new Rng(Date.now()%1e9);
@@ -90,7 +91,7 @@ export function preenche(m,ctx={}){ // equipes completam os lugares vagos: melho
   const liv=Object.values(P).filter(p=>!p.cat&&!p.apos);while(liv.length>26){const p=liv.sort((a,b)=>(a.saiu?.ano===m.ano)-(b.saiu?.ano===m.ano)||nota(a)-nota(b)).shift();if(!p.real&&p.st.gp<1&&!p.hist.length)delete P[p.id];else aposenta(m,p)}
   // enxuga aposentados sem história
   for(const p of Object.values(P))if(p.apos&&p.apos<m.ano-1&&!p.st.tit&&p.st.vit<5&&p.id!==ctx.jogadorId&&p.id[0]==='g')delete P[p.id];
-  for(const e of m.equipes.f1){if(e.id===ctx.minhaEquipe)continue;for(const k of['motor','aero','chassi','conf'])e[k]=clamp(Math.round((e[k]+R.gauss()*2.4+(84-e[k])*.12)*10)/10,66,98)}for(const c of['f2','f3','f4','fe'])for(const e of m.equipes[c])e.forca=clamp(e.forca+R.gauss()*.5,-1.5,1.5)}
+  viraEquipes(m,ctx.minhaEquipe)}
 export const PROPOSTAS=[
  {id:'pontos12',n:'Pontos até o 12º lugar',d:'Mais equipes do meio e do fim do grid passam a pontuar.',pro:e=>mediaEquipe(e)<83,f:m=>{m.regras.pontos=[25,18,15,12,10,8,6,5,4,3,2,1]}},
  {id:'pontos10',n:'Voltar à pontuação até o 10º',d:'Recupera a tabela tradicional de pontos.',pro:e=>mediaEquipe(e)>=83,f:m=>{m.regras.pontos=null},se:m=>!!m.regras.pontos},

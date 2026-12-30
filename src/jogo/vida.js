@@ -1,4 +1,5 @@
 // O que muda durante a temporada: lesões, substitutos, trocas de equipe, contratos futuros, despedidas e homenagens
+import {desenvolve} from './evolui.js';
 import {clamp} from '../sim/util.js';
 import {CATEGORIAS} from '../dados/categorias.js';
 import {CATS,sorte,nota,valor,noticia,equipeDe,pilotosDe,posEsperada,mediaEquipe,geraPiloto,tabela,acharPista,f1Total} from './mundo.js';
@@ -65,6 +66,7 @@ function despedidas(m,ctx,o){const R=sorte();for(const c of['f1','fe']){const T=
 // chamado uma vez depois de cada etapa principal. forca: {id: velocidade da batida} da corrida em 3D
 export function passo(m,cat,forca,ctx={}){const o=[];ctx.cat=cat;ctxA=ctx;if(!m.vis){m.vis={};for(const c of CATS)m.vis[c]=Math.max(0,m.temp[c].etapa-1)}m.luto=null;
   volta(m,o);for(const c of CATS){const T=m.temp[c],C=T.res.filter(r=>!r.curta);for(let i=Math.max(0,Math.min(m.vis[c],C.length-1));i<C.length;i++)if(i>=m.vis[c]){const v=c===cat&&i===C.length-1;acidentes(m,c,C[i],v?forca:null,ctx,o);if(c==='f1'||c===cat)licenca(m,c,C[i],v&&forca?ctx.lic||{}:null,ctx,o)}}
+  {const n=m.temp.f1.etapa-(m.devEt?.[0]===m.ano?m.devEt[1]:Math.max(0,m.temp.f1.etapa-1));if(n>0)desenvolve(m,ctx.minhaEquipe,Math.min(n,30));m.devEt=[m.ano,m.temp.f1.etapa]}
   trocaNoAno(m,ctx,o);assinaturas(m,ctx,o);despedidas(m,ctx,o);for(const c of CATS)m.vis[c]=m.temp[c].etapa;return o}
 export const ultimaDe=(m,cat)=>{const T=m.temp[cat];return T.etapa===T.cal.length-1?pilotosDe(m,cat).filter(p=>p.despedida&&!p.lesao&&!p.reserva):[]};
 // vira o ano: aplica contratos assinados e limpa reservas; devolve as homenagens novas

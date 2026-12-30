@@ -2,6 +2,7 @@
 import * as M from '../jogo/mundo.js';
 import * as J from '../jogo/jogador.js';
 import * as N from '../jogo/negocios.js';
+import {visorCarro} from './telasE.js';
 import {AREAS} from '../jogo/carreira.js';
 import {CATEGORIAS} from '../dados/categorias.js';
 import {PAISES} from '../dados/mundo.js';
@@ -11,10 +12,9 @@ import {bt,barra,seg} from './telas.js';
 import {marcaE} from './logo.js';
 import {retrato} from './arte.js';
 const din=N.din,v1=x=>String(x).replace('.',',');
-export const abaCarro=A=>{const{m,j}=A.salvo.J,p=m.pilotos[j.id],e=M.equipeDe(m,p),f1=p.cat==='f1',c=j.carro;return`<div class="duas"><section><h2>Desenvolvimento do carro</h2><p>O time investe no carro conforme o que você entrega na pista: chegar acima do esperado, pontuar e andar nos treinos livres.</p>${barra(Math.min(100,c.pts),'Próxima melhoria','gb')}<p class="nt">Cada 100 pontos viram uma peça nova. A próxima rende +${v1(N.ganhoM(m,j))}${f1?` em ${AREAS[c.foco][0].toLowerCase()}`:' de força para o carro'}.</p>
-  ${f1?`<h3>O que você pede à fábrica</h3>${seg('focoJ',Object.entries(AREAS).map(([k,[n]])=>[k,n]),c.foco)}<h3>Carro da ${h(e.nome)}</h3>${Object.entries(AREAS).map(([k,[n]])=>`${barra(e[k],n)}`).join('')}<p class="nt">Média do grid: ${Object.entries(AREAS).map(([k,[n]])=>`${n.toLowerCase()} ${Math.round(m.equipes.f1.reduce((s,q)=>s+q[k],0)/11)}`).join(', ')}.</p>`:'<p class="nt">Nesta categoria os carros são iguais de fábrica. As melhorias mexem no acerto fino e valem pouco, mas decidem disputas.</p>'}
+export const abaCarro=A=>{const{m,j}=A.salvo.J,p=m.pilotos[j.id],e=M.equipeDe(m,p),f1=p.cat==='f1',c=j.carro;return visorCarro(A,'J')+`<div class="duas"><section><h2>Seu trabalho no desenvolvimento</h2><p>O time investe no carro conforme o que você entrega na pista: chegar acima do esperado, pontuar e andar nos treinos livres.</p>${barra(Math.min(100,c.pts),'Próxima melhoria','gb')}<p class="nt">Cada 100 pontos viram uma peça nova. A próxima rende +${v1(N.ganhoM(m,j))}${f1?` em ${AREAS[c.foco][0].toLowerCase()}`:' de força para o carro'}.</p>
   <h3>Dia de testes</h3><p>Pague um teste particular para ganhar 30 de experiência e 6 pontos de desenvolvimento. Vale uma vez por etapa.</p>${bt('testeJ',`Testar por ${din(N.custoTeste(m,j))}`,'','sec',j.dinheiro<N.custoTeste(m,j)?'disabled':'')}
-  <h3>Peças que já chegaram</h3>${c.feitas.length?`<ul class="tp">${c.feitas.map(x=>`<li>${x.cat==='f1'?AREAS[x.f][0]:'Pacote'}, ${x.ano}, etapa ${x.etapa}<b>+${v1(x.g)}</b></li>`).join('')}</ul>`:'<p class="nt">Nenhuma ainda.</p>'}</section>
+</section>
   <section><h2>Equipe técnica</h2><div class="tec-l">${Object.entries(N.TECNICOS).map(([k,[n,x]])=>{const s=j.tec[k];return`<div class="fab"><div><b>${h(s.nome)}</b><small>${n}, ${PAISES[s.pais]||''}</small>${x}</div><strong>${s.nota}</strong></div>`}).join('')}</div><p class="nt">Os nomes são inventados. A equipe muda quando você troca de time.</p></section></div>`};
 export const abaNegocios=A=>{const{m,j}=A.salvo.J,p=m.pilotos[j.id],n=m.temp[p.cat].cal.length,sai=Object.values(j.ajuda).reduce((s,x)=>s+x.custo,0),ent=(p.salario||0)/n+j.patro.reduce((s,q)=>s+q.fixo,0);
   return`<div class="cxs"><div><small>Na conta</small><b>${din(j.dinheiro)}</b></div><div><small>Entra por etapa</small><b class="vd">${din(ent)}</b></div><div><small>Sai por etapa</small><b class="${sai?'vm':''}">${din(sai)}</b></div></div><div class="duas"><section><h2>Seus patrocinadores (${j.patro.length} de ${N.MAXP})</h2>${j.patro.map(q=>`<div class="fab"><div><b>${h(q.nome)}</b><small>${h(q.txt)}</small>${din(q.fixo)} por etapa, bônus de ${din(q.bonus)}. Faltam ${q.resta} etapas.</div></div>`).join('')||'<p class="nt">Nenhum contrato. Escolha uma proposta abaixo.</p>'}

@@ -2,6 +2,7 @@
 import {clamp} from '../sim/util.js';
 import {sorte,nota,valor,equipeDe,mediaEquipe,posEsperada,noticia} from './mundo.js';
 import {geraStaff,AREAS} from './carreira.js';
+import {guarda,pecaDe} from './evolui.js';
 import {PATROCINADORES,NOMES} from '../dados/mundo.js';
 const r3=v=>Math.round(v*1000)/1000;
 // quem trabalha para o piloto: [nome, o que faz]
@@ -29,7 +30,7 @@ export const CUSTO_M=100;
 export function ganhoM(m,j,f=j.carro.foco){const t=j.tec,p=m.pilotos[j.id],extra=f==='aero'?t.aerod.nota:f==='motor'?t.motores.nota:60;const k=(.55+t.diretor.nota/150)*(1+(extra-60)*.006);return p.cat==='f1'?Math.round(1.5*k*10)/10:Math.round(.5*k*100)/100}
 // trabalho dos treinos livres vira pontos de desenvolvimento
 export function aposTreino(m,j,voltas){const g=Math.round(Math.min(10,voltas*1.3)*(.7+(j.tec.dados.nota)/170));j.carro.pts+=g;const l=melhora(m,j);return{g,l}}
-function melhora(m,j){const L=[],p=m.pilotos[j.id],e=equipeDe(m,p);while(j.carro.pts>=CUSTO_M){j.carro.pts-=CUSTO_M;const f=j.carro.foco,g=ganhoM(m,j);if(p.cat==='f1')e[f]=clamp(Math.round((e[f]+g)*10)/10,50,99);else e.forca=clamp(Math.round(((e.forca||0)+g)*100)/100,-3,4);j.carro.feitas.unshift({ano:m.ano,etapa:m.temp[p.cat].etapa,f,g,cat:p.cat});j.carro.feitas.length=Math.min(12,j.carro.feitas.length);L.push(`${p.cat==='f1'?AREAS[f][0]:'Pacote para o carro'}: +${String(g).replace('.',',')}`)}return L}
+function melhora(m,j){const L=[],p=m.pilotos[j.id],e=equipeDe(m,p);while(j.carro.pts>=CUSTO_M){j.carro.pts-=CUSTO_M;const f=j.carro.foco,g=ganhoM(m,j);const n=pecaDe(f);if(p.cat==='f1')guarda(m,e,f,n,g,3);if(p.cat==='f1')e[f]=clamp(Math.round((e[f]+g)*10)/10,50,99);else e.forca=clamp(Math.round(((e.forca||0)+g)*100)/100,-3,4);j.carro.feitas.unshift({ano:m.ano,etapa:m.temp[p.cat].etapa,f,n,g,cat:p.cat});j.carro.tot=(j.carro.tot??j.carro.feitas.length-1)+1;j.carro.feitas.length=Math.min(12,j.carro.feitas.length);L.push(`${n}: +${String(g).replace('.',',')}`)}return L}
 export function escolheFoco(j,f){if(AREAS[f])j.carro.foco=f}
 // dia de testes pago pelo piloto, uma vez por etapa
 export const custoTeste=(m,j)=>r3(ESC[m.pilotos[j.id].cat||'f4']*1.6);

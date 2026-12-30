@@ -27,7 +27,7 @@ export class Carro{
   get massa(){return this.cat.massa+this.comb}
   get danoTotal(){return clamp(this.dano.frente*.5+this.dano.traseira*.5+this.dano.lado*.4,0,1)}
   gripPneu(e){const p=this.pneu,c=PNEUS[p.c],w=p.des[e],dt=(p.t[e]-c.topt)/42;
-    return c.grip*gripAgua(p.c,this.agua)*(1-.055*w-(w>.72?(w-.72)*.42:0))*(1-Math.min(.1,dt*dt*.07))*(1+.022*this.borracha)}
+    return c.grip*gripAgua(p.c,this.agua)*(1-.055*w-(w>.72?(w-.72)*.42:0))*(1-Math.min(.1,dt*dt*.07))*(1+.022*this.borracha)*(1+(this.ex||0))}
   // aderência relativa usada pela IA para escolher velocidades
   gripGeral(){const g=Math.min(this.gripPneu(0),this.gripPneu(1));const df=this.fatorDf();
     return g*this.perf.mu*(1+.72*(df-1))*Math.pow((this.cat.massa+15)/this.massa,.5)}

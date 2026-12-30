@@ -1,13 +1,14 @@
 // Controles de toque ao gosto da pessoa: sensibilidade, giro do aparelho, e lugar e tamanho de cada botão
 import {clamp} from '../sim/util.js';
 const NOMES={vol:'Volante',esq:'Seta da esquerda',dir:'Seta da direita',fre:'Freio',ace:'Acelera',boost:'Extra',box:'Box',pneu:'Pneu',ataque:'Ataque',asa:'Asa'},BASE={tam:1,op:1,canhoto:false,pos:{}};
-export const MODOS_DIR=[['arrasta','Arrastar o dedo'],['inclina','Girar o aparelho'],['botoes','Setas']];
+export const MODOS_DIR=[['arrasta','Arrastar o dedo'],['lados','Tocar nos lados'],['inclina','Girar o aparelho'],['botoes','Setas']];
 const pct=v=>Math.round(v*100)+'%';
 // bloco usado na pausa e em Configurações
-export function blocoControles(A){const c=A.cfg,m=c.tqDir,k=m==='inclina'?'tqSenI':m==='botoes'?'tqSenB':'tqSen',v=+c[k]||1;
+export function blocoControles(A){const c=A.cfg,m=c.tqDir,k=m==='inclina'?'tqSenI':m==='botoes'||m==='lados'?'tqSenB':'tqSen',v=+c[k]||1;
   return`<div class="ctq"><b>Como virar o carro</b><div class="sg">${MODOS_DIR.map(([i,n])=>`<button data-a="tqModo" data-v="${i}" aria-pressed="${i===m}">${n}</button>`).join('')}</div>
   <label><span>Sensibilidade <output>${pct(v)}</output></span><input type="range" min="0.4" max="2" step="0.05" value="${v}" data-tq="${k}" aria-label="Sensibilidade da direção"></label>
   ${m==='inclina'?`<label><span>Folga no centro <output>${(+c.tqFolga||0).toFixed(0)}°</output></span><input type="range" min="0" max="8" step="1" value="${+c.tqFolga||0}" data-tq="tqFolga" aria-label="Folga no centro"></label><div class="giro" aria-hidden="true"><i></i></div><div class="lb2"><button class="bt sec" data-a="tqCentro">Usar esta posição como centro</button></div><p class="nt">Segure o aparelho como um volante e gire. No iPhone, toque em Permitir quando ele pedir o sensor de movimento, e trave a rotação da tela para ela não virar junto.</p>`:''}
+  ${m==='lados'?'<p class="nt">Segure o lado esquerdo da tela para virar à esquerda e o direito para virar à direita. O carro acelera sozinho. Para frear, segure os dois lados juntos ou use o botão Freio.</p>':''}
   <div class="lb2"><button class="bt sec" data-a="tqEdita">Mudar os botões de lugar e tamanho</button></div></div>`}
 export class AjusteTq{
   constructor(app,tq){this.A=app;this.tq=tq;this.ch='';const e=this.e=document.createElement('div');e.id='edt';e.hidden=true;document.body.append(e);

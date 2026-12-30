@@ -134,7 +134,7 @@ body:has(#dec:not([hidden])) #pn-msgs{visibility:hidden}
 .toque{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}.toque.pista,#tq,#barra,#hud{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.toque button,.toque select{touch-action:manipulation}.toque :is(input,select,textarea){font-size:max(16px,1rem)!important}.toque .p-aj{display:none}
 #tq{position:fixed;inset:0;z-index:10;pointer-events:none;--sb:max(10px,env(safe-area-inset-bottom));--sl:max(12px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-inset-right));font-size:14px;touch-action:none}#tq>*,#tq button{pointer-events:auto;touch-action:none}#tq button{background:rgba(8,10,14,.62);border-radius:10px;font-weight:600;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)}#tq button.on,#tq button[aria-pressed=true]{background:var(--o);color:#14160c}#tq button:focus-visible{outline:0}
 .q-vol{position:absolute;left:0;bottom:0;width:44%;height:60%}.q-tr{position:absolute;left:var(--x,calc(var(--sl) + 6.2rem));bottom:calc(var(--sb) + 14px);width:11rem;height:3.6rem;margin-left:-5.5rem;border-radius:2rem;background:rgba(8,10,14,.5);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)}.q-tr:before,.q-tr:after{content:"◀";position:absolute;left:.7rem;top:50%;transform:translateY(-50%);font-style:normal;color:rgba(255,255,255,.55);font-size:.8rem}.q-tr:after{content:"▶";left:auto;right:.7rem}.q-tr u{position:absolute;left:50%;top:50%;width:3rem;height:3rem;margin:-1.5rem 0 0 -1.5rem;border-radius:50%;background:rgba(255,255,255,.8)}.q-vol.on .q-tr u{background:var(--o)}
-#tq[data-dir=botoes] .q-vol,#tq:not([data-dir=botoes]) .q-s{display:none}#tq[data-dir=inclina] .q-vol{pointer-events:none}.q-s{position:absolute;bottom:calc(var(--sb) + 8px);width:84px;height:96px;font-size:26px}.q-s.e{left:var(--sl)}.q-s.d{left:calc(var(--sl) + 94px)}.q-sen{position:absolute;left:50%;top:34%;transform:translateX(-50%);padding:.9em 1.3em}
+#tq[data-dir=botoes] .q-vol,#tq:not([data-dir=botoes]) .q-s,#tq[data-dir=lados] .q-vol{display:none}#tq[data-dir=inclina] .q-vol{pointer-events:none}.q-s{position:absolute;bottom:calc(var(--sb) + 8px);width:84px;height:96px;font-size:26px}.q-s.e{left:var(--sl)}.q-s.d{left:calc(var(--sl) + 94px)}.q-sen{position:absolute;left:50%;top:34%;transform:translateX(-50%);padding:.9em 1.3em}
 .q-ped{position:absolute;right:var(--sr);bottom:calc(var(--sb) + 8px);display:flex;gap:10px;pointer-events:none!important}.q-ped button{width:84px;height:128px;font-size:15px}#tq .q-f{box-shadow:inset 0 0 0 2px rgba(255,90,70,.75)}#tq .q-a{box-shadow:inset 0 0 0 2px rgba(33,208,122,.75)}#tq .q-f.on{background:#ff5a46}#tq .q-a.on{background:#21d07a}.sozinho .q-a{display:none}.sozinho .q-f{width:150px}
 .q-ac{position:absolute;right:calc(var(--sr) + 188px);bottom:calc(var(--sb) + 8px);display:grid;gap:7px;width:82px;pointer-events:none!important}.q-ac button{height:38px;padding:0 4px;line-height:1.05}.q-ac .pn{margin-right:.35em}.q-ac [data-q=boost]{height:46px;order:9;box-shadow:inset 0 0 0 2px rgba(164,91,255,.9)!important}#tq [data-q=boost].on{background:#a45bff;color:#fff}.sozinho .q-ac{right:calc(var(--sr) + 160px)}
 .q-top{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:7px;pointer-events:none!important}.q-top button{height:36px;padding:0 .8em;white-space:nowrap;font-size:13px}
@@ -198,7 +198,7 @@ body:has(#dec:not([hidden])) #pn-msgs{visibility:hidden}
 .mkE{vertical-align:middle}.ln>.mkE{vertical-align:0}
 .pista:has(#cq:not([hidden])) #cv{display:none!important}
 /* cenas de TV: grid e pódio */
-#ctv{position:fixed;inset:0;z-index:40;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}.cine :is(#hud,#pil,#barra,#info,#narr,#faixa,#tq,#cv,#cq,#dec,#pit,#bx,#vt,#avisos,#con,#tela,#luzes){visibility:hidden!important}
+#ctv{position:fixed;inset:0;z-index:40;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}.cine :is(#lados,#hud,#pil,#barra,#info,#narr,#faixa,#tq,#cv,#cq,#dec,#pit,#bx,#vt,#avisos,#con,#tela,#luzes){visibility:hidden!important}
 #ctv>p{position:absolute;right:max(1.6rem,env(safe-area-inset-right));top:max(1.2rem,env(safe-area-inset-top));margin:0;background:rgba(8,10,14,.62);padding:.3rem .9rem;border-radius:6px;font-weight:600}
 #ctv header{position:absolute;left:max(2.2rem,env(safe-area-inset-left));top:max(1.4rem,env(safe-area-inset-top));display:flex;align-items:center;gap:1rem;background:rgba(8,10,14,.82);border-radius:8px;padding:.6rem 1.2rem}#ctv header .lgc,#ctv header svg,#ctv header img{height:1.9rem;width:auto}#ctv header b{font-size:1.5rem}#ctv header span{color:var(--a);font-weight:600}
 .tvg,.tvp{position:absolute;left:max(2.2rem,env(safe-area-inset-left));right:max(2.2rem,env(safe-area-inset-right));bottom:max(2rem,env(safe-area-inset-bottom));display:flex;gap:1.2rem;justify-content:center}
@@ -232,7 +232,7 @@ body:has(#dec:not([hidden])) #pn-msgs{visibility:hidden}
 #dois dl{position:absolute;right:1rem;top:1rem;margin:0;background:rgba(8,10,14,.78);border-radius:6px;padding:.4rem .9rem;font-variant-numeric:tabular-nums}#dois dl div{display:flex;justify-content:space-between;gap:1.2em}#dois dt{color:var(--a)}#dois dd{margin:0;font-weight:700}
 #dois .df{position:absolute;left:1rem;bottom:1rem;margin:0;background:rgba(8,10,14,.78);border-radius:6px;padding:.3rem .8rem;font-weight:600}#dois p:empty{display:none}#dois .mg{position:absolute;left:50%;top:24%;transform:translateX(-50%);margin:0;background:rgba(8,10,14,.82);border-radius:6px;padding:.3rem 1.1rem;font-size:1.6em;font-weight:700;white-space:nowrap}
 #dois .vl{position:absolute;right:1rem;bottom:1rem;width:9.5em;background:rgba(8,10,14,.78);border-radius:6px;padding:.5rem .8rem;display:grid;grid-template-columns:1fr auto;align-items:baseline}#dois .vl i{grid-column:1/-1;height:.45em;background:rgba(255,255,255,.16);border-radius:3px;overflow:hidden}#dois .vl u{display:block;height:100%;background:var(--o)}#dois .vl b{font-size:2.6em;line-height:1.1;font-variant-numeric:tabular-nums}#dois .vl span{font-size:2.2em;font-weight:700;color:var(--o)}#dois .vl em{grid-column:1/-1;font-style:normal;color:var(--a)}#dois .vl em:empty{display:none}
-.dois :is(#hud,#pil,#barra,#info,#narr,#tq,#cv,#cq,#pit,#bx,#dec,#con){display:none!important}.cine #dois,.repl #dois{visibility:hidden}
+.dois :is(#lados,#hud,#pil,#barra,#info,#narr,#tq,#cv,#cq,#pit,#bx,#dec,#con){display:none!important}.cine #dois,.repl #dois{visibility:hidden}
 .djg{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}.djg section{background:var(--p2);border-radius:10px;padding:1rem 1.2rem}.djg h2{margin-top:0}.djg ul{list-style:none;padding:0;margin:.8rem 0 0;display:grid;gap:.3rem;color:var(--a)}.djg li{display:flex;gap:.7em;align-items:center}
 .gd .c-dois .ar{padding:0;display:block;left:4%}.dup{position:absolute;inset:0}.dup img{position:absolute;width:66%;height:auto;right:0;top:-6%;mask:none;-webkit-mask:none}.dup img+img{right:32%;top:12%}
 @media(min-width:1001px){body:not(.cel) .gd.d13{grid-template-columns:repeat(60,1fr)}body:not(.cel) .d13 .hero{grid-column:span 40}body:not(.cel) .d13 .sv{grid-column:span 20}body:not(.cel) .d13 .cd{grid-column:span 15}body:not(.cel) .d13 :is(.c-rapida,.c-dois,.c-relogio,.c-assistir,.c-desafios){grid-column:span 12}}
@@ -281,6 +281,9 @@ body:has(#dec:not([hidden])) #pn-msgs{visibility:hidden}
 .cel:not(.ret).pista:not(.dirige) #cv:not([hidden]){max-width:min(46vw,calc(100vw - 2*31vw - 24px))}
 .pta{min-height:calc(100dvh - 5rem);display:flex;flex-direction:column;justify-content:center;max-width:30rem;margin:0 auto}.ptm{font-size:2.9rem;font-weight:700;line-height:1;margin:0 0 1.6rem;color:#fff}.ptm b{color:var(--o)}.pta .cab h1{font-size:1.7rem}.pta .nvf{max-width:none}.pta .bt.pri{min-width:9rem}
 .ftm{width:3.4rem;height:3.4rem;object-fit:cover;border-radius:6px}
+#lados{position:fixed;inset:0;z-index:5;display:flex;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#lados[hidden]{display:none}#lados i{flex:1;display:flex;align-items:center;font-style:normal;font-size:30px;color:rgba(255,255,255,.4);padding:30vh max(16px,env(safe-area-inset-left)) 0;transition:background .12s}#lados i+i{justify-content:flex-end}#lados i.on{color:var(--o);background:linear-gradient(90deg,rgba(255,210,59,.2),transparent 45%)}#lados i+i.on{background:linear-gradient(270deg,rgba(255,210,59,.2),transparent 45%)}
+body #tq[data-dir=lados] .q-ped{left:calc(50% + 58px);right:auto;bottom:var(--sb);flex-direction:row}body #tq[data-dir=lados] .q-ped .q-f{width:118px;height:50px}body #tq[data-dir=lados] .q-ac{left:auto;right:calc(50% - 50px);bottom:var(--sb);top:auto;width:auto;max-width:calc(50vw + 44px);display:flex;flex-wrap:wrap-reverse;justify-content:flex-end;gap:7px}body #tq[data-dir=lados] .q-ac button{width:72px;height:50px;order:0}
+.cel.ret #tq[data-dir=lados] .q-top{bottom:calc(var(--sb) + 118px)}
 </style>
 </head>
 <body>
@@ -15019,13 +15022,14 @@ return q;}`;
   // src/ui/ajusteTq.js
   var NOMES2 = { vol: "Volante", esq: "Seta da esquerda", dir: "Seta da direita", fre: "Freio", ace: "Acelera", boost: "Extra", box: "Box", pneu: "Pneu", ataque: "Ataque", asa: "Asa" };
   var BASE = { tam: 1, op: 1, canhoto: false, pos: {} };
-  var MODOS_DIR = [["arrasta", "Arrastar o dedo"], ["inclina", "Girar o aparelho"], ["botoes", "Setas"]];
+  var MODOS_DIR = [["arrasta", "Arrastar o dedo"], ["lados", "Tocar nos lados"], ["inclina", "Girar o aparelho"], ["botoes", "Setas"]];
   var pct = (v2) => Math.round(v2 * 100) + "%";
   function blocoControles(A) {
-    const c = A.cfg, m = c.tqDir, k = m === "inclina" ? "tqSenI" : m === "botoes" ? "tqSenB" : "tqSen", v2 = +c[k] || 1;
+    const c = A.cfg, m = c.tqDir, k = m === "inclina" ? "tqSenI" : m === "botoes" || m === "lados" ? "tqSenB" : "tqSen", v2 = +c[k] || 1;
     return `<div class="ctq"><b>Como virar o carro</b><div class="sg">${MODOS_DIR.map(([i, n]) => `<button data-a="tqModo" data-v="${i}" aria-pressed="${i === m}">${n}</button>`).join("")}</div>
   <label><span>Sensibilidade <output>${pct(v2)}</output></span><input type="range" min="0.4" max="2" step="0.05" value="${v2}" data-tq="${k}" aria-label="Sensibilidade da direção"></label>
   ${m === "inclina" ? `<label><span>Folga no centro <output>${(+c.tqFolga || 0).toFixed(0)}°</output></span><input type="range" min="0" max="8" step="1" value="${+c.tqFolga || 0}" data-tq="tqFolga" aria-label="Folga no centro"></label><div class="giro" aria-hidden="true"><i></i></div><div class="lb2"><button class="bt sec" data-a="tqCentro">Usar esta posição como centro</button></div><p class="nt">Segure o aparelho como um volante e gire. No iPhone, toque em Permitir quando ele pedir o sensor de movimento, e trave a rotação da tela para ela não virar junto.</p>` : ""}
+  ${m === "lados" ? '<p class="nt">Segure o lado esquerdo da tela para virar à esquerda e o direito para virar à direita. O carro acelera sozinho. Para frear, segure os dois lados juntos ou use o botão Freio.</p>' : ""}
   <div class="lb2"><button class="bt sec" data-a="tqEdita">Mudar os botões de lugar e tamanho</button></div></div>`;
   }
   var AjusteTq = class {
@@ -15280,6 +15284,36 @@ return q;}`;
         const gi = document.querySelector(".giro i");
         if (gi) gi.style.transform = `translateX(${clamp(this.inc * (+app.cfg.tqSenI || 1), -1, 1) * 100}%)`;
       };
+      const l = this.l = document.createElement("div");
+      l.id = "lados";
+      l.hidden = true;
+      l.innerHTML = "<i>◀</i><i>▶</i>";
+      document.body.append(l);
+      const D = this.dedos = /* @__PURE__ */ new Map(), pl = () => {
+        const v3 = [...D.values()];
+        this.l_e = v3.includes(0);
+        this.l_d = v3.includes(1);
+        [...l.children].forEach((x, i) => x.classList.toggle("on", v3.includes(i)));
+      }, lado = (e) => e.clientX < innerWidth / 2 ? 0 : 1;
+      this.pl = pl;
+      l.addEventListener("pointerdown", (e) => {
+        D.set(e.pointerId, lado(e));
+        l.setPointerCapture(e.pointerId);
+        pl();
+        this.vibra(8);
+        app.som.liga();
+      });
+      l.addEventListener("pointermove", (e) => {
+        if (D.has(e.pointerId) && D.get(e.pointerId) !== lado(e)) {
+          D.set(e.pointerId, lado(e));
+          pl();
+        }
+      });
+      for (const t2 of ["pointerup", "pointercancel", "lostpointercapture"]) l.addEventListener(t2, (e) => {
+        if (D.delete(e.pointerId)) pl();
+      });
+      l.addEventListener("contextmenu", (e) => e.preventDefault());
+      l.addEventListener("touchstart", (e) => e.cancelable && e.preventDefault(), { passive: false });
       this.aj = new AjusteTq(app, this);
       addEventListener("click", () => {
         if (app.cfg.tqDir === "inclina" && this.inc == null && !this.pediu && app.toque) this.sensor(true);
@@ -15309,8 +15343,14 @@ return q;}`;
       removeEventListener("deviceorientation", this.ouve);
       addEventListener("deviceorientation", this.ouve);
     }
+    soz() {
+      const c = this.app.cfg;
+      return !!c.tqAce || c.tqDir === "lados";
+    }
     solta() {
       this.x = 0;
+      this.dedos.clear();
+      this.pl();
       for (const k of ["esq", "dir", "ace", "fre", "boost"]) {
         this["b_" + k] = false;
         this.e[k].classList.remove("on");
@@ -15319,15 +15359,15 @@ return q;}`;
     // comandos analógicos lidos pela classe Entrada
     le() {
       if (this.r.hidden) return null;
-      const c = this.app.cfg, m = c.tqDir, x = m === "botoes" ? (this.b_dir ? 1 : 0) - (this.b_esq ? 1 : 0) : m === "inclina" ? this.inc || 0 : this.x;
+      const c = this.app.cfg, m = c.tqDir, fl = m === "lados" && this.l_e && this.l_d, fre = this.b_fre || fl, x = m === "lados" ? (this.l_d ? 1 : 0) - (this.l_e ? 1 : 0) : m === "botoes" ? (this.b_dir ? 1 : 0) - (this.b_esq ? 1 : 0) : m === "inclina" ? this.inc || 0 : this.x;
       const cu = m === "inclina" ? 1.2 : 1.35, g = m === "inclina" ? +c.tqSenI || 1 : +c.tqSen || 1;
-      return { u: m === "botoes" ? x : clamp(Math.sign(x) * Math.pow(Math.abs(x), cu) * g, -1.3, 1.3), an: m !== "botoes", vb: +c.tqSenB || 1, ace: this.b_ace || c.tqAce && !this.b_fre ? 1 : 0, fre: this.b_fre ? 1 : 0, boost: !!this.b_boost };
+      return { u: m === "botoes" || m === "lados" ? x : clamp(Math.sign(x) * Math.pow(Math.abs(x), cu) * g, -1.3, 1.3), an: m !== "botoes" && m !== "lados", vb: +c.tqSenB || 1, ace: (this.b_ace || this.soz()) && !(fre && this.soz()) ? 1 : 0, fre: fre ? 1 : 0, boost: !!this.b_boost };
     }
     mostraTudo() {
       const c = this.app.sessao?.cat || {}, E = this.e;
       this.r.hidden = false;
       this.r.dataset.dir = this.app.cfg.tqDir;
-      this.r.classList.toggle("sozinho", !!this.app.cfg.tqAce);
+      this.r.classList.toggle("sozinho", this.soz());
       for (const k of ["boost", "box", "pneu"]) E[k].hidden = false;
       E.ataque.hidden = !c.ataquePot;
       E.asa.hidden = !this.app.cfg.asaMan;
@@ -15335,7 +15375,10 @@ return q;}`;
       if (!E.pneu.textContent) E.pneu.textContent = "Pneu";
     }
     quadro(dt) {
-      if (this.aj.on) return;
+      if (this.aj.on) {
+        this.l.hidden = true;
+        return;
+      }
       const A = this.app, S2 = A.sessao, a = S2?.meu, on = A.toque && A.emPista && !A.nomeTela && !A.rep && !A.vt && a?.modo === "manual" && !a.fora;
       if (this.r.hidden === !!on) {
         this.r.hidden = !on;
@@ -15343,6 +15386,7 @@ return q;}`;
         document.body.classList.toggle("comtq", !!on);
         if (on && A.cfg.tqDir === "inclina" && !window.DeviceOrientationEvent?.requestPermission) this.escuta();
       }
+      this.l.hidden = !on || A.cfg.tqDir !== "lados";
       if (!on) return;
       this.e.bola.style.transform = `translateX(${(A.cfg.tqDir === "inclina" ? this.inc || 0 : this.x) * 4.2}rem)`;
       if ((this.t -= dt) > 0) return;
@@ -15351,7 +15395,7 @@ return q;}`;
         E[k].hidden = !x;
       };
       this.r.dataset.dir = A.cfg.tqDir;
-      this.r.classList.toggle("sozinho", !!A.cfg.tqAce);
+      this.r.classList.toggle("sozinho", this.soz());
       E.sen.hidden = !(A.cfg.tqDir === "inclina" && this.inc == null);
       v2("boost", c.ele && !c.eletrico);
       v2("ataque", !!c.ataquePot && co);
@@ -16390,8 +16434,9 @@ return q;}`;
     }
     texto(S2, a) {
       const k = PASSOS[this.i], A = this.app, t2 = (x) => this.tecla(x), P = S2.pista;
+      if (k === "largar" && A.toque && A.tq.soz()) return S2.estado === "luzes" ? "Espere as cinco luzes vermelhas apagarem. O carro acelera sozinho." : "O carro acelera sozinho. Cuide da direção!";
       if (k === "largar") return S2.estado === "luzes" ? `Espere as cinco luzes vermelhas apagarem e então segure ${t2("acelera")}.` : `Segure ${t2("acelera")}!`;
-      if (k === "virar") return `${A.toque ? A.cfg.tqDir === "botoes" ? "Use as setas da tela para virar." : A.cfg.tqDir === "inclina" ? "Gire o aparelho como um volante para virar." : "Encoste o dedo no lado esquerdo da tela e arraste para virar." : A.entrada.gp ? "Vire com o analógico esquerdo." : `Vire com ${h(nomeTecla(A.entrada.teclas("esq")[0]))} e ${h(nomeTecla(A.entrada.teclas("dir")[0]))}, ou com as setas.`} Siga a faixa pintada no asfalto.`;
+      if (k === "virar") return `${A.toque ? A.cfg.tqDir === "botoes" ? "Use as setas da tela para virar." : A.cfg.tqDir === "lados" ? "Segure o lado esquerdo ou o direito da tela para virar." : A.cfg.tqDir === "inclina" ? "Gire o aparelho como um volante para virar." : "Encoste o dedo no lado esquerdo da tela e arraste para virar." : A.entrada.gp ? "Vire com o analógico esquerdo." : `Vire com ${h(nomeTecla(A.entrada.teclas("esq")[0]))} e ${h(nomeTecla(A.entrada.teclas("dir")[0]))}, ou com as setas.`} Siga a faixa pintada no asfalto.`;
       if (k === "frear") {
         const m = this.freia(S2, a);
         return m != null && m <= 6 && a.c.vx > 22 ? `<strong>Freie agora!</strong> Segure ${t2("freia")} em linha reta e solte ao entrar na curva.` : `Quando a faixa ficar vermelha, solte o acelerador e segure ${t2("freia")}. ${m != null && m < 220 && a.c.vx > 22 ? `Próxima freada em ${Math.round(m / 10) * 10} m.` : ""}`;
@@ -18391,7 +18436,7 @@ return q;}`;
       const corpo = {
         jogo: () => `<div class="duas"><section class="fx"><h2>Menu</h2>${campo2("Visual do início", `<select data-m="cfg.ini">${op2(VISUAIS, c.ini)}</select>`)}<h2>Dirigibilidade</h2><p class="nt">Escolha um conjunto pronto ou ajuste cada ajuda.</p>${seg("nivel", Object.entries(NIVEIS).map(([k, v2]) => [k, v2[0]]), Object.keys(NIVEIS).find((k) => Object.entries(NIVEIS[k][1]).every(([a, b]) => c[a] === b)) || "")}${campo2("Direção", `<select data-m="cfg.dirig">${op2([["arcade", "Arcade"], ["inter", "Intermediária"], ["sim", "Simulação"]], c.dirig)}</select>`)}${ck("autoMarcha", "Câmbio automático")}${ck("abs", "Freio antitravamento")}${ck("tc", "Controle de tração")}${ck("ajudaDir", "Ajuda na direção")}${ck("ajudaFreio", "Ajuda na frenagem")}${ck("linha", "Traçado ideal na pista")}${ck("linhaC", "Traçado só nas curvas")}${ck("asaMan", "Abrir a asa móvel com um botão")}${campo2("Voltar no tempo", `<select data-m="cfg.rebob">${op2([[-1, "Sem limite"], [5, "5 por corrida"], [3, "3 por corrida"], [0, "Desligado"]], c.rebob)}</select>`)}${ck("travaLargada", "Segurar o carro até as luzes apagarem")}</section><section class="fx"><h2>Corrida</h2>${campo2(`Danos <b>${Math.round(c.danos * 100)}%</b>`, `<input type="range" min="0" max="1.5" step="0.25" data-m="cfg.danos" value="${c.danos}">`)}${ck("falhas", "Falhas mecânicas")}${ck("fatais", "Acidentes que encerram a carreira (1 em 1000)")}${ck("boxMao", "Troca de pneus depende dos seus toques")}${ck("conversa", "Conversa com o engenheiro no rádio")}${ck("cenas", "Apresentação da pista, grid e pódio")}${ck("cenaSempre", "Apresentação completa também em pista já vista")}${ck("difAuto", "Ajustar a dificuldade ao meu ritmo")}${campo2("Treinos livres na Fórmula 1", `<select data-m="cfg.treinos">${op2([[3, "Três treinos"], [2, "Dois treinos"], [1, "Um treino"], [0, "Sem treinos"]], c.treinos)}</select>`)}${ck("sc", "Safety car e bandeira vermelha")}${ck("punicoes", "Punições")}${ck("formacao", "Volta de apresentação nas carreiras")}${campo2("Voltas nas carreiras", `<select data-m="cfg.dist">${op2([[0.1, "10% da distância real"], [0.15, "15%"], [0.25, "25%"], [0.5, "50%"], [1, "100%"]], c.dist)}</select>`)}${campo2(`Dificuldade das carreiras <b>${c.dif}</b>`, `<input type="range" min="0" max="100" step="5" data-m="cfg.dif" value="${c.dif}">`)}${campo2("Tempo para decidir", `<select data-m="cfg.tempoDecisao">${op2([[8, "8 segundos"], [14, "14 segundos"], [25, "25 segundos"]], c.tempoDecisao)}</select>`)}</section></div>`,
         controles: () => `<p class="nt">Clique em um comando e aperte a nova tecla. As teclas 1 a 6 escolhem a câmera.</p><div class="tec">${Object.entries(ACOES).map(([k, [n]]) => `<div><span>${n}</span>${bt("tecla", A.entrada.teclas(k).map(nomeTecla).join(" ou "), k, "sec")}</div>`).join("")}</div>${bt("teclasPadrao", "Voltar às teclas padrão", "", "sec")}<h2>Gamepad</h2><p>Direção no analógico esquerdo, RT acelera, LT freia, RB ou A sobe marcha, LB ou X desce, B usa energia extra, Y troca o modo (ou abre a asa, se ela for manual), apertar o analógico esquerdo volta no tempo, Select troca a câmera, Start pausa. No direcional: cima muda a energia, baixo pede box, esquerda escolhe o pneu, direita troca o painel do carro ou, na Fórmula E, ativa o modo de ataque.</p><p class="nt">${A.entrada.gp ? "Controle conectado: " + h(A.entrada.gp.id) : "Nenhum controle conectado. Ligue e aperte um botão."}</p>`,
-        celular: () => `<div class="duas"><section class="fx um"><h2>Dirigir na tela</h2>${blocoControles(A)}${ck("tqAce", "Acelerar sozinho (você só vira e freia)")}${ck("tqLimpo", "Tela limpa: só o essencial enquanto você dirige")}${ck("tqVib", "Vibrar nos botões e nas batidas")}${campo2("Mostrar os botões", `<select data-m="cfg.toque">${op2([["auto", "Só em telas de toque"], ["sim", "Sempre"], ["nao", "Nunca"]], c.toque)}</select>`)}</section><section><h2>Como tela cheia</h2><p>No iPhone, abra o link do jogo no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Ele passa a abrir sem as barras do navegador.</p><p>No Android, use o botão abaixo ou o mesmo caminho no menu do navegador.</p>${document.fullscreenEnabled ? bt("cheia", "Tela cheia", "", "sec") : ""}<p class="nt">O jogo funciona em pé, mas deitado mostra mais pista. A inclinação precisa do jogo aberto por um link https. O vibrador não existe no Safari do iPhone.</p></section></div>`,
+        celular: () => `<div class="duas"><section class="fx um"><h2>Dirigir na tela</h2>${blocoControles(A)}${c.tqDir === "lados" ? "" : ck("tqAce", "Acelerar sozinho (você só vira e freia)")}${ck("tqLimpo", "Tela limpa: só o essencial enquanto você dirige")}${ck("tqVib", "Vibrar nos botões e nas batidas")}${campo2("Mostrar os botões", `<select data-m="cfg.toque">${op2([["auto", "Só em telas de toque"], ["sim", "Sempre"], ["nao", "Nunca"]], c.toque)}</select>`)}</section><section><h2>Como tela cheia</h2><p>No iPhone, abra o link do jogo no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Ele passa a abrir sem as barras do navegador.</p><p>No Android, use o botão abaixo ou o mesmo caminho no menu do navegador.</p>${document.fullscreenEnabled ? bt("cheia", "Tela cheia", "", "sec") : ""}<p class="nt">O jogo funciona em pé, mas deitado mostra mais pista. A inclinação precisa do jogo aberto por um link https. O vibrador não existe no Safari do iPhone.</p></section></div>`,
         video: () => `<div class="fx um">${campo2("Qualidade gráfica", `<select data-m="cfg.q">${op2([[0, "Baixa"], [1, "Média"], [2, "Alta"]], c.q)}</select>`)}<p class="nt">A baixa desliga sombras e reduz árvores e resolução.</p>${ck("retro", "Retrovisor no alto da tela")}<p class="nt">O retrovisor desenha a pista duas vezes e pesa mais.</p>${campo2("Painel no Manual", `<select data-m="cfg.hudP">${op2([["jogo", "Painel do piloto"], ["paineis", "Painéis de TV"], ["limpo", "Tela limpa"]], c.hudP)}</select>`)}${ck("fps", "Mostrar quadros por segundo")}</div>`,
         som: () => `<div class="fx um">${campo2(`Volume <b>${Math.round(c.vol * 100)}%</b>`, `<input type="range" min="0" max="1" step="0.05" data-m="cfg.vol" value="${c.vol}">`)}${ck("narr", "Narração por texto")}${ck("voz", "Ler a narração com a voz do navegador")}</div>`,
         acesso: () => `<div class="fx um">${campo2("Tamanho do texto", `<select data-m="cfg.texto">${op2([[0.9, "Pequeno"], [1, "Normal"], [1.15, "Grande"], [1.3, "Muito grande"]], c.texto)}</select>`)}${campo2("Cores das tabelas", `<select data-m="cfg.dalt">${op2([["", "Padrão"], ["dalt", "Para daltônicos"]], c.dalt)}</select>`)}${ck("calmo", "Reduzir movimentos da interface")}</div>`
@@ -19378,7 +19423,7 @@ return q;}`;
     }
     aplica() {
       const c = this.cfg, b = document.body;
-      this.toque = c.toque === "sim" || c.toque !== "nao" && temToque();
+      this.toque = c.toque === "sim" || c.toque !== "nao" && (this.tocou || temToque());
       this.cel = Math.min(innerWidth, innerHeight) <= 540;
       this.ret = innerHeight > innerWidth;
       b.classList.toggle("toque", this.toque);
@@ -19506,6 +19551,12 @@ return q;}`;
     }
     liga() {
       addEventListener("keydown", (e) => this.setas(e));
+      addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "touch" && !this.tocou) {
+          this.tocou = true;
+          if (!this.toque) this.aplica();
+        }
+      }, true);
       document.addEventListener("click", (e) => {
         this.som.liga();
         const b = e.target.closest("[data-a]");

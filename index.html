@@ -317,6 +317,16 @@ body #tq[data-dir=lados] .q-ped{left:calc(50% + 58px);right:auto;bottom:var(--sb
 html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}:where(body,body *){touch-action:pan-x pan-y}#tela{overscroll-behavior:contain}
 .toque{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.toque :is(input,textarea,.nvk){-webkit-user-select:text;user-select:text}
 @media(pointer:coarse){#tela :is(input:not([type=range],[type=checkbox],[type=color]),select,textarea){font-size:max(16px,1em)}}
+/* botões da corrida no toque: alvos maiores e lista de visões */
+.viz{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 6px);z-index:3;display:grid;grid-template-columns:repeat(5,minmax(6.6em,1fr));gap:4px;padding:6px;background:var(--v);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.4)}#barra .viz button{height:42px;background:rgba(255,255,255,.06);color:var(--t)}#barra .viz button[aria-pressed=true]{background:var(--o);color:#1a1a08}
+.toque .cams{display:none!important}.toque .cam1{display:flex!important}.toque .cam1>button{color:#fff!important}
+.toque #barra{height:48px}.toque #barra>div>button{min-width:42px}
+.cel #barra{height:46px;gap:5px}.cel #barra>div>button{padding:0 .5em}.cel #barra .pop{top:50px}
+.cel .painel{top:calc(max(6px,env(safe-area-inset-top)) + 52px)}.cel #dec{top:calc(max(6px,env(safe-area-inset-top)) + 52px)}.cel #narr{top:66px}.cel #pit{top:62px}.cel.pista #avisos{top:100px}
+.cel .painel:not(#pn-torre,#pn-piloto) .cp{max-height:calc(100dvh - 110px)}
+@media(max-width:780px){.cel:not(.ret) .modos{display:none!important}}
+.cel.ret #barra{height:auto}.cel.ret #barra>div{height:44px}.cel.ret .vels{flex:1}.cel.ret .vels button{flex:1}.cel.ret .cam1{flex:1.2}.cel.ret .cam1>button{flex:1}.cel.ret .cam1{position:static!important}.cel.ret .viz{top:calc(100% + 6px);left:0;right:0;transform:none;grid-template-columns:repeat(5,1fr)}.cel.ret #barra .viz button{padding:0;font-size:11.5px;white-space:normal;line-height:1.05}.cel.ret #barra .modos button{padding:0 .15em}.cel.ret #pn-torre{top:calc(max(6px,env(safe-area-inset-top)) + 102px);height:44vh}
+.cel:not(.ret):has(.viz:not([hidden])) #dec{top:calc(max(6px,env(safe-area-inset-top)) + 154px)}body:not(.cel):has(.viz:not([hidden])) #dec{top:166px}
 </style>
 </head>
 <body>
@@ -11350,7 +11360,8 @@ return q;}`;
     }
     tamanho() {
       const w = this.canvas.clientWidth || innerWidth, h2 = this.canvas.clientHeight || innerHeight;
-      this.r.setPixelRatio(Math.min(devicePixelRatio || 1, (this.toque ? [1.3, 1.7, 2.2] : [0.8, 1, 1.6])[this.q]));
+      this.nq = -1;
+      this.r.setPixelRatio(Math.min(devicePixelRatio || 1, (this.toque ? [1.3, 1.7, 2.2] : [0.8, 1, 1.6])[this.q]) * (this.toque && this.red || 1));
       this.r.setSize(w, h2, false);
       this.cam.aspect = w / h2;
       this.cam.updateProjectionMatrix();
@@ -11516,6 +11527,7 @@ return q;}`;
     }
     // carro girável da aba Carro: desenha em um canto da tela do jogo e copia para o canvas da página
     visor(cv, cat, equipe, piloto, ang2) {
+      this.nq = -1;
       const k = cat.id + equipe.id + equipe.cor + equipe.cor2 + (piloto?.numero || "");
       if (this.vz?.k !== k) {
         const s2 = new THREE11.Scene();
@@ -11770,6 +11782,8 @@ return q;}`;
       this.sol.target.position.copy(at2);
       this.sol.position.copy(at2).addScaledVector(this.dSol, 180);
       if (this.oculta) return;
+      this.nq = (this.nq ?? -1) + 1;
+      if (this.salta && this.nq % this.salta) return;
       if (this.retro) this._espelho(kF);
       this.r.render(this.s, this.cam);
       if (this.retro && this.modo !== "livre") this._poeEspelho();
@@ -21688,6 +21702,7 @@ return q;}`;
         this.salvaCfg();
       }
       this.cena.camera(m);
+      this.cena.nq = -1;
       this.cena.cam.up.set(0, 1, 0);
       if (!daDir && this.dir.on) this.dir.fixa = m;
       this.barraMuda();
@@ -21891,17 +21906,19 @@ return q;}`;
         } else this.esconde(d.re, false);
       };
       $3("#cv").onclick = () => this.conversa.cala();
-      b.innerHTML = `<div class="modos" role="group" aria-label="Modo de controle">${Object.entries(MODOS2).map(([k, n]) => `<button class="m-${k}" data-modo="${k}">${n}</button>`).join("")}<kbd></kbd></div><div class="vels" role="group" aria-label="Velocidade"><button data-p title="Pausar">❚❚</button>${VEL.map((v2) => `<button data-vel="${v2}">${v2}x</button>`).join("")}</div><div class="cams" role="group" aria-label="Câmera">${CAMERAS.map(([m, n], i) => `<button data-cam="${i}" class="c-${m}" title="Tecla ${i + 1}">${n}</button>`).join("")}<button data-dir title="A transmissão escolhe carro e câmera">Direção</button></div><div class="cam1"><button data-camp aria-label="Trocar a câmera"></button></div><div class="pans"><button data-esc="barra" title="Esconder estes botões" aria-label="Esconder estes botões">✕</button><button data-radio>Rádio</button><button data-pans aria-expanded="false">Painéis</button><div class="pop" hidden><button data-esc="tudo"><b>Esconder tudo</b></button><div class="sg">${[["completo", "Completo"], ["tv", "TV"], ["limpo", "Limpo"]].map(([k, n]) => `<button data-lay="${k}">${n}</button>`).join("")}</div>${Object.entries(PAINEIS).map(([k, [n]]) => `<button data-pn="${k}">${n}</button>`).join("")}</div><button data-menu>Menu</button></div>`;
-      b.addEventListener("click", (e) => {
-        const t2 = e.target.closest("button");
-        if (!t2) return;
+      b.innerHTML = `<div class="modos" role="group" aria-label="Modo de controle">${Object.entries(MODOS2).map(([k, n]) => `<button class="m-${k}" data-modo="${k}">${n}</button>`).join("")}<kbd></kbd></div><div class="vels" role="group" aria-label="Velocidade"><button data-p title="Pausar">❚❚</button>${VEL.map((v2) => `<button data-vel="${v2}">${v2}x</button>`).join("")}</div><div class="cams" role="group" aria-label="Câmera">${CAMERAS.map(([m, n], i) => `<button data-cam="${i}" class="c-${m}" title="Tecla ${i + 1}">${n}</button>`).join("")}<button data-dir title="A transmissão escolhe carro e câmera">Direção</button></div><div class="cam1"><button data-camp aria-expanded="false"></button><div class="viz" hidden role="group" aria-label="Visão da corrida">${CAMERAS.map(([m, n], i) => `<button data-cam="${i}" class="c-${m}">${n}</button>`).join("")}<button data-dir>TV automática</button></div></div><div class="pans"><button data-esc="barra" title="Esconder estes botões" aria-label="Esconder estes botões">✕</button><button data-radio>Rádio</button><button data-pans aria-expanded="false">Painéis</button><div class="pop" hidden><button data-esc="tudo"><b>Esconder tudo</b></button><div class="sg">${[["completo", "Completo"], ["tv", "TV"], ["limpo", "Limpo"]].map(([k, n]) => `<button data-lay="${k}">${n}</button>`).join("")}</div>${Object.entries(PAINEIS).map(([k, [n]]) => `<button data-pn="${k}">${n}</button>`).join("")}</div><button data-menu>Menu</button></div>`;
+      const aja = (t2) => {
         const d = t2.dataset;
         if (d.modo) this.modo(d.modo);
         else if ("p" in d) this.acao("pausa");
         else if (d.vel) this.setVel(+d.vel);
         else if (d.cam) this.camera(+d.cam);
-        else if ("camp" in d) this.camera((CAMERAS.findIndex((c) => c[0] === this.cena.modo) + 1) % CAMERAS.length);
-        else if ("dir" in d) {
+        else if ("camp" in d) {
+          const v2 = b.querySelector(".viz");
+          v2.hidden = !v2.hidden;
+          t2.setAttribute("aria-expanded", !v2.hidden);
+          b.querySelector(".pop").hidden = true;
+        } else if ("dir" in d) {
           this.dir = { t: 0, on: !this.dir.on || !!this.dir.fixa };
           this.barraMuda();
         } else if (d.esc) {
@@ -21912,6 +21929,7 @@ return q;}`;
           const p = b.querySelector(".pop");
           p.hidden = !p.hidden;
           t2.setAttribute("aria-expanded", !p.hidden);
+          b.querySelector(".viz").hidden = true;
         } else if (d.lay) this.layout(d.lay);
         else if (d.pn) {
           const on = this.hud.on.has(d.pn), k = d.pn === "torre" ? "torre" : "doca";
@@ -21923,6 +21941,21 @@ return q;}`;
           }
         } else if ("menu" in d) this.abrePausa();
         t2.blur();
+      };
+      const jaFoi = (e) => e.target.closest("button:not(.pop button)");
+      b.addEventListener("pointerdown", (e) => {
+        const t2 = e.pointerType === "touch" && jaFoi(e);
+        if (t2 && !t2.disabled) {
+          this.som.liga();
+          aja(t2);
+        }
+      });
+      b.addEventListener("touchend", (e) => {
+        if (jaFoi(e) && e.cancelable) e.preventDefault();
+      }, { passive: false });
+      b.addEventListener("click", (e) => {
+        const t2 = e.target.closest("button");
+        if (t2 && !(e.pointerType === "touch" && jaFoi(e))) aja(t2);
       });
       $3("#dec").addEventListener("click", (e) => {
         const q = e.target.closest("[data-o]");
@@ -21950,8 +21983,8 @@ return q;}`;
       });
       b.querySelector("[data-p]").setAttribute("aria-pressed", this.pausa);
       b.querySelectorAll("[data-cam]").forEach((x) => x.setAttribute("aria-pressed", CAMERAS[x.dataset.cam][0] === this.cena.modo));
-      b.querySelector("[data-camp]").textContent = CAMERAS.find((c) => c[0] === this.cena.modo)?.[1] || "Câmera";
-      b.querySelector("[data-dir]").setAttribute("aria-pressed", this.dir.on);
+      b.querySelector("[data-camp]").textContent = "Visão: " + (CAMERAS.find((c) => c[0] === this.cena.modo)?.[1] || "Câmera");
+      b.querySelectorAll("[data-dir]").forEach((x) => x.setAttribute("aria-pressed", this.dir.on));
       b.querySelectorAll("[data-lay]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.lay === this.cfg.layout));
       document.body.dataset.modo = m;
       document.body.classList.toggle("limpo", this.cfg.layout === "limpo");
@@ -22276,6 +22309,7 @@ return q;}`;
       this.tq.quadro(dt);
       if (S2.simulando && !S2.concluida) return;
       this.vista.passo(dt, this.emPista && !this.rep && !this.nomeTela && !this.dois.on && this.cena.modo === "mapa" && !this.cena.cine);
+      this.cena.salta = 0;
       if (this.rep) return this.passoReplay(dt);
       if (this.ctv.passo(dt)) {
         this.vista.some();
@@ -22290,6 +22324,7 @@ return q;}`;
         this.fpsV = this.nf / this.tf;
         if (this.cfg.fps) $3("#fps").textContent = Math.round(this.fpsV) + " fps";
         if (this.fpsV < 27 && this.cfg.q > 0 && this.emPista && (this.lento = (this.lento || 0) + 1) === 8) this.aviso("O jogo está pesado. Baixe a qualidade em Configurações, Vídeo.");
+        this.alivia();
         this.nf = this.tf = 0;
       }
       this.cena.teclas = this.cena.modo === "livre" && me?.modo !== "manual" && this.emPista && !this.nomeTela ? { frente: E.ap("acelera"), tras: E.ap("freia"), esq: E.ap("esq"), dir: E.ap("dir"), cima: E.k.has("KeyE"), baixo: E.k.has("KeyQ"), rapido: E.k.has("ShiftLeft") } : null;
@@ -22327,7 +22362,7 @@ return q;}`;
           if (S2.tipo === "solo") this.passoFantasma();
           if ((n & 7) === 0) {
             if (!S2.ehDemo) this.grav.passo();
-            if (performance.now() - t0 > 26) {
+            if (performance.now() - t0 > (this.toque && me?.modo !== "manual" ? 16 : 26)) {
               this.acc = 0;
               break;
             }
@@ -22384,6 +22419,7 @@ return q;}`;
       this.espelho();
       this.cena.linhaIdeal(S2, this.emPista && this.cfg.linha && (me?.modo === "manual" || this.dois.on), this.cfg.linhaC);
       if (this.dois.on) this.dois.passo(dt, this.pausa);
+      this.cena.salta = !this.toque || this.dois.on ? 0 : this.nomeTela && this.nomeTela !== "inicio" || this.emPista && !$3("#pausa").hidden ? 12 : this.lerdo && me?.modo !== "manual" ? 2 : 0;
       this.cena.quadro(dt, this.acc / DT);
       if (this.emPista) {
         if (this.dois.on) ;
@@ -22391,6 +22427,32 @@ return q;}`;
         else this.hud.quadro(dt);
         if (!this.pausa) this.som.passo(S2, this.cena, S2.porId[this.cena.foco], this.vel);
       }
+    }
+    // aparelho sem folga: primeiro a imagem fica um pouco menos nítida; se não bastar, a Simulação assistida desenha um quadro sim, outro não
+    alivia() {
+      const C7 = this.cena, A = this.al;
+      if (A && A.S !== this.sessao) this.al = null;
+      if (!this.toque || !this.emPista || this.pausa || this.nomeTela || this.rep || C7.modo === "mapa" || this.dois.on) return;
+      const L = this.al = this.al || { S: this.sessao, n: 0 };
+      if (++L.n < 3) return;
+      L.n = 0;
+      const f = this.fpsV;
+      if (L.antes) {
+        if (f < L.antes * 1.06) {
+          C7.red = L.red;
+          C7.tamanho();
+          L.fim = true;
+        }
+        L.antes = 0;
+        if (!L.fim) return;
+      }
+      if (f >= 26) return;
+      if (!L.fim && (C7.red || 1) > 0.6) {
+        L.antes = f;
+        L.red = C7.red || 1;
+        C7.red = L.red * 0.8;
+        C7.tamanho();
+      } else this.lerdo = true;
     }
     // moldura do retrovisor, do mesmo tamanho que a cena desenha
     espelho() {

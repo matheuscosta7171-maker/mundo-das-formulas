@@ -306,3 +306,13 @@ body #tq[data-dir=lados] .q-ped{left:calc(50% + 58px);right:auto;bottom:var(--sb
 html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}:where(body,body *){touch-action:pan-x pan-y}#tela{overscroll-behavior:contain}
 .toque{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.toque :is(input,textarea,.nvk){-webkit-user-select:text;user-select:text}
 @media(pointer:coarse){#tela :is(input:not([type=range],[type=checkbox],[type=color]),select,textarea){font-size:max(16px,1em)}}
+/* botões da corrida no toque: alvos maiores e lista de visões */
+.viz{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 6px);z-index:3;display:grid;grid-template-columns:repeat(5,minmax(6.6em,1fr));gap:4px;padding:6px;background:var(--v);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.4)}#barra .viz button{height:42px;background:rgba(255,255,255,.06);color:var(--t)}#barra .viz button[aria-pressed=true]{background:var(--o);color:#1a1a08}
+.toque .cams{display:none!important}.toque .cam1{display:flex!important}.toque .cam1>button{color:#fff!important}
+.toque #barra{height:48px}.toque #barra>div>button{min-width:42px}
+.cel #barra{height:46px;gap:5px}.cel #barra>div>button{padding:0 .5em}.cel #barra .pop{top:50px}
+.cel .painel{top:calc(max(6px,env(safe-area-inset-top)) + 52px)}.cel #dec{top:calc(max(6px,env(safe-area-inset-top)) + 52px)}.cel #narr{top:66px}.cel #pit{top:62px}.cel.pista #avisos{top:100px}
+.cel .painel:not(#pn-torre,#pn-piloto) .cp{max-height:calc(100dvh - 110px)}
+@media(max-width:780px){.cel:not(.ret) .modos{display:none!important}}
+.cel.ret #barra{height:auto}.cel.ret #barra>div{height:44px}.cel.ret .vels{flex:1}.cel.ret .vels button{flex:1}.cel.ret .cam1{flex:1.2}.cel.ret .cam1>button{flex:1}.cel.ret .cam1{position:static!important}.cel.ret .viz{top:calc(100% + 6px);left:0;right:0;transform:none;grid-template-columns:repeat(5,1fr)}.cel.ret #barra .viz button{padding:0;font-size:11.5px;white-space:normal;line-height:1.05}.cel.ret #barra .modos button{padding:0 .15em}.cel.ret #pn-torre{top:calc(max(6px,env(safe-area-inset-top)) + 102px);height:44vh}
+.cel:not(.ret):has(.viz:not([hidden])) #dec{top:calc(max(6px,env(safe-area-inset-top)) + 154px)}body:not(.cel):has(.viz:not([hidden])) #dec{top:166px}

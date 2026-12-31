@@ -389,6 +389,13 @@ body #tq[data-dir=lados] .q-ped .q-f{width:calc(118px*var(--tk,1));height:calc(5
 body:has(#abv:not([hidden])) :is(#info,#narr,#luzes,#cv,#oc,#guia){visibility:hidden}
 .comtq.ret:not(.cel) .p-lg{display:none}
 body:has(#abv:not([hidden])) #parado{display:none}
+/* calendário por mês */
+.meses{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:1rem;align-items:start}.mes{background:rgba(0,0,0,.2);border-radius:10px;padding:.9rem 1rem 1rem}.mes.ag{box-shadow:inset 0 0 0 2px var(--o)}.mes h3{margin:0 0 .5rem;font-size:1.35rem}.mes h3 small{color:var(--a);font-weight:500}.mes.vz{opacity:.6}.mes>p{margin:.7rem 0 0;color:var(--a)}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;text-align:center;font-size:1.02rem;font-variant-numeric:tabular-nums}.dias>*{font-style:normal;height:1.85rem;line-height:1.85rem}.dias em{color:var(--a);font-size:.9rem}.dias i{color:#b9c8c1}.dias .fs{background:rgba(255,255,255,.1);color:#fff}.dias .gp{background:#e8e3d2;color:#10211d;border-radius:6px;font-weight:700}.dias .ok.gp{background:#2fa27f;color:#04140e}.dias .ok.fs{background:rgba(47,162,127,.22)}.dias .at.gp{background:var(--o);color:#14160c}.dias .at.fs{background:rgba(255,210,59,.22)}
+.mes .ev{all:unset;box-sizing:border-box;display:grid;grid-template-columns:2.6rem 3rem 1fr;gap:.7rem;align-items:center;width:100%;margin-top:.55rem;padding:.5rem .6rem;border-radius:8px;background:rgba(255,255,255,.05);min-height:3.4rem}.mes button.ev{cursor:pointer}.mes button.ev:hover{background:#2c5a50}.mes button.ev:focus-visible{outline:3px solid var(--o)}.mes .ev.at{box-shadow:inset 3px 0 0 var(--o);background:rgba(255,210,59,.12)}.ev time{text-align:center;font-weight:700;font-size:1.5rem;line-height:1}.ev time small{display:block;font-size:.85rem;font-weight:500;color:var(--a);margin-top:.15rem}.ev .trc{width:3rem;height:2.6rem}.ev .ft{width:2.6rem;height:2.6rem;margin:0}.ev span b,.ev span small{display:block}.ev span small{color:var(--a);font-size:.98rem}.ev span small .mkE{display:inline-grid;color:inherit}
+.pxc{display:flex;align-items:center;gap:1.4rem;margin:.9rem 0;padding:.9rem 1.2rem;border-radius:10px;background:var(--p2);box-shadow:inset 4px 0 0 var(--o)}.pxc .trc{width:7rem;height:5rem;flex:none}.pxc small,.pxc div>b,.pxc span{display:block}.pxc small{color:var(--a)}.pxc div>b{font-size:1.9rem;line-height:1.15}.pxc p{margin:0 0 0 auto;text-align:center;color:var(--a)}.pxc p b{display:block;font-size:2rem;line-height:1;color:#fff}.lgd{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;color:var(--a);margin:.8rem 0}.lgd i{display:inline-block;width:1rem;height:1rem;border-radius:4px;background:#e8e3d2;vertical-align:-.12em;margin-right:.4rem}.lgd .ok{background:#2fa27f}.lgd .at{background:var(--o)}.cal li small{display:block;color:var(--a)}
+.cel .meses{grid-template-columns:repeat(auto-fill,minmax(15.5rem,1fr))}.cel.ret .meses{grid-template-columns:1fr}.cel.ret .pxc{gap:.9rem;padding:.8rem}.cel.ret .pxc .trc{width:4.6rem;height:4rem}
+.cel.ret .vels{flex:1 1 0!important;min-width:176px}.cel.ret .vels button{padding:0!important;min-width:0!important;flex:1 1 0!important}.cel.ret .modos{flex:0 0 192px!important}.cel.ret .modos button{flex:1 1 auto!important;padding:0 5px!important;min-width:0!important}
 </style>
 </head>
 <body>
@@ -5575,8 +5582,8 @@ void main() {
           v3[i] = vv;
         }
         const lim = (i, x) => {
-          const D = KD * cat.cla * x * x;
-          return mu * (m * G + D) * (1 - 0.05 * Math.min(2.6, D / (m * G))) / m;
+          const D2 = KD * cat.cla * x * x;
+          return mu * (m * G + D2) * (1 - 0.05 * Math.min(2.6, D2 / (m * G))) / m;
         };
         for (let pass = 0; pass < 2; pass++) {
           for (let j = N3 * 2 - 1; j >= 0; j--) {
@@ -6083,7 +6090,7 @@ void main() {
       }, sim: "A equipe entendeu a sua decisão.", nao: "A equipe não gostou." }
     ], 0);
     if (S2.t - (S2.tDec ?? -99) < clamp(S2.vRef * 0.3, 18, 45)) return;
-    const L = S2.pista.L, vt = Math.floor(a.dist / L) + 1, pl = a.plano[0], D = des(a);
+    const L = S2.pista.L, vt = Math.floor(a.dist / L) + 1, pl = a.plano[0], D2 = des(a);
     if (rest < 1.6 && rest > 0.35 && f && !f.fora && gf != null && gf < 2.5 && ch(0.2)) {
       const p = clamp(chancePassar(a, f) - Math.max(0, gf - 1) * 0.12, 0.08, 0.85);
       return S2._pergunta(a, "final", "Tudo ou nada?", `Últimos metros de corrida e ${f.piloto.nome} está a ${v1(gf)} s.`, [
@@ -6101,7 +6108,7 @@ void main() {
       ]);
     }
     if (pl && !S2.cat.semParada && !a.pedido && vt >= pl.volta - 2 && vt < pl.volta && gf != null && gf < 3 && rest > 3 && S2.clima.agua < 0.05 && ch(0.1)) {
-      const p = clamp(0.5 + (D - des(f)) * 0.4 + (a.passo - f.passo) * 4 - (S2.previsao(a).pos - a.pos) * 0.02, 0.15, 0.82);
+      const p = clamp(0.5 + (D2 - des(f)) * 0.4 + (a.passo - f.passo) * 4 - (S2.previsao(a).pos - a.pos) * 0.02, 0.15, 0.82);
       return S2._pergunta(a, "under", "Antecipar a parada?", `Parar antes de ${f.piloto.nome} pode render a posição com o pneu novo.`, [
         { t: "Parar já, antes do rival", vale: 1.35, p, g: "volta à pista mais rápido que os outros", r: "pode sair no meio do tráfego", f: (k) => {
           a.pedido = pl.pneu;
@@ -6150,10 +6157,10 @@ void main() {
         { t: "Manter o traçado ideal", p: clamp(p * 0.88 + 0.04, 0.12, 0.85), g: "usa o próprio ritmo para abrir", r: "fica exposto na reta", f: (k) => efeito(S2, a, k ? 0.022 : -8e-3, k ? 34 : 10), sim: "Ritmo forte, a diferença aumentou.", nao: "Ele ganhou vácuo na reta." }
       ]);
     }
-    if (D > 0.25 && D < 0.7 && rest > 1.5 && (gf == null || gf > 1.8) && (gt == null || gt > 1.5) && ch(0.03)) {
+    if (D2 > 0.25 && D2 < 0.7 && rest > 1.5 && (gf == null || gf > 1.8) && (gt == null || gt > 1.5) && ch(0.03)) {
       const q = (at2.pneus - 75) * 7e-3;
-      return S2._pergunta(a, "ritmo", "Qual ritmo agora?", `Pista livre e pneus com ${Math.round(D * 100)}% de desgaste.`, [
-        { t: "Acelerar e buscar o da frente", vale: 1.25, p: clamp(0.56 + (at2.cons - 78) * 8e-3 - (D - 0.45) * 0.5, 0.2, 0.85), g: "anda mais rápido por um minuto", r: "se errar, gasta 5% a mais de pneu", f: (k) => {
+      return S2._pergunta(a, "ritmo", "Qual ritmo agora?", `Pista livre e pneus com ${Math.round(D2 * 100)}% de desgaste.`, [
+        { t: "Acelerar e buscar o da frente", vale: 1.25, p: clamp(0.56 + (at2.cons - 78) * 8e-3 - (D2 - 0.45) * 0.5, 0.2, 0.85), g: "anda mais rápido por um minuto", r: "se errar, gasta 5% a mais de pneu", f: (k) => {
           if (k) efeito(S2, a, 0.018, 60);
           else gasta(a, 0.05);
         }, sim: "Voltas rápidas em sequência.", nao: "O pneu superaqueceu." },
@@ -6856,11 +6863,11 @@ void main() {
       let m = 0, bx, bz, px, pz;
       const R2 = 1.86;
       for (const p of [-1.8, 0, 1.8]) for (const q of [-1.8, 0, 1.8]) {
-        const ax = A.x + ca * p, az = A.z + sa * p, dx = B2.x + cb * q - ax, dz = B2.z + sb * q - az, D = Math.hypot(dx, dz) || 0.01, o = R2 - D;
+        const ax = A.x + ca * p, az = A.z + sa * p, dx = B2.x + cb * q - ax, dz = B2.z + sb * q - az, D2 = Math.hypot(dx, dz) || 0.01, o = R2 - D2;
         if (o > m) {
           m = o;
-          bx = dx / D;
-          bz = dz / D;
+          bx = dx / D2;
+          bz = dz / D2;
           px = ax + dx / 2;
           pz = az + dz / 2;
         }
@@ -6884,14 +6891,14 @@ void main() {
       ap(A, ca, sa, 1, xa);
       ap(B2, cb, sb, -1, xb);
       if (vn > 1.6) {
-        const D = this.regras.danos * (this.tipo === "corrida" ? 1 : 0.3) * Math.max(0, vn - 2.2) * 0.014;
+        const D2 = this.regras.danos * (this.tipo === "corrida" ? 1 : 0.3) * Math.max(0, vn - 2.2) * 0.014;
         const parte = (c, co, si, r2) => {
           const f = r2[0] * co + r2[1] * si;
           return f > 1.1 ? "frente" : f < -1.1 ? "traseira" : "lado";
         };
         const pa = parte(A, ca, sa, ra), pb = parte(B2, cb, sb, rb);
-        A.dano[pa] += D * (pa === "lado" ? 0.5 : 1);
-        B2.dano[pb] += D * (pb === "lado" ? 0.5 : 0.8);
+        A.dano[pa] += D2 * (pa === "lado" ? 0.5 : 1);
+        B2.dano[pb] += D2 * (pb === "lado" ? 0.5 : 0.8);
         this._limDano(a);
         this._limDano(b);
         a.fBat = Math.max(vn, (a.fBat || 0) * 0.5);
@@ -8011,7 +8018,7 @@ void main() {
     f2: ["bh-2002", "sa-2021", "au-1953", "ca-1978", "mc-1929", "gb-1948", "at-1969", "it-1922", "es-2026", "az-2016", "tr-2005", "mx-1962", "qa-2004", "ae-2009"],
     f3: ["bh-2002", "sa-2021", "au-1953", "ca-1978", "mc-1929", "gb-1948", "at-1969", "it-1922", "es-2026", "tr-2005"],
     f4: ["br-1940", "it-1914", "de-1932", "pt-1972", "fr-1969", "it-1953", "br-1977", "ar-1952"],
-    fe: ["mx-1962", "us-2012", "us-2022", "br-1940", "sa-2021", "mc-1929", "nl-1948", "cn-2004"]
+    fe: ["sa-2021", "mx-1962", "us-2012", "us-2022", "br-1940", "mc-1929", "nl-1948", "cn-2004"]
   };
 
   // src/cena/lugar.js
@@ -8213,8 +8220,8 @@ void main() {
   var S = (r2, x = 0, y = 0, z = 0, ex = 1, ey = 1, ez = 1, meia) => new THREE2.SphereGeometry(r2, 22, meia ? 9 : 14, 0, 6.2832, 0, meia ? 1.5708 : 3.1416).scale(ex, ey, ez).translate(x, y, z);
   var N = (r2, h2, x = 0, y = 0, z = 0, n = 12) => new THREE2.ConeGeometry(r2, h2, n).translate(x, y + h2 / 2, z);
   var barra = (a, b, r2, n = 5) => {
-    const A = new THREE2.Vector3(...a), D = new THREE2.Vector3(...b).sub(A), L = D.length();
-    return new THREE2.CylinderGeometry(r2, r2, L, n).translate(0, L / 2, 0).applyQuaternion(new THREE2.Quaternion().setFromUnitVectors(new THREE2.Vector3(0, 1, 0), D.normalize())).translate(...a);
+    const A = new THREE2.Vector3(...a), D2 = new THREE2.Vector3(...b).sub(A), L = D2.length();
+    return new THREE2.CylinderGeometry(r2, r2, L, n).translate(0, L / 2, 0).applyQuaternion(new THREE2.Quaternion().setFromUnitVectors(new THREE2.Vector3(0, 1, 0), D2.normalize())).translate(...a);
   };
   var MARCO = {
     iate(o) {
@@ -8600,9 +8607,9 @@ void main() {
     return ondas;
   }
   var Lugar = class {
-    constructor(D) {
-      this.D = D;
-      const P = this.P = D.P, L = this.L = lugar(P.id), bb = P.bb;
+    constructor(D2) {
+      this.D = D2;
+      const P = this.P = D2.P, L = this.L = lugar(P.id), bb = P.bb;
       this.cx = (bb.x0 + bb.x1) / 2;
       this.cz = (bb.z0 + bb.z1) / 2;
       this.k = P.L / (P.def.comprimento || P.L);
@@ -8731,7 +8738,7 @@ void main() {
       }
     }
     _serra() {
-      const D = this.D;
+      const D2 = this.D;
       for (const [a0, a1, dist, h2, c, neve] of this.L.serra || []) {
         const r2 = new Rng(dist + h2), f = [1, 2, 3, 5, 8, 13].map((k) => [k * 2.6, r2.faixa(0, 6.28), 1 / Math.pow(k, 1.25)]), n = Math.ceil((a1 - a0) / 1.5), nl = 5, V2 = [], K4 = [], I = [], base2 = C(c), nv = C("#f2f5f8"), pe2 = C(c).multiplyScalar(0.8), fecha = a1 - a0 >= 360;
         for (let i = 0; i <= n; i++) {
@@ -8759,24 +8766,24 @@ void main() {
         g.setIndex(I);
         const m = new THREE2.Mesh(g, new THREE2.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true, side: 2 }));
         m.frustumCulled = false;
-        D.grupo.add(m);
+        D2.grupo.add(m);
       }
     }
     _marcos() {
-      const D = this.D, L = [];
+      const D2 = this.D, L = [];
       for (const o of this.marcos) {
         const f = MARCO[o.t];
         if (!f) continue;
         let y;
-        const agua = this.agua.find((a) => this._dentro(a.p, o.x, o.z) > 0), dentro = o.x > D.tx0 && o.z > D.tz0 && o.x < D.tx0 + (D.tnx - 1) * D.tc && o.z < D.tz0 + (D.tnz - 1) * D.tc;
+        const agua = this.agua.find((a) => this._dentro(a.p, o.x, o.z) > 0), dentro = o.x > D2.tx0 && o.z > D2.tz0 && o.x < D2.tx0 + (D2.tnx - 1) * D2.tc && o.z < D2.tz0 + (D2.tnz - 1) * D2.tc;
         if (["iate", "barco", "fonte"].includes(o.t) || o.t === "mesquita") y = agua ? agua.n + (o.t === "mesquita" ? 3 : 0) : null;
         if (y == null) {
           if (o.t === "hotelPonte" || o.t === "asa" || o.t === "piscina") y = this.P.amostra(this.P.y, o.s * this.k) - (o.t === "piscina" ? 0.3 : 0.8);
           else if (dentro) {
-            const q = o.R * 0.55, h2 = [[0, 0], [q, 0], [-q, 0], [0, q], [0, -q]].map(([a, b]) => D.altura(o.x + a, o.z + b));
+            const q = o.R * 0.55, h2 = [[0, 0], [q, 0], [-q, 0], [0, q], [0, -q]].map(([a, b]) => D2.altura(o.x + a, o.z + b));
             y = o.t === "rochedo" ? -4 : o.t === "castelo" ? h2[0] : Math.max(...h2) - 0.4;
             if (Math.max(...h2) - Math.min(...h2) > 1 && !["rochedo", "castelo", "cota", "farol", "hotel"].includes(o.t)) L.push([Y(o.R * 0.8, o.R * 0.85, Math.max(...h2) - Math.min(...h2) + 3, 0, 0, 0, 20).translate(o.x, Math.min(...h2) - 3.4, o.z), "#a9a798"]);
-          } else y = D.longeY;
+          } else y = D2.longeY;
         }
         o.y = y;
         for (const [g, ...r2] of f(o, this.P)) L.push([g.rotateY(o.g).translate(o.x, y, o.z), ...r2]);
@@ -8785,7 +8792,7 @@ void main() {
     }
     // túnel com a lateral do mar aberta entre as colunas
     _tunel(s0, s1) {
-      const D = this.D, P = this.P, a = P.i(s0 * this.k), b = P.i(s1 * this.k), A = [], L = [], q = (i, d, h2) => D.pt(i, d, h2), quad = (p, r2, s, t2, c) => {
+      const D2 = this.D, P = this.P, a = P.i(s0 * this.k), b = P.i(s1 * this.k), A = [], L = [], q = (i, d, h2) => D2.pt(i, d, h2), quad = (p, r2, s, t2, c) => {
         const g = new THREE2.BufferGeometry().setAttribute("position", new THREE2.Float32BufferAttribute([...p, ...r2, ...s, ...p, ...s, ...t2], 3));
         g.computeVertexNormals();
         A.push(tinge(g, c));
@@ -8819,8 +8826,8 @@ void main() {
       }
       const m = new THREE2.Mesh((0, import_BufferGeometryUtils.mergeGeometries)([...A, ...L.filter((x) => !x[2]).map(([g, c]) => tinge(g, c))]), new THREE2.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: 2, emissive: "#ffdfae", emissiveIntensity: 0.13 }));
       m.castShadow = m.receiveShadow = true;
-      D.grupo.add(m);
-      D.grupo.add(new THREE2.Mesh((0, import_BufferGeometryUtils.mergeGeometries)(L.filter((x) => x[2]).map(([g]) => limpa(g))), new THREE2.MeshBasicMaterial({ color: "#fff2cc" })));
+      D2.grupo.add(m);
+      D2.grupo.add(new THREE2.Mesh((0, import_BufferGeometryUtils.mergeGeometries)(L.filter((x) => x[2]).map(([g]) => limpa(g))), new THREE2.MeshBasicMaterial({ color: "#fff2cc" })));
       this._poe(alto);
       this.tun = [a, b];
     }
@@ -8828,20 +8835,20 @@ void main() {
       return this.tun && i >= this.tun[0] - 4 && i <= this.tun[1] + 4;
     }
     _muralha(s0, s1, l) {
-      const P = this.P, D = this.D, L = [], a = P.i(s0 * this.k), b = P.i(s1 * this.k), M = l < 0 ? P.muroE : P.muroD;
+      const P = this.P, D2 = this.D, L = [], a = P.i(s0 * this.k), b = P.i(s1 * this.k), M = l < 0 ? P.muroE : P.muroD;
       let k = 0;
       for (let i = a; i < b; i += 4, k++) {
-        const p = D.pt(i, M[i] + l * 2.6, -1), t2 = -P.th[i], T2 = (g) => g.rotateY(t2).translate(...p);
+        const p = D2.pt(i, M[i] + l * 2.6, -1), t2 = -P.th[i], T2 = (g) => g.rotateY(t2).translate(...p);
         L.push([T2(B(8.6, 10, 2)), k % 3 ? "#cdb486" : "#c4a978"], [T2(B(3, 1.6, 2, -2, 10, 0)), "#d6bf92"], [T2(B(3, 1.6, 2, 2.3, 10, 0)), "#d6bf92"]);
         if (k % 9 === 4) L.push([T2(Y(4.2, 4.8, 13.5, 0, 0, l * 1.6, 14)), "#cbb181"], [T2(Y(4.6, 4.6, 1.2, 0, 13.5, l * 1.6, 14)), "#bfa371"]);
       }
       this._poe(L);
     }
     _oval(s0, s1, l) {
-      const P = this.P, D = this.D, V2 = [], K4 = [], a = P.i(s0 * this.k), b = P.i(s1 * this.k), M = l < 0 ? P.muroE : P.muroD, c12 = C("#a9a79e"), c2 = C("#8d8b82");
+      const P = this.P, D2 = this.D, V2 = [], K4 = [], a = P.i(s0 * this.k), b = P.i(s1 * this.k), M = l < 0 ? P.muroE : P.muroD, c12 = C("#a9a79e"), c2 = C("#8d8b82");
       const pt = (i, j) => {
         const u = clamp(Math.min(i - a, b - i) / 40, 0, 1), d = Math.abs(M[mod2(i, P.N)]) + 24 + j * 3.4;
-        return D.pt(i, l * d, -0.4 + u * 8 * Math.pow(j / 4, 1.8));
+        return D2.pt(i, l * d, -0.4 + u * 8 * Math.pow(j / 4, 1.8));
       };
       for (let i = a; i < b; i += 4) for (let j = 0; j < 4; j++) {
         V2.push(...pt(i, j), ...pt(i, j + 1), ...pt(i + 4, j + 1), ...pt(i, j), ...pt(i + 4, j + 1), ...pt(i + 4, j));
@@ -8854,7 +8861,7 @@ void main() {
       g.computeVertexNormals();
       const m = new THREE2.Mesh(g, new THREE2.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: 2 }));
       m.receiveShadow = m.castShadow = true;
-      D.grupo.add(m);
+      D2.grupo.add(m);
       this.fxOval = [a, b, l];
     }
   };
@@ -9140,7 +9147,7 @@ void main() {
       this.tc = cel;
       this.tx0 = x0;
       this.tz0 = z0;
-      const H = this.alt = new Float32Array(nx * nz), D = this.distP = new Float32Array(nx * nz);
+      const H = this.alt = new Float32Array(nx * nz), D2 = this.distP = new Float32Array(nx * nz);
       this.vao = 42;
       const S2 = [];
       for (let i = 0; i < P.N; i += 4) S2.push(i);
@@ -9166,14 +9173,14 @@ void main() {
           }
         }
         const d = Math.sqrt(mn), id = b * nx + a;
-        D[id] = Math.sqrt(Math.min(mn, mt));
+        D2[id] = Math.sqrt(Math.min(mn, mt));
         let y = h2 / w;
         y = lerp(sy[mi5], y, suave(10, 34, d));
         if (lo < y) y = lo;
         let n = 0;
         for (const [k, p2, q, g2] of f) n += (Math.sin(x * k + p2) * Math.cos(z * k * 1.1 + q) + 0.35) * g2;
         y += -0.75 * (1 - suave(26, 44, d)) + n * amp * suave(50, 300, d);
-        H[id] = this.lug.relevo(x, z, y, D[id]);
+        H[id] = this.lug.relevo(x, z, y, D2[id]);
         if (!this.lug.agua.length || !this.lug.molhado(x, z, 30)) this.minH = Math.min(this.minH ?? 1e9, H[id]);
       }
       const g = new THREE3.BufferGeometry(), p = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2);
@@ -9976,8 +9983,8 @@ return q;}`;
     S2 = S2.map((s2) => [s2[0], s2[1], s2[2], s2[3], s2[4] ?? 2.6, s2[5] ?? 0, s2[6] ?? 0]);
     const L = [];
     for (let i2 = 0; i2 < S2.length - 1; i2++) {
-      const A = S2[Math.max(0, i2 - 1)], B2 = S2[i2], D = S2[i2 + 1], E = S2[Math.min(S2.length - 1, i2 + 2)];
-      for (let k = 0; k < m; k++) L.push(B2.map((_, j) => cr(A[j], B2[j], D[j], E[j], k / m)));
+      const A = S2[Math.max(0, i2 - 1)], B2 = S2[i2], D2 = S2[i2 + 1], E = S2[Math.min(S2.length - 1, i2 + 2)];
+      for (let k = 0; k < m; k++) L.push(B2.map((_, j) => cr(A[j], B2[j], D2[j], E[j], k / m)));
     }
     L.push(S2[S2.length - 1]);
     const pos2 = [], ix = [];
@@ -10180,8 +10187,8 @@ return q;}`;
   var em = (S2, x) => {
     let i = 0;
     while (i < S2.length - 2 && x < S2[i + 1][0]) i++;
-    const A = S2[Math.max(0, i - 1)], B2 = S2[i], D = S2[i + 1], E = S2[Math.min(S2.length - 1, i + 2)], t2 = Math.min(1, Math.max(0, (x - B2[0]) / (D[0] - B2[0])));
-    return B2.map((_, j) => cr(A[j] ?? 0, B2[j], D[j], E[j] ?? 0, t2));
+    const A = S2[Math.max(0, i - 1)], B2 = S2[i], D2 = S2[i + 1], E = S2[Math.min(S2.length - 1, i + 2)], t2 = Math.min(1, Math.max(0, (x - B2[0]) / (D2[0] - B2[0])));
+    return B2.map((_, j) => cr(A[j] ?? 0, B2[j], D2[j], E[j] ?? 0, t2));
   };
   var zLateral = (x, y) => {
     const [, b, t2, w, e, z0, rc] = em(LAT, x), s = Math.max(-1, Math.min(1, (y - (b + t2) / 2) / ((t2 - b) / 2))), sz = Math.pow(Math.max(0, 1 - Math.abs(s) ** e), 1 / e), r2 = 1 - rc * Math.max(0, -s * 0.9 + 0.1);
@@ -10513,13 +10520,13 @@ return q;}`;
         this.flapD.rotation.z = -0.42;
         g.add(this.flapD);
       }
-      const cap = comp.piloto.capacete || {};
-      const hc = C5(cap.cor || eq.cor2), h2 = C5(cap.cor2 || eq.cor);
+      const cap2 = comp.piloto.capacete || {};
+      const hc = C5(cap2.cor || eq.cor2), h2 = C5(cap2.cor2 || eq.cor);
       const e = new THREE8.SphereGeometry(0.142, 18, 14);
-      const est = cap.estilo || comp.i % 3;
+      const est = cap2.estilo || comp.i % 3;
       this.piloto = new THREE8.Group();
       if (!f.canopi) {
-        const cb = new THREE8.Mesh(pinta2(e, (x2, y, z) => x2 > 0.07 && y > -0.03 && y < 0.055 ? cap.cor3 ? C5(cap.cor3).multiplyScalar(0.35) : C5("#0b0d10") : est === 3 ? y < -0.02 && y > -0.075 ? h2 : hc : est === 4 ? x2 + z * 0.6 > 0.03 && y > 0 ? h2 : hc : est === 5 ? y > 0.085 || Math.abs(Math.sin(Math.atan2(z, x2) * 2.5)) < 0.22 && y > 0.02 ? h2 : hc : est === 0 ? Math.abs(z) < 0.035 ? h2 : hc : est === 1 ? y > 0.07 ? h2 : hc : Math.abs(Math.sin(Math.atan2(z, x2) * 3)) < 0.4 && y > 0 ? h2 : hc), matCorpo);
+        const cb = new THREE8.Mesh(pinta2(e, (x2, y, z) => x2 > 0.07 && y > -0.03 && y < 0.055 ? cap2.cor3 ? C5(cap2.cor3).multiplyScalar(0.35) : C5("#0b0d10") : est === 3 ? y < -0.02 && y > -0.075 ? h2 : hc : est === 4 ? x2 + z * 0.6 > 0.03 && y > 0 ? h2 : hc : est === 5 ? y > 0.085 || Math.abs(Math.sin(Math.atan2(z, x2) * 2.5)) < 0.22 && y > 0.02 ? h2 : hc : est === 0 ? Math.abs(z) < 0.035 ? h2 : hc : est === 1 ? y > 0.07 ? h2 : hc : Math.abs(Math.sin(Math.atan2(z, x2) * 3)) < 0.4 && y > 0 ? h2 : hc), matCorpo);
         cb.position.set(0.02, f.charuto ? 0.93 : 0.765, 0);
         this.cap = cb;
         this.piloto.add(cb);
@@ -11173,15 +11180,15 @@ return q;}`;
         return q;
       };
       const corpo = (0, import_BufferGeometryUtils7.mergeGeometries)([new THREE9.CapsuleGeometry(0.17, 0.42, 3, 9).scale(0.8, 1, 1.15).translate(0, 1.12, 0), new THREE9.CylinderGeometry(0.15, 0.13, 0.8, 8).translate(0, 0.42, 0), caps2(0.05, 0.24, 0.03, 1.5, 0.25, 0, 0.35, 6), caps2(0.05, 0.24, 0.03, 1.5, -0.25, 0, -0.35, 6)].map(nt)), pel = (0, import_BufferGeometryUtils7.mergeGeometries)([new THREE9.SphereGeometry(0.115, 10, 8).scale(1, 1.2, 0.9).translate(0, 1.68, 0), new THREE9.SphereGeometry(0.05, 7, 6).translate(0.05, 1.93, 0.36), new THREE9.SphereGeometry(0.05, 7, 6).translate(0.05, 1.93, -0.36), caps2(0.045, 0.22, 0.045, 1.75, 0.32, 0, 0.2, 6), caps2(0.045, 0.22, 0.045, 1.75, -0.32, 0, -0.2, 6)].map(nt)), cb = nt(new THREE9.SphereGeometry(0.125, 10, 7, 0, 6.3, 0, 1.6).scale(1, 1.1, 0.95).translate(-0.012, 1.705, 0)), pano = new THREE9.PlaneGeometry(1.7, 1.05, 8, 1).translate(0.85, 2.7, 0), mastro = nt(new THREE9.CylinderGeometry(0.014, 0.014, 1.7, 5).translate(0, 2.4, 0));
-      const pm = pula(un, {}), n = [130, 300, 520][o.q ?? 1], nb = [8, 18, 30][o.q ?? 1], A = new THREE9.InstancedMesh(corpo, pm, n), B2 = new THREE9.InstancedMesh(pel, pm, n), D = new THREE9.InstancedMesh(cb, pm, n), E = new THREE9.InstancedMesh(pano, pula(un, { side: THREE9.DoubleSide, roughness: 0.7 }, true), nb), G3 = new THREE9.InstancedMesh(mastro, pm, nb), cl = 26;
+      const pm = pula(un, {}), n = [130, 300, 520][o.q ?? 1], nb = [8, 18, 30][o.q ?? 1], A = new THREE9.InstancedMesh(corpo, pm, n), B2 = new THREE9.InstancedMesh(pel, pm, n), D2 = new THREE9.InstancedMesh(cb, pm, n), E = new THREE9.InstancedMesh(pano, pula(un, { side: THREE9.DoubleSide, roughness: 0.7 }, true), nb), G3 = new THREE9.InstancedMesh(mastro, pm, nb), cl = 26;
       for (let i = 0; i < n; i++) {
         const f = i / cl | 0, mec = f < 2, x = 3.5 + f * 0.72 + r2.n() * 0.35, z = (i % cl - (cl - 1) / 2) * 0.62 + f % 2 * 0.3 + r2.n() * 0.22, e = 0.93 + r2.n() * 0.13;
         M.makeRotationY(Math.PI + Math.atan2(z, x + 1) * -1 + (r2.n() - 0.5) * 0.4).scale(new THREE9.Vector3(e, e, e)).setPosition(x, -1.55, z);
-        for (const m of [A, B2, D]) m.setMatrixAt(i, M);
+        for (const m of [A, B2, D2]) m.setMatrixAt(i, M);
         const eq = L[z < -2.6 ? 2 : z > 2.6 ? 1 : 0];
         A.setColorAt(i, C6(mec ? eq.cor : r2.n() < 0.45 ? L[i % 3].cor : r2.um(ROUPA)));
         B2.setColorAt(i, C6(r2.um(PELES)));
-        D.setColorAt(i, C6(mec || r2.n() < 0.4 ? eq.cor2 || eq.cor : r2.um(["#2a1c12", "#4a3020", "#15120f", "#8a5f33"])));
+        D2.setColorAt(i, C6(mec || r2.n() < 0.4 ? eq.cor2 || eq.cor : r2.um(["#2a1c12", "#4a3020", "#15120f", "#8a5f33"])));
         if (i >= 60 && (i - 60) % 8 === 3 && i - 60 >> 3 < nb) {
           const k2 = i - 60 >> 3;
           M.makeRotationY(Math.PI / 2 + (r2.n() - 0.5) * 0.5).setPosition(x, -1.55, z);
@@ -11191,7 +11198,7 @@ return q;}`;
           G3.setColorAt(k2, C6("#d9dcde"));
         }
       }
-      for (const m of [A, B2, D, E, G3]) {
+      for (const m of [A, B2, D2, E, G3]) {
         m.frustumCulled = false;
         s.add(m);
       }
@@ -12056,9 +12063,9 @@ return q;}`;
       for (const k of this.carros) if (k.cap) k.cap.visible = true;
     }
     _divide(dt, cl) {
-      const r2 = this.r, D = this.div, w = this.canvas.clientWidth || innerWidth, h2 = this.canvas.clientHeight || innerHeight, lado = D.modo === "lado", K4 = ["foco", "modo", "olho", "alvo", "fov", "thc", "corte", "orb"], W = lado ? w / 2 : w, H = lado ? h2 : h2 / 2, cor3 = D.v.some((v3) => v3.corte);
+      const r2 = this.r, D2 = this.div, w = this.canvas.clientWidth || innerWidth, h2 = this.canvas.clientHeight || innerHeight, lado = D2.modo === "lado", K4 = ["foco", "modo", "olho", "alvo", "fov", "thc", "corte", "orb"], W = lado ? w / 2 : w, H = lado ? h2 : h2 / 2, cor3 = D2.v.some((v3) => v3.corte);
       r2.setScissorTest(true);
-      D.v.forEach((v3, i) => {
+      D2.v.forEach((v3, i) => {
         const g = {};
         for (const k of K4) {
           g[k] = this[k];
@@ -12066,7 +12073,7 @@ return q;}`;
         }
         g.t = this.olhaTras;
         this.olhaTras = v3.tras;
-        for (const q of D.v) {
+        for (const q of D2.v) {
           const k = this.porId[q.foco];
           if (k?.cap) k.cap.visible = true;
         }
@@ -12308,7 +12315,7 @@ return q;}`;
     }
     // voo de apresentação: vista aérea, largada, trecho mais famoso, marco da cidade e o grid visto de cima
     abreVoo(curto) {
-      const S2 = this.S, P = S2.pista, D = this.pista, L = D.L, g = D.lug, k = g.k, R2 = Math.max(P.bb.x1 - P.bb.x0, P.bb.z1 - P.bb.z0), T2 = [], a0 = (L.serra?.[0] ? (L.serra[0][0] + L.serra[0][1]) / 2 + 180 : L.agua?.[0]?.p.some((p) => p[2] === 1) ? 20 : 160) * Math.PI / 180;
+      const S2 = this.S, P = S2.pista, D2 = this.pista, L = D2.L, g = D2.lug, k = g.k, R2 = Math.max(P.bb.x1 - P.bb.x0, P.bb.z1 - P.bb.z0), T2 = [], a0 = (L.serra?.[0] ? (L.serra[0][0] + L.serra[0][1]) / 2 + 180 : L.agua?.[0]?.p.some((p) => p[2] === 1) ? 20 : 160) * Math.PI / 180;
       T2.push({ d: 4.2, t: "ar", a: a0, R: Math.min(R2 * 0.62, 1150), h: Math.min(R2 * 0.36, 620) });
       T2.push({ d: 2.8, t: "voo", s: -170, e: Math.min(420, (P.curvas[0]?.s || 300) + 90) });
       const v3 = (L.vista ?? P.L * 0.45 / k) * k, vv = v3 < 300 || v3 > P.L - 250 ? P.L * 0.5 : v3;
@@ -12320,11 +12327,11 @@ return q;}`;
         for (let i = 0; i < 16; i++) {
           const a = i * 0.3927 + 0.1, x = B2.x + Math.cos(a) * Rr, z = B2.z + Math.sin(a) * Rr;
           let n = 0;
-          for (const p of D.predios || []) {
+          for (const p of D2.predios || []) {
             const dx = x - B2.x, dz = z - B2.z, t2 = clamp(((p[0] - B2.x) * dx + (p[1] - B2.z) * dz) / (dx * dx + dz * dz), 0.25, 1.1), q = Math.hypot(p[0] - B2.x - dx * t2, p[1] - B2.z - dz * t2);
             if (q < p[2] + 14) n += 1 + t2;
           }
-          n -= Math.min(1, D.dist(x, z) < 200 ? 0.6 : 0);
+          n -= Math.min(1, D2.dist(x, z) < 200 ? 0.6 : 0);
           if (B2.frente) n += (1 - Math.abs(Math.sin(a) * Math.cos(B2.g) + Math.cos(a) * Math.sin(B2.g))) * 7;
           if (n < mb) {
             mb = n;
@@ -12346,7 +12353,7 @@ return q;}`;
       this.corte = true;
     }
     _voo(dt) {
-      const K4 = this.cine, P = this.S.pista, D = this.pista, cam = this.cam, em2 = cam.aspect < 1;
+      const K4 = this.cine, P = this.S.pista, D2 = this.pista, cam = this.cam, em2 = cam.aspect < 1;
       this.volante.visible = false;
       K4.t += dt;
       K4.u += dt;
@@ -12360,8 +12367,8 @@ return q;}`;
       K4.s = null;
       if (q.t === "ar") {
         const a = q.a + (u - 0.5) * 0.5, R2 = q.R * (em2 ? 1.35 : 1) * lerp(1.06, 0.9, u);
-        o = [D.lug.cx + Math.sin(a) * R2, q.h * lerp(1.1, 0.85, u), D.lug.cz - Math.cos(a) * R2];
-        m = [D.lug.cx, 0, D.lug.cz];
+        o = [D2.lug.cx + Math.sin(a) * R2, q.h * lerp(1.1, 0.85, u), D2.lug.cz - Math.cos(a) * R2];
+        m = [D2.lug.cx, 0, D2.lug.cz];
       } else if (q.t === "voo") {
         const s = lerp(q.s, q.e, u * u * (1 - u) * 0.25 + u), mm = (s2, d) => {
           let x = 0, y = 0, z = 0;
@@ -12373,15 +12380,15 @@ return q;}`;
           }
           return [x / 7, y / 7, z / 7];
         }, A = mm(s), B2 = mm(s + 105);
-        o = [A[0], A[1] + (D.L.vh || 33), A[2]];
+        o = [A[0], A[1] + (D2.L.vh || 33), A[2]];
         m = [B2[0], B2[1] + 3, B2[2]];
         K4.s = s + 60;
         fov = 56;
       } else if (q.t === "marco") {
         const a = q.a + (u - 0.5) * 0.45;
         o = [q.m.x + Math.cos(a) * q.R, 0, q.m.z + Math.sin(a) * q.R];
-        const dentro = o[0] > D.tx0 && o[2] > D.tz0 && o[0] < D.tx0 + (D.tnx - 1) * D.tc && o[2] < D.tz0 + (D.tnz - 1) * D.tc;
-        o[1] = Math.max(q.m.y, dentro ? D.altura(o[0], o[2]) : q.m.y) + q.h;
+        const dentro = o[0] > D2.tx0 && o[2] > D2.tz0 && o[0] < D2.tx0 + (D2.tnx - 1) * D2.tc && o[2] < D2.tz0 + (D2.tnz - 1) * D2.tc;
+        o[1] = Math.max(q.m.y, dentro ? D2.altura(o[0], o[2]) : q.m.y) + q.h;
         m = [q.m.x, q.m.y + (q.m.alto * 0.4 || q.m.R * 0.35), q.m.z];
       } else {
         const A = P.pos(lerp(-215, -165, u), P.box.lado * -2), B2 = P.pos(-60);
@@ -13611,7 +13618,7 @@ return q;}`;
       this.rua = !!def.rua;
       const P = [];
       for (let i = 0; i < def.pontos.length; i += 2) P.push([def.pontos[i] / 10, def.pontos[i + 1] / 10]);
-      const n = P.length, D = [];
+      const n = P.length, D2 = [];
       for (let i = 0; i < n; i++) {
         const p0 = P[mod4(i - 1, n)], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
         const d = (a, b) => Math.max(1e-3, Math.pow(Math.hypot(a[0] - b[0], a[1] - b[1]), 0.5));
@@ -13624,7 +13631,7 @@ return q;}`;
             const B1 = (t2 - t4) / (t2 - t0) * A1 + (t4 - t0) / (t2 - t0) * A2, B2 = (t3 - t4) / (t3 - t1) * A2 + (t4 - t1) / (t3 - t1) * A3;
             q[c] = (t2 - t4) / (t2 - t1) * B1 + (t4 - t1) / (t2 - t1) * B2;
           }
-          D.push(q);
+          D2.push(q);
         }
       }
       const reamostra = (Q, ds) => {
@@ -13644,7 +13651,7 @@ return q;}`;
         }
         return { X: X2, Z: Z2, L, N: N4 };
       };
-      let R2 = reamostra(D, 2);
+      let R2 = reamostra(D2, 2);
       let X = suavizaCirc(R2.X, 3), Z = suavizaCirc(R2.Z, 3);
       R2 = reamostra([...X].map((x, i) => [x, Z[i]]), 2);
       const esc = (def.comprimento || R2.L) / R2.L;
@@ -14776,17 +14783,17 @@ return q;}`;
         if (S2?.tipo === "solo" && ["torre", "comparar", "estrategia"].includes(id)) v3 = false;
         vv[id] = v3;
       }
-      const D = Object.keys(this.doca).filter((id) => vv[id] && !this._cfg(id));
-      if (!D.includes(this.aba)) this.aba = D[0];
-      document.body.classList.toggle("semdoca", !D.length);
+      const D2 = Object.keys(this.doca).filter((id) => vv[id] && !this._cfg(id));
+      if (!D2.includes(this.aba)) this.aba = D2[0];
+      document.body.classList.toggle("semdoca", !D2.length);
       for (const id in PAINEIS) {
         const P = this.p[id], b = P.e.querySelector("header b");
-        P.vis = vv[id] && (!D.includes(id) || id === this.aba);
+        P.vis = vv[id] && (!D2.includes(id) || id === this.aba);
         P.e.classList.toggle("on", P.vis);
-        P.cp.style.maxHeight = this.app.cel ? "" : D.includes(id) && vv.mapa && !this._cfg("mapa") ? innerHeight - 56 - this.p.mapa.e.offsetHeight - 48 + "px" : "";
-        if (P.vis && D.includes(id) && D.length > 1) {
+        P.cp.style.maxHeight = this.app.cel ? "" : D2.includes(id) && vv.mapa && !this._cfg("mapa") ? innerHeight - 56 - this.p.mapa.e.offsetHeight - 48 + "px" : "";
+        if (P.vis && D2.includes(id) && D2.length > 1) {
           b.className = "tabs";
-          b.innerHTML = D.map((k) => `<button role="tab" data-aba="${k}" aria-selected="${k === id}">${this.doca[k]}</button>`).join("");
+          b.innerHTML = D2.map((k) => `<button role="tab" data-aba="${k}" aria-selected="${k === id}">${this.doca[k]}</button>`).join("");
         } else if (b.className) {
           b.className = "";
           b.textContent = PAINEIS[id][0];
@@ -15716,12 +15723,12 @@ return q;}`;
         g.strokeStyle = ct(P.t[e]);
         g.stroke();
       }
-      const D = c.dano, co = (d) => d < 0.05 ? "rgba(255,255,255,.4)" : d < 0.25 ? "#ffd23b" : d < 0.5 ? "#ff9b2f" : "#ff2d2d";
-      g.fillStyle = co(D.frente);
+      const D2 = c.dano, co = (d) => d < 0.05 ? "rgba(255,255,255,.4)" : d < 0.25 ? "#ffd23b" : d < 0.5 ? "#ff9b2f" : "#ff2d2d";
+      g.fillStyle = co(D2.frente);
       g.fillRect(28, 58, 20, 4);
-      g.fillStyle = co(D.lado);
+      g.fillStyle = co(D2.lado);
       g.fillRect(34, 66, 8, 72);
-      g.fillStyle = co(D.traseira);
+      g.fillStyle = co(D2.traseira);
       g.fillRect(28, 146, 20, 4);
       g.font = "700 14px " + F;
       g.fillStyle = o.cor;
@@ -16311,28 +16318,28 @@ return q;}`;
       l.hidden = true;
       l.innerHTML = `<i><b>${SETA}</b></i><i><b>${SETA}</b></i>`;
       document.body.append(l);
-      const D = this.dedos = /* @__PURE__ */ new Map(), pl = () => {
-        const v4 = [...D.values()];
+      const D2 = this.dedos = /* @__PURE__ */ new Map(), pl = () => {
+        const v4 = [...D2.values()];
         this.l_e = v4.includes(0);
         this.l_d = v4.includes(1);
         [...l.children].forEach((x, i) => x.classList.toggle("on", v4.includes(i)));
       }, lado = (e) => e.clientX < innerWidth / 2 ? 0 : 1;
       this.pl = pl;
       l.addEventListener("pointerdown", (e) => {
-        D.set(e.pointerId, lado(e));
+        D2.set(e.pointerId, lado(e));
         l.setPointerCapture(e.pointerId);
         pl();
         this.vibra(8);
         app.som.liga();
       });
       l.addEventListener("pointermove", (e) => {
-        if (D.has(e.pointerId) && D.get(e.pointerId) !== lado(e)) {
-          D.set(e.pointerId, lado(e));
+        if (D2.has(e.pointerId) && D2.get(e.pointerId) !== lado(e)) {
+          D2.set(e.pointerId, lado(e));
           pl();
         }
       });
       for (const t2 of ["pointerup", "pointercancel", "lostpointercapture"]) l.addEventListener(t2, (e) => {
-        if (D.delete(e.pointerId)) pl();
+        if (D2.delete(e.pointerId)) pl();
       });
       l.addEventListener("contextmenu", (e) => e.preventDefault());
       l.addEventListener("touchstart", (e) => e.cancelable && e.preventDefault(), { passive: false });
@@ -16349,10 +16356,10 @@ return q;}`;
     }
     async sensor(quieto) {
       this.pediu = true;
-      const D = window.DeviceOrientationEvent;
-      if (!D) return this.app.aviso("Este aparelho não tem sensor de inclinação.");
+      const D2 = window.DeviceOrientationEvent;
+      if (!D2) return this.app.aviso("Este aparelho não tem sensor de inclinação.");
       try {
-        if (D.requestPermission && await D.requestPermission() !== "granted") return this.app.aviso("Sem permissão para o sensor. Feche a página e abra o jogo de novo para o aparelho perguntar outra vez.");
+        if (D2.requestPermission && await D2.requestPermission() !== "granted") return this.app.aviso("Sem permissão para o sensor. Feche a página e abra o jogo de novo para o aparelho perguntar outra vez.");
       } catch {
         return this.app.aviso("O sensor só funciona no jogo aberto por um link https.");
       }
@@ -16682,9 +16689,9 @@ return q;}`;
         const c2 = q.a.c, a = q.a;
         const vrel = (() => {
           const co = Math.cos(c2.th), si = Math.sin(c2.th);
-          const dx2 = c2.x - cam.x, dz2 = c2.z - cam.z, D = Math.max(4, q.d);
+          const dx2 = c2.x - cam.x, dz2 = c2.z - cam.z, D2 = Math.max(4, q.d);
           if (DO_CARRO.includes(cena.modo) && a === foco) return 0;
-          return (c2.vx * co * dx2 + c2.vx * si * dz2) / D - (DO_CARRO.includes(cena.modo) && foco ? foco.c.vx * (Math.cos(foco.c.th) * dx2 + Math.sin(foco.c.th) * dz2) / D : 0);
+          return (c2.vx * co * dx2 + c2.vx * si * dz2) / D2 - (DO_CARRO.includes(cena.modo) && foco ? foco.c.vx * (Math.cos(foco.c.th) * dx2 + Math.sin(foco.c.th) * dz2) / D2 : 0);
         })();
         const dop = clamp(340 / (340 + vrel), 0.72, 1.4);
         let f0 = cat.eletrico ? 180 + c2.vx * 17 : c2.rpm / 60 * (cat.cil / 2);
@@ -17390,9 +17397,9 @@ return q;}`;
   var ESTILOS = { veloz: ["Veloz", { vel: 5, cons: -3 }, "Rápido em uma volta, menos regular."], regular: ["Regular", { cons: 6, agr: -8 }, "Erra pouco e cuida dos pneus."], agressivo: ["Agressivo", { agr: 16, larg: 4, pneus: -4 }, "Larga bem e ataca sempre."], chuva: ["Mestre da chuva", { chuva: 12, vel: -1 }, "Cresce quando a pista molha."] };
   var dupla = (m, cat, eq) => pilotosDe(m, cat).filter((p) => p.equipe === eq && p.id !== "eu" && !p.reserva && !p.subDe).sort((a, b) => nota(b) - nota(a));
   function abreVaga(m, cat, eq, eu, fica) {
-    const D = dupla(m, cat, eq).filter((p) => p.id !== eu);
-    if (D.length < 2) return;
-    const sai = D.find((p) => p.id !== (D.some((q) => q.id === fica) ? fica : D[0].id));
+    const D2 = dupla(m, cat, eq).filter((p) => p.id !== eu);
+    if (D2.length < 2) return;
+    const sai = D2.find((p) => p.id !== (D2.some((q) => q.id === fica) ? fica : D2[0].id));
     soltaSubs(m, sai);
     delete sai.lesao;
     delete sai.tl;
@@ -17676,7 +17683,7 @@ return q;}`;
   var JORN = ["Helena Prado, TV Paddock", "Marco Belli, Rádio Curva 1", "Sofia Lang, Jornal da Pista", "Tom Ashford, Grid Notícias", "Inês Duarte, Podcast Boxes"];
   var ult = (p) => p.nome.split(" ").pop();
   var r = (t2, f, tom) => [t2, f, tom];
-  function entrevistaJ(m, j, eu, R2, D = {}) {
+  function entrevistaJ(m, j, eu, R2, D2 = {}) {
     const p = m.pilotos[j.id], e = equipeDe(m, p), riv = m.pilotos[j.rival], rv = R2.find((x) => x.id === j.rival), co = companheiro(m, j), c = co && R2.find((x) => x.id === co.id), g = eu.grid - eu.pos, F4 = [], Q = [], L = tabela(m, p.cat), ps = L.findIndex((x) => x.id === p.id) + 1, T2 = m.temp[p.cat], prox = T2.cal[T2.etapa] && acharPista(m, T2.cal[T2.etapa]);
     if (eu.fora) F4.push([`Você abandonou por ${eu.motivo}. O que passou pela sua cabeça?`, [r("A equipe vai resolver, confio neles.", { equipe: 6 }, "calmo"), r("Isso não pode acontecer de novo.", { equipe: -6, rep: 2 }, "duro"), r("Corrida é assim. Já penso na próxima.", { imprensa: 3, moral: 2 }, "calmo")]]);
     else if (eu.pos === 1) F4.push(["Vitória! A quem você dedica esse resultado?", [r(`À ${e.nome}. O carro estava perfeito.`, { equipe: 8 }, "calmo"), r("Ao trabalho que faço longe das câmeras.", { rep: 3, equipe: -2 }, "ousado"), r("À torcida, que empurrou até o fim.", { imprensa: 8 }, "calmo")]]);
@@ -17684,8 +17691,8 @@ return q;}`;
     else if (g >= 5) F4.push([`Você saiu de ${eu.grid}º e chegou em ${eu.pos}º. Qual foi o segredo?`, [r("Escolhi bem a hora de arriscar.", { rep: 3 }, "ousado"), r("A estratégia da equipe foi ótima.", { equipe: 6 }, "calmo"), r("Os outros foram tímidos demais.", { imprensa: 5, tensao: 6 }, "duro")]]);
     else if (g <= -4) F4.push([`Você largou em ${eu.grid}º e caiu para ${eu.pos}º. O que faltou?`, [r("Faltou de mim. Vou trabalhar.", { equipe: 5, moral: -2 }, "calmo"), r("O carro não ajudou em nada.", { equipe: -8, moral: 3 }, "duro"), r("Prefiro ver os dados antes de falar.", { imprensa: -2 }, "calmo")]]);
     else F4.push([`${eu.pos}º lugar hoje. Como você avalia a corrida?`, [r("Corrida honesta, sem erros.", { imprensa: 2, equipe: 2 }, "calmo"), r("Eu quero mais do que isso.", { rep: 2, equipe: -1 }, "ousado"), r("Com este carro, é o que temos.", { equipe: -6, imprensa: 3 }, "duro")]]);
-    if (D.erro) Q.push([`Você tentou "${D.erro.toLowerCase()}" e não deu certo. Faria de novo?`, [r("Faria. Quem não arrisca não ganha.", { rep: 3, conf: 3 }, "ousado"), r("Não. Foi um erro de leitura meu.", { equipe: 4 }, "calmo"), r("A informação que recebi pelo rádio foi ruim.", { equipe: -7 }, "duro")]]);
-    if (D.acerto) Q.push([`A escolha de "${D.acerto.toLowerCase()}" mudou a sua corrida?`, [r("Foi instinto. Eu senti o momento.", { rep: 3, conf: 3 }, "ousado"), r("Nós treinamos isso a semana toda.", { equipe: 5 }, "calmo"), r("Pergunte a quem ficou para trás.", { imprensa: 5, tensao: 8 }, "duro")]]);
+    if (D2.erro) Q.push([`Você tentou "${D2.erro.toLowerCase()}" e não deu certo. Faria de novo?`, [r("Faria. Quem não arrisca não ganha.", { rep: 3, conf: 3 }, "ousado"), r("Não. Foi um erro de leitura meu.", { equipe: 4 }, "calmo"), r("A informação que recebi pelo rádio foi ruim.", { equipe: -7 }, "duro")]]);
+    if (D2.acerto) Q.push([`A escolha de "${D2.acerto.toLowerCase()}" mudou a sua corrida?`, [r("Foi instinto. Eu senti o momento.", { rep: 3, conf: 3 }, "ousado"), r("Nós treinamos isso a semana toda.", { equipe: 5 }, "calmo"), r("Pergunte a quem ficou para trás.", { imprensa: 5, tensao: 8 }, "duro")]]);
     if (riv && rv) Q.push(!eu.fora && (rv.fora || eu.pos < rv.pos) ? [`Você terminou na frente de ${riv.nome}. Um recado para ele?`, [r("A resposta sempre vem na pista.", { tensao: 10, rep: 2 }, "ousado"), r("Ele é um grande piloto. Foi uma boa disputa.", { tensao: -12, imprensa: 3 }, "calmo"), r("Que ele se acostume com a vista.", { tensao: 22, imprensa: 6, moral: 3 }, "duro")]] : [`${riv.nome} disse que você é previsível. Resposta?`, [r("Hoje ele foi melhor. Amanhã não será.", { tensao: 8, rep: 2 }, "ousado"), r("Respeito muito o que ele faz.", { tensao: -12, imprensa: 3 }, "calmo"), r("Ele fala muito para quem ganhou pouco.", { tensao: 22, imprensa: 6, rep: -1 }, "duro")]]);
     if (co && c) Q.push([!eu.fora && (c.fora || eu.pos < c.pos) ? `Você bateu ${co.nome} de novo. Quem é o número um da equipe?` : `${co.nome} terminou na sua frente. Incomoda?`, [r("Trabalhamos juntos pelo time.", { companheiro: 8, equipe: 4 }, "calmo"), r("Cada um no seu lado da garagem.", { companheiro: -6 }, "ousado"), r("Eu sou a referência aqui.", { companheiro: -14, rep: 2 }, "duro")]]);
     if (eu.punicao) Q.push([`Você recebeu ${eu.punicao} segundos de punição. Foi justo?`, [r("Aceito. Vou aprender com isso.", { imprensa: 3, equipe: 2 }, "calmo"), r("Os comissários viram outra corrida.", { imprensa: -3, rep: 2 }, "duro"), r("Era disputa de corrida, nada mais.", { moral: 2 }, "ousado")]]);
@@ -17695,7 +17702,7 @@ return q;}`;
     Q.push([`Qual é o objetivo realista com a ${e.nome}?`, [r("Ganhar corridas o quanto antes.", { rep: 3, equipe: -1 }, "ousado"), r("Evoluir etapa por etapa.", { equipe: 5 }, "calmo"), r("Sem promessas.", { imprensa: -2, moral: 1 }, "calmo")]]);
     return monta(m, F4, Q, p.cat);
   }
-  function entrevistaC(m, c, R2, D = {}) {
+  function entrevistaC(m, c, R2, D2 = {}) {
     const e = minhaEq(m, c), E = R2.filter((x) => x.equipe.id === c.eq).sort((a2, b2) => a2.fora - b2.fora || a2.pos - b2.pos), a = E[0], b = E[1], F4 = [], Q = [];
     if (!a) return null;
     const mel = a.fora ? 22 : a.pos, meta = c.meta.pos * 2, A = m.pilotos[a.id], pe2 = tabelaEq(m, "f1").findIndex((x) => x.id === c.eq) + 1, T2 = m.temp.f1, prox = T2.cal[T2.etapa] && acharPista(m, T2.cal[T2.etapa]);
@@ -17706,7 +17713,7 @@ return q;}`;
     if (c.projetos.length) Q.push(["O que vem da fábrica nas próximas corridas?", [r("Uma novidade grande. Fiquem de olho.", { dir: 3, moral: 3 }, "ousado"), r("Pequenos ganhos, um por etapa.", { proj: 4 }, "calmo"), r("Não comento os nossos projetos.", { dir: 1 }, "calmo")]]);
     else Q.push(["A fábrica está parada, sem projetos para o carro?", [r("Estamos juntando dinheiro para algo maior.", { dir: 1 }, "calmo"), r("A novidade vai aparecer na hora certa.", { moral: 2, dir: -2 }, "ousado"), r("Quem pergunta isso não entende de teto de gastos.", { dir: -3, moral: 1 }, "duro")]]);
     if (c.caixa < 15) Q.push(["Fala-se em dificuldade financeira. É verdade?", [r("As contas estão sob controle.", { dir: 2 }, "calmo"), r("Buscamos novos parceiros.", { caixa: 1.5 }, "ousado"), r("A diretoria precisa investir mais.", { dir: -6, moral: 3 }, "duro")]]);
-    if (D.erro) Q.push([`A decisão de "${D.erro.toLowerCase()}" custou caro?`, [r("Custou. A escolha foi minha.", { moral: 4 }, "calmo"), r("Com os dados daquele momento, era a certa.", { dir: 2 }, "ousado"), r("O piloto não executou como devia.", { p0: -8, dir: 2 }, "duro")]]);
+    if (D2.erro) Q.push([`A decisão de "${D2.erro.toLowerCase()}" custou caro?`, [r("Custou. A escolha foi minha.", { moral: 4 }, "calmo"), r("Com os dados daquele momento, era a certa.", { dir: 2 }, "ousado"), r("O piloto não executou como devia.", { p0: -8, dir: 2 }, "duro")]]);
     if (prox) Q.push([`E em ${prox.nome}, qual é a meta?`, [r("Os dois carros nos pontos.", { moral: 2, dir: 1 }, "calmo"), r("Surpreender quem anda na frente.", { moral: 4, dir: -1 }, "ousado"), r("Não errar como hoje.", { moral: -3, dir: 2 }, "duro")]]);
     Q.push([`A ${e.nome} está em ${pe2}º no mundial. Aonde ela pode chegar?`, [r("Ao título, nos próximos anos.", { dir: 3, moral: 2 }, "ousado"), r(`A meta é o ${c.meta.pos}º lugar.`, { dir: 3 }, "calmo"), r("Longe, se todos fizerem a sua parte.", { moral: -3, dir: 3 }, "duro")]]);
     return monta(m, F4, Q, "f1");
@@ -17777,63 +17784,63 @@ return q;}`;
   var DES = [["frente", "terminar na minha frente", 10], ["podio", "subir ao pódio e chegar na minha frente", 18], ["cinco", "chegar pelo menos cinco posições na minha frente", 22]];
   var ok = (k, eu, rv) => !eu.fora && (rv.fora || eu.pos < rv.pos) && (k === "podio" ? eu.pos <= 3 : k === "cinco" ? rv.fora || rv.pos - eu.pos >= 5 : true);
   function provoca(m, j, ev) {
-    const D = duelo(j), r2 = m.pilotos[j.rival];
-    if (!r2 || D.desafio || D.etapa === ev) return;
-    D.etapa = ev;
+    const D2 = duelo(j), r2 = m.pilotos[j.rival];
+    if (!r2 || D2.desafio || D2.etapa === ev) return;
+    D2.etapa = ev;
     const R2 = sorte();
     if (!R2.chance(0.3 + j.tensao * 6e-3)) return;
     const [k, t2, v3] = R2.um(j.tensao > 55 ? DES : DES.slice(0, 2));
-    D.desafio = { k, t: t2, v: v3, ok: null };
+    D2.desafio = { k, t: t2, v: v3, ok: null };
   }
   function aceita(j, sim) {
-    const D = duelo(j);
-    if (!D.desafio) return;
+    const D2 = duelo(j);
+    if (!D2.desafio) return;
     if (sim) {
-      D.desafio.ok = true;
+      D2.desafio.ok = true;
       j.tensao = clamp(j.tensao + 6, 0, 100);
     } else {
-      D.desafio = null;
+      D2.desafio = null;
       j.rel.imprensa = clamp(j.rel.imprensa - 3, 0, 100);
     }
   }
   function depois(m, j, res, toques) {
-    const D = duelo(j), p = m.pilotos[j.id], r2 = m.pilotos[j.rival], eu = res.find((x) => x.id === j.id), rv = res.find((x) => x.id === j.rival), L = [];
+    const D2 = duelo(j), p = m.pilotos[j.id], r2 = m.pilotos[j.rival], eu = res.find((x) => x.id === j.id), rv = res.find((x) => x.id === j.rival), L = [];
     if (!r2 || !eu || !rv) return L;
     const venci = !eu.fora && (rv.fora || eu.pos < rv.pos);
-    D.c++;
-    venci ? D.eu++ : D.ele++;
-    D.ult.unshift(venci ? 1 : 0);
-    D.ult.length = Math.min(8, D.ult.length);
+    D2.c++;
+    venci ? D2.eu++ : D2.ele++;
+    D2.ult.unshift(venci ? 1 : 0);
+    D2.ult.length = Math.min(8, D2.ult.length);
     if (toques) {
-      D.toques += toques;
+      D2.toques += toques;
       j.tensao = clamp(j.tensao + 12 * toques, 0, 100);
       r2.moral = clamp(r2.moral - 2, 20, 100);
       L.push([`Toque com ${r2.nome}`, "tensão sobe"]);
-      noticia(m, `${p.nome} e ${r2.nome} se tocam na pista`, `"Ele sabe o que fez", disse ${r2.nome.split(" ").pop()} ao sair do carro. O duelo está em ${D.eu} a ${D.ele}.`, p.cat);
+      noticia(m, `${p.nome} e ${r2.nome} se tocam na pista`, `"Ele sabe o que fez", disse ${r2.nome.split(" ").pop()} ao sair do carro. O duelo está em ${D2.eu} a ${D2.ele}.`, p.cat);
     }
     const perto = !eu.fora && !rv.fora && Math.abs(eu.pos - rv.pos) === 1;
     j.tensao = clamp(j.tensao + (perto ? 5 : -2), 5, 100);
-    const d = D.desafio;
+    const d = D2.desafio;
     if (d?.ok) {
       const g = ok(d.k, eu, rv);
       if (g) {
         j.rep = clamp(j.rep + d.v * 0.15, 0, 100);
         j.xp += d.v * 3;
         p.moral = clamp(p.moral + 4, 20, 100);
-        D.ganhos++;
+        D2.ganhos++;
         L.push(["Aposta ganha", `+${d.v * 3} de experiência`]);
         noticia(m, `${p.nome} vence a aposta contra ${r2.nome}`, `O desafio era ${APOSTA[d.k]}. O paddock comentou o assunto a noite toda.`, p.cat);
       } else {
         j.rep = clamp(j.rep - d.v * 0.08, 0, 100);
         p.moral = clamp(p.moral - 4, 20, 100);
-        D.perdas++;
+        D2.perdas++;
         L.push(["Aposta perdida", "reputação cai"]);
         noticia(m, `${r2.nome} leva a melhor na aposta`, `"Fala menos e acelera mais", provocou depois da corrida.`, p.cat);
       }
     }
-    D.desafio = null;
+    D2.desafio = null;
     const T2 = tabela(m, p.cat), i = T2.findIndex((x) => x.id === p.id), k = T2.findIndex((x) => x.id === r2.id);
-    if (D.c >= 4 && j.tensao < 45 && Math.abs(i - k) > 5 && m.temp[p.cat].etapa > 4) {
+    if (D2.c >= 4 && j.tensao < 45 && Math.abs(i - k) > 5 && m.temp[p.cat].etapa > 4) {
       const n = [T2[i - 1], T2[i + 1]].filter(Boolean).map((x) => m.pilotos[x.id]).find((q) => q.equipe !== p.equipe && q.id !== r2.id);
       if (n) {
         if (r2.rival === p.id) r2.rival = pilotosDe(m, p.cat).find((q) => q.id !== r2.id && q.id !== p.id)?.id;
@@ -17846,7 +17853,7 @@ return q;}`;
         noticia(m, `${n.nome} vira o alvo de ${p.nome}`, "Os dois brigam pela mesma posição no campeonato e já trocam provocações.", p.cat);
       }
     }
-    L.unshift([`Duelo com ${m.pilotos[D.id]?.nome || r2.nome}`, `${D.eu} a ${D.ele}`]);
+    L.unshift([`Duelo com ${m.pilotos[D2.id]?.nome || r2.nome}`, `${D2.eu} a ${D2.ele}`]);
     return L;
   }
 
@@ -18558,10 +18565,10 @@ return q;}`;
     }
   };
   var contaDec = (S2, x, id) => {
-    const D = (S2.decs || []).filter((d) => d.id === id && !d.auto && d.ok != null && d.p < 1), q = x.dec = x.dec || { ok: 0, n: 0 };
-    q.n += D.length;
-    q.ok += D.filter((d) => d.ok).length;
-    const u = [...D].sort((a, b) => a.p - b.p), e = [...D].reverse().find((d) => !d.ok);
+    const D2 = (S2.decs || []).filter((d) => d.id === id && !d.auto && d.ok != null && d.p < 1), q = x.dec = x.dec || { ok: 0, n: 0 };
+    q.n += D2.length;
+    q.ok += D2.filter((d) => d.ok).length;
+    const u = [...D2].sort((a, b) => a.p - b.p), e = [...D2].reverse().find((d) => !d.ok);
     return { acerto: u.find((d) => d.ok)?.t, erro: e?.t };
   };
   var ctxVida = (k) => {
@@ -18653,10 +18660,10 @@ return q;}`;
         depois: (ev, R2) => {
           const r2 = ids.map((i) => R2.find((x) => x.id === i)), n = q.j.map((j, i) => j.nome.trim() || `Jogador ${i + 1}`);
           if (r2[0].fora && r2[1].fora) return '<p class="gdm vm">Os dois ficaram pelo caminho. Ninguém marcou.</p>';
-          const v3 = r2[0].fora ? 1 : r2[1].fora ? 0 : r2[0].pos < r2[1].pos ? 0 : 1, D = A.salvo.duelos = A.salvo.duelos || [0, 0];
-          D[v3]++;
+          const v3 = r2[0].fora ? 1 : r2[1].fora ? 0 : r2[0].pos < r2[1].pos ? 0 : 1, D2 = A.salvo.duelos = A.salvo.duelos || [0, 0];
+          D2[v3]++;
           const p = (x) => x.fora ? "abandonou" : `chegou em ${x.pos}º`;
-          return `<p class="gdm vd">${h(n[v3])} venceu o duelo!</p><p>${h(n[0])} ${p(r2[0])} e ${h(n[1])} ${p(r2[1])}. No placar geral, ${D[0]} a ${D[1]}.</p>`;
+          return `<p class="gdm vd">${h(n[v3])} venceu o duelo!</p><p>${h(n[0])} ${p(r2[0])} e ${h(n[1])} ${p(r2[1])}. No placar geral, ${D2[0]} a ${D2[1]}.</p>`;
         }
       }), true);
     },
@@ -18775,6 +18782,15 @@ return q;}`;
     },
     rkO(A, v3) {
       A.rkO = v3;
+      A.re();
+    },
+    verCal(A, v3) {
+      const s = A.salvo[v3];
+      A.tela("campeonato", { m: s.m, cat: v3 === "J" ? s.m.pilotos[s.j.id].cat : "f1", aba: "calendario", v: v3 === "J" ? "jogador" : "carreira" });
+    },
+    calV(A, v3) {
+      A.cfg.calV = v3;
+      A.salvaCfg();
       A.re();
     },
     campCat(A, v3) {
@@ -19288,10 +19304,10 @@ return q;}`;
         volta: "momentos",
         semente: Date.now() % 1e6,
         depois: (ev, R2) => {
-          const r2 = R2.find((r4) => r4.id === ev.meuId), ok2 = !r2.fora && r2.pos <= d.meta, D = A.salvo.momentos = A.salvo.momentos || {};
+          const r2 = R2.find((r4) => r4.id === ev.meuId), ok2 = !r2.fora && r2.pos <= d.meta, D2 = A.salvo.momentos = A.salvo.momentos || {};
           if (ok2) {
-            D[d.id] = Math.min(D[d.id] || 99, r2.pos);
-            A.salvo.stats.mom = Object.keys(D).length;
+            D2[d.id] = Math.min(D2[d.id] || 99, r2.pos);
+            A.salvo.stats.mom = Object.keys(D2).length;
             A.conquistas();
           }
           return `<p class="gdm ${ok2 ? "vd" : "vm"}">${ok2 ? "História refeita!" : `Desta vez não deu: era preciso chegar ${d.meta === 1 ? "em 1º" : `até o ${d.meta}º lugar`}.`}</p><p>${h(d.h)}</p>`;
@@ -19324,10 +19340,10 @@ return q;}`;
         semente: Date.now() % 1e6,
         depois: (ev, R2) => {
           const r2 = R2.find((r4) => r4.id === ev.meuId), ok2 = !r2.fora && r2.pos <= d.meta;
-          const D = A.salvo.desafios = A.salvo.desafios || {};
+          const D2 = A.salvo.desafios = A.salvo.desafios || {};
           if (ok2) {
-            D[d.id] = Math.min(D[d.id] || 99, r2.pos);
-            A.salvo.stats.des = Object.keys(D).length;
+            D2[d.id] = Math.min(D2[d.id] || 99, r2.pos);
+            A.salvo.stats.des = Object.keys(D2).length;
             A.conquistas();
           }
           return `<p class="gdm ${ok2 ? "vd" : "vm"}">${ok2 ? "Desafio cumprido!" : `Desafio não cumprido: era preciso chegar ${d.meta === 1 ? "em 1º" : `entre os ${d.meta}`}.`}</p>`;
@@ -19652,6 +19668,110 @@ return q;}`;
     ]
   };
 
+  // src/jogo/datas.js
+  var F1 = { "bh-2002": "03-14", "sa-2021": "03-21", "au-1953": "04-04", "jp-1962": "04-11", "cn-2004": "04-18", "us-2022": "05-02", "ca-1978": "05-23", "mc-1929": "06-06", "pt-2008": "06-20", "gb-1948": "07-04", "at-1969": "07-11", "be-1925": "07-25", "hu-1986": "08-01", "it-1922": "09-05", "es-2026": "09-12", "az-2016": "09-26", "tr-2005": "10-03", "sg-2008": "10-10", "us-2012": "10-24", "mx-1962": "10-31", "br-1940": "11-07", "us-2023": "11-20", "qa-2004": "12-05", "ae-2009": "12-12" };
+  var FE = { "sa-2021": "-12-19", "mx-1962": "01-16", "us-2012": "02-06", "us-2022": "02-20", "br-1940": "03-13", "mc-1929": "05-02", "nl-1948": "06-19", "cn-2004": "07-11" };
+  var D = 864e5;
+  var S7 = 7 * D;
+  var BASE2 = 2027;
+  var utc = (a, t2) => t2[0] === "-" ? Date.UTC(a - 1, +t2.slice(1, 3) - 1, +t2.slice(4)) : Date.UTC(a, +t2.slice(0, 2) - 1, +t2.slice(3));
+  var noAno = (t2, ano) => {
+    const b = utc(BASE2, t2), alvo = utc(ano, t2);
+    return b + Math.round((alvo - b) / S7) * S7;
+  };
+  var dom = (t2) => {
+    t2 = Math.round(t2 / D) * D;
+    const d = new Date(t2).getUTCDay();
+    return t2 + (d > 3 ? 7 - d : -d) * D;
+  };
+  function datas(ids, cat, ano) {
+    const tab = cat === "fe" ? FE : cat === "f4" ? {} : F1, n = ids.length, q = ids.map((id) => tab[id] ? noAno(tab[id], ano) : null), mel = [], ant = [];
+    let fim = -1;
+    for (let i = 0; i < n; i++) {
+      if (q[i] == null) continue;
+      mel[i] = 1;
+      ant[i] = -1;
+      for (let j = 0; j < i; j++) if (q[j] != null && q[j] < q[i] && q[i] - q[j] >= (i - j) * 5 * D && mel[j] + 1 > mel[i]) {
+        mel[i] = mel[j] + 1;
+        ant[i] = j;
+      }
+      if (fim < 0 || mel[i] > mel[fim]) fim = i;
+    }
+    const t2 = Array(n).fill(null);
+    for (let i = fim; i >= 0; i = ant[i]) t2[i] = q[i];
+    const of = t2.map((x) => x != null && ano === BASE2);
+    const ini = Date.UTC(ano, cat === "fe" ? 0 : 2, cat === "fe" ? 10 : 14), ult2 = Date.UTC(ano, 10, 28);
+    for (let i = 0; i < n; i++) {
+      if (t2[i] != null) continue;
+      let j = i;
+      while (j < n && t2[j] == null) j++;
+      const k = j - i, a = i ? t2[i - 1] : j < n ? Math.min(ini, t2[j] - k * S7) - S7 : ini - S7, b = j < n ? t2[j] : Math.max(ult2, a + (k + 1) * S7);
+      for (let x = 0; x < k; x++) t2[i + x] = dom(a + (b - a) * (x + 1) / (j < n ? k + 1 : k));
+      i = j;
+    }
+    for (let i = 1; i < n; i++) if (t2[i] <= t2[i - 1]) t2[i] = t2[i - 1] + S7;
+    return { t: t2, of };
+  }
+  var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  var diaMes = (t2) => {
+    const d = new Date(t2);
+    return `${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}`;
+  };
+  var DIA = D;
+
+  // src/ui/calendario.js
+  var vistaCal = (A) => ({ mes: A.cfg.calV !== "lista", bot: seg("calV", [["mes", "Por mês"], ["lista", "Em lista"]], A.cfg.calV || "mes") });
+  var cap = (s) => s[0].toUpperCase() + s.slice(1);
+  var SEM = [["D", "domingo"], ["S", "segunda"], ["T", "terça"], ["Q", "quarta"], ["Q", "quinta"], ["S", "sexta"], ["S", "sábado"]];
+  function eventos(m, cat, ano) {
+    const at2 = ano === m.ano, X = temporada(m, cat, ano)?.r || [], L = [];
+    if (!at2 && X[0]?.dia) {
+      X.forEach((r2, i) => {
+        const [d, q] = r2.dia.split("/");
+        L.push({ t: Date.UTC(ano, q - 1, +d), d: acharPista(m, r2.pista), nome: r2.nome, r: r2, i, of: true });
+      });
+    } else {
+      const T2 = m.temp[cat], ids = at2 ? T2.cal : X.filter((r2) => !r2.curta).map((r2) => r2.pista), D2 = datas(ids, cat, ano);
+      let c = -1, cu = null;
+      const feito = [];
+      X.forEach((r2, i) => {
+        if (r2.curta) cu = i;
+        else {
+          feito[++c] = { i, r: r2, cu };
+          cu = null;
+        }
+      });
+      ids.forEach((id, k) => {
+        const f = feito[k];
+        L.push({ t: D2.t[k], of: D2.of[k], d: acharPista(m, id), r: f?.r, i: f?.i, cu: f?.cu, curta: at2 && !f && ehCurta(m, cat, k), prox: at2 && k === T2.etapa });
+      });
+    }
+    return L.map((e, k) => ({ ...e, n: k + 1 }));
+  }
+  function calMes(A, m, cat, ano) {
+    const L = eventos(m, cat, ano);
+    if (!L.length) return '<p class="nt">Nenhuma corrida nesta temporada.</p>';
+    const px = L.find((e) => e.prox), chave2 = (t2) => {
+      const d = new Date(t2);
+      return d.getUTCFullYear() * 12 + d.getUTCMonth();
+    }, ks = [];
+    for (let k = chave2(L[0].t); k <= chave2(L.at(-1).t); k++) ks.push(k);
+    const eu = A.euId(), lk = (e, x, c = "") => e.r ? `<button class="${c}" data-a="etapaH" data-v="${cat}|${ano}|${e.i}">${x}</button>` : `<div class="${c}">${x}</div>`;
+    const mes = (k) => {
+      const a = k / 12 | 0, q = k % 12, p = new Date(Date.UTC(a, q, 1)).getUTCDay(), n = new Date(Date.UTC(a, q + 1, 0)).getUTCDate(), E = L.filter((e) => chave2(e.t) === k), dia2 = [];
+      for (let d = 1; d <= n; d++) {
+        const t2 = Date.UTC(a, q, d), c = L.find((e) => e.t === t2), f = !c && L.find((e) => t2 < e.t && t2 >= e.t - 2 * DIA), cl = c?.r || f?.r ? "ok" : c?.prox || f?.prox ? "at" : "";
+        dia2.push(c ? `<b class="gp ${cl}" title="${h(c.d?.nome || c.nome || "")}">${d}</b>` : `<i class="${f ? "fs " + cl : ""}">${d}</i>`);
+      }
+      return `<section class="mes${E.length ? "" : " vz"}${E.some((e) => e.prox) ? " ag" : ""}"><h3>${cap(MESES[q])}${a !== ano || ks[0] / 12 | 0 !== ks.at(-1) / 12 | 0 ? ` <small>${a}</small>` : ""}</h3><div class="dias" aria-hidden="true">${SEM.map(([s]) => `<em>${s}</em>`).join("")}${"<i></i>".repeat(p)}${dia2.join("")}</div>${E.map((e) => {
+        const w = e.r?.ord[0], mi5 = e.r?.ord.findIndex((o) => o.id && o.id === eu), d = new Date(e.t);
+        return lk(e, `<time>${d.getUTCDate()}<small>${SEM[d.getUTCDay()][1].slice(0, 3)}</small></time>${w && !w.fora ? fotoH(m, w, w.eq) : e.d ? tracado(e.d) : "<i></i>"}<span><b>${h(e.nome || e.d?.nome || "")}</b><small>${w && !w.fora ? `${marcaE(w.eq)}${h(w.n)} venceu${mi5 > 0 ? `, você em ${mi5 + 1}º` : ""}` : e.prox ? "Próxima corrida" : (e.d?.pais || "") + (e.curta ? ", com corrida curta" : "")}</small></span>`, `ev${e.prox ? " at" : ""}`);
+      }).join("") || "<p>Sem corrida</p>"}</section>`;
+    };
+    const res = L.filter((e) => e.r).length, nof = L.some((e) => !e.of);
+    return `${px ? `<div class="pxc">${tracado(px.d)}<div><small>Próxima corrida, etapa ${px.n} de ${L.length}</small><b>${h(px.d.nome)}</b><span>${SEM[new Date(px.t).getUTCDay()][1]}, ${diaMes(px.t)}${px.curta ? ", com corrida curta" : ""}</span></div><p><b>${L.length - res}</b> ${L.length - res === 1 ? "corrida" : "corridas"} até o fim</p></div>` : ""}<p class="lgd"><span><i class="ok"></i>Já aconteceu</span>${px ? '<span><i class="at"></i>Próxima</span><span><i></i>Vai acontecer</span>' : ""}<span>Faixa clara: treinos e classificação</span></p><div class="meses">${ks.map(mes).join("")}</div><p class="nt">${res ? "Toque em uma corrida que já aconteceu para ver a largada, a chegada e o pódio. " : ""}${nof ? ano === 2027 ? cat === "f4" ? "As datas da Fórmula 4 são do jogo." : "Datas oficiais de 2027 onde existem; as outras são do jogo." : "Datas do jogo, na mesma semana do calendário real de 2027." : ano === 2027 ? `Datas oficiais da ${CATEGORIAS[cat].nome} para 2027.` : ""}</p>`;
+  }
+
   // src/ui/telasH.js
   var porNome = new Map(Object.entries(ROSTOS).map(([k, r2]) => [norma(r2.nome), "p_" + k]));
   var nomes = (n) => n.split(" ").filter(Boolean);
@@ -19689,22 +19809,26 @@ return q;}`;
     calendario(A, m, cat, X) {
       if (!X.r) return '<p class="nt">Este ano foi jogado antes de o jogo guardar cada corrida. Só a classificação ficou salva.</p>';
       let n = 0;
-      return `<p class="nt">Toque em uma corrida para ver a largada, a chegada e o pódio.</p><ol class="cal">${X.r.map((r2, i) => {
+      const V2 = vistaCal(A);
+      if (V2.mes) return V2.bot + calMes(A, m, cat, X.ano, X.r);
+      return V2.bot + `<p class="nt">Toque em uma corrida para ver a largada, a chegada e o pódio.</p><ol class="cal">${X.r.map((r2, i) => {
         const d = acharPista(m, r2.pista), w = r2.ord[0];
         if (!r2.curta) n++;
         return `<li class="ok"><button data-a="etapaH" data-v="${cat}|${X.ano}|${i}">${d ? tracado(d) : '<i class="trc"></i>'}<b>${r2.curta ? "Corrida curta" : n}. ${h(nomePista(m, r2))}</b><span>${w && !w.fora ? `${marcaE(w.eq)}${h(w.n)}` : ""}</span></button></li>`;
       }).join("")}</ol>`;
     }
   };
-  function calAtual(m, cat) {
-    const Tm = m.temp[cat], R2 = Tm.res;
-    return `${R2.length ? '<p class="nt">Toque em uma corrida que já aconteceu para ver a largada, a chegada e o pódio.</p>' : ""}<ol class="cal">${Tm.cal.map((id, i) => {
+  function calAtual(A, m, cat) {
+    const Tm = m.temp[cat], R2 = Tm.res, V2 = vistaCal(A);
+    if (V2.mes) return V2.bot + calMes(A, m, cat, m.ano, R2);
+    const D2 = datas(Tm.cal, cat, m.ano);
+    return V2.bot + `${R2.length ? '<p class="nt">Toque em uma corrida que já aconteceu para ver a largada, a chegada e o pódio.</p>' : ""}<ol class="cal">${Tm.cal.map((id, i) => {
       const d = acharPista(m, id);
       let k = -1, c = -1;
       R2.forEach((r4, j) => {
         if (!r4.curta && ++c === i) k = j;
       });
-      const r2 = R2[k], dentro = `${tracado(d)}<b>${i + 1}. ${h(d.nome)}</b><span>${r2 ? h(m.pilotos[String(r2.ord[0]).replace("-", "")]?.nome || "") : ehCurta(m, cat, i) ? "Com corrida curta" : h(d.pais || "")}</span>`;
+      const r2 = R2[k], dentro = `${tracado(d)}<b>${i + 1}. ${h(d.nome)}</b><small>${diaMes(D2.t[i])}</small><span>${r2 ? h(m.pilotos[String(r2.ord[0]).replace("-", "")]?.nome || "") : ehCurta(m, cat, i) ? "Com corrida curta" : h(d.pais || "")}</span>`;
       return `<li class="${i < Tm.etapa ? "ok" : i === Tm.etapa ? "at" : ""}">${r2 ? `<button data-a="etapaH" data-v="${cat}|${m.ano}|${k}">${dentro}</button>` : dentro}</li>`;
     }).join("")}</ol>`;
   }
@@ -19753,6 +19877,10 @@ return q;}`;
   }
 
   // src/ui/telas.js
+  var diaEtapa = (m, T2) => {
+    const c = CATS.find((c2) => m.temp[c2] === T2);
+    return diaMes(datas(T2.cal, c, m.ano).t[T2.etapa]);
+  };
   var ajudasPista = (c, corr = true) => [["ajudaFreio", "Freio automático nas curvas"], ["largAuto", "Acelerar sozinho na largada"], ["retro", "Retrovisor no alto da tela"]].filter(([k]) => corr || k !== "largAuto").map(([k, t2]) => `<label class="ck"><input type="checkbox" data-tq="${k}" ${c[k] ? "checked" : ""}> ${t2}</label>`).join("");
   var segDecide = (c) => seg("decide", [["eu", "Eu decido"], ["ia", "Automáticas"]], c.decide === "ia" ? "ia" : "eu");
   var mini = (k) => fotos[k] ? `<img class="ftm" src="${fotos[k]}" alt="Sua foto">` : "";
@@ -19825,13 +19953,13 @@ return q;}`;
         if (!L.some((x) => x.piloto.id === j.piloto) || i && j.piloto === o.piloto) j.piloto = (L.find((x) => x.piloto.id !== o.piloto) || L[0]).piloto.id;
         if (i && j.cmd === o.cmd) j.cmd = COMANDOS.find((c) => c[0] !== o.cmd)[0];
       });
-      const D = A.salvo.duelos || [0, 0];
+      const D2 = A.salvo.duelos || [0, 0];
       return cab2("Dois Jogadores", "Cada pessoa dirige um carro, com a tela dividida.", volta4()) + `<div class="djg">${q.j.map((j, i) => {
         const o = q.j[1 - i], e = L.find((x) => x.piloto.id === j.piloto);
         return `<section><h2>Jogador ${i + 1}</h2>${campo2("Nome", `<input data-m="dj.j.${i}.nome" maxlength="16" value="${h(j.nome)}">`)}${campo2("Carro", `<select data-m="dj.j.${i}.piloto">${op3(L.filter((x) => x.piloto.id !== o.piloto).map((x) => [x.piloto.id, `${x.equipe.nome} (${x.piloto.nome})`]), j.piloto)}</select>`)}${campo2("Comandos", `<select data-m="dj.j.${i}.cmd">${op3(COMANDOS.filter((c) => c[0] !== o.cmd), j.cmd)}</select>`)}${TELAS._mini(e)}<ul>${listaDe(j.cmd).map(([k, t2]) => `<li><kbd>${k}</kbd>${t2}</li>`).join("")}</ul></section>`;
       }).join("")}</div>
     <div class="duas"><section class="fx">${campo2("Categoria", `<select data-m="dj.cat">${op3(Object.values(CATEGORIAS).map((c) => [c.id, c.nome]), q.cat)}</select>`)}${campo2("Autódromo", `<select data-m="dj.pista">${op3(pistas(m).map((p) => [p.id, p.nome]), q.pista)}</select>`)}${campo2("Voltas", `<select data-m="dj.voltas">${op3([[2, "2 voltas"], [3, "3 voltas"], [5, "5 voltas"], [8, "8 voltas"], [10, "10 voltas"]], q.voltas)}</select>`)}${campo2("Adversários", `<select data-m="dj.rivais">${op3([[0, "Só vocês dois"], [6, "6"], [10, "10"], [18, "18"]], q.rivais)}</select>`)}${campo2("Clima", `<select data-m="dj.clima">${op3([["seco", "Seco"], ["chuva", "Chuva"]], q.clima)}</select>`)}${campo2("Horário", `<select data-m="dj.hora">${op3([["", "Da pista"], ["dia", "Dia"], ["entardecer", "Entardecer"], ["noite", "Noite"]], q.hora)}</select>`)}${campo2(`Dificuldade <b>${q.dif}</b>`, `<input type="range" min="0" max="100" step="5" data-m="dj.dif" value="${q.dif}">`)}${campo2("Tela", `<select data-m="dj.div">${op3([["lado", "Lado a lado"], ["alto", "Uma em cima da outra"]], q.div)}</select>`)}</section>
-    <section class="lad">${logo(q.cat, "gr")}${TELAS._pista(def)}<p class="ds">Sem paradas nos boxes e com câmbio automático. As ajudas de direção são as das suas Configurações. Esc pausa.</p>${D[0] + D[1] ? `<p><b>${h(q.j[0].nome || "Jogador 1")} ${D[0]} a ${D[1]} ${h(q.j[1].nome || "Jogador 2")}</b> ${bt("zeraDuelo", "Zerar o placar", "", "lk")}</p>` : ""}${bt("comecaDois", "Ir para a pista", "", "pri")}</section></div>`;
+    <section class="lad">${logo(q.cat, "gr")}${TELAS._pista(def)}<p class="ds">Sem paradas nos boxes e com câmbio automático. As ajudas de direção são as das suas Configurações. Esc pausa.</p>${D2[0] + D2[1] ? `<p><b>${h(q.j[0].nome || "Jogador 1")} ${D2[0]} a ${D2[1]} ${h(q.j[1].nome || "Jogador 2")}</b> ${bt("zeraDuelo", "Zerar o placar", "", "lk")}</p>` : ""}${bt("comecaDois", "Ir para a pista", "", "pri")}</section></div>`;
     },
     rapida(A) {
       const q = A.rq, m = A.salvo.base, def = acharPista(m, q.pista), Ct = CATEGORIAS[q.cat], as = A.nomeTela === "assistir";
@@ -19911,7 +20039,7 @@ return q;}`;
           return `<tr class="${p.id === A.euId() ? "eu" : ""}"><td>${i + 1}</td><td>${bt("ficha", h(p.nome), p.id, "lk")}</td><td>${marcaE(equipeDe(m, p))}${h(equipeDe(m, p)?.nome)}</td><td>${p.idade}</td><td>${q.v}</td><td>${ps.filter((x) => x && x <= 3).length}</td><td><b>${q.pts}</b></td></tr>`;
         }).join("")}</tbody></table>`,
         equipes: () => `<table class="tb"><thead><tr><th></th><th>Equipe</th>${cat === "f1" ? "<th>Motor</th><th>Aero</th><th>Chassi</th><th>Confiab.</th>" : ""}<th>Pontos</th></tr></thead><tbody>${E.map((q, i) => `<tr><td>${i + 1}</td><td>${marcaE(q.e)}${bt("fichaEq", h(q.e.nome), cat + "|" + q.id, "lk")}</td>${cat === "f1" ? ["motor", "aero", "chassi", "conf"].map((k) => `<td>${Math.round(q.e[k])}</td>`).join("") : ""}<td><b>${q.pts}</b></td></tr>`).join("")}</tbody></table>`,
-        calendario: () => calAtual(m, cat),
+        calendario: () => calAtual(A, m, cat),
         ranking: () => rankingH(A, m, cat),
         estatisticas: () => {
           const P = Object.values(m.pilotos).filter((p) => p.st.gp);
@@ -19990,7 +20118,7 @@ return q;}`;
       const { m, j } = s, p = m.pilotos[j.id], e = equipeDe(m, p), T1 = m.temp[p.cat], pr = T1.cal[T1.etapa], d = pr && acharPista(m, pr), pos2 = tabela(m, p.cat).findIndex((x) => x.id === p.id) + 1, co = companheiro(m, j), rv = m.pilotos[j.rival];
       if (p.morto || p.fim) return TELAS._fimJ(A);
       if (j.fase === "ofertas") return TELAS._ofertas(A);
-      return cab2(h(p.nome), `${CATEGORIAS[p.cat].nome} · ${h(e.nome)} · ${p.idade} anos`, logo(p.cat, "gr") + bt("tela", "Menu", "inicio", "sec")) + seg("abaJ", [["geral", "Visão geral"], ["carro", "Carro"], ["equipes", "Evolução das equipes"], ["conversar", "Conversar"], ["feitos", "Conquistas"], ["comp", "Companheiro"], ["livres", "Livres"], ["negocios", "Negócios"], ["historico", "Histórico"]], aba) + ({ equipes: () => abaEquipes(A, "J"), conversar: () => abaConversa(A, "J"), feitos: () => abaFeitos(A, "J"), carro: () => abaCarro(A), comp: () => abaComp(A), livres: () => abaLivres(A), negocios: () => abaNegocios(A), historico: () => abaHist(A) }[aba] || (() => `<div class="hub"><section class="gr2">${d ? `<h2>Etapa ${T1.etapa + 1} de ${T1.cal.length}</h2>${TELAS._pista(d)}${sit(m, p)}<div class="lb">${p.lesao ? bt("passaJ", "Acompanhar a etapa de fora", "", "pri") : bt("etapaJ", "Ir para o fim de semana", "", "pri")}</div>` : `<h2>Temporada encerrada</h2><p>Você terminou em ${pos2}º lugar.</p><div class="lb">${bt("fechaAnoJ", "Fechar a temporada", "", "pri")}</div>`}</section>
+      return cab2(h(p.nome), `${CATEGORIAS[p.cat].nome} · ${h(e.nome)} · ${p.idade} anos`, logo(p.cat, "gr") + bt("tela", "Menu", "inicio", "sec")) + seg("abaJ", [["geral", "Visão geral"], ["carro", "Carro"], ["equipes", "Evolução das equipes"], ["conversar", "Conversar"], ["feitos", "Conquistas"], ["comp", "Companheiro"], ["livres", "Livres"], ["negocios", "Negócios"], ["historico", "Histórico"]], aba) + ({ equipes: () => abaEquipes(A, "J"), conversar: () => abaConversa(A, "J"), feitos: () => abaFeitos(A, "J"), carro: () => abaCarro(A), comp: () => abaComp(A), livres: () => abaLivres(A), negocios: () => abaNegocios(A), historico: () => abaHist(A) }[aba] || (() => `<div class="hub"><section class="gr2">${d ? `<h2>Etapa ${T1.etapa + 1} de ${T1.cal.length}, ${diaEtapa(m, T1)}</h2>${TELAS._pista(d)}${sit(m, p)}<div class="lb">${p.lesao ? bt("passaJ", "Acompanhar a etapa de fora", "", "pri") : bt("etapaJ", "Ir para o fim de semana", "", "pri")}${bt("verCal", "Ver calendário", "J", "sec")}</div>` : `<h2>Temporada encerrada</h2><p>Você terminou em ${pos2}º lugar.</p><div class="lb">${bt("fechaAnoJ", "Fechar a temporada", "", "pri")}</div>`}</section>
     <section>${retrato(p, e.cor, e.cor2)}<h2>${pos2}º no campeonato</h2>${barra3(nota(p), "Geral", "gb")}${barra3(j.rep, "Reputação")}${barra3(p.moral, "Moral")}${barra3(p.conf, "Confiança")}<p class="nt">Contrato até ${p.ate}, ${din(p.salario)} por ano. Na conta: ${din(j.dinheiro)}.</p>${bt("tela", "Evoluir atributos", "evoluir", "sec")} ${bt("ficha", "Minha ficha", p.id, "sec")} ${bt("tela", "Foto e capacete", "visualJ", "sec")}</section>
     <section><h2>Metas da equipe</h2><ul class="mt">${j.metas.map((q) => `<li class="${metaOk(m, j, q) ? "ok" : ""}">${h(q.txt)}</li>`).join("")}</ul><h2>Relações</h2>${barra3(j.rel.equipe, "Equipe")}${barra3(j.rel.companheiro, "Companheiro")}${barra3(j.rel.imprensa, "Imprensa")}${co ? `<p>Companheiro: ${bt("ficha", h(co.nome), co.id, "lk")}. Duelo em corridas: ${j.duelo.eu} a ${j.duelo.ele}.</p>${bt("abaJ", "Trocar de companheiro", "comp", "sec")}` : ""}${p.lic ? `<p class="nt">Pontos na sua licença: ${p.lic} de ${LICENCA}. Com ${LICENCA}, uma corrida de suspensão.</p>` : ""}</section>${TELAS._olheiros(A)}${rv ? TELAS._rival(A) : ""}
     ${j.entrevista && !(j.entrevista.i >= j.entrevista.Q?.length) ? `<section class="ent"><h2>Entrevista</h2><p>Os jornalistas querem ouvir você sobre a última corrida.</p>${bt("abreEnt", "Dar a entrevista", "J", "pri")}</section>` : ""}
@@ -20005,14 +20133,14 @@ return q;}`;
       const m = A.salvo.base, cam = n.cat === "f4" ? "base" : n.cat === "f1" ? "f1" : "outro", O = [["base", "Passar por todas as categorias", "Comece na Fórmula 4 e suba para a 3, a 2 e a Fórmula 1."], ["f1", "Ir direto para a Fórmula 1", "Estreie na categoria principal, na equipe que você escolher."], ["outro", "Começar em outra categoria", "Fórmula 3, Fórmula 2 ou Fórmula E."]], E = [...m.equipes[n.cat]].sort((a, b) => forcaEq(b, n.cat) - forcaEq(a, n.cat));
       return `<h2>1. Seu caminho</h2><div class="como">${O.map(([v3, t2, d]) => `<button data-a="caminhoJ" data-v="${v3}" aria-pressed="${v3 === cam}"><b>${t2}</b><span>${d}</span></button>`).join("")}</div>${cam === "outro" ? seg("catJ", [["f3", "Fórmula 3"], ["f2", "Fórmula 2"], ["fe", "Fórmula E"]], n.cat) : ""}
     <h2>2. Sua equipe na ${CATEGORIAS[n.cat].nome}</h2><div class="eqj"><button data-a="equipeJ" data-v="" aria-pressed="${!n.equipe}"><b>A equipe escolhe você</b><small>Uma equipe do fim do grid faz o convite.</small></button>${E.map((e) => {
-        const g = degrau(m, n.cat, e), D = dupla(m, n.cat, e.id);
-        return `<button data-a="equipeJ" data-v="${h(e.id)}" aria-pressed="${n.equipe === e.id}">${escudo(e)}<b>${h(e.nome)}</b><small>${g >= 0.7 ? "Briga por vitórias" : g >= 0.35 ? "Meio do grid" : "Fim do grid"}${D.length ? `<br>${D.map((p) => h(p.nome)).join(" e ")}` : ""}</small></button>`;
+        const g = degrau(m, n.cat, e), D2 = dupla(m, n.cat, e.id);
+        return `<button data-a="equipeJ" data-v="${h(e.id)}" aria-pressed="${n.equipe === e.id}">${escudo(e)}<b>${h(e.nome)}</b><small>${g >= 0.7 ? "Briga por vitórias" : g >= 0.35 ? "Meio do grid" : "Fim do grid"}${D2.length ? `<br>${D2.map((p) => h(p.nome)).join(" e ")}` : ""}</small></button>`;
       }).join("")}</div>${n.equipe ? `<section id="parc">${TELAS._parceiro(m, n.cat, n.equipe, "ficaJ", n.fica)}</section>` : ""}`;
     },
     // os dois titulares da equipe nova: um fica com você, o outro vai para a aba Livres
     _parceiro(m, cat, eq, a, fica) {
-      const D = dupla(m, cat, eq), e = m.equipes[cat].find((x) => x.id === eq);
-      return `<h2>Quem corre com você na ${h(e.nome)}?</h2><p class="nt">Toque em quem fica. O outro perde a vaga para você e vai para a aba Livres.</p><div class="parc">${D.map((p) => `<button data-a="${a}" data-v="${p.id}" aria-pressed="${p.id === fica}" class="${fica && p.id !== fica ? "sai" : ""}">${retrato(p, e.cor, e.cor2)}<span><b>${h(p.nome)}</b><small>${p.idade} anos, geral ${nota(p)}</small><em>${!fica ? "Escolher como companheiro" : p.id === fica ? "Corre com você" : "Vai para Livres"}</em></span></button>`).join("")}</div>`;
+      const D2 = dupla(m, cat, eq), e = m.equipes[cat].find((x) => x.id === eq);
+      return `<h2>Quem corre com você na ${h(e.nome)}?</h2><p class="nt">Toque em quem fica. O outro perde a vaga para você e vai para a aba Livres.</p><div class="parc">${D2.map((p) => `<button data-a="${a}" data-v="${p.id}" aria-pressed="${p.id === fica}" class="${fica && p.id !== fica ? "sai" : ""}">${retrato(p, e.cor, e.cor2)}<span><b>${h(p.nome)}</b><small>${p.idade} anos, geral ${nota(p)}</small><em>${!fica ? "Escolher como companheiro" : p.id === fica ? "Corre com você" : "Vai para Livres"}</em></span></button>`).join("")}</div>`;
     },
     parceiroJ(A) {
       const { m, j } = A.salvo.J, o = j.ofertas?.[A.iOf];
@@ -20079,7 +20207,7 @@ return q;}`;
         geral: () => `<div class="hub"><section class="gr2">${c.votar?.length ? `<h2>Votação do regulamento</h2>${c.votar.map((id) => {
           const p = PROPOSTAS.find((p2) => p2.id === id);
           return `<div class="vt"><b>${p.n}</b><p>${p.d}</p>${bt("vota", "A favor", id + "|1", "sec")}${bt("vota", "Contra", id + "|0", "sec")}</div>`;
-        }).join("")}` : d ? `<h2>Etapa ${T1.etapa + 1} de ${T1.cal.length}</h2>${TELAS._pista(d)}<div class="lb">${bt("etapaC", "Ir para o fim de semana", "", "pri", P.length < 2 ? "disabled" : "")}</div>${P.length < 2 ? '<p class="nt">Contrate dois pilotos para correr.</p>' : ""}` : `<h2>Temporada encerrada</h2><p>${pos2}º no mundial de equipes.</p>${bt("fechaAnoC", "Fechar a temporada", "", "pri")}`}</section>
+        }).join("")}` : d ? `<h2>Etapa ${T1.etapa + 1} de ${T1.cal.length}, ${diaEtapa(m, T1)}</h2>${TELAS._pista(d)}<div class="lb">${bt("etapaC", "Ir para o fim de semana", "", "pri", P.length < 2 ? "disabled" : "")}${bt("verCal", "Ver calendário", "C", "sec")}</div>${P.length < 2 ? '<p class="nt">Contrate dois pilotos para correr.</p>' : ""}` : `<h2>Temporada encerrada</h2><p>${pos2}º no mundial de equipes.</p>${bt("fechaAnoC", "Fechar a temporada", "", "pri")}`}</section>
       <section>${escudo(e)}<h2>${pos2}º entre as equipes</h2><p class="${c.caixa < 0 ? "vm" : ""}">Caixa: <b>${mi3(c.caixa)}</b></p><p>Teto de gastos: ${mi3(c.gasto)} de ${mi3(tetoAtual(m, c))}</p>${barra3(c.gasto / tetoAtual(m, c) * 100, "Teto usado")}<h3>Diretoria</h3><p>${h(c.meta.txt)}</p>${barra3(c.confianca, "Confiança")}</section>
       ${c.entrevista && !(c.entrevista.i >= c.entrevista.Q.length) ? `<section class="ent"><h2>Entrevista</h2><p>A imprensa espera a palavra do chefe da equipe.</p>${bt("abreEnt", "Dar a entrevista", "C", "pri")}</section>` : ""}
       ${c.assedio ? `<section class="ent"><h2>Assédio de rival</h2><p>A ${h(m.equipes.f1.find((x) => x.id === c.assedio.eq).nome)} oferece ${mi3(c.assedio.sal)} por ano a ${h(m.pilotos[c.assedio.id].nome)}.</p>${bt("assedio", "Cobrir a proposta", 0, "sec bl")}${bt("assedio", "Recusar a negociação", 1, "sec bl")}${bt("assedio", "Aceitar a multa e liberar", 2, "sec bl")}</section>` : ""}
@@ -20125,10 +20253,10 @@ return q;}`;
     _rival(A) {
       const { m, j } = A.salvo.J, r2 = m.pilotos[j.rival];
       if (!r2) return "";
-      const D = duelo(j), T1 = m.temp[m.pilotos[j.id].cat];
+      const D2 = duelo(j), T1 = m.temp[m.pilotos[j.id].cat];
       if (T1.etapa < T1.cal.length) provoca(m, j, m.ano + "|" + T1.etapa);
-      const e = equipeDe(m, r2), d = D.desafio;
-      return `<section class="riv"><h2>Rival</h2><div class="esc-p">${retrato(r2, e?.cor, e?.cor2)}<div><b>${bt("ficha", h(r2.nome), r2.id, "lk")}</b><span>${h(e?.nome || "")}</span><strong>${D.eu} <i>a</i> ${D.ele}</strong><small>${D.c ? `em ${D.c} ${D.c > 1 ? "corridas" : "corrida"}${D.toques ? `, ${D.toques} ${D.toques > 1 ? "toques" : "toque"}` : ""}` : "O duelo começa na próxima corrida"}</small></div></div>${barra3(j.tensao, fase(j.tensao), "qt")}${D.ult.length ? `<p class="ult">${D.ult.map((x) => `<i class="${x ? "g" : "p"}">${x ? "V" : "D"}</i>`).join("")}<span>últimas corridas</span></p>` : ""}${d ? d.ok ? `<p class="nt">Aposta aceita: ${APOSTA[d.k]}.</p>` : `<blockquote>"Duvido você ${d.t}."</blockquote><div class="lb">${bt("rivalJ", "Aceitar a aposta", "1", "pri")}${bt("rivalJ", "Ignorar", "0", "sec")}</div>` : ""}</section>`;
+      const e = equipeDe(m, r2), d = D2.desafio;
+      return `<section class="riv"><h2>Rival</h2><div class="esc-p">${retrato(r2, e?.cor, e?.cor2)}<div><b>${bt("ficha", h(r2.nome), r2.id, "lk")}</b><span>${h(e?.nome || "")}</span><strong>${D2.eu} <i>a</i> ${D2.ele}</strong><small>${D2.c ? `em ${D2.c} ${D2.c > 1 ? "corridas" : "corrida"}${D2.toques ? `, ${D2.toques} ${D2.toques > 1 ? "toques" : "toque"}` : ""}` : "O duelo começa na próxima corrida"}</small></div></div>${barra3(j.tensao, fase(j.tensao), "qt")}${D2.ult.length ? `<p class="ult">${D2.ult.map((x) => `<i class="${x ? "g" : "p"}">${x ? "V" : "D"}</i>`).join("")}<span>últimas corridas</span></p>` : ""}${d ? d.ok ? `<p class="nt">Aposta aceita: ${APOSTA[d.k]}.</p>` : `<blockquote>"Duvido você ${d.t}."</blockquote><div class="lb">${bt("rivalJ", "Aceitar a aposta", "1", "pri")}${bt("rivalJ", "Ignorar", "0", "sec")}</div>` : ""}</section>`;
     },
     desafios(A) {
       const f = A.salvo.desafios || {}, s = A.desafioSemana();
@@ -20255,10 +20383,10 @@ return q;}`;
   ${fim ? `<h2>Saiu no jornal</h2><p class="jnl">${h(e.manchete || "")}</p>` : `<div class="perg">${eu ? retrato(eu, eq?.cor, eq?.cor2) : ""}<h2>${h(q.q)}</h2></div><div class="ops">${q.o.map((o, i) => `<button data-a="entrevista" data-v="${i}"><small>${TOM[o[2]] || ""}</small><b>${h(o[0])}</b></button>`).join("")}</div><p class="nt">Cada resposta mexe com a equipe, a imprensa e quem corre com você.</p>`}</div>`;
   }
   var resumoDec = (S2, id) => {
-    const D = (S2.decs || []).filter((d) => d.id === id);
-    if (!D.length) return "";
-    const s = D.filter((d) => d.ok != null && d.p < 1), ok2 = s.filter((d) => d.ok).length;
-    return `<details class="decs"><summary>Decisões na corrida: ${D.length}${s.length ? `, ${ok2} de ${s.length} deram certo` : ""}</summary><ul class="tp">${D.map((d) => `<li><span>${h(d.t)}${d.auto ? " <small>automática</small>" : ""}</span><b class="${d.ok === false ? "vm" : d.ok ? "vd" : ""}">${d.p != null && d.p < 1 ? pc(d.p) : ""} ${d.ok == null ? "" : d.ok ? "certo" : "errado"}</b></li>`).join("")}</ul></details>`;
+    const D2 = (S2.decs || []).filter((d) => d.id === id);
+    if (!D2.length) return "";
+    const s = D2.filter((d) => d.ok != null && d.p < 1), ok2 = s.filter((d) => d.ok).length;
+    return `<details class="decs"><summary>Decisões na corrida: ${D2.length}${s.length ? `, ${ok2} de ${s.length} deram certo` : ""}</summary><ul class="tp">${D2.map((d) => `<li><span>${h(d.t)}${d.auto ? " <small>automática</small>" : ""}</span><b class="${d.ok === false ? "vm" : d.ok ? "vd" : ""}">${d.p != null && d.p < 1 ? pc(d.p) : ""} ${d.ok == null ? "" : d.ok ? "certo" : "errado"}</b></li>`).join("")}</ul></details>`;
   };
   function ligaVisor(A) {
     let d = null;
@@ -20545,10 +20673,10 @@ return q;}`;
       return pl ? `Parada prevista na volta ${pl.volta}. Se parar agora, volta em ${p.pos}º.` : `Faltam ${r2} voltas. O plano é ir até o fim com este pneu. Se parar agora, volta em ${p.pos}º.`;
     }],
     carro: ["O carro está inteiro?", (S2, a) => {
-      const D = a.c.dano, L = [];
-      if (D.frente > 0.08) L.push(`asa dianteira com ${Math.round(D.frente * 100)}% de dano`);
-      if (D.lado > 0.08) L.push(`lateral com ${Math.round(D.lado * 100)}%`);
-      if (D.traseira > 0.08) L.push(`traseira com ${Math.round(D.traseira * 100)}%`);
+      const D2 = a.c.dano, L = [];
+      if (D2.frente > 0.08) L.push(`asa dianteira com ${Math.round(D2.frente * 100)}% de dano`);
+      if (D2.lado > 0.08) L.push(`lateral com ${Math.round(D2.lado * 100)}%`);
+      if (D2.traseira > 0.08) L.push(`traseira com ${Math.round(D2.traseira * 100)}%`);
       if (a.alerta) L.push("um sensor fora do normal, tire um pouco o pé");
       return L.length ? `Temos ${L.join(", ")}.` : "Tudo certo por aqui. Nenhum dano e temperaturas normais.";
     }]
@@ -20771,13 +20899,13 @@ return q;}`;
         vis[S2.pista.id] = 1;
         this.app.salva();
       }
-      const D = S2.pista.def, L = this.app.cena.pista.L, ev = this.app.ev, nf = (n) => n.toLocaleString("pt-BR", { maximumFractionDigits: 3, minimumFractionDigits: 3 });
+      const D2 = S2.pista.def, L = this.app.cena.pista.L, ev = this.app.ev, nf = (n) => n.toLocaleString("pt-BR", { maximumFractionDigits: 3, minimumFractionDigits: 3 });
       this.app.cena.abreVoo(curto);
       this.f = -1;
       this._abre("voo");
       const km = S2.pista.L / 1e3, gp = ev?.def?.nome || S2.pista.nome;
       this.fimVoo = 0;
-      this.r.innerHTML = `<header>${logo(S2.cat.id) || ""}<b>${h(gp)}</b><span>${h(L.cid || D.nome)}${D.pais && D.pais !== L.cid ? ", " + h(D.pais) : ""}</span></header><div class="tvf"><div class="mp">${tracado(D)}</div><div class="dd"><dl><div><dt>Extensão</dt><dd>${nf(km)} km</dd></div><div><dt>Curvas</dt><dd>${L.cur || S2.pista.curvas.length}</dd></div><div><dt>${S2.voltas === 1 ? "Volta" : "Voltas"} hoje</dt><dd>${S2.voltas || ""}</dd></div>${D.inaugurada ? `<div><dt>Aberta em</dt><dd>${D.inaugurada}</dd></div>` : ""}</dl>${L.f ? `<q>${h(L.f)}</q>` : ""}</div></div><div class="cv" hidden></div><div class="tvl" hidden></div><p>${this.app.toque ? "Toque para avançar" : "Aperte Espaço para avançar"}<button data-ir>Ir para a largada</button></p>`;
+      this.r.innerHTML = `<header>${logo(S2.cat.id) || ""}<b>${h(gp)}</b><span>${h(L.cid || D2.nome)}${D2.pais && D2.pais !== L.cid ? ", " + h(D2.pais) : ""}</span></header><div class="tvf"><div class="mp">${tracado(D2)}</div><div class="dd"><dl><div><dt>Extensão</dt><dd>${nf(km)} km</dd></div><div><dt>Curvas</dt><dd>${L.cur || S2.pista.curvas.length}</dd></div><div><dt>${S2.voltas === 1 ? "Volta" : "Voltas"} hoje</dt><dd>${S2.voltas || ""}</dd></div>${D2.inaugurada ? `<div><dt>Aberta em</dt><dd>${D2.inaugurada}</dd></div>` : ""}</dl>${L.f ? `<q>${h(L.f)}</q>` : ""}</div></div><div class="cv" hidden></div><div class="tvl" hidden></div><p>${this.app.toque ? "Toque para avançar" : "Aperte Espaço para avançar"}<button data-ir>Ir para a largada</button></p>`;
       const c = this.r.querySelector(".trc circle"), q = this.r.querySelector(".trc path");
       this.pt = c.cloneNode();
       this.pt.setAttribute("fill", "#ffd23b");
@@ -21196,7 +21324,7 @@ return q;}`;
     }
     // ---- formulários
     async manda_(f) {
-      const D = new FormData(f), k = f.dataset.f, em2 = String(D.get("em") || this.u?.email || "").trim(), sn = D.get("sn"), b = f.querySelector(".pri");
+      const D2 = new FormData(f), k = f.dataset.f, em2 = String(D2.get("em") || this.u?.email || "").trim(), sn = D2.get("sn"), b = f.querySelector(".pri");
       this.em = em2;
       b.disabled = true;
       const diz = (t2) => {
@@ -21206,7 +21334,7 @@ return q;}`;
         b.disabled = false;
       };
       try {
-        const j = await (await this.pede(k, k === "recuperar" ? { em: em2, sn, cod: D.get("cod") } : k === "apagar" ? { sn } : { em: em2, sn })).json();
+        const j = await (await this.pede(k, k === "recuperar" ? { em: em2, sn, cod: D2.get("cod") } : k === "apagar" ? { sn } : { em: em2, sn })).json();
         this.msg = "";
         if (k === "apagar") {
           this.u = null;
@@ -21561,15 +21689,15 @@ return q;}`;
         for (let i2 = 0; i2 < n; i2++) for (let j = i2 + 1; j < n; j++) {
           const a = V2[i2], b = V2[j];
           let dx = b.x - a.x, dy = (b.y - a.y) * 0.82, d = Math.hypot(dx, dy);
-          const D = (a.r + b.r) * 1.07;
-          if (d >= D) continue;
+          const D2 = (a.r + b.r) * 1.07;
+          if (d >= D2) continue;
           if (d < 0.01) {
             dx = 0.7;
             dy = 0.7;
             d = 1;
           }
-          const f2 = (D - d) / d * 0.5;
-          mex = Math.max(mex, D - d);
+          const f2 = (D2 - d) / d * 0.5;
+          mex = Math.max(mex, D2 - d);
           a.x -= dx * f2;
           b.x += dx * f2;
           a.y -= dy * f2;
@@ -21744,7 +21872,7 @@ return q;}`;
 
   // src/main.js
   var $3 = (s) => document.querySelector(s);
-  var VEL = [1, 2, 4, 8];
+  var VEL = [1, 2, 4, 8, 10];
   var PULA = [5, 10, 20];
   var MODOS2 = { auto: "Automático", estr: "Estrategista", manual: "Manual" };
   var canal = new MessageChannel();
@@ -22266,9 +22394,9 @@ return q;}`;
       else if (S2.meu?.modo === "manual") this.faixa(S2.tipo === "corrida" ? "Você está no Manual" : S2.tipo === "solo" ? "Volta lançada" : "Saindo dos boxes", S2.tipo === "corrida" ? "Acelere quando as luzes apagarem" : S2.tipo === "solo" ? "O tempo começa na linha de chegada" : "A sua volta conta a partir da linha");
       else if (S2.regras.formacao) this.faixa("Volta de apresentação", this.toque ? "Abra o Menu para pular" : "Aperte Esc para pular");
       if (S2.tipo === "corrida" && this.ev?.ctx) {
-        const m = this.salvo[this.ev.ctx].m, D = ultimaDe(m, this.ev.cat);
+        const m = this.salvo[this.ev.ctx].m, D2 = ultimaDe(m, this.ev.cat);
         if (m.luto) this.faixa("Um minuto de silêncio", `Em memória de ${m.luto.nome}`);
-        else if (D.length) this.faixa("Última corrida da carreira", D.map((p) => p.nome).join(" e "));
+        else if (D2.length) this.faixa("Última corrida da carreira", D2.map((p) => p.nome).join(" e "));
       }
     }
     solo(cat, pista, tuto) {
@@ -22781,7 +22909,7 @@ return q;}`;
         asa: () => {
           if (me?.modo === "manual" && this.cfg.asaMan) me.asaPed = !me.asaPed;
         },
-        mais: () => this.setVel(VEL[Math.min(3, VEL.indexOf(this.vel) + 1)]),
+        mais: () => this.setVel(VEL[Math.min(VEL.length - 1, VEL.indexOf(this.vel) + 1)]),
         menos: () => this.setVel(VEL[Math.max(0, VEL.indexOf(this.vel) - 1)]),
         layout: () => {
           if (me?.modo === "manual") {
@@ -23217,11 +23345,11 @@ return q;}`;
     }
     // ---------------------------------------------------------------- direção de TV automática
     diretor(dt) {
-      const D = this.dir, S2 = this.sessao;
-      if (!D.on) return;
-      D.t -= dt;
+      const D2 = this.dir, S2 = this.sessao;
+      if (!D2.on) return;
+      D2.t -= dt;
       const f = S2.porId[this.cena.foco];
-      if (D.t > 0 && f && !(f.fora && !f.fim && S2.t - f.tFora > 5) && !f.garagem) return;
+      if (D2.t > 0 && f && !(f.fora && !f.fim && S2.t - f.tFora > 5) && !f.garagem) return;
       const V2 = S2.ordem.filter((a) => !a.recolhido && !a.garagem && !(a.fora && S2.t - a.tFora > 6));
       if (!V2.length) return;
       let m = -1, q = V2[0];
@@ -23240,9 +23368,9 @@ return q;}`;
         }
       }
       this.cena.foco = q.id;
-      const luz = S2.estado === "luzes", cam = D.fixa || (luz ? "heli" : q.trilho?.fase === "para" ? "box" : S2.t - S2.tVerde < 9 ? "heli" : ["tv", "tv", "tv", "heli", "perseg", "tv", this.emPista ? "cockpit" : "tv"][Math.floor(Math.random() * 7)]);
+      const luz = S2.estado === "luzes", cam = D2.fixa || (luz ? "heli" : q.trilho?.fase === "para" ? "box" : S2.t - S2.tVerde < 9 ? "heli" : ["tv", "tv", "tv", "heli", "perseg", "tv", this.emPista ? "cockpit" : "tv"][Math.floor(Math.random() * 7)]);
       this.cena.camera(cam);
-      D.t = luz ? 2.5 : cam === "cockpit" ? 5 : 7 + Math.random() * 6;
+      D2.t = luz ? 2.5 : cam === "cockpit" ? 5 : 7 + Math.random() * 6;
       this.barraMuda();
     }
     // ---------------------------------------------------------------- replay

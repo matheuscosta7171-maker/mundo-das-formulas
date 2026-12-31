@@ -76,6 +76,7 @@ export const AC={...acoesModos({mundoNovo,registra,Evento,regras,forca,clona,gua
   pneuIni(A,v){A.ev.pneu=A.ev.pneu===v?null:v;A.re()},
   histCat(A,v){A.tela('historia',{...A.histArgs,cat:v},1)},histAba(A,v){v==='temporadas'?A.tela('campeonato',{cat:'f1',ano:2026,v:'historia'}):A.tela('historia',{...A.histArgs,aba:v},1)},
   campAno(A,v){A.tela('campeonato',{...A.campArgs,ano:+v},1)},anoH(A,v){const[cat,ano]=v.split('|'),c=A.nomeTela==='campeonato';A.tela('campeonato',{...(c?A.campArgs:{v:'historia'}),cat,ano:+ano,aba:'pilotos'},c?1:0)},etapaH(A,v){const[cat,ano,i]=v.split('|');A.tela('etapaH',{cat,ano:+ano,i:+i,m:A.campArgs?.m},A.nomeTela==='etapaH')},rkDe(A,v){A.rkDe=v;A.re()},rkO(A,v){A.rkO=v;A.re()},
+  verCal(A,v){const s=A.salvo[v];A.tela('campeonato',{m:s.m,cat:v==='J'?s.m.pilotos[s.j.id].cat:'f1',aba:'calendario',v:v==='J'?'jogador':'carreira'})},calV(A,v){A.cfg.calV=v;A.salvaCfg();A.re()},
   campCat(A,v){A.tela('campeonato',{...A.campArgs,cat:v,ano:undefined},1)},campAba(A,v){A.tela('campeonato',{...A.campArgs,aba:v},1)},
   ficha(A,v){A.tela('ficha',{id:v})},fichaEq(A,v){const[cat,id]=v.split('|');A.tela('fichaEq',{cat,id})},
   foto(A,v){A.pegaArquivo('image/*,.heic,.heif',async f=>{A.aviso('Abrindo a foto...');try{poeFoto(v,await reduz(f));A.salva();A.re();A.aviso('Foto colocada.')}catch(e){A.aviso(e.message==='heic'?'Não consegui abrir a foto do iPhone (HEIC). Confira a internet ou use uma foto JPG.':'Não consegui abrir essa imagem. Use uma foto JPG, PNG ou HEIC.')}})},semFoto(A,v){poeFoto(v,null);A.salva();A.re()},

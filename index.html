@@ -353,7 +353,7 @@ body:not(.cel):not(.limpo).pista #oc.on{bottom:188px}body:not(.cel).dirige #oc.o
 .th,.ln>:is(.ul,.pa,.ida,.sts){display:none}
 .tgr #pn-torre{z-index:12;background:rgba(13,32,29,.97)}.tgr #pn-torre :is(.ln,.th){display:grid;grid-template-columns:1.5em 2em 2.1em 2.9em 4.7em 4.7em 5.2em 3.9em 3.4em minmax(4.6em,1fr) 2.9em;gap:0 .25em;align-items:center}
 .tgr #pn-torre .ln>.pt{display:none}.tgr #pn-torre .ln>:is(.ul,.pa,.ida,.sts,.gf,.dp){display:block}.tgr .ln :is(.ul,.ida){text-align:right}.tgr .ln .pa{text-align:center;font-size:1.12em;color:var(--o)}.tgr .ln .sts{white-space:nowrap;overflow:hidden;padding-left:.5em}
-.th{position:sticky;top:0;z-index:4;background:#0d201d;color:var(--a);font-size:.92em;padding:.15em 0}.th span{text-align:right}.th .pa{text-align:center;font-weight:600}.th .sts{text-align:left;padding-left:.5em}
+.th{position:sticky;top:0;z-index:4;background:#0d201d;color:var(--a);padding:.1em 0}.th span{text-align:right}.th .pa{text-align:center;font-weight:600}.th .sts{text-align:left;padding-left:.5em}
 .cel #pn-torre .x,.cel #pn-torre .mx{min-width:30px}.cel #pn-torre header{gap:.15em;padding-left:.45em}.cel #pn-torre header .lgc{height:15px;margin-right:.1rem}
 .cel.tgr #pn-torre :is(.ln,.th){grid-template-columns:1.4em 1.7em 2em 2.5em 4em 4em 4.4em 3.6em 3em minmax(4em,1fr) 2.4em}
 .cel.ret.tgr #pn-torre{right:8px;height:58vh}.cel.ret.tgr #pn-torre :is(.ln,.th){grid-template-columns:1.4em 1.7em 2em 2.5em 4em 4em 3.6em 3em minmax(3em,1fr) 2.4em}.cel.ret.tgr #pn-torre .ul{display:none}
@@ -5256,6 +5256,23 @@ void main() {
   var CP = 1.5;
   var BP = 16.5;
   var curvaPneu = (a) => Math.sin(CP * Math.atan(BP * a));
+  var EL = new Float64Array(3);
+  function elipse(M, Fy, Fl, assist) {
+    const a = Math.abs(Fl);
+    if (assist) {
+      EL[0] = Math.sign(Fl) * Math.min(a, Math.sqrt(Math.max(M * M * 0.0225, M * M - Fy * Fy * 0.98)) * 0.985);
+      EL[1] = Fy;
+      EL[2] = 0;
+    } else if (a <= M * 0.97) {
+      EL[0] = Fl;
+      EL[1] = Fy * Math.sqrt(Math.max(0.05, 1 - a / M * (a / M)));
+      EL[2] = 0;
+    } else {
+      EL[0] = Math.sign(Fl) * M * 0.84;
+      EL[1] = Fy * 0.38;
+      EL[2] = clamp((a / M - 1) * 2, 0.2, 1);
+    }
+  }
   var derivaPara = (x) => {
     x = clamp(x, -0.985, 0.985);
     return Math.tan(Math.asin(x) / CP) / BP;
@@ -5360,6 +5377,8 @@ void main() {
       const v0 = Math.abs(this.vx);
       const n = v0 < 14 ? 4 : v0 < 34 ? 2 : 1;
       const h2 = dt / n;
+      this.dc = h2 > 5e-3 ? h2 * 120 : 1;
+      this.d9 = this.dc === 1 ? 0.9 : 0.9 ** this.dc;
       for (let i = 0; i < n; i++) this._sub(h2, sup);
       this._lento(dt);
     }
@@ -5373,8 +5392,8 @@ void main() {
       const W = m * G + df, tr = m * this.ax * c.h / c.L;
       const bal = clamp(c.peso - 4e-3 + ajA, 0.38, 0.54);
       let Fzf = Math.max(200, m * G * c.peso + df * bal - tr), Fzr = Math.max(200, m * G * (1 - c.peso) + df * (1 - bal) + tr);
-      const gs = (sup.e + sup.d) / 2, muC = (Fz, Fz0) => c.mu * (1 - 0.05 * clamp(Fz / Fz0 - 1, -0.6, 2.6)) * (1 - 11e-4 * Math.abs(this.ay));
-      const muf = muC(Fzf, m * G * c.peso) * this.gripPneu(0) * this.perf.mu * gs, mur = muC(Fzr, m * G * (1 - c.peso)) * this.gripPneu(1) * this.perf.mu * gs * 1.045;
+      const gs = (sup.e + sup.d) / 2, kay = 1 - 11e-4 * Math.abs(this.ay);
+      const muf = c.mu * (1 - 0.05 * clamp(Fzf / (m * G * c.peso) - 1, -0.6, 2.6)) * kay * this.gripPneu(0) * this.perf.mu * gs, mur = c.mu * (1 - 0.05 * clamp(Fzr / (m * G * (1 - c.peso)) - 1, -0.6, 2.6)) * kay * this.gripPneu(1) * this.perf.mu * gs * 1.045;
       const Mf = muf * Fzf, Mr = mur * Fzr;
       this.Mf = Mf;
       this.Mr = Mr;
@@ -5392,8 +5411,8 @@ void main() {
       let Fx = 0, fr = 0;
       const pot = this.potencia();
       let usoIce = 0, usoEl = 0;
-      this.trava *= 0.9;
-      this.patina *= 0.9;
+      this.trava *= this.d9;
+      this.patina *= this.d9;
       if (cmd.ace > 0 && this.marcha !== 0 && this.tMarcha <= 0) {
         const rr = rpm / c.rpm;
         let f = rr > 1.03 ? 0 : rr < 0.8 ? 0.55 + 0.5625 * (rr - 0) * 0.8 : 1;
@@ -5414,25 +5433,17 @@ void main() {
       } else if (cmd.ace < 0.05 && vx > 8) Fbr += m * (c.eletrico ? 1.6 : 0.7);
       let Fyf = Mf * curvaPneu(af), Fyr = Mr * curvaPneu(ar);
       let Fxr = c.tracaoTotal ? Fx * 0.62 : Fx, Fxf = c.tracaoTotal ? Fx * 0.38 : 0;
-      const elipse = (M, Fy, Fl, assist) => {
-        const a = Math.abs(Fl);
-        if (assist) {
-          const lim = Math.sqrt(Math.max(M * M * 0.0225, M * M - Fy * Fy * 0.98)) * 0.985;
-          return [Math.sign(Fl) * Math.min(a, lim), Fy, 0];
-        }
-        if (a <= M * 0.97) {
-          return [Fl, Fy * Math.sqrt(Math.max(0.05, 1 - a / M * (a / M))), 0];
-        }
-        return [Math.sign(Fl) * M * 0.84, Fy * 0.38, clamp((a / M - 1) * 2, 0.2, 1)];
-      };
-      let r12 = elipse(Mf, Fyf, Fxf - Fbf * Math.sign(vx || 1), cmd.fre > 0 ? this.abs : this.tc), r2 = elipse(Mr, Fyr, Fxr - Fbr * Math.sign(vx || 1), cmd.fre > 0 ? this.abs : this.tc);
-      if (cmd.fre > 0) {
-        this.trava = Math.max(this.trava, r12[2], r2[2]);
-      } else if (cmd.ace > 0) this.patina = Math.max(this.patina, r2[2]);
-      Fxf = r12[0];
-      Fyf = r12[1];
-      Fxr = r2[0];
-      Fyr = r2[1];
+      const ass = cmd.fre > 0 ? this.abs : this.tc, sg = Math.sign(vx || 1);
+      elipse(Mf, Fyf, Fxf - Fbf * sg, ass);
+      Fxf = EL[0];
+      Fyf = EL[1];
+      const e1 = EL[2];
+      elipse(Mr, Fyr, Fxr - Fbr * sg, ass);
+      Fxr = EL[0];
+      Fyr = EL[1];
+      const e2 = EL[2];
+      if (cmd.fre > 0) this.trava = Math.max(this.trava, e1, e2);
+      else if (cmd.ace > 0) this.patina = Math.max(this.patina, e2);
       let el = 0;
       if (c.ele) {
         if (cmd.fre > 0 && vx > 9) {
@@ -5443,7 +5454,7 @@ void main() {
         else if (!c.eletrico && this.energia === 0 && vx > 58 && !this.boost) el = -7e4;
         if (cmd.ace > 0 && el >= 0) el = usoEl / 0.95;
         this.bat = clamp(this.bat - el * dt, 0, this.batMax);
-        this.fluxo += (el - this.fluxo) * 0.05;
+        this.fluxo += (el - this.fluxo) * 0.05 * this.dc;
       }
       this.comb = Math.max(0, this.comb - c.consumo * (this.motorUso = usoIce / Math.max(1, pot.ice) || 0) * dt * (c.ice && this.comb > 0 ? 1 : 0));
       if (c.ice && this.comb <= 0) {
@@ -5552,7 +5563,13 @@ void main() {
       }
     }
     v(s, g) {
-      const N2 = this.p.N, u = (s / this.p.ds % N2 + N2) % N2, i = Math.floor(u) % N2, j = (i + 1) % N2, f = u - Math.floor(u);
+      const N2 = this.p.N;
+      let u = s / this.p.ds;
+      if (u < 0 || u >= N2) {
+        u = (u % N2 + N2) % N2;
+        if (u >= N2) u = 0;
+      }
+      const i = u | 0, j = i + 1 < N2 ? i + 1 : 0, f = u - i;
       const q = clamp((g - this.min) / this.passo, 0, this.n - 1.001), a = Math.floor(q), t2 = q - a, A = this.t[a], B2 = this.t[a + 1];
       return (A[i] + (A[j] - A[i]) * f) * (1 - t2) + (B2[i] + (B2[j] - B2[i]) * f) * t2;
     }
@@ -5574,22 +5591,37 @@ void main() {
   var LARG = 2.6;
   var CV = 0.45;
   function vizinhos(S2, a) {
-    const L = S2.pista.L, v2 = a.viz;
+    const L = S2.pista.L, v2 = a.viz, R2 = a.vizR || (a.vizR = []);
     v2.length = 0;
-    for (const b of S2.comps) {
+    const C7 = S2.comps;
+    for (let i = 0; i < C7.length; i++) {
+      const b = C7[i];
       if (b === a || b.fora || b.garagem) continue;
       let g = b.s - a.s;
       if (g > L / 2) g -= L;
       else if (g < -L / 2) g += L;
       if (g > -70 && g < 140) {
         b._g = g;
-        v2.push({ b, g });
+        let o = R2[v2.length];
+        if (!o) o = R2[v2.length] = { b, g };
+        o.b = b;
+        o.g = g;
+        v2.push(o);
       }
     }
-    v2.sort((p, q) => p.g - q.g);
+    for (let i = 1; i < v2.length; i++) {
+      const o = v2[i];
+      let j = i - 1;
+      while (j >= 0 && v2[j].g > o.g) {
+        v2[j + 1] = v2[j];
+        j--;
+      }
+      v2[j + 1] = o;
+    }
     return v2;
   }
   function faixaSg(P, s, v2, W, x) {
+    if (x === 0) return 0;
     let mx = 1e9, mn = -1e9;
     for (let k = 0; k < 6; k++) {
       const l = P.amostra(P.linha, s + v2 * k * 0.24);
@@ -5766,6 +5798,20 @@ void main() {
       if (S2.sc && S2.neutra === "sc" && !S2.sc.puxa) vmax = Math.min(vmax, 72);
     }
     if (lentoVolta) vmax = Math.min(vmax, Math.max(17, vr * (a.lento === "final" ? 0.72 : 0.84)));
+    if (a.lento === "saida" && S2.tipo !== "corrida" && S2.duracao - S2.t > 14) {
+      const falta = L - a.s % L;
+      if (falta < L * 0.3) {
+        for (const b of S2.comps) {
+          if (b === a || b.fora || b.garagem || b.trilho || b.lento === "retorno") continue;
+          let q2 = b.s - a.s;
+          if (q2 < 0) q2 += L;
+          const alvoG = b.naVolta ? 360 : 210;
+          if (q2 > 0 && q2 < alvoG) {
+            vmax = Math.min(vmax, Math.max(13, b.naVolta ? 20 : Math.min(26, b.c.vx - (alvoG - q2) * 0.05)));
+          }
+        }
+      }
+    }
     if (S2.estado === "final" && a.fim) vmax = Math.min(vmax, Math.max(16, vr * 0.7));
     if (S2.amarelaEm(a.s)) vr *= 0.93;
     if (a.paraEm != null) {
@@ -6160,8 +6206,10 @@ void main() {
   };
 
   // src/sim/sessao.js
+  var CAMPOS = "passo plano estilo est p0 salto v0 tLento liftar gasFim reacao traLarg gapVoltas emFreada _g azul defende espera preso asaDisp sup naZebra vmaxL aquec nRe asaPed esforco uSet setAnt tMelhor setMelhor volBox volInv man fBat defT tToque tocou erro alerta cede cedeT chegouBox distFora ex exAte foraP foiManual fxBox fxN giros lentaParada lento lic naVolta noSlot obedeceu paraEm pedido perde perg pisou planoBox poupa proxPneu querAtaque queimou re recolhido reinTIni ritmoMeu saida saindoBox tFora tat tentativas toqRiv viuNeutra mist lentaV fogo adia vizR".split(" ");
   var DT = 1 / 120;
   var MARCA = 40;
+  var SALTO = 2;
   var mod = (a, n) => (a % n + n) % n;
   var Sessao = class {
     constructor(o) {
@@ -6280,6 +6328,7 @@ void main() {
         vmax: 0,
         invest: null
       };
+      for (const k of CAMPOS) a[k] = void 0;
       c.pneu = { c: p.pneu || (this.cat.pneus[0] === "S" ? !this.semTroca && this.rng.chance(0.4) && (this.voltas >= 12 || this.tipo !== "corrida" || this.vidaVoltas("S") > this.voltas * 1.2) ? "S" : "M" : this.cat.pneus[0]), idade: 0, des: [p.des || 0, p.des || 0], t: [80, 80], voltaIni: 0 };
       a.passo = a.uso + (c.perf.pot - 1) * 0.35 + (c.perf.df - 1) * 0.4 + (c.perf.mu - 1);
       c.escDes = this.escDes * (1.25 - at2.pneus * 35e-4);
@@ -6420,13 +6469,13 @@ void main() {
     }
     // ---------------------------------------------------------------- passo principal
     tick() {
-      const dt = DT, C7 = this.comps;
-      this.n++;
+      const k = this.simulando && !(this.n % SALTO) ? SALTO : 1, dt = DT * k, C7 = this.comps;
+      this.n += k;
       this.t += dt;
       if (this.n % 12 === 0) {
-        this.clima.passo(dt * 12, this.t, this);
+        this.clima.passo(DT * 12, this.t, this);
         this.incertezaAgua = Math.min(1, this.clima.agua * 1.6);
-        this._direcao(dt * 12);
+        this._direcao(DT * 12);
       }
       if (this.estado === "luzes") this._luzes();
       if (this.sc) this._safety(dt);
@@ -6508,7 +6557,10 @@ void main() {
           return;
         }
       } else {
-        if (this.n + a.i & 1) {
+        if (dt > DT) {
+          pilotar(this, a, dt);
+          if (this.estado === "corrida" && this.t - this.tVerde < 3.2) c.cmd.ace *= a.traLarg || 1;
+        } else if (this.n + a.i & 1) {
           pilotar(this, a, dt * 2);
           if (this.estado === "corrida" && this.t - this.tVerde < 3.2) c.cmd.ace *= a.traLarg || 1;
         }
@@ -6678,7 +6730,7 @@ void main() {
           }
         }
       } else {
-        if (a.naVolta && a.modo !== "manual" && this.t < this.duracao && (a.giros = (a.giros || 0) + 1) < (this.tipo === "treino" ? 3 : T2 > this.melhor.volta * 1.006 ? 3 : 1)) {
+        if (a.naVolta && a.modo !== "manual" && this.t < this.duracao && (a.giros = (a.giros || 0) + 1) < (this.tipo === "treino" ? 3 : T2 > this.melhor.volta * 1.006 && (a.tentativas > 1 || this.duracao - this.t < this.vRef * 3.1) ? 3 : 1)) {
           return;
         }
         if (a.naVolta) {
@@ -6904,8 +6956,8 @@ void main() {
     }
     _acidentes(a, dt) {
       if (this.tipo !== "corrida" || this.estado !== "corrida" || !this.regras.falhas || !this.regras.danos || a.modo === "manual" || a.perde || a.trilho || this.neutra || a.c.vx < 28 || this.voltas < 4) return;
-      const at2 = a.piloto.at, meu = a === this.meu, ini = this.voltaLider < 1 && this.t - this.tVerde > 6 ? 5 : 1, perto = a.gapT != null && a.gapT < 0.6 || a.gapF != null && a.gapF < 0.5 ? 1.7 : 0.8, agua = 1 + Math.min(2, this.clima.agua * 3) * (1.3 - at2.chuva / 100);
-      const f = (1.75 - at2.cons / 100) * ini * perto * agua * (this.pista.rua ? 1.25 : 1) * [0.6, 1, 1.25, 1.7][a.cmdo.ritmo] * (meu ? 0.4 : 1);
+      const at2 = a.piloto.at, meu = a === this.meu, ini = this.voltaLider < 1 && this.t - this.tVerde > 6 ? 5 : 1, perto = a.gapT != null && a.gapT < 0.6 || a.gapF != null && a.gapF < 0.5 ? 1.7 : 0.8, agua = 1 + Math.min(1, this.clima.agua * 1.6) * (1.4 - at2.chuva / 100);
+      const f = clamp((100 - at2.cons) / 17, 0.45, 1.8) * ini * perto * agua * (this.pista.rua ? 1.25 : 1) * [0.6, 1, 1.25, 1.7][a.cmdo.ritmo] * (meu ? 0.4 : 1);
       if (this.rng.n() < this.taxaAc * f * dt) this._perdeControle(a);
     }
     amarela(s, dur) {
@@ -12367,7 +12419,7 @@ return q;}`;
   };
 
   // src/jogo/fase.js
-  var FASE = { eq: 32e-4, pil: 28e-4, zebra: 0.45, erra: 0.35 };
+  var FASE = { eq: 2e-3, pil: 18e-4, zebra: 0.22, erra: 0.14 };
   var media = (e) => e.motor ? (e.motor + e.aero + e.chassi) / 3 : null;
   function fases(parts, semente2) {
     const R2 = new Rng((semente2 || 1) * 2654435761 % 4294967296), Q = [...new Map(parts.map((p) => [p.equipe.id, p.equipe])).values()], F4 = {}, eq = {};
@@ -12380,12 +12432,12 @@ return q;}`;
       if (men.length && R2.chance(FASE.zebra)) {
         const e = men[Math.min(men.length - 1, Math.floor(R2.n() ** 1.4 * men.length))];
         zebra2 = e.id;
-        eq[e.id] = clamp((top - media(e)) * 21e-4, 0.012, 0.03) + R2.faixa(-5e-3, 5e-3);
+        eq[e.id] = clamp((top - media(e)) * 19e-4, 0.011, 0.026) + R2.faixa(-4e-3, 4e-3);
       }
       if (gr.length > 1 && R2.chance(FASE.erra)) {
         const e = R2.um(gr);
         erra = e.id;
-        eq[e.id] = -R2.faixa(6e-3, 0.014);
+        eq[e.id] = -R2.faixa(4e-3, 8e-3);
       }
     }
     for (const p of parts) F4[p.piloto.id] = eq[p.equipe.id] + clamp(R2.gauss(), -2.2, 2.2) * FASE.pil;
@@ -13318,7 +13370,7 @@ return q;}`;
   };
 
   // src/sim/pista.js
-  var mod4 = (a, n) => (a % n + n) % n;
+  var mod4 = (a, n) => a >= 0 ? a < n ? a : a % n : a >= -n ? (a += n) < n ? a : 0 : (a % n + n) % n;
   function suavizaCirc(v2, sigma, n = 3) {
     const N2 = v2.length, r2 = Math.max(1, Math.round(sigma));
     let a = Float64Array.from(v2);
@@ -13419,12 +13471,12 @@ return q;}`;
       return mod4(Math.round(s / this.ds), this.N);
     }
     amostra(v2, s) {
-      const u = mod4(s / this.ds, this.N), a = Math.floor(u) % this.N, t2 = u - Math.floor(u);
-      return v2[a] + (v2[(a + 1) % this.N] - v2[a]) * t2;
+      const N2 = this.N, u = mod4(s / this.ds, N2), a = u | 0, x = v2[a];
+      return x + (v2[a + 1 < N2 ? a + 1 : 0] - x) * (u - a);
     }
     dir(s) {
-      const u = mod4(s / this.ds, this.N), a = Math.floor(u) % this.N, t2 = u - Math.floor(u);
-      return this.th[a] + ang(this.th[(a + 1) % this.N] - this.th[a]) * t2;
+      const N2 = this.N, u = mod4(s / this.ds, N2), a = u | 0, x = this.th[a];
+      return x + ang(this.th[a + 1 < N2 ? a + 1 : 0] - x) * (u - a);
     }
     pos(s, d = 0) {
       const t2 = this.dir(s);
@@ -13856,7 +13908,7 @@ return q;}`;
       }
       const V2 = corrida ? e.t === "curta" ? this.voltasCurta : this.voltas : 0;
       const vr = perfisDe(P, C7).tempo(0.94);
-      const mult = e.t === "treino" ? 4.5 : { 0: 5.2, 1: 4.7, 2: 4.4, 3: 4.4 }[e.q];
+      const mult = e.t === "treino" ? 4.5 : { 0: 7.4, 1: 7.2, 2: 6.8, 3: 6.6 }[e.q];
       const S2 = new Sessao({ pista: P, cat: C7, tipo: corrida ? "corrida" : e.t, voltas: V2, duracao: corrida ? 0 : mult * vr, participantes: L, dificuldade: this.dif, semente: (this.semente || 1) * 31 + this.i * 977 + 1, sprint: e.t === "curta", pontos: this.pontos, clima: { modo: this.clima }, regras: { ...this.regras, formacao: corrida && this.regras.formacao }, escDes: this.durab || 1, semParadas: this.extra.semParadas, travaLargada: op4.trava, tempoDecisao: op4.tempoDecisao, ajudaAsa: false });
       S2.rotulo = e.t === "treino" ? e.k ? "TL" + e.k : "Treino" : e.q ? "Q" + e.q : "Classificação";
       const eu = this.meuId || this.meusIds?.find((i) => S2.porId[i]);
@@ -21250,6 +21302,15 @@ return q;}`;
   var VEL = [1, 2, 4, 8];
   var PULA = [5, 10, 20];
   var MODOS2 = { auto: "Automático", estr: "Estrategista", manual: "Manual" };
+  var canal = new MessageChannel();
+  var segue = null;
+  var vezR = 0;
+  canal.port1.onmessage = () => {
+    const f = segue;
+    segue = null;
+    f?.();
+  };
+  var respira = () => new Promise((r2) => ++vezR % 2 || document.hidden ? (segue = r2, canal.port2.postMessage(0)) : setTimeout(r2));
   var CFG = { guia: false, difAuto: true, cenaSempre: false, mfd: false, tqLimpo: true, cenas: true, fatais: true, boxMao: true, treinos: 3, conversa: true, toque: "auto", tqDir: "arrasta", tqAce: false, tqSen: 1, tqSenI: 1, tqSenB: 1, tqFolga: 2, esc: [], tqVib: true, asaMan: false, retro: true, largAuto: true, v5: true, v6: true, linhaC: false, hudP: "jogo", camM: "perseg", rebob: 5, dirig: "inter", autoMarcha: true, abs: true, tc: true, ajudaDir: false, ajudaFreio: false, linha: true, travaLargada: true, danos: 1, falhas: true, sc: true, punicoes: true, formacao: false, dist: 1, dif: 70, tempoDecisao: 14, q: 1, fps: false, vol: 0.6, narr: true, voz: false, texto: 1, dalt: "", calmo: false, layout: "tv", modoIni: "manual", decide: "eu", vista: "mapa", mapa: "foto", tabG: false, ini: 2 };
   var App = class {
     constructor() {
@@ -21968,7 +22029,7 @@ return q;}`;
       const lim = Math.max(900, (S2.durEst || 600) * 4 + S2.t);
       while (!S2.acabou() && S2.t < lim) {
         const t0 = performance.now();
-        while (performance.now() - t0 < 45 && !S2.acabou()) {
+        while (performance.now() - t0 < 80 && !S2.acabou()) {
           for (let i = 0; i < 60; i++) {
             S2.tick();
             if (i % 12 === 0) this.grav.passo();
@@ -21977,7 +22038,7 @@ return q;}`;
           S2.eventos.length = 0;
         }
         this.carregando(true, "Simulando", S2.tipo === "corrida" ? S2.voltaLider / S2.voltas : S2.t / (S2.duracao * 1.2));
-        await new Promise((r2) => setTimeout(r2));
+        await respira();
       }
       this.carregando(false);
       this.pausa = false;
@@ -22008,7 +22069,7 @@ return q;}`;
       const cmd = a && { ...a.cmdo };
       while (S2.voltaLider < ate && !S2.acabou()) {
         const t0 = performance.now();
-        while (performance.now() - t0 < 45 && S2.voltaLider < ate && !S2.acabou()) {
+        while (performance.now() - t0 < 80 && S2.voltaLider < ate && !S2.acabou()) {
           for (let i = 0; i < 60; i++) {
             S2.tick();
             if (i % 12 === 0) this.grav.passo();
@@ -22020,11 +22081,12 @@ return q;}`;
           S2.eventos.length = 0;
         }
         this.carregando(true, `Pulando ${n} voltas`, (S2.voltaLider - de) / n);
-        await new Promise((r2) => setTimeout(r2));
+        await respira();
       }
       this.carregando(false);
       S2.simulando = false;
       S2.decRes = null;
+      this.luzes(-1);
       this.velAnt = null;
       this.pausa = false;
       this.acc = 0;

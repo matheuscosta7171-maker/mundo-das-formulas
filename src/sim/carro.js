@@ -4,6 +4,10 @@ import {clamp,lerp,ang} from './util.js';
 import {PNEUS} from '../dados/categorias.js';
 const RHO=1.2,G=9.81,CP=1.5,BP=16.5;
 const curvaPneu=a=>Math.sin(CP*Math.atan(BP*a));
+// elipse de atrito: força longitudinal, lateral e quanto a roda trava ou patina (resultado em EL, sem criar objetos)
+const EL=new Float64Array(3);
+function elipse(M,Fy,Fl,assist){const a=Math.abs(Fl);if(assist){EL[0]=Math.sign(Fl)*Math.min(a,Math.sqrt(Math.max(M*M*.0225,M*M-Fy*Fy*.98))*.985);EL[1]=Fy;EL[2]=0}
+  else if(a<=M*.97){EL[0]=Fl;EL[1]=Fy*Math.sqrt(Math.max(.05,1-(a/M)*(a/M)));EL[2]=0}else{EL[0]=Math.sign(Fl)*M*.84;EL[1]=Fy*.38;EL[2]=clamp((a/M-1)*2,.2,1)}}
 export const derivaPara=x=>{x=clamp(x,-.985,.985);return Math.tan(Math.asin(x)/CP)/BP};
 export const gripAgua=(c,w)=>{ // fator de aderência do composto conforme a água na pista (0 a 1)
   if(c==='I')return w<.12?lerp(.93,1,w/.12):w<.5?lerp(1,.93,(w-.12)/.38):lerp(.93,.72,(w-.5)/.5);
@@ -39,7 +43,7 @@ export class Carro{
     return{ice:p,el}}
   passo(dt,sup){ // sup: {e,d} aderência sob rodas esquerdas e direitas, {re,rd} resistência
     const c=this.cat;const v0=Math.abs(this.vx);const n=v0<14?4:v0<34?2:1;const h=dt/n;
-    for(let i=0;i<n;i++)this._sub(h,sup);
+    this.dc=h>.005?h*120:1;this.d9=this.dc===1?.9:.9**this.dc;for(let i=0;i<n;i++)this._sub(h,sup);
     this._lento(dt);
   }
   _sub(dt,sup){
@@ -51,8 +55,8 @@ export class Carro{
     const W=m*G+df,tr=m*this.ax*c.h/c.L;
     const bal=clamp(c.peso-.004+ajA,.38,.54);
     let Fzf=Math.max(200,m*G*c.peso+df*bal-tr),Fzr=Math.max(200,m*G*(1-c.peso)+df*(1-bal)+tr);
-    const gs=(sup.e+sup.d)/2,muC=(Fz,Fz0)=>c.mu*(1-.05*clamp(Fz/Fz0-1,-.6,2.6))*(1-.0011*Math.abs(this.ay));
-    const muf=muC(Fzf,m*G*c.peso)*this.gripPneu(0)*this.perf.mu*gs,mur=muC(Fzr,m*G*(1-c.peso))*this.gripPneu(1)*this.perf.mu*gs*1.045;
+    const gs=(sup.e+sup.d)/2,kay=1-.0011*Math.abs(this.ay);
+    const muf=c.mu*(1-.05*clamp(Fzf/(m*G*c.peso)-1,-.6,2.6))*kay*this.gripPneu(0)*this.perf.mu*gs,mur=c.mu*(1-.05*clamp(Fzr/(m*G*(1-c.peso))-1,-.6,2.6))*kay*this.gripPneu(1)*this.perf.mu*gs*1.045;
     const Mf=muf*Fzf,Mr=mur*Fzr;this.Mf=Mf;this.Mr=Mr;
     const af=d-Math.atan2(this.vy+this.lf*this.r,v)*Math.sign(vx||1),ar=-Math.atan2(this.vy-this.lr*this.r,v)*Math.sign(vx||1);
     // câmbio e motor
@@ -62,7 +66,7 @@ export class Carro{
     if(this.autoMarcha&&this.tMarcha<=0&&this.marcha>0){
       if(rpm>c.rpm*.985&&this.marcha<c.marchas.length)this.troca(1);
       else if(this.marcha>1){const tb=c.marchas[this.marcha-2]*(1+.012*(this.acerto.marchas-5))/3.6;if(Math.abs(vx)/tb<.86)this.troca(-1)}}
-    let Fx=0,fr=0;const pot=this.potencia();let usoIce=0,usoEl=0;this.trava*=.9;this.patina*=.9;
+    let Fx=0,fr=0;const pot=this.potencia();let usoIce=0,usoEl=0;this.trava*=this.d9;this.patina*=this.d9;
     if(cmd.ace>0&&this.marcha!==0&&this.tMarcha<=0){
       const rr=rpm/c.rpm;let f=rr>1.03?0:rr<.8?.55+.5625*(rr-.0)*.8:1;if(c.eletrico)f=1;f=clamp(f,.4,1);
       const P=(pot.ice*f+pot.el)*cmd.ace;Fx=Math.min(P/Math.max(vx,6),m*(c.tracaoTotal?17:15));
@@ -73,17 +77,14 @@ export class Carro{
     // forças laterais e elipse de atrito
     let Fyf=Mf*curvaPneu(af),Fyr=Mr*curvaPneu(ar);
     let Fxr=c.tracaoTotal?Fx*.62:Fx,Fxf=c.tracaoTotal?Fx*.38:0;
-    const elipse=(M,Fy,Fl,assist)=>{const a=Math.abs(Fl);if(assist){const lim=Math.sqrt(Math.max(M*M*.0225,M*M-Fy*Fy*.98))*.985;return[Math.sign(Fl)*Math.min(a,lim),Fy,0]}
-      if(a<=M*.97){return[Fl,Fy*Math.sqrt(Math.max(.05,1-(a/M)*(a/M))),0]}return[Math.sign(Fl)*M*.84,Fy*.38,clamp((a/M-1)*2,.2,1)]};
-    let r1=elipse(Mf,Fyf,Fxf-Fbf*Math.sign(vx||1),cmd.fre>0?this.abs:this.tc),r2=elipse(Mr,Fyr,Fxr-Fbr*Math.sign(vx||1),cmd.fre>0?this.abs:this.tc);
-    if(cmd.fre>0){this.trava=Math.max(this.trava,r1[2],r2[2])}else if(cmd.ace>0)this.patina=Math.max(this.patina,r2[2]);
-    Fxf=r1[0];Fyf=r1[1];Fxr=r2[0];Fyr=r2[1];
+    const ass=cmd.fre>0?this.abs:this.tc,sg=Math.sign(vx||1);elipse(Mf,Fyf,Fxf-Fbf*sg,ass);Fxf=EL[0];Fyf=EL[1];const e1=EL[2];elipse(Mr,Fyr,Fxr-Fbr*sg,ass);Fxr=EL[0];Fyr=EL[1];const e2=EL[2];
+    if(cmd.fre>0)this.trava=Math.max(this.trava,e1,e2);else if(cmd.ace>0)this.patina=Math.max(this.patina,e2);
     // bateria
     let el=0;if(c.ele){if(cmd.fre>0&&vx>9){const PB=Math.min(c.regen,-(Fxr+(c.eletrico?Fxf:0))*vx*(c.eletrico?.95:.8));el=-Math.max(0,PB)*.92}
       else if(cmd.ace<.05&&vx>12)el=-Math.min(c.regen*.3,m*(c.eletrico?1.5:.6)*vx)*.9;
       else if(!c.eletrico&&cmd.ace<.85&&vx>15)el=-90e3*(1-cmd.ace);
       else if(!c.eletrico&&this.energia===0&&vx>58&&!this.boost)el=-70e3;
-      if(cmd.ace>0&&el>=0)el=usoEl/.95;this.bat=clamp(this.bat-el*dt,0,this.batMax);this.fluxo+=(el-this.fluxo)*.05}
+      if(cmd.ace>0&&el>=0)el=usoEl/.95;this.bat=clamp(this.bat-el*dt,0,this.batMax);this.fluxo+=(el-this.fluxo)*.05*this.dc}
     this.comb=Math.max(0,this.comb-c.consumo*(this.motorUso=usoIce/Math.max(1,pot.ice)||0)*dt*(c.ice&&this.comb>0?1:0));
     if(c.ice&&this.comb<=0){Fxr*=cmd.ace>0?.2:1}
     const roda=m*G*.012+(sup.re+sup.rd)/2*m*Math.min(1,v/6),peso=-m*G*this.incl;
@@ -134,7 +135,7 @@ export class Perfis{
       }
       this.t.push(v)}
   }
-  v(s,g){const N=this.p.N,u=((s/this.p.ds)%N+N)%N,i=Math.floor(u)%N,j=(i+1)%N,f=u-Math.floor(u);const q=clamp((g-this.min)/this.passo,0,this.n-1.001),a=Math.floor(q),t=q-a,A=this.t[a],B=this.t[a+1];
+  v(s,g){const N=this.p.N;let u=s/this.p.ds;if(u<0||u>=N){u=(u%N+N)%N;if(u>=N)u=0}const i=u|0,j=i+1<N?i+1:0,f=u-i;const q=clamp((g-this.min)/this.passo,0,this.n-1.001),a=Math.floor(q),t=q-a,A=this.t[a],B=this.t[a+1];
     return(A[i]+(A[j]-A[i])*f)*(1-t)+(B[i]+(B[j]-B[i])*f)*t}
   tempo(g){let t=0;const N=this.p.N;for(let i=0;i<N;i++)t+=this.p.ds*this.p.esc[i]/this.v(i*this.p.ds,g);return t}
 }

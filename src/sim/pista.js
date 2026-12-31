@@ -1,7 +1,7 @@
 // Geometria da pista: eixo reamostrado, relevo, limites, boxes, traçado ideal e projeção (s,d).
 // Plano x (leste) / z (sul). Ângulo cresce para a direita. d>0 = direita do eixo.
 import {clamp,lerp,ang,suave,Rng,TAU} from './util.js';
-const mod=(a,n)=>((a%n)+n)%n;
+const mod=(a,n)=>a>=0?a<n?a:a%n:a>=-n?(a+=n)<n?a:0:((a%n)+n)%n;
 function suavizaCirc(v,sigma,n=3){ // média móvel repetida ~ gaussiana
   const N=v.length,r=Math.max(1,Math.round(sigma));let a=Float64Array.from(v);
   for(let k=0;k<n;k++){const b=new Float64Array(N);let s=0;for(let i=-r;i<=r;i++)s+=a[mod(i,N)];for(let i=0;i<N;i++){b[i]=s/(2*r+1);s+=a[mod(i+r+1,N)]-a[mod(i-r,N)]}a=b}
@@ -48,8 +48,8 @@ export class Pista{
     this.bb={x0,x1,z0,z1};
   }
   i(s){return mod(Math.round(s/this.ds),this.N)}
-  amostra(v,s){const u=mod(s/this.ds,this.N),a=Math.floor(u)%this.N,t=u-Math.floor(u);return v[a]+(v[(a+1)%this.N]-v[a])*t}
-  dir(s){const u=mod(s/this.ds,this.N),a=Math.floor(u)%this.N,t=u-Math.floor(u);return this.th[a]+ang(this.th[(a+1)%this.N]-this.th[a])*t}
+  amostra(v,s){const N=this.N,u=mod(s/this.ds,N),a=u|0,x=v[a];return x+(v[a+1<N?a+1:0]-x)*(u-a)}
+  dir(s){const N=this.N,u=mod(s/this.ds,N),a=u|0,x=this.th[a];return x+ang(this.th[a+1<N?a+1:0]-x)*(u-a)}
   pos(s,d=0){const t=this.dir(s);return{x:this.amostra(this.x,s)-Math.sin(t)*d,z:this.amostra(this.z,s)+Math.cos(t)*d,y:this.amostra(this.y,s),th:t}}
   _relevo(def){
     const N=this.N,y=new Float64Array(N);

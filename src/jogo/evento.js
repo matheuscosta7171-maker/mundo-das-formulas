@@ -25,7 +25,7 @@ export class Evento{
     let g=this.grid;if(corrida){if(!g){g=[...L].sort((a,b)=>this.forcaHoje(b)-this.forcaHoje(a)).map(p=>p.piloto.id)}if(e.t==='curta'&&C.id!=='f1')g=[...g.slice(0,10).reverse(),...g.slice(10)];L.forEach(p=>p.grid=g.indexOf(p.piloto.id)+1||g.length+1);L.sort((a,b)=>a.grid-b.grid)}
     for(const p of L){if(p.piloto.id===this.meuId||this.meusIds?.includes(p.piloto.id)){p.jogador=true;if(corrida&&op.pneu)p.pneu=op.pneu;if(this.extra.des&&corrida)p.des=this.extra.des}if(this.piaBox)p.equipe={...p.equipe,box:this.piaBox[p.equipe.id]??1}}
     const V=corrida?(e.t==='curta'?this.voltasCurta:this.voltas):0;const vr=perfisDe(P,C).tempo(.94);
-    const mult=e.t==='treino'?4.5:{0:5.2,1:4.7,2:4.4,3:4.4}[e.q];
+    const mult=e.t==='treino'?4.5:{0:7.4,1:7.2,2:6.8,3:6.6}[e.q];
     const S=new Sessao({pista:P,cat:C,tipo:corrida?'corrida':e.t,voltas:V,duracao:corrida?0:mult*vr,participantes:L,dificuldade:this.dif,semente:(this.semente||1)*31+this.i*977+1,sprint:e.t==='curta',pontos:this.pontos,clima:{modo:this.clima},regras:{...this.regras,formacao:corrida&&this.regras.formacao},escDes:this.durab||1,semParadas:this.extra.semParadas,travaLargada:op.trava,tempoDecisao:op.tempoDecisao,ajudaAsa:false});
     S.rotulo=e.t==='treino'?e.k?'TL'+e.k:'Treino':e.q?'Q'+e.q:'Classificação';const eu=this.meuId||this.meusIds?.find(i=>S.porId[i]);S.meu=eu?S.porId[eu]||null:null;const rv=S.porId[this.rivalId];if(rv&&S.meu){rv.rival=S.meu.id;S.meu.rival=rv.id;rv.fogo=this.tensao||0;S.rivalId=rv.id}return S}
   conclui(S){const e=this.atual,R=S.resultado();e.res=R;e.feito=true;e.voltas=S.voltas;

@@ -4,11 +4,12 @@ import {clamp,lerp,ang,suave} from './util.js';
 export const RITMO=[{n:'Poupar',g:.962,c:.74},{n:'Normal',g:.982,c:1},{n:'Forte',g:1,c:1.2},{n:'Máximo',g:1.013,c:1.5}];
 const LARG=2.6,CV=.45;
 export function vizinhos(S,a){ // carros próximos à frente e atrás, por distância na pista
-  const L=S.pista.L,v=a.viz;v.length=0;
-  for(const b of S.comps){if(b===a||b.fora||b.garagem)continue;let g=b.s-a.s;if(g>L/2)g-=L;else if(g<-L/2)g+=L;if(g>-70&&g<140){b._g=g;v.push({b,g})}}
-  v.sort((p,q)=>p.g-q.g);return v;
+  const L=S.pista.L,v=a.viz,R=a.vizR||(a.vizR=[]);v.length=0;const C=S.comps;
+  for(let i=0;i<C.length;i++){const b=C[i];if(b===a||b.fora||b.garagem)continue;let g=b.s-a.s;if(g>L/2)g-=L;else if(g<-L/2)g+=L;if(g>-70&&g<140){b._g=g;let o=R[v.length];if(!o)o=R[v.length]={b,g};o.b=b;o.g=g;v.push(o);
+    }}
+  for(let i=1;i<v.length;i++){const o=v[i];let j=i-1;while(j>=0&&v[j].g>o.g){v[j+1]=v[j];j--}v[j+1]=o}return v;
 }
-function faixaSg(P,s,v,W,x){let mx=1e9,mn=-1e9;for(let k=0;k<6;k++){const l=P.amostra(P.linha,s+v*k*.24);if(W-l<mx)mx=W-l;if(-W-l>mn)mn=-W-l}if(mx<0)mx=0;if(mn>0)mn=0;return x>mx?mx:x<mn?mn:x}
+function faixaSg(P,s,v,W,x){if(x===0)return 0;let mx=1e9,mn=-1e9;for(let k=0;k<6;k++){const l=P.amostra(P.linha,s+v*k*.24);if(W-l<mx)mx=W-l;if(-W-l>mn)mn=-W-l}if(mx<0)mx=0;if(mn>0)mn=0;return x>mx?mx:x<mn?mn:x}
 export function pilotar(S,a,dt){
   const P=S.pista,c=a.c,cat=S.cat,v=Math.max(c.vx,.5),m=c.massa,at=a.piloto.at,L=P.L;
   const lin=P.amostra(P.linha,a.s),W=P.meia-(P.rua?1.35:1.0),sx=P.sRel(a.s);
@@ -85,6 +86,8 @@ export function pilotar(S,a,dt){
   if(S.estado==='formacao')vmax=Math.min(vmax,46);
   if(sc){const f=S.neutra==='vsc'?.62:.6;vr*=1;vmax=Math.min(vmax,Math.max(14,vr*f+4),S.neutra==='vermelha'?34:62);if(S.sc&&S.neutra==='sc'&&!S.sc.puxa)vmax=Math.min(vmax,72)}
   if(lentoVolta)vmax=Math.min(vmax,Math.max(17,vr*(a.lento==='final'?.72:.84)));
+  // fim da volta de saída: abre espaço para o carro da frente, senão a volta rápida inteira é no ar sujo dele
+  if(a.lento==='saida'&&S.tipo!=='corrida'&&S.duracao-S.t>14){const falta=L-(a.s%L);if(falta<L*.3){for(const b of S.comps){if(b===a||b.fora||b.garagem||b.trilho||b.lento==='retorno')continue;let q=b.s-a.s;if(q<0)q+=L;const alvoG=b.naVolta?360:210;if(q>0&&q<alvoG){vmax=Math.min(vmax,Math.max(13,b.naVolta?20:Math.min(26,b.c.vx-(alvoG-q)*.05)))}}}}
   if(S.estado==='final'&&a.fim)vmax=Math.min(vmax,Math.max(16,vr*.7));
   if(S.amarelaEm(a.s))vr*=.93;
   if(a.paraEm!=null){const d=a.paraEm-a.dist;vmax=Math.min(vmax,d<=.1?0:Math.sqrt(2*5*Math.max(0,d)))}

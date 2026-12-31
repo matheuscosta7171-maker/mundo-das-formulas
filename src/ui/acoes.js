@@ -43,6 +43,7 @@ const contaDec=(S,x,id)=>{const D=(S.decs||[]).filter(d=>d.id===id&&!d.auto&&d.o
 // quem o jogo protege do mercado e dos acidentes em cada modo
 const ctxVida=k=>{const s=window.jogo.salvo,f=window.jogo.cfg.fatais!==false,pun=window.jogo.cfg.punicoes!==false;return k==='J'?{jogadorId:s.J.j.id,fatais:f,pun}:k==='C'?{minhaEquipe:s.C.c.eq,jogadorId:s.C.c.dono?'eu':undefined,dono:s.C.c.dono,fatais:f,pun}:{protege:[s.K?.id],fatais:f,pun}};
 const seguro=(b,t)=>{if(b.dataset.ok)return true;b.dataset.ok=1;b.textContent=t;b.classList.add('perigo');return false}; // confirmação no próprio botão
+import {DIFS} from './ajusteTq.js';
 // conjuntos de ajudas, do mais fácil ao mais exigente
 export const NIVEIS={casual:['Casual',{dirig:'arcade',autoMarcha:true,abs:true,tc:true,ajudaDir:true,ajudaFreio:true,linha:true,linhaC:false,asaMan:false,travaLargada:true,danos:.5,rebob:-1}],padrao:['Padrão',{dirig:'inter',autoMarcha:true,abs:true,tc:true,ajudaDir:false,ajudaFreio:false,linha:true,linhaC:true,asaMan:false,travaLargada:true,danos:1,rebob:5}],experiente:['Experiente',{dirig:'inter',autoMarcha:false,abs:true,tc:false,ajudaDir:false,ajudaFreio:false,linha:false,linhaC:true,asaMan:true,travaLargada:false,danos:1,rebob:3}],simulacao:['Simulação',{dirig:'sim',autoMarcha:false,abs:false,tc:false,ajudaDir:false,ajudaFreio:false,linha:false,linhaC:true,asaMan:true,travaLargada:false,danos:1.25,rebob:3}]};
 export const AC={...acoesModos({mundoNovo,registra,Evento,regras,forca,clona,guardaFoto}),
@@ -141,7 +142,7 @@ export const AC={...acoesModos({mundoNovo,registra,Evento,regras,forca,clona,gua
   abaCf(A,v){A.tela('config',{aba:v},1)},tecla(A,v,b){b.textContent='Aperte uma tecla';b.classList.add('pri');A.entrada.captura=c=>{if(c!=='Escape'||v==='menu'){const T=A.cfg.teclas=A.cfg.teclas||{};for(const k in ACOES)if(k!==v&&A.entrada.teclas(k).includes(c))T[k]=A.entrada.teclas(k).filter(x=>x!==c);T[v]=[c]}A.salvaCfg();A.re()}},teclasPadrao(A){A.cfg.teclas=null;A.salvaCfg();A.re()},
   // ---- Pausa e replay
   segue(A){A.fechaPausa()},voltaT(A){A.fechaPausa();A.abreVt()},
-  tqModo(A,v){A.cfg.tqDir=v;A.salvaCfg();if(v==='inclina')A.tq.sensor();A.reCtrl()},tqCentro(A){if(A.tq.bruto==null)return A.tq.sensor();A.cfg.tqZero={...A.cfg.tqZero,[A.ret?'ret':'deit']:Math.round(A.tq.bruto*10)/10};A.salvaCfg();A.aviso('Centro guardado.')},tqEdita(A){A.tq.aj.abre()},
+  tqDif(A,v){Object.assign(A.cfg,DIFS[v][1]);A.salvaCfg();A.reCtrl()},tqModo(A,v){A.cfg.tqDir=v;A.salvaCfg();if(v==='inclina')A.tq.sensor();A.reCtrl()},tqCentro(A){if(A.tq.bruto==null)return A.tq.sensor();A.cfg.tqZero={...A.cfg.tqZero,[A.ret?'ret':'deit']:Math.round(A.tq.bruto*10)/10};A.salvaCfg();A.aviso('Centro guardado.')},tqEdita(A){A.tq.aj.abre()},
   cheia(A){A.telaCheia()},nivel(A,v){Object.assign(A.cfg,NIVEIS[v][1]);A.salvaCfg();A.re()},reinicia(A,v,b){if(seguro(b,'Reiniciar mesmo?'))A.reinicia()},pula(A,v){A.pulaVoltas(+v)},simulaFim(A){A.fechaPausa();A.simulaAteFim()},sairPista(A,v,b){if(seguro(b,'Abandonar mesmo?'))A.sairDaPista()},pulaForm(A){A.pulaFormacao()},
   replay(A){A.abreReplay(false)},momentos(A){A.abreReplay(true)}
 };

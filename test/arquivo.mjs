@@ -1,0 +1,7 @@
+// Temporadas guardadas e ranking: node test/arquivo.mjs
+import assert from 'node:assert';import * as M from '../src/jogo/mundo.js';import * as A from '../src/jogo/arquivo.js';import {CAMPEOES,FINAL_2026} from '../src/dados/historia.js';
+for(let a=2006;a<=2026;a++){const T=A.temporada(M.novoMundo(1),'f1',a),c=CAMPEOES.f1.find(x=>+x.ano===a);assert.equal(T.p[0].n,c.p);assert.equal(T.c[0].n,c.cons);for(const r of T.r){assert(r.ord.length>=18&&!r.ord[0].fora);assert(r.pole);const g=r.ord.map(o=>o.grid).filter(Boolean);assert.equal(new Set(g).size,g.length,a+r.nome)}}
+assert.deepEqual(A.temporada(M.novoMundo(1),'f1',2026).p.map(x=>x.pts),FINAL_2026.pilotos.map(x=>x[2]));
+const m=M.novoMundo(3);for(let i=0;i<5;i++)M.rapido(m,'f1');const [x,y]=M.pilotosDe(m,'f1').filter((p,i,L)=>L.findIndex(q=>q.equipe===p.equipe)===i),ex=x.equipe,ey=y.equipe;x.equipe=ey;y.equipe=ex;for(let i=0;i<3;i++)M.rapido(m,'f1');
+let T=A.temporada(m,'f1',m.ano);const de=i=>T.r[i].ord.find(o=>o.id===x.id)?.eq.id;assert.equal(de(0),ex);assert.equal(de(7),ey);const ano=m.ano;for(let i=0;i<12;i++)M.fechaTemporada(m,{});T=A.temporada(m,'f1',ano);assert.equal(T.r,null);T=A.temporada(m,'f1',m.ano-1);assert(T.r.every(r=>r.temGrid));assert.equal(T.p.reduce((s,p)=>s+p.s[1],0),T.r.filter(r=>!r.curta).length);
+const R=A.ranking(m,2006);assert.equal(R.p.reduce((s,x)=>s+x.s[4],0),21+12);console.log('ok; arquivo de 12 anos:',Math.round(JSON.stringify(m.arq).length/1024),'KB')

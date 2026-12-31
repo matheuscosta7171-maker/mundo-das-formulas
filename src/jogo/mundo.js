@@ -1,4 +1,5 @@
 // Mundo vivo: temporadas de todas as categorias, carreiras dos pilotos, mercado, notícias e história
+import {arquiva,detalhe} from './arquivo.js';
 import {Rng,clamp} from '../sim/util.js';
 import {EQUIPES_F1,PILOTOS_F1,EQUIPES_REAIS,LIVRES_REAIS,CARROS_CAT,NOMES,CALENDARIOS,PATROCINADORES,PAISES} from '../dados/mundo.js';
 import {fases} from './fase.js';
@@ -52,7 +53,8 @@ export function registra(m,cat,pistaId,res,o={}){ // res:[{id,fora,melhor}] em o
   res.forEach((r,i)=>{const p=m.pilotos[r.id];if(!p)return;let q=r.fora?0:(pts[i]||0);if(!o.curta&&m.regras.vr&&vr&&vr.id===r.id&&i<10)q+=1;T.pts[r.id]=(T.pts[r.id]||0)+q;if(p.equipe)T.eq[p.equipe]=(T.eq[p.equipe]||0)+q;p.st.pts+=q;if(o.curta)return;p.st.gp++;if(r.fora)p.st.aba++;else{if(i===0)p.st.vit++;if(i<3)p.st.pod++}if(vr&&vr.id===r.id)p.st.vr++;(T.pos[r.id]=T.pos[r.id]||[]).push(r.fora?0:i+1);
     const esp=posEsperada(m,p);p.moral=clamp(p.moral+(r.fora?-3:clamp((esp-i-1)*.8,-5,7)),20,100);p.conf=clamp(p.conf+(r.fora?-2:clamp((esp-i-1)*.6,-4,6)),20,100)});
   if(o.pole&&m.pilotos[o.pole]&&!o.curta){m.pilotos[o.pole].st.pol++;if(CATEGORIAS[cat].pontosPole){T.pts[o.pole]=(T.pts[o.pole]||0)+3}}
-  T.res.push({p:pistaId,curta:!!o.curta,pole:o.pole,vr:vr?.id,vt:vr?.melhor,ord:res.map(r=>r.fora?'-'+r.id:r.id)});
+  T.res.push({p:pistaId,curta:!!o.curta,pole:o.pole,vr:vr?.id,vt:vr?.melhor,ord:res.map(r=>r.fora?'-'+r.id:r.id),...detalhe(res,o)});T.qe=T.qe||{};for(const r of res){const e=m.pilotos[r.id]?.equipe,v=T.qe[r.id];if(!e)continue;if(v&&v!==e)for(const c of T.res.slice(0,-1))if(!c.tr?.[r.id])(c.tr=c.tr||{})[r.id]=v;T.qe[r.id]=e} // quem troca de equipe no meio do ano mantém a antiga nas corridas já feitas
+ 
   if(!o.curta){T.etapa++;const w=m.pilotos[res[0].id],nm=acharPista(m,pistaId)?.nome||pistaId;if(cat==='f1'||o.principal||R.chance(.4))noticia(m,`${w.nome} vence em ${nm}`,frase(m,cat,res,T),cat);
     if(cat==='f1'){const top=Math.max(...m.equipes.f1.map(mediaEquipe)),i=res.slice(0,3).findIndex(r=>{const e=equipeDe(m,m.pilotos[r.id]);return e&&!r.fora&&mediaEquipe(e)<top-5});if(i>=0){const p=m.pilotos[res[i].id];noticia(m,i?`Zebra no pódio em ${nm}`:`Zebra vence em ${nm}`,`${p.nome} leva a ${equipeDe(m,p).nome} ao ${i+1}º lugar, à frente de carros bem mais fortes.`,cat)}}}}
 function frase(m,cat,res,T){const n=id=>m.pilotos[id]?.nome,L=tabela(m,cat);const a=res.filter(r=>r.fora).length;return`${n(res[1].id)} e ${n(res[2].id)} completam o pódio da ${CATEGORIAS[cat].nome}. ${n(L[0].id)} lidera o campeonato com ${L[0].pts} pontos${a?`. ${a} ${a>1?'carros abandonaram':'carro abandonou'}`:''}.`}
@@ -60,7 +62,7 @@ export function tabela(m,cat){const T=m.temp[cat];return pilotosDe(m,cat).map(p=
 export function tabelaEq(m,cat){const T=m.temp[cat];return m.equipes[cat].map(e=>({id:e.id,e,pts:T.eq[e.id]||0})).sort((a,b)=>b.pts-a.pts)}
 export function posEsperada(m,p){if(!p.equipe)return 12;const c=p.cat,f=q=>(c==='f1'?mediaEquipe(equipeDe(m,q))*.75:0)+nota(q)*(c==='f1'?.4:1);const v=f(p);return pilotosDe(m,c).filter(q=>f(q)>v).length+1}
 export function rapido(m,cat){ // corrida das outras categorias, calculada por força e sorte (não é a simulação 3D)
-  const T=m.temp[cat];if(T.etapa>=T.cal.length)return;const Q=participantes(m,cat),F=fases(Q,R.int(1,1e6)).F;const L=Q.map(({piloto:p,equipe:e})=>{const b=(cat==='f1'?mediaEquipe(e)*1.1:(e.forca||0)*1.5)+nota(p)+(p.moral-70)*.04+F[p.id]*620;return{id:p.id,s:b+R.gauss()*(cat==='f1'?4:5.2),q:b+R.gauss()*3,fora:R.chance(.05+(100-p.at.cons)*.0012)}});const pole=[...L].sort((a,b)=>b.q-a.q)[0].id;L.forEach(x=>{if(x.id===pole)x.s+=1.5});L.sort((a,b)=>a.fora-b.fora||b.s-a.s);registra(m,cat,T.cal[T.etapa],L,{pole})}
+  const T=m.temp[cat];if(T.etapa>=T.cal.length)return;const Q=participantes(m,cat),F=fases(Q,R.int(1,1e6)).F;const L=Q.map(({piloto:p,equipe:e})=>{const b=(cat==='f1'?mediaEquipe(e)*1.1:(e.forca||0)*1.5)+nota(p)+(p.moral-70)*.04+F[p.id]*620;return{id:p.id,s:b+R.gauss()*(cat==='f1'?4:5.2),q:b+R.gauss()*3,fora:R.chance(.05+(100-p.at.cons)*.0012)}});const pole=[...L].sort((a,b)=>b.q-a.q)[0].id;L.forEach(x=>{if(x.id===pole)x.s+=1.5});L.sort((a,b)=>a.fora-b.fora||b.s-a.s);const g=[...L].sort((a,b)=>(b.id===pole)-(a.id===pole)||b.q-a.q).map(x=>x.id);registra(m,cat,T.cal[T.etapa],L,{pole,grid:g})}
 export function avanca(m,principal){ // demais categorias acompanham o calendário da principal
   const P=m.temp[principal],f=P.etapa/P.cal.length;for(const c of CATS){if(c===principal)continue;const T=m.temp[c];while(T.etapa<Math.round(f*T.cal.length))rapido(m,c)}
   m.semana++;if(R.chance(.55))boato(m)}
@@ -70,6 +72,7 @@ export function fechaTemporada(m,ctx={}){ // ctx:{jogadorId, minhaEquipe}
   m.homNovas=[];  for(const c of CATS)while(m.temp[c].etapa<m.temp[c].cal.length)rapido(m,c);devolveTodos(m);
   const res={ano:m.ano,camp:{}},P=m.pilotos;
   for(const c of CATS){const L=tabela(m,c),E=tabelaEq(m,c);res.camp[c]={piloto:L[0].id,nome:P[L[0].id].nome,pe:equipeDe(m,P[L[0].id])?.nome,equipe:E[0].e.nome,eqId:E[0].id,pts:L[0].pts};P[L[0].id].st.tit++;L.forEach((q,i)=>{const p=P[q.id],ps=m.temp[c].pos[q.id]||[];p.hist.unshift({ano:m.ano,cat:c,eq:equipeDe(m,p)?.nome,pos:i+1,pts:q.pts,vit:ps.filter(x=>x===1).length});p.ult=i+1})}
+  arquiva(m,ctx);
   m.campeoes.unshift({ano:m.ano,...Object.fromEntries(CATS.map(c=>[c,{p:res.camp[c].nome,pe:res.camp[c].pe,e:res.camp[c].equipe,pts:res.camp[c].pts}]))});
   m.premios=[['Piloto do ano',res.camp.f1.nome],['Novato do ano',(pilotosDe(m,'f1').filter(p=>p.hist.filter(h=>h.cat==='f1').length===1).sort((a,b)=>a.ult-b.ult)[0]||pilotosDe(m,'f1').sort((a,b)=>a.idade-b.idade)[0]).nome],['Maior evolução',Object.values(P).filter(p=>p.cat).sort((a,b)=>(b.pot-nota(b))-(a.pot-nota(a)))[0].nome],['Equipe do ano',res.camp.f1.equipe]];
   noticia(m,`${res.camp.f1.nome} é campeão mundial de ${m.ano}`,`A ${res.camp.f1.equipe} leva o título de equipes.`,'f1','premio');

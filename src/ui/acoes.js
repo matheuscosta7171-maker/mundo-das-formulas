@@ -37,7 +37,7 @@ function mundoNovo(A){const m=clona(A.salvo.base);M.novaTemp(m);m.sem=Math.floor
 const voltasQ=(v,d,cat)=>v==='real'||v==='meia'?voltasDe(d,cat,v==='real'?1:.5):+v;
 const linhas=(t,L,f)=>`<div class="lin"><h2>${t}</h2><ul class="tp">${L.map(([a,b])=>`<li>${h(a)}<b>${f(b)}</b></li>`).join('')}</ul></div>`;
 const mi=v=>`${v<0?'-':'+'}${Math.abs(v).toFixed(2).replace('.',',')} mi`;
-const registra=(m,ev,R,e)=>{if(e.t==='quali'||e.t==='treino')return;M.registra(m,ev.cat,ev.def.id,R.map(r=>({id:r.id,fora:r.fora,melhor:r.melhor})),{curta:e.t==='curta',pole:ev.pole,principal:true});if(e.t==='corrida'){M.avanca(m,ev.cat);ev.vida=VD.passo(m,ev.cat,Object.fromEntries(R.filter(r=>r.fora&&r.motivo==='batida').map(r=>[r.id,r.fBat||8])),{...ctxVida(ev.ctx),lic:Object.fromEntries(R.map(r=>[r.id,r.lic||0]))})}};
+const registra=(m,ev,R,e)=>{if(e.t==='quali'||e.t==='treino')return;M.registra(m,ev.cat,ev.def.id,R.map(r=>({id:r.id,fora:r.fora,melhor:r.melhor,grid:r.grid,tempo:r.tempo,gap:r.gap,gapVoltas:r.gapVoltas,motivo:r.motivo,voltas:r.voltas,nPar:r.paradas.length})),{curta:e.t==='curta',pole:ev.pole,principal:true});if(e.t==='corrida'){M.avanca(m,ev.cat);ev.vida=VD.passo(m,ev.cat,Object.fromEntries(R.filter(r=>r.fora&&r.motivo==='batida').map(r=>[r.id,r.fBat||8])),{...ctxVida(ev.ctx),lic:Object.fromEntries(R.map(r=>[r.id,r.lic||0]))})}};
 // conta os acertos nas decisões e separa a mais marcante para a entrevista
 const contaDec=(S,x,id)=>{const D=(S.decs||[]).filter(d=>d.id===id&&!d.auto&&d.ok!=null&&d.p<1),q=x.dec=x.dec||{ok:0,n:0};q.n+=D.length;q.ok+=D.filter(d=>d.ok).length;const u=[...D].sort((a,b)=>a.p-b.p),e=[...D].reverse().find(d=>!d.ok);return{acerto:u.find(d=>d.ok)?.t,erro:e?.t}};
 // quem o jogo protege do mercado e dos acidentes em cada modo
@@ -73,8 +73,9 @@ export const AC={...acoesModos({mundoNovo,registra,Evento,regras,forca,clona,gua
   abaR(A,v){A.tela('resultado',{...A.args,aba:v,visto:1},1)},
   verEtapa(A,v){const e=A.ev.etapas[+v];if(e?.res)A.tela('resultado',{R:e.res,nome:e.nome,tipo:e.t,ev:A.ev,velho:true})},
   pneuIni(A,v){A.ev.pneu=A.ev.pneu===v?null:v;A.re()},
-  histCat(A,v){A.tela('historia',{...A.histArgs,cat:v},1)},histAba(A,v){A.tela('historia',{...A.histArgs,aba:v},1)},
-  campCat(A,v){A.tela('campeonato',{...A.campArgs,cat:v},1)},campAba(A,v){A.tela('campeonato',{...A.campArgs,aba:v},1)},
+  histCat(A,v){A.tela('historia',{...A.histArgs,cat:v},1)},histAba(A,v){v==='temporadas'?A.tela('campeonato',{cat:'f1',ano:2026,v:'historia'}):A.tela('historia',{...A.histArgs,aba:v},1)},
+  campAno(A,v){A.tela('campeonato',{...A.campArgs,ano:+v},1)},anoH(A,v){const[cat,ano]=v.split('|'),c=A.nomeTela==='campeonato';A.tela('campeonato',{...(c?A.campArgs:{v:'historia'}),cat,ano:+ano,aba:'pilotos'},c?1:0)},etapaH(A,v){const[cat,ano,i]=v.split('|');A.tela('etapaH',{cat,ano:+ano,i:+i,m:A.campArgs?.m},A.nomeTela==='etapaH')},rkDe(A,v){A.rkDe=v;A.re()},rkO(A,v){A.rkO=v;A.re()},
+  campCat(A,v){A.tela('campeonato',{...A.campArgs,cat:v,ano:undefined},1)},campAba(A,v){A.tela('campeonato',{...A.campArgs,aba:v},1)},
   ficha(A,v){A.tela('ficha',{id:v})},fichaEq(A,v){const[cat,id]=v.split('|');A.tela('fichaEq',{cat,id})},
   foto(A,v){A.pegaArquivo('image/*,.heic,.heif',async f=>{A.aviso('Abrindo a foto...');try{poeFoto(v,await reduz(f));A.salva();A.re();A.aviso('Foto colocada.')}catch(e){A.aviso(e.message==='heic'?'Não consegui abrir a foto do iPhone (HEIC). Confira a internet ou use uma foto JPG.':'Não consegui abrir essa imagem. Use uma foto JPG, PNG ou HEIC.')}})},semFoto(A,v){poeFoto(v,null);A.salva();A.re()},
   fotoNovo(A){AC.foto(A,'p:novo')},palCap(A,v){const[q,a,b]=v.split('|'),o=q.split('.').reduce((x,k)=>x[k],A);o.capacete.cor=a;o.capacete.cor2=b;o.macacao=a;if(q!=='novo')A.salva();A.re()},

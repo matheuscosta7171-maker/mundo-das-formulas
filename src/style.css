@@ -407,3 +407,4 @@ html,body,#c,#vista{height:calc(100% + var(--fb))}#tela{bottom:calc(-1*var(--fb)
 #gpn .g-linha{width:34px;height:60px;border-radius:4px;background:linear-gradient(0deg,#21d07a 45%,#ffd23b 60%,#ff2d2d 78%)}#gpn .g-lado{width:22px;height:60px;border-radius:12px 0 0 12px;background:linear-gradient(90deg,#ff2d2d,transparent)}
 /* em pé, a decisão fica acima dos pedais e do volante */
 .cel.ret.comtq #dec{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 320px)}
+body:has(#tq:not([hidden]) .q-mar:not([hidden])).comtq:not(.cel) .p-dial{translate:0 -58px}

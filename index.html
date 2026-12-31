@@ -326,7 +326,7 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100
 .cel .painel:not(#pn-torre,#pn-piloto) .cp{max-height:calc(100dvh - 110px)}
 @media(max-width:780px){.cel:not(.ret) .modos{display:none!important}}
 .cel.ret #barra{height:auto}.cel.ret #barra>div{height:44px}.cel.ret .vels{flex:1}.cel.ret .vels button{flex:1}.cel.ret .cam1{flex:1.2}.cel.ret .cam1>button{flex:1}.cel.ret .cam1{position:static!important}.cel.ret .viz{top:calc(100% + 6px);left:0;right:0;transform:none;grid-template-columns:repeat(5,1fr)}.cel.ret #barra .viz button{padding:0;font-size:11.5px;white-space:normal;line-height:1.05}.cel.ret #barra .modos button{padding:0 .15em}.cel.ret #pn-torre{top:calc(max(6px,env(safe-area-inset-top)) + 102px);height:44vh}
-.cel:not(.ret):has(:is(.viz,.lst):not([hidden])) #dec{top:calc(max(6px,env(safe-area-inset-top)) + 154px)}body:not(.cel):has(:is(.viz,.lst):not([hidden])) #dec{top:166px}
+.cel:not(.ret):has(:is(.viz,.lst):not([hidden])) #dec{top:calc(max(6px,env(safe-area-inset-top)) + 198px)}body:not(.cel):has(:is(.viz,.lst):not([hidden])) #dec{top:210px}
 #barra .lst{grid-template-columns:repeat(4,minmax(6em,1fr))}#barra .plr>button{color:#fff}.lst button:disabled{opacity:.35}
 .cel #barra>.cam1{min-width:0}.cel .cam1>button{overflow:hidden;text-overflow:ellipsis}
 .cel.ret .plr{order:4;flex:.6;position:static!important}.cel.ret .plr>button{flex:1}.cel.ret .lst{top:calc(100% + 6px);left:0;right:0;transform:none}
@@ -341,6 +341,10 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100
 body:not(.cel):not(.limpo).pista #oc.on{bottom:188px}body:not(.cel).dirige #oc.on{bottom:auto!important}
 .cel.ret #barra>.cam1{flex:1 0 100px}
 .esp.dirige #oc.on,.esp.cel.dirige #oc.on{top:calc(var(--eh) + 8px)}.cel.dirige .oc-c small{display:none}.cel.dirige .oc-c:not([hidden])+.oc-n{display:none}.cel.dirige .oc-c{padding:.25rem .7rem .3rem .4rem;background:rgba(8,16,15,.84)}.cel.dirige .oc-c .ft{width:2rem;height:2.2rem}.dirige.pista:has(#oc.on) #cv{visibility:hidden}
+#barra :is(.viz,.lst) .mzr{grid-column:1/-1;height:38px;background:rgba(255,255,255,.13);font-weight:600}
+:is([data-camp],[data-plr])::after{content:' ▾';color:var(--o)}:is([data-camp],[data-plr])[aria-expanded=true]::after{content:' ▴'}
+/* troca de posição na tabela: quem sobe passa por cima, sem misturar os textos */
+.ln{transition-duration:.3s}.ln.mv{background:#12302a}.ln.mv.foco{background:#3a4f4a}
 </style>
 </head>
 <body>
@@ -14599,6 +14603,18 @@ return q;}`;
       for (const a of S2.ordem) {
         const l = this.lin[a.id];
         if (!l) continue;
+        if (l.ps !== a.pos) {
+          if (l.ps) {
+            l.l.classList.add("mv");
+            l.l.style.zIndex = a.pos < l.ps ? 2 : 1;
+            l.mv = performance.now() + 420;
+          }
+          l.ps = a.pos;
+        } else if (l.mv && performance.now() > l.mv) {
+          l.mv = 0;
+          l.l.classList.remove("mv");
+          l.l.style.zIndex = "";
+        }
         l.l.style.transform = `translateY(${(a.pos - 1) * 1.72}em)`;
         const g = a.grid - a.pos;
         l.po.textContent = a.pos;
@@ -22325,24 +22341,36 @@ return q;}`;
         } else this.esconde(d.re, false);
       };
       $3("#cv").onclick = () => this.conversa.cala();
-      b.innerHTML = `<div class="modos" role="group" aria-label="Modo de controle">${Object.entries(MODOS2).map(([k, n]) => `<button class="m-${k}" data-modo="${k}">${n}</button>`).join("")}<kbd></kbd></div><div class="vels" role="group" aria-label="Velocidade"><button data-p title="Pausar">❚❚</button>${VEL.map((v2) => `<button data-vel="${v2}">${v2}x</button>`).join("")}</div><div class="cams" role="group" aria-label="Câmera">${CAMERAS.map(([m, n], i) => `<button data-cam="${i}" class="c-${m}" title="Tecla ${i + 1}">${n}</button>`).join("")}<button data-dir title="A transmissão escolhe carro e câmera">Direção</button></div><div class="cam1"><button data-camp aria-expanded="false"></button><div class="viz" hidden role="group" aria-label="Visão da corrida">${CAMERAS.map(([m, n], i) => `<button data-cam="${i}" class="c-${m}">${n}</button>`).join("")}<button data-dir>TV automática</button></div></div><div class="plr"><button data-plr aria-expanded="false">Pular</button><div class="lst" hidden role="group" aria-label="Pular voltas">${PULA.map((n) => `<button data-pula="${n}">${n} voltas</button>`).join("")}<button data-pula="fim">Até o fim</button></div></div><div class="pans"><button data-esc="barra" title="Esconder estes botões" aria-label="Esconder estes botões">✕</button><button data-radio>Rádio</button><button data-pans aria-expanded="false">Painéis</button><div class="pop" hidden><button data-esc="tudo"><b>Esconder tudo</b></button><div class="sg">${[["completo", "Completo"], ["tv", "TV"], ["limpo", "Limpo"]].map(([k, n]) => `<button data-lay="${k}">${n}</button>`).join("")}</div>${Object.entries(PAINEIS).map(([k, [n]]) => `<button data-pn="${k}">${n}</button>`).join("")}</div><button data-menu>Menu</button></div>`;
+      b.innerHTML = `<div class="modos" role="group" aria-label="Modo de controle">${Object.entries(MODOS2).map(([k, n]) => `<button class="m-${k}" data-modo="${k}">${n}</button>`).join("")}<kbd></kbd></div><div class="vels" role="group" aria-label="Velocidade"><button data-p title="Pausar">❚❚</button>${VEL.map((v2) => `<button data-vel="${v2}">${v2}x</button>`).join("")}</div><div class="cams" role="group" aria-label="Câmera">${CAMERAS.map(([m, n], i) => `<button data-cam="${i}" class="c-${m}" title="Tecla ${i + 1}">${n}</button>`).join("")}<button data-dir title="A transmissão escolhe carro e câmera">Direção</button></div><div class="cam1"><button data-camp aria-expanded="false"></button><div class="viz" hidden role="group" aria-label="Visão da corrida">${CAMERAS.map(([m, n], i) => `<button data-cam="${i}" class="c-${m}">${n}</button>`).join("")}<button data-dir>TV automática</button><button class="mzr" data-fecha>Minimizar ▴</button></div></div><div class="plr"><button data-plr aria-expanded="false">Pular</button><div class="lst" hidden role="group" aria-label="Pular voltas">${PULA.map((n) => `<button data-pula="${n}">${n} voltas</button>`).join("")}<button data-pula="fim">Até o fim</button><button class="mzr" data-fecha>Minimizar ▴</button></div></div><div class="pans"><button data-esc="barra" title="Esconder estes botões" aria-label="Esconder estes botões">✕</button><button data-radio>Rádio</button><button data-pans aria-expanded="false">Painéis</button><div class="pop" hidden><button data-esc="tudo"><b>Esconder tudo</b></button><div class="sg">${[["completo", "Completo"], ["tv", "TV"], ["limpo", "Limpo"]].map(([k, n]) => `<button data-lay="${k}">${n}</button>`).join("")}</div>${Object.entries(PAINEIS).map(([k, [n]]) => `<button data-pn="${k}">${n}</button>`).join("")}</div><button data-menu>Menu</button></div>`;
+      const fecha = () => {
+        for (const q of [".viz", ".lst"]) b.querySelector(q).hidden = true;
+        for (const q of ["[data-camp]", "[data-plr]"]) b.querySelector(q).setAttribute("aria-expanded", false);
+      };
+      document.addEventListener("pointerdown", (e) => {
+        if (!e.target.closest?.(".cam1,.plr")) fecha();
+      }, true);
       const aja = (t2) => {
         const d = t2.dataset;
-        if (d.modo) this.modo(d.modo);
+        if (t2.closest(".viz,.lst")) fecha();
+        if ("camp" in d || "plr" in d) {
+          const q = b.querySelector("camp" in d ? ".viz" : ".lst").hidden;
+          fecha();
+          b.querySelector("camp" in d ? ".viz" : ".lst").hidden = !q;
+        }
+        if ("fecha" in d) ;
+        else if (d.modo) this.modo(d.modo);
         else if ("p" in d) this.acao("pausa");
         else if (d.vel) this.setVel(+d.vel);
         else if (d.cam) this.camera(+d.cam);
         else if ("camp" in d) {
           const v2 = b.querySelector(".viz");
-          v2.hidden = !v2.hidden;
           t2.setAttribute("aria-expanded", !v2.hidden);
           b.querySelector(".pop").hidden = b.querySelector(".lst").hidden = true;
         } else if ("plr" in d) {
           const v2 = b.querySelector(".lst"), r2 = this.podePular();
-          v2.hidden = !v2.hidden;
           t2.setAttribute("aria-expanded", !v2.hidden);
           b.querySelector(".pop").hidden = b.querySelector(".viz").hidden = true;
-          for (const x of v2.children) x.disabled = x.dataset.pula === "fim" ? false : r2 < +x.dataset.pula;
+          for (const x of v2.querySelectorAll("[data-pula]")) x.disabled = x.dataset.pula === "fim" ? false : r2 < +x.dataset.pula;
         } else if (d.pula) {
           b.querySelector(".lst").hidden = true;
           d.pula === "fim" ? this.simulaAteFim() : this.pulaVoltas(+d.pula);

@@ -315,7 +315,7 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100
 .cel .painel:not(#pn-torre,#pn-piloto) .cp{max-height:calc(100dvh - 110px)}
 @media(max-width:780px){.cel:not(.ret) .modos{display:none!important}}
 .cel.ret #barra{height:auto}.cel.ret #barra>div{height:44px}.cel.ret .vels{flex:1}.cel.ret .vels button{flex:1}.cel.ret .cam1{flex:1.2}.cel.ret .cam1>button{flex:1}.cel.ret .cam1{position:static!important}.cel.ret .viz{top:calc(100% + 6px);left:0;right:0;transform:none;grid-template-columns:repeat(5,1fr)}.cel.ret #barra .viz button{padding:0;font-size:11.5px;white-space:normal;line-height:1.05}.cel.ret #barra .modos button{padding:0 .15em}.cel.ret #pn-torre{top:calc(max(6px,env(safe-area-inset-top)) + 102px);height:44vh}
-.cel:not(.ret):has(:is(.viz,.lst):not([hidden])) #dec{top:calc(max(6px,env(safe-area-inset-top)) + 154px)}body:not(.cel):has(:is(.viz,.lst):not([hidden])) #dec{top:166px}
+.cel:not(.ret):has(:is(.viz,.lst):not([hidden])) #dec{top:calc(max(6px,env(safe-area-inset-top)) + 198px)}body:not(.cel):has(:is(.viz,.lst):not([hidden])) #dec{top:210px}
 #barra .lst{grid-template-columns:repeat(4,minmax(6em,1fr))}#barra .plr>button{color:#fff}.lst button:disabled{opacity:.35}
 .cel #barra>.cam1{min-width:0}.cel .cam1>button{overflow:hidden;text-overflow:ellipsis}
 .cel.ret .plr{order:4;flex:.6;position:static!important}.cel.ret .plr>button{flex:1}.cel.ret .lst{top:calc(100% + 6px);left:0;right:0;transform:none}
@@ -330,3 +330,7 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100
 body:not(.cel):not(.limpo).pista #oc.on{bottom:188px}body:not(.cel).dirige #oc.on{bottom:auto!important}
 .cel.ret #barra>.cam1{flex:1 0 100px}
 .esp.dirige #oc.on,.esp.cel.dirige #oc.on{top:calc(var(--eh) + 8px)}.cel.dirige .oc-c small{display:none}.cel.dirige .oc-c:not([hidden])+.oc-n{display:none}.cel.dirige .oc-c{padding:.25rem .7rem .3rem .4rem;background:rgba(8,16,15,.84)}.cel.dirige .oc-c .ft{width:2rem;height:2.2rem}.dirige.pista:has(#oc.on) #cv{visibility:hidden}
+#barra :is(.viz,.lst) .mzr{grid-column:1/-1;height:38px;background:rgba(255,255,255,.13);font-weight:600}
+:is([data-camp],[data-plr])::after{content:' ▾';color:var(--o)}:is([data-camp],[data-plr])[aria-expanded=true]::after{content:' ▴'}
+/* troca de posição na tabela: quem sobe passa por cima, sem misturar os textos */
+.ln{transition-duration:.3s}.ln.mv{background:#12302a}.ln.mv.foco{background:#3a4f4a}

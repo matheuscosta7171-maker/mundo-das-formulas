@@ -18,7 +18,7 @@ import {MOMENTOS,partsDe} from '../dados/momentos.js';
 import * as RV from '../jogo/rival.js';
 import {guardaEv,tomaEv,abreEtapa} from './pausaEv.js';
 import * as CM from '../jogo/caminho.js';
-import {poeJeito,acerta} from './jeito.js';
+import {poeJeito,poeAjuda,acerta} from './jeito.js';
 import {abreGuiaP} from './guiaPainel.js';
 import {etapaRapida} from '../jogo/rapida.js';
 import {clamp} from '../sim/util.js';
@@ -50,7 +50,7 @@ const ctxVida=k=>{const s=window.jogo.salvo,f=window.jogo.cfg.fatais!==false,pun
 const seguro=(b,t)=>{if(b.dataset.ok)return true;b.dataset.ok=1;b.textContent=t;b.classList.add('perigo');return false}; // confirmação no próprio botão
 import {DIFS} from './ajusteTq.js';
 // conjuntos de ajudas, do mais fácil ao mais exigente
-export const NIVEIS={casual:['Casual',{dirig:'arcade',autoMarcha:true,abs:true,tc:true,ajudaDir:true,ajudaFreio:true,linha:true,linhaC:false,asaMan:false,travaLargada:true,danos:.5,rebob:-1}],padrao:['Padrão',{dirig:'inter',autoMarcha:true,abs:true,tc:true,ajudaDir:false,ajudaFreio:false,linha:true,linhaC:true,asaMan:false,travaLargada:true,danos:1,rebob:5,tqAce:false}],experiente:['Experiente',{dirig:'inter',autoMarcha:false,abs:true,tc:false,ajudaDir:false,ajudaFreio:false,linha:false,linhaC:true,asaMan:true,travaLargada:false,danos:1,rebob:3,tqAce:false}],simulacao:['Simulação',{dirig:'sim',autoMarcha:false,abs:false,tc:false,ajudaDir:false,ajudaFreio:false,linha:false,linhaC:true,asaMan:true,travaLargada:false,danos:1.25,rebob:3,tqAce:false}]};
+export const NIVEIS={casual:['Casual',{dirig:'arcade',autoMarcha:true,abs:true,tc:true,ajudaDir:true,dirAj:3,ajudaFreio:true,linha:true,linhaC:false,asaMan:false,travaLargada:true,danos:.5,rebob:-1}],padrao:['Padrão',{dirig:'inter',autoMarcha:true,abs:true,tc:true,ajudaDir:true,dirAj:2,ajudaFreio:false,linha:true,linhaC:true,asaMan:false,travaLargada:true,danos:1,rebob:5,tqAce:false}],experiente:['Experiente',{dirig:'inter',autoMarcha:false,abs:true,tc:false,ajudaDir:false,ajudaFreio:false,linha:false,linhaC:true,asaMan:true,travaLargada:false,danos:1,rebob:3,tqAce:false}],simulacao:['Simulação',{dirig:'sim',autoMarcha:false,abs:false,tc:false,ajudaDir:false,ajudaFreio:false,linha:false,linhaC:true,asaMan:true,travaLargada:false,danos:1.25,rebob:3,tqAce:false}]};
 export const AC={...acoesModos({mundoNovo,registra,Evento,regras,forca,clona,guardaFoto}),
   abaS(A,v){A.abaS=v;A.re()},verS(A,v){A.abaS=v;A.tela('saves')},
   abreS(A,v){const[k,i]=v.split('|');SV.troca(A.salvo,k,+i);M.poeLivres(A.salvo[k]?.m);M.dezCurtas(A.salvo[k]?.m);A.abaS=k;A.salva();A.tela(k==='J'?'jogador':'carreira')},
@@ -72,7 +72,7 @@ export const AC={...acoesModos({mundoNovo,registra,Evento,regras,forca,clona,gua
     A.abreEvento(new Evento({tipo:'guia',cat:'f1',def,voltas:4,parts:L,meuId:'guia',grid:L.map(p=>p.piloto.id),etapas:['corrida'],clima:'seco',dif:25,regras:{danos:.25,falhas:0,sc:0,punicoes:0},forca,modo:'manual',volta:'inicio',semente:11,depois:()=>A.guia.resumo()}),true)},
   modoEv(A,v){const e=A.ev;e.modo=v;if(e.ctx==='K')A.salvo.K.modo=v;else if(e.ctx!=='C'||A.salvo.C.c.dono)A.cfg.modoIni=v;A.salva();A.re()},
   como(A,v){const e=A.ev;e.sim=v==='simula'?e.atual.t:null;if(v==='simula')return A.re();AC.modoEv(A,v==='manual'?'manual':e.modo==='auto'?'auto':'estr')},
-  jeito(A,v){if(v==='auto'){AC.modoEv(A,'auto');return A.aviso('A IA vai dirigir e decidir. Para voltar ao volante, escolha Correr.')}poeJeito(A,v);acerta(A)},guiaPainel(A){abreGuiaP(A)},
+  jeito(A,v){if(v==='auto'){AC.modoEv(A,'auto');return A.aviso('A IA vai dirigir e decidir. Para voltar ao volante, escolha Correr.')}poeJeito(A,v);acerta(A)},ajVirar(A,v){poeAjuda(A,+v);acerta(A)},guiaPainel(A){abreGuiaP(A)},
   modoP(A,v){A.fechaPausa();A.modo(v)},
   distEv(A,v){const e=A.ev;e.poeDist(+v);if(e.ctx==='K')A.salvo.K.dist=+v;else A.cfg.dist=+v;A.salva();A.re()},correr(A){A.correEtapa()},simular(A){A.correEtapa(true)},pularTreino(A,v){const e=A.ev;do e.i++;while(v==='todos'&&e.atual?.t==='treino');A.tela('evento')},
   saiEvento(A,v,b){const ev=A.ev,vai=()=>{A.ev=null;const t=ev?.tipo;A.vaiInicio(t==='rapida'||t==='assistir'?t:ev?.volta||'inicio')};if(!ev?.ctx){if(ev?.i>0&&!seguro(b,'Sair e perder as sessões feitas?'))return;return vai()}guardaEv(A,ev);if(ev.i>0&&!ev.fim)A.aviso('Seu fim de semana ficou guardado. É só voltar para continuar.');vai()},

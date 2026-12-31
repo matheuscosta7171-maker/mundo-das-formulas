@@ -408,3 +408,4 @@ html,body,#c,#vista{height:calc(100% + var(--fb))}#tela{bottom:calc(-1*var(--fb)
 /* em pé, a decisão fica acima dos pedais e do volante */
 .cel.ret.comtq #dec{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 320px)}
 body:has(#tq:not([hidden]) .q-mar:not([hidden])).comtq:not(.cel) .p-dial{translate:0 -58px}
+.ctq .jei .sg.q4,.cel.ret .ctq .jei .sg.q4{grid-template-columns:repeat(4,1fr)}#pausa .jei .sg.q4 button{padding:.4rem .2rem}.jei .nt{min-height:0}

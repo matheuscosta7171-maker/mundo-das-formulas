@@ -395,6 +395,6 @@ body:has(#abv:not([hidden])) #parado{display:none}
 .sims li,.mpod li{line-height:1.2}.sims li{padding:.22rem 0}.sims li .me,.sims li img,.sims li svg{vertical-align:middle}
 
 /* celular em pé: folga abaixo da barra de hora e bateria, e a cena até a borda de baixo quando o iPhone entrega uma tela mais curta (--fb) */
-.cel.ret{--sat:calc(env(safe-area-inset-top,0px) + min(10px,env(safe-area-inset-top,0px)))}
-#c,#vista{height:calc(100% + var(--fb))}#tela{bottom:calc(-1*var(--fb))}
+.cel.ret{--sat:calc(env(safe-area-inset-top,0px) + min(24px,env(safe-area-inset-top,0px)))}
+html,body,#c,#vista{height:calc(100% + var(--fb))}#tela{bottom:calc(-1*var(--fb))}
 .cel.ret.dirige #info,.cel.ret.dirige.esp #info{top:calc(max(8px,var(--sat)) + 296px);white-space:nowrap}.cel.ret.clean.dirige #info,.cel.ret.clean.dirige.esp #info{top:calc(max(8px,var(--sat)) + 210px)}

@@ -406,8 +406,8 @@ body:has(#abv:not([hidden])) #parado{display:none}
 .sims li,.mpod li{line-height:1.2}.sims li{padding:.22rem 0}.sims li .me,.sims li img,.sims li svg{vertical-align:middle}
 
 /* celular em pé: folga abaixo da barra de hora e bateria, e a cena até a borda de baixo quando o iPhone entrega uma tela mais curta (--fb) */
-.cel.ret{--sat:calc(env(safe-area-inset-top,0px) + min(10px,env(safe-area-inset-top,0px)))}
-#c,#vista{height:calc(100% + var(--fb))}#tela{bottom:calc(-1*var(--fb))}
+.cel.ret{--sat:calc(env(safe-area-inset-top,0px) + min(24px,env(safe-area-inset-top,0px)))}
+html,body,#c,#vista{height:calc(100% + var(--fb))}#tela{bottom:calc(-1*var(--fb))}
 .cel.ret.dirige #info,.cel.ret.dirige.esp #info{top:calc(max(8px,var(--sat)) + 296px);white-space:nowrap}.cel.ret.clean.dirige #info,.cel.ret.clean.dirige.esp #info{top:calc(max(8px,var(--sat)) + 210px)}
 </style>
 </head>
@@ -18296,6 +18296,38 @@ return q;}`;
     return `<section><p>Pilotos que ainda correm e estão sem contrato de titular. As equipes também procuram aqui quando abre uma vaga.</p>${g("Perderam a vaga neste ano", N1)}${g("Sem contrato", N22)}${L.length ? "" : "<p>Ninguém está livre agora.</p>"}</section>`;
   };
 
+  // src/ui/pausaEv.js
+  var chaveEv = (A, k) => {
+    const s = A.salvo[k], m = s?.m, c = k === "J" ? m?.pilotos[s.j.id]?.cat : k === "K" ? s?.cat : "f1", T2 = m?.temp[c];
+    return T2 ? [m.ano, c, T2.etapa, k === "J" ? m.pilotos[s.j.id].equipe : ""].join("|") : null;
+  };
+  var guardaEv = (A, ev) => {
+    const k = ev.ctx;
+    if (ev.i > 0 && !ev.fim) (A.evG = A.evG || {})[k] = { ev, m: A.salvo[k].m, ch: chaveEv(A, k) };
+    else if (A.evG) delete A.evG[k];
+  };
+  var evGuardado = (A, k) => {
+    const g = A.evG?.[k];
+    return g && g.m === A.salvo[k]?.m && g.ch === chaveEv(A, k) ? g.ev : null;
+  };
+  var irEtapa = (A, k, d = "") => {
+    const g = evGuardado(A, k);
+    return bt("etapa" + k, g ? `Continuar: ${g.atual.nome}` : "Ir para o fim de semana", "", "pri", d);
+  };
+  var abreEtapa = (A, k, cria) => {
+    const g = evGuardado(A, k);
+    if (g) {
+      A.ev = g;
+      return A.tela("evento");
+    }
+    A.abreEvento(cria());
+  };
+  var tomaEv = (A, k) => {
+    const g = evGuardado(A, k);
+    if (A.evG) delete A.evG[k];
+    return g;
+  };
+
   // src/ui/modos.js
   var bt2 = (a, t2, v3 = "", c = "", x = "") => `<button class="bt ${c}" data-a="${a}" data-v="${h(v3)}" ${x}>${t2}</button>`;
   var op2 = (L, s) => L.map(([v3, t2]) => `<option value="${h(v3)}" ${String(v3) === String(s) ? "selected" : ""}>${h(t2)}</option>`).join("");
@@ -18322,7 +18354,7 @@ return q;}`;
       <section class="lad"><div class="esc-p">${retrato(e.piloto, e.equipe.cor, e.equipe.cor2)}<div><h2>${h(e.piloto.nome)}</h2><p>${h(e.equipe.nome)}, nº ${e.piloto.numero}</p>${bt2("criaK", "Começar o campeonato", "", "pri")}</div></div></section></div><h2>Escolha o piloto</h2><div class="cards pil">${L2.map(({ piloto: p2, equipe: e2 }) => `<button data-a="pilotoK" data-v="${p2.id}" aria-pressed="${p2.id === q.piloto}">${retrato(p2, e2.cor, e2.cor2)}<b>${h(p2.nome)}</b><span>${marcaE(e2)}${h(e2.nome)}</span></button>`).join("")}</div>`;
       }
       const { m, cat, id } = k, p = m.pilotos[id], eq = equipeDe(m, p), X = m.temp[cat], L = tabela(m, cat), pos2 = L.findIndex((x) => x.id === id) + 1, d = X.cal[X.etapa] && acharPista(m, X.cal[X.etapa]), cp = m.pilotos[L[0].id];
-      return cab("Campeonato", `${CATEGORIAS[cat].nome}, ${h(p.nome)} pela ${h(eq.nome)}`, logo(cat, "gr") + volta3()) + `<div class="hub"><section class="gr2">${d ? `<h2>Etapa ${X.etapa + 1} de ${X.cal.length}, ${h(d.nome)}</h2>${tracado(d, "big")}<div class="lb">${bt2("etapaK", "Ir para o fim de semana", "", "pri")}</div>` : `<h2>${cp.id === id ? "Você é o campeão!" : `${h(cp.nome)} é o campeão`}</h2><div class="esc-p">${retrato(cp, equipeDe(m, cp).cor, equipeDe(m, cp).cor2)}<div><p>${L[0].pts} pontos e ${L[0].v} ${L[0].v === 1 ? "vitória" : "vitórias"}. Você terminou em ${pos2}º.</p>${bt2("apagaK", "Novo campeonato", "", "pri")}</div></div>`}</section>
+      return cab("Campeonato", `${CATEGORIAS[cat].nome}, ${h(p.nome)} pela ${h(eq.nome)}`, logo(cat, "gr") + volta3()) + `<div class="hub"><section class="gr2">${d ? `<h2>Etapa ${X.etapa + 1} de ${X.cal.length}, ${h(d.nome)}</h2>${tracado(d, "big")}<div class="lb">${irEtapa(A, "K")}</div>` : `<h2>${cp.id === id ? "Você é o campeão!" : `${h(cp.nome)} é o campeão`}</h2><div class="esc-p">${retrato(cp, equipeDe(m, cp).cor, equipeDe(m, cp).cor2)}<div><p>${L[0].pts} pontos e ${L[0].v} ${L[0].v === 1 ? "vitória" : "vitórias"}. Você terminou em ${pos2}º.</p>${bt2("apagaK", "Novo campeonato", "", "pri")}</div></div>`}</section>
       <section>${retrato(p, eq.cor, eq.cor2)}<h2>${pos2}º lugar</h2><p>${L[pos2 - 1].pts} pontos, ${L[pos2 - 1].v} ${L[pos2 - 1].v === 1 ? "vitória" : "vitórias"}</p>${bt2("tela", "Tabelas completas", "campK", "sec")} ${d ? bt2("apagaK", "Apagar este campeonato", "", "lk") : ""}</section>
       <section class="gr2"><h2>Classificação</h2><ol class="ckl">${L.slice(0, 10).map((x, i) => {
         const q = m.pilotos[x.id], e = equipeDe(m, q);
@@ -18348,42 +18380,10 @@ return q;}`;
     b.classList.add("perigo");
     return false;
   };
-  var acoesModos = ({ mundoNovo: mundoNovo2, registra: registra3, Evento: Evento2, regras: regras2, forca: forca2, clona: clona2, guardaFoto: guardaFoto2 }) => ({
-    abaIC(A, v3) {
-      A.abaIC = v3;
-      A.re();
-    },
-    relogioVai(A, v3) {
-      A.tr.pista = v3;
-      A.solo(A.tr.cat, v3);
-    },
-    pilotoK(A, v3) {
-      A.nk.piloto = v3;
-      const y = document.getElementById("tela").scrollTop;
-      A.re();
-      document.getElementById("tela").scrollTop = y;
-    },
-    criaK(A) {
-      const q = A.nk, m = mundoNovo2(A), X = m.temp[q.cat];
-      if (+q.n < X.cal.length) {
-        const L = X.cal, n = +q.n;
-        X.cal = Array.from({ length: n }, (_, i) => L[Math.round(i * (L.length - 1) / (n - 1))]);
-      }
-      A.salvo.K = { m, cat: q.cat, id: q.piloto, dif: +q.dif, dist: +q.dist, etapas: q.etapas, modo: q.modo };
-      A.ctxM = "K";
-      A.salva();
-      A.tela("camp", {}, 1);
-    },
-    apagaK(A, v3, b) {
-      const k = A.salvo.K, X = k.m.temp[k.cat];
-      if (X.etapa < X.cal.length && !seguro(b, "Apagar mesmo?")) return;
-      A.salvo.K = null;
-      A.salva();
-      A.tela("camp", {}, 1);
-    },
-    etapaK(A) {
+  var acoesModos = ({ mundoNovo: mundoNovo2, registra: registra3, Evento: Evento2, regras: regras2, forca: forca2, clona: clona2, guardaFoto: guardaFoto2 }) => {
+    const evK = (A) => {
       const k = A.salvo.K, { m, cat, id } = k, X = m.temp[cat], def = acharPista(m, X.cal[X.etapa]);
-      A.abreEvento(new Evento2({
+      return new Evento2({
         tipo: "camp",
         ctx: "K",
         cat,
@@ -18412,25 +18412,62 @@ return q;}`;
           }
           return `<p class="nt">Você está em ${i + 1}º no campeonato, com ${L[i].pts} pontos.</p>`;
         }
-      }));
-    },
-    criaD(A) {
-      const n = A.nova, d = A.novo;
-      if (n.nome.trim().length < 3) return A.aviso("Escreva o nome da equipe.");
-      if (d.nome.trim().length < 3) return A.aviso("Escreva o nome do piloto.");
-      if (A.salvo.C) {
-        const l = vaga(A.salvo, "C");
-        if (l < 0) return A.aviso("Os três saves de Carreira estão ocupados. Apague um em Saves.");
-        troca(A.salvo, "C", l);
+      });
+    };
+    return {
+      abaIC(A, v3) {
+        A.abaIC = v3;
+        A.re();
+      },
+      relogioVai(A, v3) {
+        A.tr.pista = v3;
+        A.solo(A.tr.cat, v3);
+      },
+      pilotoK(A, v3) {
+        A.nk.piloto = v3;
+        const y = document.getElementById("tela").scrollTop;
+        A.re();
+        document.getElementById("tela").scrollTop = y;
+      },
+      criaK(A) {
+        const q = A.nk, m = mundoNovo2(A), X = m.temp[q.cat];
+        if (+q.n < X.cal.length) {
+          const L = X.cal, n = +q.n;
+          X.cal = Array.from({ length: n }, (_, i) => L[Math.round(i * (L.length - 1) / (n - 1))]);
+        }
+        A.salvo.K = { m, cat: q.cat, id: q.piloto, dif: +q.dif, dist: +q.dist, etapas: q.etapas, modo: q.modo };
+        A.ctxM = "K";
+        A.salva();
+        A.tela("camp", {}, 1);
+      },
+      apagaK(A, v3, b) {
+        const k = A.salvo.K, X = k.m.temp[k.cat];
+        if (X.etapa < X.cal.length && !seguro(b, "Apagar mesmo?")) return;
+        A.salvo.K = null;
+        A.salva();
+        A.tela("camp", {}, 1);
+      },
+      etapaK(A) {
+        abreEtapa(A, "K", () => evK(A));
+      },
+      criaD(A) {
+        const n = A.nova, d = A.novo;
+        if (n.nome.trim().length < 3) return A.aviso("Escreva o nome da equipe.");
+        if (d.nome.trim().length < 3) return A.aviso("Escreva o nome do piloto.");
+        if (A.salvo.C) {
+          const l = vaga(A.salvo, "C");
+          if (l < 0) return A.aviso("Os três saves de Carreira estão ocupados. Apague um em Saves.");
+          troca(A.salvo, "C", l);
+        }
+        const m = mundoNovo2(A), c = criaCarreira(m, { nova: { ...n, nome: n.nome.trim() }, chefe: d.nome.trim() });
+        pilotoDono(m, c, { ...clona2(d), nome: d.nome.trim(), fotoId: guardaFoto2() });
+        A.salvo.C = { m, c };
+        A.ctxM = "C";
+        A.salva();
+        A.tela("carreira");
       }
-      const m = mundoNovo2(A), c = criaCarreira(m, { nova: { ...n, nome: n.nome.trim() }, chefe: d.nome.trim() });
-      pilotoDono(m, c, { ...clona2(d), nome: d.nome.trim(), fotoId: guardaFoto2() });
-      A.salvo.C = { m, c };
-      A.ctxM = "C";
-      A.salva();
-      A.tela("carreira");
-    }
-  });
+    };
+  };
 
   // src/ui/desenho.js
   var Desenho = class {
@@ -18883,9 +18920,18 @@ return q;}`;
       A.tela("evento");
     },
     saiEvento(A, v3, b) {
-      if (!seguro2(b, "Abandonar mesmo?")) return;
-      A.ev = null;
-      A.vaiInicio(A.ctxM === "J" ? "jogador" : A.ctxM === "C" ? "carreira" : A.ctxM === "K" ? "camp" : "inicio");
+      const ev = A.ev, vai = () => {
+        A.ev = null;
+        const t2 = ev?.tipo;
+        A.vaiInicio(t2 === "rapida" || t2 === "assistir" ? t2 : ev?.volta || "inicio");
+      };
+      if (!ev?.ctx) {
+        if (ev?.i > 0 && !seguro2(b, "Sair e perder as sessões feitas?")) return;
+        return vai();
+      }
+      guardaEv(A, ev);
+      if (ev.i > 0 && !ev.fim) A.aviso("Seu fim de semana ficou guardado. É só voltar para continuar.");
+      vai();
     },
     fimEvento(A) {
       A.fechaEvento();
@@ -19121,7 +19167,7 @@ return q;}`;
       A.reCtrl();
     },
     etapaJ(A) {
-      A.abreEvento(AC._evJ(A));
+      abreEtapa(A, "J", () => AC._evJ(A));
     },
     _evJ(A) {
       const { m, j } = arrumaJ(A.salvo.J.m, A.salvo.J.j) && A.salvo.J, p = m.pilotos[j.id], T2 = m.temp[p.cat], tensao = j.tensao / 100, def = acharPista(m, T2.cal[T2.etapa]), cu2 = ehCurta(m, p.cat, T2.etapa);
@@ -19371,7 +19417,7 @@ return q;}`;
       A.feito();
     },
     etapaC(A) {
-      A.abreEvento(AC._evC(A));
+      abreEtapa(A, "C", () => AC._evC(A));
     },
     _evC(A) {
       const { m, c } = A.salvo.C, T2 = m.temp.f1, def = acharPista(m, T2.cal[T2.etapa]), cu2 = ehCurta(m, "f1", T2.etapa);
@@ -19456,7 +19502,7 @@ return q;}`;
             av.push({ x: "Contrate dois pilotos para continuar a temporada." });
             break;
           }
-          const ev = k === "J" ? AC._evJ(A) : AC._evC(A);
+          const ev = tomaEv(A, k) || (k === "J" ? AC._evJ(A) : AC._evC(A));
           etapaRapida(ev, (R2, e, S2) => {
             ev.depois(ev, R2, e, S2);
             A.contaStats(S2, ev, e, R2);
@@ -19934,7 +19980,7 @@ return q;}`;
     const T2 = m.temp[cat], k = donoCal(A, m, cat), n = T2.cal.length, e = T2.etapa, d = acharPista(m, T2.cal[e]);
     if (!d) return k ? `<div class="pxc"><div><small>Temporada encerrada</small><b>${n} corridas disputadas</b></div><p>${bt(k === "J" ? "fechaAnoJ" : "fechaAnoC", "Fechar a temporada", "", "pri")}</p></div>` : "";
     const t2 = datas(T2.cal, cat, m.ano).t[e], machuc = k === "J" && m.pilotos[A.salvo.J.j.id].lesao;
-    return `<div class="pxc">${tracado(d)}<div><small>Próxima corrida, etapa ${e + 1} de ${n}</small><b>${h(d.nome)}</b><span>${SEM[new Date(t2).getUTCDay()][1]}, ${diaMes(t2)}${ehCurta(m, cat, e) ? ", com corrida curta" : ""}</span></div><p><b>${n - e}</b> ${n - e === 1 ? "corrida" : "corridas"} até o fim</p>${k ? `<div class="lb">${machuc ? "" : bt(k === "J" ? "etapaJ" : "etapaC", "Correr ou assistir", "", "pri")}${bt("simCal", "Simular esta corrida", `${k}|${e}`, machuc ? "pri" : "sec")}${n - e > 1 ? bt("simCal", "Simular até o fim do ano", `${k}|${n - 1}`, "sec") : ""}</div>` : ""}</div>`;
+    return `<div class="pxc">${tracado(d)}<div><small>Próxima corrida, etapa ${e + 1} de ${n}</small><b>${h(d.nome)}</b><span>${SEM[new Date(t2).getUTCDay()][1]}, ${diaMes(t2)}${ehCurta(m, cat, e) ? ", com corrida curta" : ""}</span></div><p><b>${n - e}</b> ${n - e === 1 ? "corrida" : "corridas"} até o fim</p>${k ? `<div class="lb">${machuc ? "" : bt(k === "J" ? "etapaJ" : "etapaC", evGuardado(A, k) ? `Continuar: ${evGuardado(A, k).atual.nome}` : "Correr ou assistir", "", "pri")}${bt("simCal", "Simular esta corrida", `${k}|${e}`, machuc ? "pri" : "sec")}${n - e > 1 ? bt("simCal", "Simular até o fim do ano", `${k}|${n - 1}`, "sec") : ""}</div>` : ""}</div>`;
   }
   var cap = (s) => s[0].toUpperCase() + s.slice(1);
   var SEM = [["D", "domingo"], ["S", "segunda"], ["T", "terça"], ["Q", "quarta"], ["Q", "quinta"], ["S", "sexta"], ["S", "sábado"]];
@@ -20260,7 +20306,7 @@ return q;}`;
       const corr = e && (e.t === "corrida" || e.t === "curta");
       const meu = ev.meuId || ev.meusIds?.length;
       const ac = ev.acerto;
-      return cab2(h(ev.titulo || ev.def.nome), `${ev.C.nome} em ${h(ev.def.nome)}`, logo(ev.C.id, "gr") + bt("saiEvento", "Abandonar evento", "", "sec")) + `<ol class="etp">${ev.etapas.map((x, i) => `<li class="${x.feito ? "ok" : i === ev.i ? "at" : ""}"><button data-a="verEtapa" data-v="${i}" ${x.feito ? "" : "disabled"}>${x.nome}</button></li>`).join("")}</ol>
+      return cab2(h(ev.titulo || ev.def.nome), `${ev.C.nome} em ${h(ev.def.nome)}`, logo(ev.C.id, "gr") + bt("saiEvento", "‹ Voltar", "", "sec")) + `<ol class="etp">${ev.etapas.map((x, i) => `<li class="${x.feito ? "ok" : i === ev.i ? "at" : ""}"><button data-a="verEtapa" data-v="${i}" ${x.feito ? "" : "disabled"}>${x.nome}</button></li>`).join("")}</ol>
     ${e ? `<div class="duas"><section><h2>${e.nome}</h2><p class="ds">${{ treino: "Volta livre para conhecer a pista e ajustar o carro. O piloto dá a opinião dele no fim.", quali: "Volta de saída, volta rápida e volta aos boxes. Vale o melhor tempo dentro do limite.", curta: `${ev.voltasCurta} voltas, sem parada obrigatória.${ev.C.id !== "f1" ? " Os dez primeiros largam em ordem invertida." : ""}`, corrida: `${ev.voltas} voltas.${ev.C.obrigaTroca && ev.voltas >= 8 ? " É obrigatório usar dois compostos no seco." : ""}` }[e.t]}</p>${corr && ev.frac ? `<h3>Distância da corrida</h3>${seg("distEv", DIST.map(([f, n]) => [f, `${n} (${voltasDe(ev.def, ev.cat, f, e.t === "curta")})`]), ev.frac)}<p class="nt">Entre parênteses, as voltas. Dura perto de ${Math.max(1, Math.round((e.t === "curta" ? ev.voltasCurta : ev.voltas) * tempoVolta(ev.def, ev.cat) / 60))} min em velocidade normal.</p>` : ""}${faseTxt(ev)}
       ${corr && ev.grid ? `<h3>Grid de largada</h3>${TELAS._grid(ev)}` : ""}${meu && corr ? `<h3>Pneu para a largada</h3>${seg("pneuIni", ev.C.pneus.map((k) => [k, pneuI(k, " " + PNEUS[k].nome)]), ev.pneu || "")}<p class="nt">Sem escolha, o engenheiro decide conforme o clima.</p>` : ""}
       ${meu && !ev.dois ? TELAS._como(A, ev, e, corr) : `<div class="lb">${bt("correr", corr ? "Ir para o grid" : "Ir para a pista", "", "pri")}${bt("simular", "Simular esta sessão", "", "sec")}</div>`}
@@ -20385,7 +20431,7 @@ return q;}`;
       const { m, j } = s, p = m.pilotos[j.id], e = equipeDe(m, p), T1 = m.temp[p.cat], pr = T1.cal[T1.etapa], d = pr && acharPista(m, pr), pos2 = tabela(m, p.cat).findIndex((x) => x.id === p.id) + 1, co = companheiro(m, j), rv = m.pilotos[j.rival];
       if (p.morto || p.fim) return TELAS._fimJ(A);
       if (j.fase === "ofertas") return TELAS._ofertas(A);
-      return cab2(h(p.nome), `${CATEGORIAS[p.cat].nome} · ${h(e.nome)} · ${p.idade} anos`, logo(p.cat, "gr") + bt("tela", "Temporada", "campJ", "sec") + bt("tela", "Menu", "inicio", "sec")) + seg("abaJ", [["geral", "Visão geral"], ["corridas", "Corridas"], ["caminho", "Caminho até a F1"], ["carro", "Carro"], ["equipes", "Evolução das equipes"], ["conversar", "Conversar"], ["feitos", "Conquistas"], ["comp", "Companheiro"], ["livres", "Livres"], ["negocios", "Negócios"], ["historico", "Histórico"]], aba) + ({ corridas: () => abaCorridas(A, "J"), caminho: () => abaCaminho(A), equipes: () => abaEquipes(A, "J"), conversar: () => abaConversa(A, "J"), feitos: () => abaFeitos(A, "J"), carro: () => abaCarro(A), comp: () => abaComp(A), livres: () => abaLivres(A), negocios: () => abaNegocios(A), historico: () => abaHist(A) }[aba] || (() => `<div class="hub"><section class="gr2">${d ? `<h2>Etapa ${T1.etapa + 1} de ${T1.cal.length}, ${diaEtapa(m, T1)}</h2>${TELAS._pista(d)}${sit(m, p)}<div class="lb">${p.lesao ? bt("passaJ", "Acompanhar a etapa de fora", "", "pri") : bt("etapaJ", "Ir para o fim de semana", "", "pri")}${bt("verCal", "Ver calendário", "J", "sec")}</div>` : `<h2>Temporada encerrada</h2><p>Você terminou em ${pos2}º lugar.</p><div class="lb">${bt("fechaAnoJ", "Fechar a temporada", "", "pri")}</div>`}</section>
+      return cab2(h(p.nome), `${CATEGORIAS[p.cat].nome} · ${h(e.nome)} · ${p.idade} anos`, logo(p.cat, "gr") + bt("tela", "Temporada", "campJ", "sec") + bt("tela", "Menu", "inicio", "sec")) + seg("abaJ", [["geral", "Visão geral"], ["corridas", "Corridas"], ["caminho", "Caminho até a F1"], ["carro", "Carro"], ["equipes", "Evolução das equipes"], ["conversar", "Conversar"], ["feitos", "Conquistas"], ["comp", "Companheiro"], ["livres", "Livres"], ["negocios", "Negócios"], ["historico", "Histórico"]], aba) + ({ corridas: () => abaCorridas(A, "J"), caminho: () => abaCaminho(A), equipes: () => abaEquipes(A, "J"), conversar: () => abaConversa(A, "J"), feitos: () => abaFeitos(A, "J"), carro: () => abaCarro(A), comp: () => abaComp(A), livres: () => abaLivres(A), negocios: () => abaNegocios(A), historico: () => abaHist(A) }[aba] || (() => `<div class="hub"><section class="gr2">${d ? `<h2>Etapa ${T1.etapa + 1} de ${T1.cal.length}, ${diaEtapa(m, T1)}</h2>${TELAS._pista(d)}${sit(m, p)}<div class="lb">${p.lesao ? bt("passaJ", "Acompanhar a etapa de fora", "", "pri") : irEtapa(A, "J")}${bt("verCal", "Ver calendário", "J", "sec")}</div>` : `<h2>Temporada encerrada</h2><p>Você terminou em ${pos2}º lugar.</p><div class="lb">${bt("fechaAnoJ", "Fechar a temporada", "", "pri")}</div>`}</section>
     <section>${retrato(p, e.cor, e.cor2)}<h2>${pos2}º no campeonato</h2>${barra3(nota(p), "Geral", "gb")}${barra3(j.rep, "Reputação")}${barra3(p.moral, "Moral")}${barra3(p.conf, "Confiança")}<p class="nt">Contrato até ${p.ate}, ${din(p.salario)} por ano. Na conta: ${din(j.dinheiro)}.</p>${bt("tela", "Evoluir atributos", "evoluir", "sec")} ${bt("ficha", "Minha ficha", p.id, "sec")} ${bt("tela", "Foto e capacete", "visualJ", "sec")}</section>
     <section><h2>Metas da equipe</h2><ul class="mt">${j.metas.map((q) => `<li class="${metaOk(m, j, q) ? "ok" : ""}">${h(q.txt)}</li>`).join("")}</ul><h2>Relações</h2>${barra3(j.rel.equipe, "Equipe")}${barra3(j.rel.companheiro, "Companheiro")}${barra3(j.rel.imprensa, "Imprensa")}${co ? `<p>Companheiro: ${bt("ficha", h(co.nome), co.id, "lk")}. Duelo em corridas: ${j.duelo.eu} a ${j.duelo.ele}.</p>${bt("abaJ", "Trocar de companheiro", "comp", "sec")}` : ""}${p.lic ? `<p class="nt">Pontos na sua licença: ${p.lic} de ${LICENCA}. Com ${LICENCA}, uma corrida de suspensão.</p>` : ""}</section>${blocoCaminho(A)}${TELAS._olheiros(A)}${rv ? TELAS._rival(A) : ""}
     ${j.entrevista && !(j.entrevista.i >= j.entrevista.Q?.length) ? `<section class="ent"><h2>Entrevista</h2><p>Os jornalistas querem ouvir você sobre a última corrida.</p>${bt("abreEnt", "Dar a entrevista", "J", "pri")}</section>` : ""}
@@ -20475,7 +20521,7 @@ return q;}`;
         geral: () => `<div class="hub"><section class="gr2">${c.votar?.length ? `<h2>Votação do regulamento</h2>${c.votar.map((id) => {
           const p = PROPOSTAS.find((p2) => p2.id === id);
           return `<div class="vt"><b>${p.n}</b><p>${p.d}</p>${bt("vota", "A favor", id + "|1", "sec")}${bt("vota", "Contra", id + "|0", "sec")}</div>`;
-        }).join("")}` : d ? `<h2>Etapa ${T1.etapa + 1} de ${T1.cal.length}, ${diaEtapa(m, T1)}</h2>${TELAS._pista(d)}<div class="lb">${bt("etapaC", "Ir para o fim de semana", "", "pri", P.length < 2 ? "disabled" : "")}${bt("verCal", "Ver calendário", "C", "sec")}</div>${P.length < 2 ? '<p class="nt">Contrate dois pilotos para correr.</p>' : ""}` : `<h2>Temporada encerrada</h2><p>${pos2}º no mundial de equipes.</p>${bt("fechaAnoC", "Fechar a temporada", "", "pri")}`}</section>
+        }).join("")}` : d ? `<h2>Etapa ${T1.etapa + 1} de ${T1.cal.length}, ${diaEtapa(m, T1)}</h2>${TELAS._pista(d)}<div class="lb">${irEtapa(A, "C", P.length < 2 ? "disabled" : "")}${bt("verCal", "Ver calendário", "C", "sec")}</div>${P.length < 2 ? '<p class="nt">Contrate dois pilotos para correr.</p>' : ""}` : `<h2>Temporada encerrada</h2><p>${pos2}º no mundial de equipes.</p>${bt("fechaAnoC", "Fechar a temporada", "", "pri")}`}</section>
       <section>${escudo(e)}<h2>${pos2}º entre as equipes</h2><p class="${c.caixa < 0 ? "vm" : ""}">Caixa: <b>${mi3(c.caixa)}</b></p><p>Teto de gastos: ${mi3(c.gasto)} de ${mi3(tetoAtual(m, c))}</p>${barra3(c.gasto / tetoAtual(m, c) * 100, "Teto usado")}<h3>Diretoria</h3><p>${h(c.meta.txt)}</p>${barra3(c.confianca, "Confiança")}</section>
       ${c.entrevista && !(c.entrevista.i >= c.entrevista.Q.length) ? `<section class="ent"><h2>Entrevista</h2><p>A imprensa espera a palavra do chefe da equipe.</p>${bt("abreEnt", "Dar a entrevista", "C", "pri")}</section>` : ""}
       ${c.assedio ? `<section class="ent"><h2>Assédio de rival</h2><p>A ${h(m.equipes.f1.find((x) => x.id === c.assedio.eq).nome)} oferece ${mi3(c.assedio.sal)} por ano a ${h(m.pilotos[c.assedio.id].nome)}.</p>${bt("assedio", "Cobrir a proposta", 0, "sec bl")}${bt("assedio", "Recusar a negociação", 1, "sec bl")}${bt("assedio", "Aceitar a multa e liberar", 2, "sec bl")}</section>` : ""}

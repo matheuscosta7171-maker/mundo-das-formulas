@@ -318,7 +318,7 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100
 .toque{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.toque :is(input,textarea,.nvk){-webkit-user-select:text;user-select:text}
 @media(pointer:coarse){#tela :is(input:not([type=range],[type=checkbox],[type=color]),select,textarea){font-size:max(16px,1em)}}
 /* botões da corrida no toque: alvos maiores e lista de visões */
-.viz{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 6px);z-index:3;display:grid;grid-template-columns:repeat(5,minmax(6.6em,1fr));gap:4px;padding:6px;background:var(--v);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.4)}#barra .viz button{height:42px;background:rgba(255,255,255,.06);color:var(--t)}#barra .viz button[aria-pressed=true]{background:var(--o);color:#1a1a08}
+:is(.viz,.lst){position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 6px);z-index:3;display:grid;grid-template-columns:repeat(5,minmax(6.6em,1fr));gap:4px;padding:6px;background:var(--v);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.4)}#barra :is(.viz,.lst) button{height:42px;background:rgba(255,255,255,.06);color:var(--t)}#barra .viz button[aria-pressed=true]{background:var(--o);color:#1a1a08}
 .toque .cams{display:none!important}.toque .cam1{display:flex!important}.toque .cam1>button{color:#fff!important}
 .toque #barra{height:48px}.toque #barra>div>button{min-width:42px}
 .cel #barra{height:46px;gap:5px}.cel #barra>div>button{padding:0 .5em}.cel #barra .pop{top:50px}
@@ -326,12 +326,26 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100
 .cel .painel:not(#pn-torre,#pn-piloto) .cp{max-height:calc(100dvh - 110px)}
 @media(max-width:780px){.cel:not(.ret) .modos{display:none!important}}
 .cel.ret #barra{height:auto}.cel.ret #barra>div{height:44px}.cel.ret .vels{flex:1}.cel.ret .vels button{flex:1}.cel.ret .cam1{flex:1.2}.cel.ret .cam1>button{flex:1}.cel.ret .cam1{position:static!important}.cel.ret .viz{top:calc(100% + 6px);left:0;right:0;transform:none;grid-template-columns:repeat(5,1fr)}.cel.ret #barra .viz button{padding:0;font-size:11.5px;white-space:normal;line-height:1.05}.cel.ret #barra .modos button{padding:0 .15em}.cel.ret #pn-torre{top:calc(max(6px,env(safe-area-inset-top)) + 102px);height:44vh}
-.cel:not(.ret):has(.viz:not([hidden])) #dec{top:calc(max(6px,env(safe-area-inset-top)) + 154px)}body:not(.cel):has(.viz:not([hidden])) #dec{top:166px}
+.cel:not(.ret):has(:is(.viz,.lst):not([hidden])) #dec{top:calc(max(6px,env(safe-area-inset-top)) + 154px)}body:not(.cel):has(:is(.viz,.lst):not([hidden])) #dec{top:166px}
+#barra .lst{grid-template-columns:repeat(4,minmax(6em,1fr))}#barra .plr>button{color:#fff}.lst button:disabled{opacity:.35}
+.cel #barra>.cam1{min-width:0}.cel .cam1>button{overflow:hidden;text-overflow:ellipsis}
+.cel.ret .plr{order:4;flex:.6;position:static!important}.cel.ret .plr>button{flex:1}.cel.ret .lst{top:calc(100% + 6px);left:0;right:0;transform:none}
+/* acidente, desistência e safety car */
+#oc{display:none}.pista #oc.on{display:flex;flex-direction:column;gap:6px;align-items:center;position:fixed;left:50%;bottom:26px;transform:translateX(-50%);width:max-content;max-width:min(30rem,46vw);z-index:9;pointer-events:none}
+.oc-c{pointer-events:auto;cursor:pointer;display:flex;gap:.8rem;align-items:center;background:rgba(8,16,15,.94);border-top:3px solid var(--c);border-radius:8px;padding:.5rem .9rem .55rem .6rem;text-align:left}.oc-c .ft{width:3.6rem;height:4rem;flex:none}.oc-c b{font-size:1.2rem;line-height:1.1}.oc-c p{margin:.1rem 0;line-height:1.2}.oc-c small,.oc-n small{color:var(--a);font-size:.95em}
+.oc-n{display:flex;flex-wrap:wrap;gap:0 .7rem;align-items:baseline;justify-content:center;background:#ffc21a;color:#17150c;border-radius:8px;padding:.35rem .9rem;line-height:1.25}.oc-n small{color:#3f3510}.oc-n.vermelha{background:#b3261e;color:#fff}.oc-n.vermelha small{color:#ffe0dc}
+.repl #oc,.cine #oc,body:has(#vt:not([hidden])) #oc{display:none!important}.pista:has(#oc.on) #narr{visibility:hidden}.dirige #oc.on{bottom:auto;top:20%}
+.cel #oc.on{font-size:13px;bottom:max(8px,env(safe-area-inset-bottom));max-width:44vw}.cel .oc-c b{font-size:15px}.cel .oc-c .ft{width:2.6rem;height:2.9rem}
+.cel.ret #oc.on{max-width:94vw;width:94vw;bottom:calc(31vh + 58px)}.cel.dirige #oc.on{bottom:auto;top:max(56px,calc(env(safe-area-inset-top) + 50px))}.cel.ret.dirige #oc.on{top:26vh}
+.cel.ret:has(#dec:not([hidden])) #oc .oc-c{display:none}
+body:not(.cel):not(.limpo).pista #oc.on{bottom:188px}body:not(.cel).dirige #oc.on{bottom:auto!important}
+.cel.ret #barra>.cam1{flex:1 0 100px}
+.esp.dirige #oc.on,.esp.cel.dirige #oc.on{top:calc(var(--eh) + 8px)}.cel.dirige .oc-c small{display:none}.cel.dirige .oc-c:not([hidden])+.oc-n{display:none}.cel.dirige .oc-c{padding:.25rem .7rem .3rem .4rem;background:rgba(8,16,15,.84)}.cel.dirige .oc-c .ft{width:2rem;height:2.2rem}.dirige.pista:has(#oc.on) #cv{visibility:hidden}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="Pista em 3D"></canvas>
-<canvas id="vista" aria-label="Pista inteira, com a foto de cada piloto" hidden></canvas><div id="hud"></div><div id="pil" aria-label="Painel do piloto"></div><div id="esp" hidden></div><div id="barra"></div><div id="reab"></div><div id="info" hidden></div><div id="guia" aria-live="polite" hidden></div><div id="narr" aria-live="polite"></div><div id="faixa"></div><div id="vt" role="dialog" aria-label="Voltar no tempo" hidden></div><div id="pit" hidden></div><div id="bx" hidden><i class="pr"><u></u></i><button aria-label="Toque para acelerar a troca de pneus"><b></b><small>Toque na tela ou aperte Espaço</small></button><i class="fo"><u></u></i></div><div id="cv" aria-live="polite" hidden></div><div id="cq" role="dialog" aria-label="Falar com o engenheiro" hidden></div><div id="tq" hidden></div><div id="cont" hidden></div><div id="luzes" hidden><i></i><i></i><i></i><i></i><i></i></div><div id="parado" hidden>Pausado</div>
+<canvas id="vista" aria-label="Pista inteira, com a foto de cada piloto" hidden></canvas><div id="hud"></div><div id="pil" aria-label="Painel do piloto"></div><div id="esp" hidden></div><div id="barra"></div><div id="reab"></div><div id="info" hidden></div><div id="guia" aria-live="polite" hidden></div><div id="narr" aria-live="polite"></div><div id="faixa"></div><div id="oc" role="status" aria-live="polite"></div><div id="vt" role="dialog" aria-label="Voltar no tempo" hidden></div><div id="pit" hidden></div><div id="bx" hidden><i class="pr"><u></u></i><button aria-label="Toque para acelerar a troca de pneus"><b></b><small>Toque na tela ou aperte Espaço</small></button><i class="fo"><u></u></i></div><div id="cv" aria-live="polite" hidden></div><div id="cq" role="dialog" aria-label="Falar com o engenheiro" hidden></div><div id="tq" hidden></div><div id="cont" hidden></div><div id="luzes" hidden><i></i><i></i><i></i><i></i><i></i></div><div id="parado" hidden>Pausado</div>
 <div id="ctv" hidden></div>
 <div id="dois" hidden></div>
 <div id="dec" role="dialog" aria-label="Decisão do engenheiro" hidden></div><div id="rep" hidden></div><main id="tela" hidden></main><div id="pausa" role="dialog" aria-label="Pausa" hidden></div><div id="carga" hidden></div><div id="avisos" role="status"></div><div id="fps" hidden></div>
@@ -5809,10 +5823,10 @@ void main() {
     }
     if (a.liftar && ace > 0.5 && vr2 < vr * 0.999 && acc < 4) ace = 0;
     const beta = Math.atan2(c.vy, Math.max(v2, 2)), erroTh = ang(c.th - P.dir(a.s));
-    const solta2 = v2 > 9 ? clamp((Math.abs(beta) - 0.055) / 0.11, 0, 1) : 0;
-    if (solta2 > 0) {
-      fre *= 1 - 0.7 * solta2;
-      ace *= 1 - 0.45 * solta2;
+    const solta3 = v2 > 9 ? clamp((Math.abs(beta) - 0.055) / 0.11, 0, 1) : 0;
+    if (solta3 > 0) {
+      fre *= 1 - 0.7 * solta3;
+      ace *= 1 - 0.45 * solta3;
     }
     if (Math.abs(beta) > 0.35 && v2 > 6) {
       ace = Math.min(ace, 0.1);
@@ -5822,7 +5836,7 @@ void main() {
     c.cmd.fre = fre;
     c.autoMarcha = true;
     c.abs = c.tc = true;
-    c.est = (cat.margem < 0.92 ? 1.8 : 0.6) + solta2 * (1.5 + at2.cons * 0.02);
+    c.est = (cat.margem < 0.92 ? 1.8 : 0.6) + solta3 * (1.5 + at2.cons * 0.02);
     c.rAlvo = kk * v2;
     if (S2.estado === "corrida" || S2.estado === "livre" || S2.estado === "final") {
       if (a.re > 0) {
@@ -5863,18 +5877,18 @@ void main() {
   }
   function gerirAsa(S2, a) {
     const c = a.c, cat = S2.cat, P = S2.pista, i = P.i(a.s);
-    let quer = 0;
+    let quer2 = 0;
     if (c.cmd.ace > 0.9 && c.vx > 38 && P.reta[i] && P.reta[P.i(a.s + c.vx * 0.25)] && S2.clima.agua < 0.35 && !S2.neutra) {
-      if (cat.aeroAtiva) quer = 1;
-      else if (cat.drs && a.podeAsa) quer = 1;
+      if (cat.aeroAtiva) quer2 = 1;
+      else if (cat.drs && a.podeAsa) quer2 = 1;
     }
     if (c.cmd.fre > 0 || c.cmd.ace < 0.3 || Math.abs(P.amostra(P.kl, a.s + c.vx * 0.12)) * c.vx * c.vx > 9 || Math.abs(c.ay) > 11) {
-      quer = 0;
+      quer2 = 0;
       if (c.cmd.fre > 0) a.asaPed = false;
     }
-    a.asaDisp = !!quer;
-    if (S2.asaManual && a.modo === "manual" && !a.asaPed) quer = 0;
-    c.asaAberta = clamp(c.asaAberta + (quer ? 0.06 : -0.16), 0, 1);
+    a.asaDisp = !!quer2;
+    if (S2.asaManual && a.modo === "manual" && !a.asaPed) quer2 = 0;
+    c.asaAberta = clamp(c.asaAberta + (quer2 ? 0.06 : -0.16), 0, 1);
   }
   function decidir(S2, a) {
     const c = a.c, o = a.cmdo, cat = S2.cat, gf = a.gapF, gt = a.gapT, rest = S2.voltas ? S2.voltas - a.voltas : 99, des2 = Math.max(...c.pneu.des);
@@ -6407,6 +6421,7 @@ void main() {
         a.p0.th = c.th;
         if (a.trilho) this._trilho(a, dt);
         else if (a.fora) this._encosta(a, dt);
+        else if (a.perde) this._roda(a, dt);
         else this._anda(a, dt);
       }
       this._colisoes();
@@ -6784,6 +6799,8 @@ void main() {
         this.evento("batida", { id: a.id, id2: b.id, f: vn, x: px, z: pz });
         if (vn > 3.2 && (this.dbgT && this.dbgT(a, b, vn, pa, pb), 1) && this.t - (a.tToque || -9) > 6 && this.t - (b.tToque || -9) > 6) {
           a.tToque = b.tToque = this.t;
+          a.tocou = b.id;
+          b.tocou = a.id;
           if (this.rivalId && (a === this.meu && b.id === this.rivalId || b === this.meu && a.id === this.rivalId)) {
             this.meu.toqRiv = (this.meu.toqRiv || 0) + 1;
             this.evento("rival", { id: a.id });
@@ -6809,33 +6826,70 @@ void main() {
     abandona(a, motivo) {
       if (a.fora || a.fim) return;
       a.fora = true;
+      a.perde = null;
       a.motivo = motivo;
       a.fBat = motivo === "batida" ? Math.max(a.fBat || 0, 6) : 0;
       a.tFora = this.t;
       a.distFora = a.dist;
       if (a === this.meu && a.modo === "manual") this.evento("perdeuControle", {});
       this.msg(`${a.piloto.nome} abandona: ${motivo}`, "alerta", a.id);
-      this.evento("abandono", { id: a.id, motivo });
+      this.evento("abandono", { id: a.id, motivo, local: this.pista.local(a.s), volta: Math.max(1, a.voltas + 1), com: this.t - (a.tToque || -99) < 6 ? a.tocou || null : null });
       if (this.estado === "corrida") this._avaliaNeutra(a, motivo);
     }
+    // carro parado: bandeira amarela na hora e, alguns segundos depois, a direção de prova decide se neutraliza
     _avaliaNeutra(a, motivo) {
       const P = this.pista, rest = this.voltas - this.voltaLider;
       this.nFora = (this.nFora || []).filter((t2) => this.t - t2 < 25);
       this.nFora.push(this.t);
       this.amarela(a.s, 14 + this.rng.faixa(0, 8));
-      if (!this.regras.sc || this.neutra || rest < 2) return;
+      if (!this.regras.sc || this.neutra || rest < 2 || this.dirSC) return;
       if (this.nFora.length >= 4 && rest > 3) {
         this._vermelha("vários carros parados na pista");
         return;
       }
-      const r2 = this.rng.n(), q = motivo === "batida" ? 0.62 : 0.34;
-      if (r2 < q * 0.62) this._chamaSC(P.local(a.s));
-      else if (r2 < q) {
+      const bat = motivo === "batida", r2 = this.rng.n(), f = (P.rua ? 1.2 : 1) * (this.nFora.length > 1 ? 1.25 : 1), q = (bat ? 0.62 : motivo === "rodada" ? 0.42 : 0.2) * f, v2 = bat ? 0.25 : 0.26;
+      if (r2 < q + v2) this.dirSC = { t: this.t + this.rng.faixa(4, 8), tipo: r2 < q ? "sc" : "vsc", id: a.id, motivo, local: P.local(a.s), s: a.s };
+    }
+    _neutraliza(q) {
+      this.causa = q;
+      q.volta = this.voltaLider;
+      if (q.tipo === "sc") this._chamaSC(q.local);
+      else {
         this.neutra = "vsc";
         this.tNeutra = this.t + this.rng.faixa(22, 42);
         this.msg("Safety car virtual acionado", "sc");
         this.evento("sc", { tipo: "vsc" });
       }
+    }
+    // perda de controle: o carro roda de verdade, e o que vier (muro, brita, outro carro) sai da física
+    _perdeControle(a) {
+      const l = this.rng.chance(0.5) ? 1 : -1, v2 = a.c.vx;
+      a.perde = { ate: this.t + this.rng.faixa(3, 4.2), l, s: a.s };
+      a.c.r += l * this.rng.faixa(1.6, 2.8);
+      a.c.vy -= l * v2 * 0.09;
+      this.msg(`${a.piloto.sigla} perde o controle (${this.pista.local(a.s)})`, "alerta", a.id);
+    }
+    _roda(a, dt) {
+      const c = a.c;
+      c.cmd.ace = 0;
+      c.cmd.fre = c.vx > 30 ? 0.12 : 0.4;
+      c.cmd.dir = a.perde.l * 0.12;
+      const s = a.sup || { e: 1, d: 1, re: 0, rd: 0 };
+      c.tc = c.abs = true;
+      c.passo(dt, s);
+      this._projSem(a);
+      this._muro(a);
+      if (!a.fora && (this.t > a.perde.ate || Math.hypot(c.vx, c.vy) < 1.5)) {
+        const bateu = c.danoTotal > 0.12 || a.fBat > 3;
+        a.perde = null;
+        this.abandona(a, bateu ? "batida" : "rodada");
+      }
+    }
+    _acidentes(a, dt) {
+      if (this.tipo !== "corrida" || this.estado !== "corrida" || !this.regras.falhas || !this.regras.danos || a.modo === "manual" || a.perde || a.trilho || this.neutra || a.c.vx < 28 || this.voltas < 4) return;
+      const at2 = a.piloto.at, meu = a === this.meu, ini = this.voltaLider < 1 && this.t - this.tVerde > 6 ? 5 : 1, perto = a.gapT != null && a.gapT < 0.6 || a.gapF != null && a.gapF < 0.5 ? 1.7 : 0.8, agua = 1 + Math.min(2, this.clima.agua * 3) * (1.3 - at2.chuva / 100);
+      const f = (1.75 - at2.cons / 100) * ini * perto * agua * (this.pista.rua ? 1.25 : 1) * [0.6, 1, 1.25, 1.7][a.cmdo.ritmo] * (meu ? 0.4 : 1);
+      if (this.rng.n() < this.taxaAc * f * dt) this._perdeControle(a);
     }
     amarela(s, dur) {
       const P = this.pista, k = s < this.setores[0] ? 0 : s < this.setores[1] ? 1 : 2;
@@ -6987,7 +7041,7 @@ void main() {
           T2.ate = this.t + tp + a.punPend;
           a.punicao -= a.punPend;
           a.punPend = 0;
-          if (this.boxMao && a === this.meu && a.modo !== "auto") {
+          if (this.boxMao && a === this.meu && a.modo === "manual") {
             T2.mao = true;
             T2.ini = this.t + T2.pun;
             T2.base = tp;
@@ -7201,6 +7255,11 @@ void main() {
         if (q.culp && !q.culp.fora && this.rng.n() < 0.3 + q.f * 0.05) this.punir(q.culp, q.f > 8 ? 10 : 5, `causou o toque com ${(q.culp === q.a ? q.b : q.a).piloto.sigla}`);
         else this.msg(`${q.a.piloto.sigla} e ${q.b.piloto.sigla}: sem punição`, "info");
       }
+      if (this.dirSC && this.t > this.dirSC.t) {
+        const q = this.dirSC;
+        this.dirSC = null;
+        if (!this.neutra && this.estado === "corrida" && this.voltas - this.voltaLider > 1) this._neutraliza(q);
+      }
       if (this.neutra === "vsc" && this.t > this.tNeutra) {
         this.neutra = null;
         this.msg("Fim do safety car virtual", "verde");
@@ -7262,6 +7321,7 @@ void main() {
           if (a.tLento > 1.6) this.amarela(a.s, 5);
         } else a.tLento = 0;
         this._falhas(a, dt);
+        this._acidentes(a, dt);
         if (a.modo !== "manual" && !a.trilho && (this.estado === "corrida" || this.estado === "livre") && !this.neutra) {
           const v0 = this.pf.v(a.s, 0.95), v15 = this.pf.v(a.s + c.vx * 0.9 + 8, 0.95);
           if (v0 - v15 > 9 && !a.emFreada) {
@@ -7312,7 +7372,7 @@ void main() {
         }
         return;
       }
-      const base2 = 0.05 / Math.max(200, this.durEst) * (2 - conf) * (1 - conf * 0.35);
+      const base2 = (a === this.meu ? 0.05 : 0.13) / Math.max(200, this.durEst) * (2 - conf) * (1 - conf * 0.35);
       const f = [0.55, 1, 1.5, 2.4][a.cmdo.ritmo] * (1 + Math.max(0, this.clima.temp - 24) * 0.03) * (1 + Math.min(1.5, (a.esforco || 0) / Math.max(60, this.durEst * 0.05))) * (this.neutra ? 0.2 : 1);
       if (this.rng.n() < base2 * f * dt * 1.6) {
         const k = this.rng.um(this.cat.ele ? ["motor", "cambio", "energia"] : ["motor", "motor", "cambio"]);
@@ -7341,6 +7401,7 @@ void main() {
           this.sc = null;
           this.scAlvo = null;
           this.neutra = null;
+          this.evento("verde", {});
           return;
         }
       }
@@ -7367,7 +7428,7 @@ void main() {
         const vivos = this.ordem.filter((a) => !a.fora && !a.trilho && !a.fim);
         const u = vivos.reduce((m, a) => Math.max(m, mod(S2.s - a.s, L)), 0);
         const junto = u < vivos.length * 34 + 80;
-        if ((junto || this.t - S2.t > this.vRef * 3.4) && r2 < -L * 0.12 && r2 > -L * 0.42) {
+        if ((junto || this.t - S2.t > this.vRef * (this.voltas < 15 ? 1.7 : 3.4)) && r2 < -L * 0.12 && r2 > -L * 0.42) {
           S2.saindo = true;
           this.msg("Safety car entra nos boxes nesta volta", "sc");
         }
@@ -7386,7 +7447,12 @@ void main() {
         }
       }
     }
+    get taxaAc() {
+      return 0.055 / Math.max(200, this.durEst) * Math.min(1, this.voltas / 10);
+    }
     _vermelha(m) {
+      this.dirSC = null;
+      this.causa = { tipo: "vermelha", txt: m, volta: this.voltaLider };
       this.neutra = "vermelha";
       this.sc = null;
       this.scAlvo = null;
@@ -12874,8 +12940,8 @@ return q;}`;
     while (u.has(n));
     return n;
   }
-  function novoMundo(sem2) {
-    R = new Rng(sem2 || Date.now() % 1e9);
+  function novoMundo(sem3) {
+    R = new Rng(sem3 || Date.now() % 1e9);
     const m = { v: 2, ano: 2027, seq: 0, pilotos: {}, equipes: {}, temp: {}, noticias: [], campeoes: [], hall: [], rec: {}, regras: { pontos: null, durab: 1, teto: 1, curtas: 6, vr: 0 }, semana: 0 };
     m.equipes.f1 = EQUIPES_F1.map((e) => ({ ...e }));
     for (const c in EQUIPES_REAIS) m.equipes[c] = EQUIPES_REAIS[c].map(([id, nome2, cor3, cor22, forca2, , carro]) => ({ id: c + "_" + id, nome: nome2, cor: cor3, cor2: cor22, forca: forca2, carro: carro || CARROS_CAT[c] }));
@@ -15757,15 +15823,15 @@ return q;}`;
         d = clamp((e.clientX - x0) / L, -1, 1);
         this.x = d;
       });
-      const solta2 = (e) => {
+      const solta3 = (e) => {
         if (e.pointerId !== id) return;
         id = null;
         this.x = 0;
         v2.classList.remove("on");
       };
-      v2.addEventListener("pointerup", solta2);
-      v2.addEventListener("pointercancel", solta2);
-      v2.addEventListener("lostpointercapture", solta2);
+      v2.addEventListener("pointerup", solta3);
+      v2.addEventListener("pointercancel", solta3);
+      v2.addEventListener("lostpointercapture", solta3);
       for (const k of ["esq", "dir", "ace", "fre", "boost"]) {
         const b = this.e[k], s = (n) => {
           this["b_" + k] = n;
@@ -18933,6 +18999,9 @@ return q;}`;
     reinicia(A, v2, b) {
       if (seguro2(b, "Reiniciar mesmo?")) A.reinicia();
     },
+    pula(A, v2) {
+      A.pulaVoltas(+v2);
+    },
     simulaFim(A) {
       A.fechaPausa();
       A.simulaAteFim();
@@ -19534,7 +19603,7 @@ return q;}`;
     },
     creditos() {
       const F4 = Object.entries(CREDITOS_FOTOS);
-      return cab2("Créditos", "", volta4()) + `<div class="tut"><section><h2>Programas</h2><p>Three.js, licença MIT. libheif-js, licença LGPL 3.0, para abrir fotos HEIC.</p></section><section><h2>Sons</h2>${Object.values(SONS).map((x) => `<p>${h(x.nome)}, de ${h(x.autor)}, ${h(x.lic)}. No jogo: ${h(x.muda)}. <a href="${x.url}" target="_blank" rel="noopener">Original</a></p>`).join("")}<p>Vento, chuva, carros elétricos e avisos são gerados pelo código do jogo.</p></section><section><h2>Traçados</h2><p>bacinger/f1-circuits, © 2019-2025 Tomislav Bacinger, licença MIT. Relevo, largura, zebras, boxes e arquibancadas são aproximados.</p></section><section><h2>Tecnologia</h2><p>Three.js, licença MIT. Fonte Saira Condensed, Omnibus-Type, licença SIL OFL 1.1. Carros, cenários e ilustrações são gerados por código. As pinturas dos carros da F1 são desenhos próprios inspirados nas de 2026, sem patrocinadores; os logos pertencem às equipes.</p></section><section><h2>Fotos dos pilotos</h2><ul>${Object.values(ROSTOS).map((f) => `<li>${h(f.nome)}: ${h(f.autor)}, <a href="${f.lic.startsWith("CC") ? `https://creativecommons.org/licenses/${f.lic.slice(3).toLowerCase().replace(" ", "/")}/` : "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"}" target="_blank" rel="noopener">${h(f.lic)}</a>, <a href="${h(f.url)}" target="_blank" rel="noopener">Wikimedia Commons</a></li>`).join("")}</ul><p>Recortadas e reduzidas para o jogo.</p></section><section><h2>Fotos de autódromos</h2>${F4.length ? `<ul>${F4.map(([k, f]) => `<li>${h(acharPista(null, k).nome)}: ${h(f.autor)}, ${h(f.lic)}, ${h(f.fonte)}</li>`).join("")}</ul>` : "<p>Nenhuma foto incluída. As fichas usam o traçado como ilustração, e você pode adicionar as suas.</p>"}</section><section><h2>Logos</h2><ul>${Object.values(LOGOS).map((l) => `<li>${l.nome}: ${h(l.autor)}. ${h(l.fonte)}, domínio público (PD-textlogo), marca registrada do dono.</li>`).join("")}</ul><p>Escuderias (${Object.values(LOGOS_EQ).map((x) => h(x[0])).join(", ")}): desenhos em uma cor só. Williams, Alpine e Haas vêm do Wikimedia Commons, domínio público (PD-textlogo). Os demais são do pacote Simple Icons, licença CC0. As marcas pertencem às empresas. Equipes sem logo livre, como a Racing Bulls, aparecem com iniciais e escudo do jogo.</p></section><section><h2>Nomes reais</h2><p>Equipes, pilotos, carros, campeões e recordes são de dezembro de 2026, com base em Wikipedia, f1-fansite.com, formulaonehistory.com, racingnews365.com e outros. Idades são aproximadas. As notas de pilotos e carros são estimativas do jogo. Os pilotos da Fórmula 4 e os lugares sem anúncio são inventados. Jogo de fã, sem ligação com a Fórmula 1, a FIA, a Fórmula E, equipes ou pilotos.</p></section></div>`;
+      return cab2("Créditos", "", volta4()) + `<div class="tut"><section><h2>Programas</h2><p>Three.js, licença MIT. libheif-js, licença LGPL 3.0, para abrir fotos HEIC. NoSleep.js, © Rich Tibbett, licença MIT, para manter a tela acesa.</p></section><section><h2>Sons</h2>${Object.values(SONS).map((x) => `<p>${h(x.nome)}, de ${h(x.autor)}, ${h(x.lic)}. No jogo: ${h(x.muda)}. <a href="${x.url}" target="_blank" rel="noopener">Original</a></p>`).join("")}<p>Vento, chuva, carros elétricos e avisos são gerados pelo código do jogo.</p></section><section><h2>Traçados</h2><p>bacinger/f1-circuits, © 2019-2025 Tomislav Bacinger, licença MIT. Relevo, largura, zebras, boxes e arquibancadas são aproximados.</p></section><section><h2>Tecnologia</h2><p>Three.js, licença MIT. Fonte Saira Condensed, Omnibus-Type, licença SIL OFL 1.1. Carros, cenários e ilustrações são gerados por código. As pinturas dos carros da F1 são desenhos próprios inspirados nas de 2026, sem patrocinadores; os logos pertencem às equipes.</p></section><section><h2>Fotos dos pilotos</h2><ul>${Object.values(ROSTOS).map((f) => `<li>${h(f.nome)}: ${h(f.autor)}, <a href="${f.lic.startsWith("CC") ? `https://creativecommons.org/licenses/${f.lic.slice(3).toLowerCase().replace(" ", "/")}/` : "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"}" target="_blank" rel="noopener">${h(f.lic)}</a>, <a href="${h(f.url)}" target="_blank" rel="noopener">Wikimedia Commons</a></li>`).join("")}</ul><p>Recortadas e reduzidas para o jogo.</p></section><section><h2>Fotos de autódromos</h2>${F4.length ? `<ul>${F4.map(([k, f]) => `<li>${h(acharPista(null, k).nome)}: ${h(f.autor)}, ${h(f.lic)}, ${h(f.fonte)}</li>`).join("")}</ul>` : "<p>Nenhuma foto incluída. As fichas usam o traçado como ilustração, e você pode adicionar as suas.</p>"}</section><section><h2>Logos</h2><ul>${Object.values(LOGOS).map((l) => `<li>${l.nome}: ${h(l.autor)}. ${h(l.fonte)}, domínio público (PD-textlogo), marca registrada do dono.</li>`).join("")}</ul><p>Escuderias (${Object.values(LOGOS_EQ).map((x) => h(x[0])).join(", ")}): desenhos em uma cor só. Williams, Alpine e Haas vêm do Wikimedia Commons, domínio público (PD-textlogo). Os demais são do pacote Simple Icons, licença CC0. As marcas pertencem às empresas. Equipes sem logo livre, como a Racing Bulls, aparecem com iniciais e escudo do jogo.</p></section><section><h2>Nomes reais</h2><p>Equipes, pilotos, carros, campeões e recordes são de dezembro de 2026, com base em Wikipedia, f1-fansite.com, formulaonehistory.com, racingnews365.com e outros. Idades são aproximadas. As notas de pilotos e carros são estimativas do jogo. Os pilotos da Fórmula 4 e os lugares sem anúncio são inventados. Jogo de fã, sem ligação com a Fórmula 1, a FIA, a Fórmula E, equipes ou pilotos.</p></section></div>`;
     }
   };
   TELAS.assistir = TELAS.rapida;
@@ -19710,6 +19779,158 @@ return q;}`;
       [...d.querySelectorAll("#tela .cab .ac button")].find((b) => /^(Voltar|Menu)$/.test(b.textContent.trim()))?.click();
     });
   }
+
+  // src/ui/ocorre.js
+  var onde2 = (l) => l === "reta" ? "na reta" : /^(curva|chicane|variante|parab)/i.test(l) ? `na ${l}` : `na curva ${l}`;
+  var tituloFora = (m) => m === "batida" ? "Acidente" : m === "rodada" ? "Rodou e parou" : "Desistência";
+  function textoFora(S2, e) {
+    const a = S2.porId[e.id], b = e.com && S2.porId[e.com], n = a.piloto.nome, l = onde2(e.local || "reta");
+    return e.motivo === "batida" ? b ? `${n} se envolve em um toque com ${b.piloto.nome} e abandona ${l}` : `${n} bate ${l} e está fora` : e.motivo === "rodada" ? `${n} perde o controle ${l} e não consegue voltar` : `${n} abandona ${l}: ${e.motivo}`;
+  }
+  var NOME = { sc: "Safety car", vsc: "Safety car virtual", vermelha: "Bandeira vermelha" };
+  var Ocorre = class {
+    constructor(app, e) {
+      this.app = app;
+      this.e = e;
+      this.f = [];
+      this.t = 0;
+      e.innerHTML = '<div class="oc-c" hidden></div><div class="oc-n" hidden></div>';
+      [this.c, this.n] = e.children;
+      this.c.onclick = () => {
+        this.t = 0;
+      };
+    }
+    limpa() {
+      this.f = [];
+      this.t = 0;
+      this.c.hidden = this.n.hidden = true;
+      this.ch = "";
+      this.e.classList.remove("on");
+    }
+    poe(S2, e) {
+      this.f.push({ S: S2, e });
+      if (this.f.length > 3) this.f.shift();
+    }
+    // depois de pular voltas: resumo de quem saiu nesse trecho
+    resumo(S2, L) {
+      if (L.length) this.f = [{ S: S2, L }];
+    }
+    mostra(q) {
+      const S2 = q.S;
+      this.t = q.L ? 7 : 5.5;
+      if (q.L) {
+        this.c.style.setProperty("--c", "#d9a514");
+        this.c.innerHTML = `<div><b>Fora da corrida nesse trecho</b><p>${q.L.slice(0, 4).map((e) => `${h(S2.porId[e.id].piloto.nome)}, volta ${e.volta}: ${h(e.motivo)}`).join("<br>")}${q.L.length > 4 ? `<br>e mais ${q.L.length - 4}` : ""}</p></div>`;
+      } else {
+        const a = S2.porId[q.e.id];
+        this.c.style.setProperty("--c", a.equipe.cor);
+        this.c.innerHTML = `${retrato(a.piloto, a.equipe.cor, a.equipe.cor2)}<div><b>${tituloFora(q.e.motivo)}</b><p>${h(textoFora(S2, q.e))}.</p><small>${h(a.equipe.nome)}, volta ${q.e.volta} de ${S2.voltas}</small></div>`;
+        this.app.som.bip(520, 0.12, 0.1);
+      }
+      this.c.hidden = false;
+    }
+    passo(dt) {
+      const S2 = this.app.sessao;
+      if (this.S !== S2) {
+        this.S = S2;
+        this.limpa();
+      }
+      const esp = this.app.cel && this.app.ret && !document.querySelector("#dec").hidden;
+      if (this.t > 0 && !esp && (this.t -= dt) <= 0 || this.t === 0 && !this.c.hidden) {
+        this.t = 0;
+        this.c.hidden = true;
+      }
+      if (this.t <= 0 && this.f.length) this.mostra(this.f.shift());
+      const c = S2.neutra && S2.causa, k = !S2.neutra ? "" : [S2.neutra, S2.sc?.saindo, S2.voltaLider, c?.id].join();
+      if (k !== this.ch) {
+        this.ch = k;
+        this.n.hidden = !S2.neutra;
+        if (S2.neutra) {
+          const a = c?.id && S2.porId[c.id], v2 = S2.voltaLider - (c?.volta ?? S2.voltaLider) + 1;
+          const p = c?.txt || (a ? `${c.motivo === "batida" ? "Acidente" : c.motivo === "rodada" ? "Rodada" : "Carro parado"} de ${a.piloto.nome}, ${onde2(c.local)}` : "");
+          this.n.className = "oc-n " + S2.neutra;
+          this.n.innerHTML = `<b>${NOME[S2.neutra]}</b><span>${h(p)}</span><small>${S2.neutra === "vermelha" ? "Relargada em instantes" : S2.sc?.saindo ? "Sai nesta volta. Prepare a relargada" : "Proibido ultrapassar"}${S2.neutra === "sc" && v2 > 1 ? `, ${v2}ª volta` : ""}</small>`;
+        }
+      }
+      this.e.classList.toggle("on", !this.c.hidden || !this.n.hidden);
+    }
+  };
+
+  // src/dados/nosleep.js
+  var media3 = {
+    webm: "data:video/webm;base64,GkXfowEAAAAAAAAfQoaBAUL3gQFC8oEEQvOBCEKChHdlYm1Ch4EEQoWBAhhTgGcBAAAAAAAVkhFNm3RALE27i1OrhBVJqWZTrIHfTbuMU6uEFlSua1OsggEwTbuMU6uEHFO7a1OsghV17AEAAAAAAACkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmAQAAAAAAAEUq17GDD0JATYCNTGF2ZjU1LjMzLjEwMFdBjUxhdmY1NS4zMy4xMDBzpJBlrrXf3DCDVB8KcgbMpcr+RImIQJBgAAAAAAAWVK5rAQAAAAAAD++uAQAAAAAAADLXgQFzxYEBnIEAIrWcg3VuZIaFVl9WUDiDgQEj44OEAmJaAOABAAAAAAAABrCBsLqBkK4BAAAAAAAPq9eBAnPFgQKcgQAitZyDdW5khohBX1ZPUkJJU4OBAuEBAAAAAAAAEZ+BArWIQOdwAAAAAABiZIEgY6JPbwIeVgF2b3JiaXMAAAAAAoC7AAAAAAAAgLUBAAAAAAC4AQN2b3JiaXMtAAAAWGlwaC5PcmcgbGliVm9yYmlzIEkgMjAxMDExMDEgKFNjaGF1ZmVudWdnZXQpAQAAABUAAABlbmNvZGVyPUxhdmM1NS41Mi4xMDIBBXZvcmJpcyVCQ1YBAEAAACRzGCpGpXMWhBAaQlAZ4xxCzmvsGUJMEYIcMkxbyyVzkCGkoEKIWyiB0JBVAABAAACHQXgUhIpBCCGEJT1YkoMnPQghhIg5eBSEaUEIIYQQQgghhBBCCCGERTlokoMnQQgdhOMwOAyD5Tj4HIRFOVgQgydB6CCED0K4moOsOQghhCQ1SFCDBjnoHITCLCiKgsQwuBaEBDUojILkMMjUgwtCiJqDSTX4GoRnQXgWhGlBCCGEJEFIkIMGQcgYhEZBWJKDBjm4FITLQagahCo5CB+EIDRkFQCQAACgoiiKoigKEBqyCgDIAAAQQFEUx3EcyZEcybEcCwgNWQUAAAEACAAAoEiKpEiO5EiSJFmSJVmSJVmS5omqLMuyLMuyLMsyEBqyCgBIAABQUQxFcRQHCA1ZBQBkAAAIoDiKpViKpWiK54iOCISGrAIAgAAABAAAEDRDUzxHlETPVFXXtm3btm3btm3btm3btm1blmUZCA1ZBQBAAAAQ0mlmqQaIMAMZBkJDVgEACAAAgBGKMMSA0JBVAABAAACAGEoOogmtOd+c46BZDppKsTkdnEi1eZKbirk555xzzsnmnDHOOeecopxZDJoJrTnnnMSgWQqaCa0555wnsXnQmiqtOeeccc7pYJwRxjnnnCateZCajbU555wFrWmOmkuxOeecSLl5UptLtTnnnHPOOeecc84555zqxekcnBPOOeecqL25lpvQxTnnnE/G6d6cEM4555xzzjnnnHPOOeecIDRkFQAABABAEIaNYdwpCNLnaCBGEWIaMulB9+gwCRqDnELq0ehopJQ6CCWVcVJKJwgNWQUAAAIAQAghhRRSSCGFFFJIIYUUYoghhhhyyimnoIJKKqmooowyyyyzzDLLLLPMOuyssw47DDHEEEMrrcRSU2011lhr7jnnmoO0VlprrbVSSimllFIKQkNWAQAgAAAEQgYZZJBRSCGFFGKIKaeccgoqqIDQkFUAACAAgAAAAABP8hzRER3RER3RER3RER3R8RzPESVREiVREi3TMjXTU0VVdWXXlnVZt31b2IVd933d933d+HVhWJZlWZZlWZZlWZZlWZZlWZYgNGQVAAACAAAghBBCSCGFFFJIKcYYc8w56CSUEAgNWQUAAAIACAAAAHAUR3EcyZEcSbIkS9IkzdIsT/M0TxM9URRF0zRV0RVdUTdtUTZl0zVdUzZdVVZtV5ZtW7Z125dl2/d93/d93/d93/d93/d9XQdCQ1YBABIAADqSIymSIimS4ziOJElAaMgqAEAGAEAAAIriKI7jOJIkSZIlaZJneZaomZrpmZ4qqkBoyCoAABAAQAAAAAAAAIqmeIqpeIqoeI7oiJJomZaoqZoryqbsuq7ruq7ruq7ruq7ruq7ruq7ruq7ruq7ruq7ruq7ruq7ruq4LhIasAgAkAAB0JEdyJEdSJEVSJEdygNCQVQCADACAAAAcwzEkRXIsy9I0T/M0TxM90RM901NFV3SB0JBVAAAgAIAAAAAAAAAMybAUy9EcTRIl1VItVVMt1VJF1VNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVN0zRNEwgNWQkAkAEAkBBTLS3GmgmLJGLSaqugYwxS7KWxSCpntbfKMYUYtV4ah5RREHupJGOKQcwtpNApJq3WVEKFFKSYYyoVUg5SIDRkhQAQmgHgcBxAsixAsiwAAAAAAAAAkDQN0DwPsDQPAAAAAAAAACRNAyxPAzTPAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABA0jRA8zxA8zwAAAAAAAAA0DwP8DwR8EQRAAAAAAAAACzPAzTRAzxRBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABA0jRA8zxA8zwAAAAAAAAAsDwP8EQR0DwRAAAAAAAAACzPAzxRBDzRAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAEOAAABBgIRQasiIAiBMAcEgSJAmSBM0DSJYFTYOmwTQBkmVB06BpME0AAAAAAAAAAAAAJE2DpkHTIIoASdOgadA0iCIAAAAAAAAAAAAAkqZB06BpEEWApGnQNGgaRBEAAAAAAAAAAAAAzzQhihBFmCbAM02IIkQRpgkAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAGHAAAAgwoQwUGrIiAIgTAHA4imUBAIDjOJYFAACO41gWAABYliWKAABgWZooAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAYcAAACDChDBQashIAiAIAcCiKZQHHsSzgOJYFJMmyAJYF0DyApgFEEQAIAAAocAAACLBBU2JxgEJDVgIAUQAABsWxLE0TRZKkaZoniiRJ0zxPFGma53meacLzPM80IYqiaJoQRVE0TZimaaoqME1VFQAAUOAAABBgg6bE4gCFhqwEAEICAByKYlma5nmeJ4qmqZokSdM8TxRF0TRNU1VJkqZ5niiKommapqqyLE3zPFEURdNUVVWFpnmeKIqiaaqq6sLzPE8URdE0VdV14XmeJ4qiaJqq6roQRVE0TdNUTVV1XSCKpmmaqqqqrgtETxRNU1Vd13WB54miaaqqq7ouEE3TVFVVdV1ZBpimaaqq68oyQFVV1XVdV5YBqqqqruu6sgxQVdd1XVmWZQCu67qyLMsCAAAOHAAAAoygk4wqi7DRhAsPQKEhKwKAKAAAwBimFFPKMCYhpBAaxiSEFEImJaXSUqogpFJSKRWEVEoqJaOUUmopVRBSKamUCkIqJZVSAADYgQMA2IGFUGjISgAgDwCAMEYpxhhzTiKkFGPOOScRUoox55yTSjHmnHPOSSkZc8w556SUzjnnnHNSSuacc845KaVzzjnnnJRSSuecc05KKSWEzkEnpZTSOeecEwAAVOAAABBgo8jmBCNBhYasBABSAQAMjmNZmuZ5omialiRpmud5niiapiZJmuZ5nieKqsnzPE8URdE0VZXneZ4oiqJpqirXFUXTNE1VVV2yLIqmaZqq6rowTdNUVdd1XZimaaqq67oubFtVVdV1ZRm2raqq6rqyDFzXdWXZloEsu67s2rIAAPAEBwCgAhtWRzgpGgssNGQlAJABAEAYg5BCCCFlEEIKIYSUUggJAAAYcAAACDChDBQashIASAUAAIyx1lprrbXWQGettdZaa62AzFprrbXWWmuttdZaa6211lJrrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmstpZRSSimllFJKKaWUUkoppZRSSgUA+lU4APg/2LA6wknRWGChISsBgHAAAMAYpRhzDEIppVQIMeacdFRai7FCiDHnJKTUWmzFc85BKCGV1mIsnnMOQikpxVZjUSmEUlJKLbZYi0qho5JSSq3VWIwxqaTWWoutxmKMSSm01FqLMRYjbE2ptdhqq7EYY2sqLbQYY4zFCF9kbC2m2moNxggjWywt1VprMMYY3VuLpbaaizE++NpSLDHWXAAAd4MDAESCjTOsJJ0VjgYXGrISAAgJACAQUooxxhhzzjnnpFKMOeaccw5CCKFUijHGnHMOQgghlIwx5pxzEEIIIYRSSsaccxBCCCGEkFLqnHMQQgghhBBKKZ1zDkIIIYQQQimlgxBCCCGEEEoopaQUQgghhBBCCKmklEIIIYRSQighlZRSCCGEEEIpJaSUUgohhFJCCKGElFJKKYUQQgillJJSSimlEkoJJYQSUikppRRKCCGUUkpKKaVUSgmhhBJKKSWllFJKIYQQSikFAAAcOAAABBhBJxlVFmGjCRcegEJDVgIAZAAAkKKUUiktRYIipRikGEtGFXNQWoqocgxSzalSziDmJJaIMYSUk1Qy5hRCDELqHHVMKQYtlRhCxhik2HJLoXMOAAAAQQCAgJAAAAMEBTMAwOAA4XMQdAIERxsAgCBEZohEw0JweFAJEBFTAUBigkIuAFRYXKRdXECXAS7o4q4DIQQhCEEsDqCABByccMMTb3jCDU7QKSp1IAAAAAAADADwAACQXAAREdHMYWRobHB0eHyAhIiMkAgAAAAAABcAfAAAJCVAREQ0cxgZGhscHR4fICEiIyQBAIAAAgAAAAAggAAEBAQAAAAAAAIAAAAEBB9DtnUBAAAAAAAEPueBAKOFggAAgACjzoEAA4BwBwCdASqwAJAAAEcIhYWIhYSIAgIABhwJ7kPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99YAD+/6tQgKOFggADgAqjhYIAD4AOo4WCACSADqOZgQArADECAAEQEAAYABhYL/QACIBDmAYAAKOFggA6gA6jhYIAT4AOo5mBAFMAMQIAARAQABgAGFgv9AAIgEOYBgAAo4WCAGSADqOFggB6gA6jmYEAewAxAgABEBAAGAAYWC/0AAiAQ5gGAACjhYIAj4AOo5mBAKMAMQIAARAQABgAGFgv9AAIgEOYBgAAo4WCAKSADqOFggC6gA6jmYEAywAxAgABEBAAGAAYWC/0AAiAQ5gGAACjhYIAz4AOo4WCAOSADqOZgQDzADECAAEQEAAYABhYL/QACIBDmAYAAKOFggD6gA6jhYIBD4AOo5iBARsAEQIAARAQFGAAYWC/0AAiAQ5gGACjhYIBJIAOo4WCATqADqOZgQFDADECAAEQEAAYABhYL/QACIBDmAYAAKOFggFPgA6jhYIBZIAOo5mBAWsAMQIAARAQABgAGFgv9AAIgEOYBgAAo4WCAXqADqOFggGPgA6jmYEBkwAxAgABEBAAGAAYWC/0AAiAQ5gGAACjhYIBpIAOo4WCAbqADqOZgQG7ADECAAEQEAAYABhYL/QACIBDmAYAAKOFggHPgA6jmYEB4wAxAgABEBAAGAAYWC/0AAiAQ5gGAACjhYIB5IAOo4WCAfqADqOZgQILADECAAEQEAAYABhYL/QACIBDmAYAAKOFggIPgA6jhYICJIAOo5mBAjMAMQIAARAQABgAGFgv9AAIgEOYBgAAo4WCAjqADqOFggJPgA6jmYECWwAxAgABEBAAGAAYWC/0AAiAQ5gGAACjhYICZIAOo4WCAnqADqOZgQKDADECAAEQEAAYABhYL/QACIBDmAYAAKOFggKPgA6jhYICpIAOo5mBAqsAMQIAARAQABgAGFgv9AAIgEOYBgAAo4WCArqADqOFggLPgA6jmIEC0wARAgABEBAUYABhYL/QACIBDmAYAKOFggLkgA6jhYIC+oAOo5mBAvsAMQIAARAQABgAGFgv9AAIgEOYBgAAo4WCAw+ADqOZgQMjADECAAEQEAAYABhYL/QACIBDmAYAAKOFggMkgA6jhYIDOoAOo5mBA0sAMQIAARAQABgAGFgv9AAIgEOYBgAAo4WCA0+ADqOFggNkgA6jmYEDcwAxAgABEBAAGAAYWC/0AAiAQ5gGAACjhYIDeoAOo4WCA4+ADqOZgQObADECAAEQEAAYABhYL/QACIBDmAYAAKOFggOkgA6jhYIDuoAOo5mBA8MAMQIAARAQABgAGFgv9AAIgEOYBgAAo4WCA8+ADqOFggPkgA6jhYID+oAOo4WCBA+ADhxTu2sBAAAAAAAAEbuPs4EDt4r3gQHxghEr8IEK",
+    mp4: "data:video/mp4;base64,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"
+  };
+
+  // src/ui/acorda.js
+  var trava2 = null;
+  var pedindo = false;
+  var quer = false;
+  var sem2 = !("wakeLock" in navigator);
+  var vid = null;
+  var vez = 0;
+  function video() {
+    if (!quer || document.hidden) return;
+    if (!vid) {
+      vid = document.createElement("video");
+      vid.setAttribute("playsinline", "");
+      vid.setAttribute("aria-hidden", "true");
+      vid.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none";
+      for (const t2 of ["webm", "mp4"]) {
+        const s = document.createElement("source");
+        s.src = media3[t2];
+        s.type = "video/" + t2;
+        vid.append(s);
+      }
+      vid.addEventListener("loadedmetadata", () => {
+        if (vid.duration <= 1) vid.loop = true;
+        else vid.addEventListener("timeupdate", () => {
+          if (vid.currentTime > 0.5) vid.currentTime = Math.random();
+        });
+      });
+      document.body.append(vid);
+    }
+    if (vid.paused) vid.play().catch(() => {
+    });
+  }
+  async function pede() {
+    if (!quer || trava2 || pedindo || sem2 || document.hidden) return;
+    pedindo = true;
+    try {
+      const t2 = await navigator.wakeLock.request("screen");
+      trava2 = t2;
+      vez = 0;
+      t2.addEventListener("release", () => {
+        if (trava2 === t2) trava2 = null;
+      });
+      if (!quer) solta2();
+    } catch {
+      if (++vez > 2) sem2 = true;
+    }
+    pedindo = false;
+  }
+  function solta2() {
+    const t2 = trava2;
+    trava2 = null;
+    t2?.release().catch(() => {
+    });
+    if (vid && !vid.paused) vid.pause();
+  }
+  function telaAcesa(v2) {
+    if (quer !== v2) {
+      quer = v2;
+      if (!v2) return solta2();
+    }
+    if (v2 && !trava2) pede();
+  }
+  var toque = () => {
+    if (!quer || trava2) return;
+    sem2 ? video() : pede();
+  };
+  for (const n of ["touchend", "click"]) document.addEventListener(n, toque, { passive: true, capture: true });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && quer) pede();
+  });
 
   // src/ui/conversa.js
   var $2 = (s) => document.querySelector(s);
@@ -20596,7 +20817,7 @@ return q;}`;
     area() {
       const W = innerWidth, H = innerHeight;
       let r2 = [8, 8, W - 8, H - 8];
-      const E = [...document.querySelectorAll("#barra>div,.painel.on,#tq button,#reab button")].map((e) => e.getBoundingClientRect()).filter((b2) => b2.width > 4 && b2.height > 4).sort((a, b2) => b2.width * b2.height - a.width * a.height);
+      const E = [...document.querySelectorAll("#barra>div,.painel.on,#tq button,#reab button,.oc-n:not([hidden])")].map((e) => e.getBoundingClientRect()).filter((b2) => b2.width > 4 && b2.height > 4).sort((a, b2) => b2.width * b2.height - a.width * a.height);
       for (const b2 of E) {
         if (b2.right <= r2[0] || b2.left >= r2[2] || b2.bottom <= r2[1] || b2.top >= r2[3]) continue;
         const O = [[b2.right + 6, r2[1], r2[2], r2[3]], [r2[0], b2.bottom + 6, r2[2], r2[3]], [r2[0], r2[1], b2.left - 6, r2[3]], [r2[0], r2[1], r2[2], b2.top - 6]].map((q) => ({ q, a: Math.max(0, q[2] - q[0]) * Math.max(0, q[3] - q[1]) })).sort((x, y) => y.a - x.a)[0];
@@ -20612,7 +20833,7 @@ return q;}`;
         c.height = Math.round(H * d);
       }
       const b = this.S.pista.bb, w = r2[2] - r2[0], h2 = r2[3] - r2[1], TW = b.x1 - b.x0, TH = b.z1 - b.z0;
-      this.raio = clamp(Math.min(w, h2) * 0.036, 11, 26);
+      this.raio = clamp(Math.min(w, h2) * 0.034, 11, 24);
       const m = this.raio * 2.1, e1 = Math.min((w - 2 * m) / TW, (h2 - 2 * m) / TH), e2 = Math.min((w - 2 * m) / TH, (h2 - 2 * m) / TW);
       this.gira = e2 > e1 * 1.12;
       this.e = this.gira ? e2 : e1;
@@ -20684,52 +20905,131 @@ return q;}`;
       g.stroke();
       g.restore();
     }
+    // Fila ao longo da pista: cada foto fica o mais perto possível do seu carro, sempre na ordem da corrida.
+    // No pelotão, uma vai para cada lado do traçado, e a fila abre só o quanto precisa para ninguém ficar em cima de ninguém.
+    arruma(S2, L, dt) {
+      const P = S2.pista, R2 = this.raio, C7 = P.L * this.e, n = L.length;
+      if (!n) return;
+      const mod5 = (v2) => (v2 % C7 + C7) % C7;
+      const V2 = L.map((a) => {
+        let q = this.p[a.id];
+        if (!q) q = this.p[a.id] = { sh: 0, la: 0, lado: a.i % 2 ? 1 : -1, novo: true };
+        q.u = mod5(a.s * this.e);
+        [q.tx, q.ty] = this.xy(a.c.x, a.c.z);
+        q.gd = a.id === this.app.cena.foco || a === S2.meu || a.pos <= 3;
+        return q;
+      }).sort((a, b) => a.u - b.u);
+      const kr = 1 - Math.exp(-dt * 3), men = Math.max(8.5, R2 * 0.76);
+      V2.forEach((q, i2) => {
+        const p = V2[(i2 + n - 1) % n], x = V2[(i2 + 1) % n], so = n < 9 || mod5(q.u - p.u) > R2 * 4 && mod5(x.u - q.u) > R2 * 4, al = q.gd || so ? R2 : men;
+        q.r = q.r ? q.r + (al - q.r) * kr : al;
+      });
+      let c = 0, m = -1;
+      for (let i2 = 0; i2 < n; i2++) {
+        const v2 = mod5(V2[i2].u - V2[(i2 + n - 1) % n].u) || (n === 1 ? C7 : 0);
+        if (v2 > m) {
+          m = v2;
+          c = i2;
+        }
+      }
+      const F4 = [...V2.slice(c), ...V2.slice(0, c)], u0 = F4[0].u;
+      const alt = R2 * 1.95, per = R2 * 3.1;
+      let G3 = [0];
+      for (let i2 = 1; i2 < n; i2++) {
+        const a = F4[i2 - 1], b = F4[i2];
+        if (a.lado === b.lado && mod5(b.u - a.u) < per && (b.tl || 0) <= 0) {
+          b.lado = -a.lado;
+          b.tl = 1.2;
+        }
+        G3.push(G3[i2 - 1] + (a.lado !== b.lado ? alt : per) * (a.r + b.r) / (2 * R2));
+      }
+      for (const q of F4) q.tl = (q.tl || 0) - dt;
+      const f = Math.min(1, (C7 - per) / Math.max(1, G3[n - 1]));
+      G3 = G3.map((v2) => v2 * f);
+      const B2 = [];
+      F4.forEach((q, i2) => {
+        let b = { s: mod5(q.u - u0) - G3[i2], n: 1 };
+        while (B2.length && B2[B2.length - 1].s / B2[B2.length - 1].n > b.s / b.n) {
+          const o = B2.pop();
+          b = { s: b.s + o.s, n: b.n + o.n };
+        }
+        B2.push(b);
+      });
+      let i = 0;
+      const k = 1 - Math.exp(-dt * 7);
+      for (const b of B2) for (let j = 0; j < b.n; j++, i++) {
+        const q = F4[i], sh = b.s / b.n + G3[i] - mod5(q.u - u0), jt = i && mod5(q.u - F4[i - 1].u) < per || i < n - 1 && mod5(F4[i + 1].u - q.u) < per, la = jt ? q.lado * R2 * 1.02 : 0;
+        if (q.novo) {
+          q.sh = sh;
+          q.la = la;
+          q.novo = false;
+        } else {
+          q.sh += (sh - q.sh) * k;
+          q.la += (la - q.la) * k;
+        }
+        const p = P.pos((q.u + q.sh) / this.e, q.la / this.e);
+        [q.x, q.y] = this.xy(p.x, p.z);
+      }
+      const r2 = this.r;
+      let ap = 0;
+      for (let t2 = 0; t2 < 40; t2++) {
+        let mex = 0;
+        for (let i2 = 0; i2 < n; i2++) for (let j = i2 + 1; j < n; j++) {
+          const a = V2[i2], b = V2[j];
+          let dx = b.x - a.x, dy = (b.y - a.y) * 0.82, d = Math.hypot(dx, dy);
+          const D = (a.r + b.r) * 1.07;
+          if (d >= D) continue;
+          if (d < 0.01) {
+            dx = 0.7;
+            dy = 0.7;
+            d = 1;
+          }
+          const f2 = (D - d) / d * 0.5;
+          mex = Math.max(mex, D - d);
+          a.x -= dx * f2;
+          b.x += dx * f2;
+          a.y -= dy * f2;
+          b.y += dy * f2;
+        }
+        for (const q of V2) {
+          q.x = clamp(q.x, r2[0] + R2, r2[2] - R2);
+          q.y = clamp(q.y, r2[1] + R2, r2[3] - R2 * 1.7);
+        }
+        ap = mex;
+        if (mex < 0.4) break;
+      }
+      const m2 = 1 - Math.exp(-dt * 9);
+      for (const q of V2) {
+        if (q.fx == null) {
+          q.fx = q.x - q.tx;
+          q.fy = q.y - q.ty;
+        }
+        q.fx += (q.x - q.tx - q.fx) * m2;
+        q.fy += (q.y - q.ty - q.fy) * m2;
+        q.x = q.tx + q.fx;
+        q.y = q.ty + q.fy;
+      }
+    }
     desenha(S2, dt) {
       this.fundo(S2);
       const g = this.g, R2 = this.raio, F4 = this.app.cena.foco;
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.drawImage(this.base, 0, 0);
       g.setTransform(this.d, 0, 0, this.d, 0, 0);
-      const L = this.L = S2.ordem.filter((a) => !a.recolhido && !a.garagem), k = 1 - Math.exp(-dt * 22);
+      const L = this.L = S2.ordem.filter((a) => !a.recolhido && !a.garagem);
+      this.arruma(S2, L, dt);
       for (const a of L) {
-        const [x, y] = this.xy(a.c.x, a.c.z);
-        let q = this.p[a.id];
-        if (!q) q = this.p[a.id] = { x: x + (a.pos % 2 ? 1 : -1), y: y + (a.pos % 3 - 1) };
-        q.tx = x;
-        q.ty = y;
-        q.x += (x - q.x) * k;
-        q.y += (y - q.y) * k;
-      }
-      const D = R2 * 2.12, V2 = L.map((a) => this.p[a.id]);
-      for (let n = 0; n < 6; n++) for (let i = 0; i < V2.length; i++) for (let j = i + 1; j < V2.length; j++) {
-        const a = V2[i], b = V2[j];
-        let dx = b.x - a.x, dy = (b.y - a.y) * 0.82, d = Math.hypot(dx, dy);
-        if (d >= D) continue;
-        if (d < 0.01) {
-          dx = 0.7;
-          dy = 0.7;
-          d = 1;
-        }
-        const f = (D - d) / d * 0.5;
-        a.x -= dx * f;
-        b.x += dx * f;
-        a.y -= dy * f;
-        b.y += dy * f;
-      }
-      const r2 = this.r;
-      for (const q of V2) {
-        q.x = clamp(q.x, r2[0] + R2, r2[2] - R2);
-        q.y = clamp(q.y, r2[1] + R2, r2[3] - R2 * 1.7);
-      }
-      for (const a of L) {
-        const q = this.p[a.id];
-        if (Math.hypot(q.x - q.tx, q.y - q.ty) < R2 * 0.55) continue;
+        const q = this.p[a.id], l = Math.hypot(q.x - q.tx, q.y - q.ty);
         g.strokeStyle = g.fillStyle = a.equipe.cor;
-        g.lineWidth = 2;
-        g.beginPath();
-        g.moveTo(q.tx, q.ty);
-        g.lineTo(q.x, q.y);
-        g.stroke();
+        if (l > R2 * 0.9) {
+          g.lineWidth = 2;
+          g.globalAlpha = 0.8;
+          g.beginPath();
+          g.moveTo(q.tx, q.ty);
+          g.lineTo(q.x, q.y);
+          g.stroke();
+          g.globalAlpha = 1;
+        }
         g.beginPath();
         g.arc(q.tx, q.ty, 3.5, 0, 7);
         g.fill();
@@ -20737,23 +21037,30 @@ return q;}`;
         g.strokeStyle = "#fff";
         g.stroke();
       }
-      if (S2.sc) {
-        const [x, y] = this.xy(S2.sc.x, S2.sc.z);
-        g.fillStyle = "#ffb300";
-        g.fillRect(x - 14, y - 9, 28, 18);
-        g.fillStyle = "#111";
-        g.font = '700 13px "Saira Condensed",sans-serif';
+      if (S2.neutra && S2.causa?.s != null) {
+        const p = S2.pista.pos(S2.causa.s, 0), [x, y] = this.xy(p.x, p.z);
+        g.fillStyle = "#ff5a45";
+        g.strokeStyle = "#fff";
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(x, y - 13);
+        g.lineTo(x + 13, y + 9);
+        g.lineTo(x - 13, y + 9);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.fillStyle = "#fff";
+        g.font = '700 15px "Saira Condensed",sans-serif';
         g.textAlign = "center";
         g.textBaseline = "middle";
-        g.fillText("SC", x, y + 1);
+        g.fillText("!", x, y + 2);
       }
       const O = [...L].reverse(), fi = O.findIndex((a) => a.id === F4);
       if (fi >= 0) O.push(O.splice(fi, 1)[0]);
       g.textAlign = "center";
       g.textBaseline = "middle";
-      const fs = Math.round(clamp(R2 * 0.78, 11, 18));
       for (const a of O) {
-        const q = this.p[a.id], f = a.id === F4, ci = this.foto(a), rr = f ? R2 * 1.16 : R2;
+        const q = this.p[a.id], f = a.id === F4, ci = this.foto(a), rr = q.r * (f ? 1.16 : 1), fs = Math.round(clamp(q.r * 0.82, 10, 18));
         g.globalAlpha = a.fora && !a.fim ? 0.45 : 1;
         g.beginPath();
         g.arc(q.x, q.y, rr, 0, 7);
@@ -20793,6 +21100,16 @@ return q;}`;
         }
         g.globalAlpha = 1;
       }
+      if (S2.sc) {
+        const [x, y] = this.xy(S2.sc.x, S2.sc.z);
+        g.fillStyle = "#ffb300";
+        g.fillRect(x - 14, y - 9, 28, 18);
+        g.fillStyle = "#111";
+        g.font = '700 13px "Saira Condensed",sans-serif';
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText("SC", x, y + 1);
+      }
     }
   };
 
@@ -20828,6 +21145,7 @@ return q;}`;
   // src/main.js
   var $3 = (s) => document.querySelector(s);
   var VEL = [1, 2, 4, 8];
+  var PULA = [5, 10, 20];
   var MODOS2 = { auto: "Automático", estr: "Estrategista", manual: "Manual" };
   var CFG = { guia: false, difAuto: true, cenaSempre: false, mfd: false, tqLimpo: true, cenas: true, fatais: true, boxMao: true, treinos: 3, conversa: true, toque: "auto", tqDir: "arrasta", tqAce: false, tqSen: 1, tqSenI: 1, tqSenB: 1, tqFolga: 2, esc: [], tqVib: true, asaMan: false, retro: true, largAuto: true, v5: true, v6: true, linhaC: false, hudP: "jogo", camM: "perseg", rebob: 5, dirig: "inter", autoMarcha: true, abs: true, tc: true, ajudaDir: false, ajudaFreio: false, linha: true, travaLargada: true, danos: 1, falhas: true, sc: true, punicoes: true, formacao: false, dist: 1, dif: 70, tempoDecisao: 14, q: 1, fps: false, vol: 0.6, narr: true, voz: false, texto: 1, dalt: "", calmo: false, layout: "tv", modoIni: "manual", decide: "eu", vista: "mapa", ini: 2 };
   var App = class {
@@ -20874,6 +21192,7 @@ return q;}`;
       this.dir = { t: 0, on: true };
       this.fotosCarro = {};
       this.cont = 0;
+      this.oc = new Ocorre(this, $3("#oc"));
       this.cena = new Cena($3("#c"), this.cfg.q);
       this.cena.aoClicar = (id) => {
         if (id && this.emPista) this.focar(id);
@@ -21561,6 +21880,66 @@ return q;}`;
       this.pausa = false;
       this.fimSessao();
     }
+    // avança algumas voltas de uma vez: a equipe decide nesse trecho e a corrida continua dali
+    podePular() {
+      const S2 = this.sessao;
+      return S2?.tipo === "corrida" && !this.dois.on && !S2.o.infinita && S2.bandeirada == null ? S2.voltas - S2.voltaLider - 1 : 0;
+    }
+    async pulaVoltas(n) {
+      const S2 = this.sessao;
+      if (S2.simulando || this.podePular() < n) return;
+      const a = S2.meu, m = a?.modo, de = S2.voltaLider, ate = de + n, p0 = a?.pos;
+      if (this.vt) return;
+      $3("#barra .lst").hidden = true;
+      $3("#pausa").hidden = true;
+      if (S2.decisao) S2.responde(S2.decisao.rec, true);
+      if (m === "manual") this.solta(a);
+      this.cont = 0;
+      $3("#cont").hidden = true;
+      S2.simulando = true;
+      S2.boxMao = false;
+      const saiu = [];
+      if (a) a.modo = "auto";
+      this.pausa = true;
+      this.som.cala();
+      const cmd = a && { ...a.cmdo };
+      while (S2.voltaLider < ate && !S2.acabou()) {
+        const t0 = performance.now();
+        while (performance.now() - t0 < 45 && S2.voltaLider < ate && !S2.acabou()) {
+          for (let i = 0; i < 60; i++) {
+            S2.tick();
+            if (i % 12 === 0) this.grav.passo();
+          }
+          for (const e of S2.eventos) {
+            this.marcaEv(e);
+            if (e.ev === "abandono") saiu.push(e);
+          }
+          S2.eventos.length = 0;
+        }
+        this.carregando(true, `Pulando ${n} voltas`, (S2.voltaLider - de) / n);
+        await new Promise((r2) => setTimeout(r2));
+      }
+      this.carregando(false);
+      S2.simulando = false;
+      S2.decRes = null;
+      this.velAnt = null;
+      this.pausa = false;
+      this.acc = 0;
+      this.entrada.k.clear();
+      this.cena.corte = true;
+      for (const c of S2.comps) c.salto = true;
+      if (this.vtq) this.vtq = new VoltarNoTempo(S2);
+      if (a && !a.fora) {
+        a.modo = m === "manual" ? "estr" : m;
+        if (cmd) Object.assign(a.cmdo, cmd);
+      }
+      this.barraMuda();
+      this.hud.vis();
+      if (this.vista.on) this.vista.p = {};
+      this.oc.resumo(S2, saiu);
+      this.faixa(`Volta ${Math.min(S2.voltas, S2.voltaLider + 1)} de ${S2.voltas}`, a ? a.fora ? `${a.piloto.nome} abandonou` : `${a.piloto.sigla} em ${a.pos}º${a.pos < p0 ? `, ganhou ${p0 - a.pos}` : a.pos > p0 ? `, perdeu ${a.pos - p0}` : ""}` : "");
+      if (m === "manual" && !a.fora) this.modo("manual");
+    }
     carregando(v2, t2, p) {
       const e = $3("#carga");
       e.hidden = !v2;
@@ -21920,7 +22299,7 @@ return q;}`;
       this.som.cala();
       const S2 = this.sessao, p = $3("#pausa"), b = (a, t2, c = "") => `<button class="bt ${c}" data-a="${a}">${t2}</button>`;
       p.hidden = false;
-      p.innerHTML = `<div><h2>${h(this.ev?.def?.nome || "")}</h2>${b("segue", "Continuar", "pri")}${S2.estado === "formacao" ? b("pulaForm", "Pular a volta de apresentação") : ""}${S2.tipo !== "solo" ? b("simulaFim", "Simular até o fim") : ""}${this.vtq?.tem && S2.meu?.modo === "manual" && this.usosVt() > 0 ? b("voltaT", "Voltar no tempo") : ""}${this.grav.dur > 5 ? b("momentos", "Melhores momentos") + b("replay", "Replay") : ""}${this.toque && document.fullscreenEnabled ? b("cheia", "Tela cheia") : ""}${S2.meu && !S2.meu.fora && !this.dois.on ? `<div class="ctq mds"><b>Quem dirige</b><div class="sg">${Object.entries(MODOS2).filter(([k]) => S2.tipo !== "solo" || k !== "estr").map(([k, n]) => `<button data-a="modoP" data-v="${k}" aria-pressed="${k === S2.meu.modo}">${n}</button>`).join("")}</div>${ajudasPista(this.cfg)}</div>${S2.tipo === "corrida" ? `<div class="ctq"><b>Decisões da corrida</b>${segDecide(this.cfg)}</div>` : ""}` : ""}<div class="ctq"><label><span>Volume <output>${Math.round(this.cfg.vol * 100)}%</output></span><input type="range" min="0" max="1" step="0.05" value="${this.cfg.vol}" data-tq="vol" aria-label="Volume"></label></div>${this.toque && S2.meu && S2.meu.modo !== "auto" ? blocoControles(this) : ""}<button class="bt" data-a="tela" data-v="config">Configurações</button>${b("reinicia", "Reiniciar a sessão")}${b("sairPista", this.ev?.ctx ? "Sair para o fim de semana" : "Abandonar")}</div>`;
+      p.innerHTML = `<div><h2>${h(this.ev?.def?.nome || "")}</h2>${b("segue", "Continuar", "pri")}${S2.estado === "formacao" ? b("pulaForm", "Pular a volta de apresentação") : ""}${S2.tipo !== "solo" ? b("simulaFim", "Simular até o fim") : ""}${PULA.filter((n) => n <= this.podePular()).map((n) => `<button class="bt" data-a="pula" data-v="${n}">Pular ${n} voltas</button>`).join("")}${this.vtq?.tem && S2.meu?.modo === "manual" && this.usosVt() > 0 ? b("voltaT", "Voltar no tempo") : ""}${this.grav.dur > 5 ? b("momentos", "Melhores momentos") + b("replay", "Replay") : ""}${this.toque && document.fullscreenEnabled ? b("cheia", "Tela cheia") : ""}${S2.meu && !S2.meu.fora && !this.dois.on ? `<div class="ctq mds"><b>Quem dirige</b><div class="sg">${Object.entries(MODOS2).filter(([k]) => S2.tipo !== "solo" || k !== "estr").map(([k, n]) => `<button data-a="modoP" data-v="${k}" aria-pressed="${k === S2.meu.modo}">${n}</button>`).join("")}</div>${ajudasPista(this.cfg)}</div>${S2.tipo === "corrida" ? `<div class="ctq"><b>Decisões da corrida</b>${segDecide(this.cfg)}</div>` : ""}` : ""}<div class="ctq"><label><span>Volume <output>${Math.round(this.cfg.vol * 100)}%</output></span><input type="range" min="0" max="1" step="0.05" value="${this.cfg.vol}" data-tq="vol" aria-label="Volume"></label></div>${this.toque && S2.meu && S2.meu.modo !== "auto" ? blocoControles(this) : ""}<button class="bt" data-a="tela" data-v="config">Configurações</button>${b("reinicia", "Reiniciar a sessão")}${b("sairPista", this.ev?.ctx ? "Sair para o fim de semana" : "Abandonar")}</div>`;
       p.querySelector(".pri").focus();
       this.barraMuda();
     }
@@ -21946,7 +22325,7 @@ return q;}`;
         } else this.esconde(d.re, false);
       };
       $3("#cv").onclick = () => this.conversa.cala();
-      b.innerHTML = `<div class="modos" role="group" aria-label="Modo de controle">${Object.entries(MODOS2).map(([k, n]) => `<button class="m-${k}" data-modo="${k}">${n}</button>`).join("")}<kbd></kbd></div><div class="vels" role="group" aria-label="Velocidade"><button data-p title="Pausar">❚❚</button>${VEL.map((v2) => `<button data-vel="${v2}">${v2}x</button>`).join("")}</div><div class="cams" role="group" aria-label="Câmera">${CAMERAS.map(([m, n], i) => `<button data-cam="${i}" class="c-${m}" title="Tecla ${i + 1}">${n}</button>`).join("")}<button data-dir title="A transmissão escolhe carro e câmera">Direção</button></div><div class="cam1"><button data-camp aria-expanded="false"></button><div class="viz" hidden role="group" aria-label="Visão da corrida">${CAMERAS.map(([m, n], i) => `<button data-cam="${i}" class="c-${m}">${n}</button>`).join("")}<button data-dir>TV automática</button></div></div><div class="pans"><button data-esc="barra" title="Esconder estes botões" aria-label="Esconder estes botões">✕</button><button data-radio>Rádio</button><button data-pans aria-expanded="false">Painéis</button><div class="pop" hidden><button data-esc="tudo"><b>Esconder tudo</b></button><div class="sg">${[["completo", "Completo"], ["tv", "TV"], ["limpo", "Limpo"]].map(([k, n]) => `<button data-lay="${k}">${n}</button>`).join("")}</div>${Object.entries(PAINEIS).map(([k, [n]]) => `<button data-pn="${k}">${n}</button>`).join("")}</div><button data-menu>Menu</button></div>`;
+      b.innerHTML = `<div class="modos" role="group" aria-label="Modo de controle">${Object.entries(MODOS2).map(([k, n]) => `<button class="m-${k}" data-modo="${k}">${n}</button>`).join("")}<kbd></kbd></div><div class="vels" role="group" aria-label="Velocidade"><button data-p title="Pausar">❚❚</button>${VEL.map((v2) => `<button data-vel="${v2}">${v2}x</button>`).join("")}</div><div class="cams" role="group" aria-label="Câmera">${CAMERAS.map(([m, n], i) => `<button data-cam="${i}" class="c-${m}" title="Tecla ${i + 1}">${n}</button>`).join("")}<button data-dir title="A transmissão escolhe carro e câmera">Direção</button></div><div class="cam1"><button data-camp aria-expanded="false"></button><div class="viz" hidden role="group" aria-label="Visão da corrida">${CAMERAS.map(([m, n], i) => `<button data-cam="${i}" class="c-${m}">${n}</button>`).join("")}<button data-dir>TV automática</button></div></div><div class="plr"><button data-plr aria-expanded="false">Pular</button><div class="lst" hidden role="group" aria-label="Pular voltas">${PULA.map((n) => `<button data-pula="${n}">${n} voltas</button>`).join("")}<button data-pula="fim">Até o fim</button></div></div><div class="pans"><button data-esc="barra" title="Esconder estes botões" aria-label="Esconder estes botões">✕</button><button data-radio>Rádio</button><button data-pans aria-expanded="false">Painéis</button><div class="pop" hidden><button data-esc="tudo"><b>Esconder tudo</b></button><div class="sg">${[["completo", "Completo"], ["tv", "TV"], ["limpo", "Limpo"]].map(([k, n]) => `<button data-lay="${k}">${n}</button>`).join("")}</div>${Object.entries(PAINEIS).map(([k, [n]]) => `<button data-pn="${k}">${n}</button>`).join("")}</div><button data-menu>Menu</button></div>`;
       const aja = (t2) => {
         const d = t2.dataset;
         if (d.modo) this.modo(d.modo);
@@ -21957,7 +22336,16 @@ return q;}`;
           const v2 = b.querySelector(".viz");
           v2.hidden = !v2.hidden;
           t2.setAttribute("aria-expanded", !v2.hidden);
-          b.querySelector(".pop").hidden = true;
+          b.querySelector(".pop").hidden = b.querySelector(".lst").hidden = true;
+        } else if ("plr" in d) {
+          const v2 = b.querySelector(".lst"), r2 = this.podePular();
+          v2.hidden = !v2.hidden;
+          t2.setAttribute("aria-expanded", !v2.hidden);
+          b.querySelector(".pop").hidden = b.querySelector(".viz").hidden = true;
+          for (const x of v2.children) x.disabled = x.dataset.pula === "fim" ? false : r2 < +x.dataset.pula;
+        } else if (d.pula) {
+          b.querySelector(".lst").hidden = true;
+          d.pula === "fim" ? this.simulaAteFim() : this.pulaVoltas(+d.pula);
         } else if ("dir" in d) {
           this.dir = { t: 0, on: !this.dir.on || !!this.dir.fixa };
           this.barraMuda();
@@ -21969,7 +22357,7 @@ return q;}`;
           const p = b.querySelector(".pop");
           p.hidden = !p.hidden;
           t2.setAttribute("aria-expanded", !p.hidden);
-          b.querySelector(".viz").hidden = true;
+          b.querySelector(".viz").hidden = b.querySelector(".lst").hidden = true;
         } else if (d.lay) this.layout(d.lay);
         else if (d.pn) {
           const on = this.hud.on.has(d.pn), k = d.pn === "torre" ? "torre" : "doca";
@@ -22025,6 +22413,7 @@ return q;}`;
       b.querySelectorAll("[data-cam]").forEach((x) => x.setAttribute("aria-pressed", CAMERAS[x.dataset.cam][0] === this.cena.modo));
       b.querySelector("[data-camp]").textContent = "Visão: " + (CAMERAS.find((c) => c[0] === this.cena.modo)?.[1] || "Câmera");
       b.querySelectorAll("[data-dir]").forEach((x) => x.setAttribute("aria-pressed", this.dir.on));
+      b.querySelector(".plr").hidden = S2.tipo !== "corrida" || this.dois.on;
       b.querySelectorAll("[data-lay]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.lay === this.cfg.layout));
       document.body.dataset.modo = m;
       document.body.classList.toggle("limpo", this.cfg.layout === "limpo");
@@ -22103,6 +22492,8 @@ return q;}`;
       for (const e of L) {
         this.marcaEv(e);
         if (!this.emPista) continue;
+        if (e.ev === "abandono" && S2.tipo === "corrida" && !this.dois.on) this.oc.poe(S2, e);
+        if (e.ev === "sc") som.bip(700, 0.3, 0.14);
         if (this.dois.on) this.dois.eventos(e);
         const foco = this.cena.foco;
         if (e.ev === "luz") {
@@ -22129,7 +22520,7 @@ return q;}`;
         } else if (e.ev === "bandeirada") {
           som.festa();
           this.faixa("Bandeirada", S2.porId[e.id].piloto.nome);
-        } else if (e.ev === "sc") this.faixa({ sc: "Safety car", vsc: "Safety car virtual", vermelha: "Bandeira vermelha" }[e.tipo], e.tipo === "vermelha" ? "Relargada em instantes" : "Proibido ultrapassar");
+        } else if (e.ev === "sc" && this.dois.on) this.faixa({ sc: "Safety car", vsc: "Safety car virtual", vermelha: "Bandeira vermelha" }[e.tipo], e.tipo === "vermelha" ? "Relargada em instantes" : "Proibido ultrapassar");
         else if (e.ev === "verde") this.faixa("Bandeira verde");
         else if (e.ev === "regrid") {
           this.cena.corte = true;
@@ -22344,6 +22735,10 @@ return q;}`;
     quadro(dt) {
       const S2 = this.sessao;
       if (!S2) return;
+      if ((this.tAc = (this.tAc || 0) - dt) <= 0) {
+        this.tAc = 1;
+        telaAcesa(!!(this.emPista || this.rep || S2.simulando));
+      }
       if (this.nomeTela) (this.passoVisor = this.passoVisor || ligaVisor(this))();
       if (!this.dois.on || this.pausa) this.entrada.leGamepad();
       this.tq.quadro(dt);
@@ -22445,6 +22840,7 @@ return q;}`;
           if (!me?.fim) this.avF = 0;
           if (!this.dois.on) {
             this.placar();
+            this.oc.passo(dt);
             this.parada();
             this.paradaMao();
             this.conversa.passo(dt);
@@ -22525,7 +22921,7 @@ return q;}`;
       return true;
     }
     paradaMao() {
-      const S2 = this.sessao, a = S2.meu, T2 = a?.trilho, e = $3("#bx"), on = S2.tipo === "corrida" && T2 && !this.nomeTela && !this.vt && this.cfg.boxMao && a.modo !== "auto" && (T2.fase === "para" && T2.mao || T2.fase === "entra" && !T2.passa && !S2.cat.semParada);
+      const S2 = this.sessao, a = S2.meu, T2 = a?.trilho, e = $3("#bx"), on = S2.tipo === "corrida" && T2 && !this.nomeTela && !this.vt && this.cfg.boxMao && a.modo === "manual" && (T2.fase === "para" && T2.mao || T2.fase === "entra" && !T2.passa && !S2.cat.semParada);
       if (e.hidden === !!on) e.hidden = !on;
       if (!on) {
         if (this.velBox) {

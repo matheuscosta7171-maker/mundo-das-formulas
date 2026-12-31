@@ -141,6 +141,6 @@ export const AC={...acoesModos({mundoNovo,registra,Evento,regras,forca,clona,gua
   // ---- Pausa e replay
   segue(A){A.fechaPausa()},voltaT(A){A.fechaPausa();A.abreVt()},
   tqModo(A,v){A.cfg.tqDir=v;A.salvaCfg();if(v==='inclina')A.tq.sensor();A.reCtrl()},tqCentro(A){if(A.tq.bruto==null)return A.tq.sensor();A.cfg.tqZero={...A.cfg.tqZero,[A.ret?'ret':'deit']:Math.round(A.tq.bruto*10)/10};A.salvaCfg();A.aviso('Centro guardado.')},tqEdita(A){A.tq.aj.abre()},
-  cheia(A){A.telaCheia()},nivel(A,v){Object.assign(A.cfg,NIVEIS[v][1]);A.salvaCfg();A.re()},reinicia(A,v,b){if(seguro(b,'Reiniciar mesmo?'))A.reinicia()},simulaFim(A){A.fechaPausa();A.simulaAteFim()},sairPista(A,v,b){if(seguro(b,'Abandonar mesmo?'))A.sairDaPista()},pulaForm(A){A.pulaFormacao()},
+  cheia(A){A.telaCheia()},nivel(A,v){Object.assign(A.cfg,NIVEIS[v][1]);A.salvaCfg();A.re()},reinicia(A,v,b){if(seguro(b,'Reiniciar mesmo?'))A.reinicia()},pula(A,v){A.pulaVoltas(+v)},simulaFim(A){A.fechaPausa();A.simulaAteFim()},sairPista(A,v,b){if(seguro(b,'Abandonar mesmo?'))A.sairDaPista()},pulaForm(A){A.pulaFormacao()},
   replay(A){A.abreReplay(false)},momentos(A){A.abreReplay(true)}
 };

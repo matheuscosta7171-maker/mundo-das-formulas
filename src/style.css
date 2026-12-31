@@ -307,7 +307,7 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100
 .toque{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.toque :is(input,textarea,.nvk){-webkit-user-select:text;user-select:text}
 @media(pointer:coarse){#tela :is(input:not([type=range],[type=checkbox],[type=color]),select,textarea){font-size:max(16px,1em)}}
 /* botões da corrida no toque: alvos maiores e lista de visões */
-.viz{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 6px);z-index:3;display:grid;grid-template-columns:repeat(5,minmax(6.6em,1fr));gap:4px;padding:6px;background:var(--v);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.4)}#barra .viz button{height:42px;background:rgba(255,255,255,.06);color:var(--t)}#barra .viz button[aria-pressed=true]{background:var(--o);color:#1a1a08}
+:is(.viz,.lst){position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 6px);z-index:3;display:grid;grid-template-columns:repeat(5,minmax(6.6em,1fr));gap:4px;padding:6px;background:var(--v);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.4)}#barra :is(.viz,.lst) button{height:42px;background:rgba(255,255,255,.06);color:var(--t)}#barra .viz button[aria-pressed=true]{background:var(--o);color:#1a1a08}
 .toque .cams{display:none!important}.toque .cam1{display:flex!important}.toque .cam1>button{color:#fff!important}
 .toque #barra{height:48px}.toque #barra>div>button{min-width:42px}
 .cel #barra{height:46px;gap:5px}.cel #barra>div>button{padding:0 .5em}.cel #barra .pop{top:50px}
@@ -315,4 +315,18 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100
 .cel .painel:not(#pn-torre,#pn-piloto) .cp{max-height:calc(100dvh - 110px)}
 @media(max-width:780px){.cel:not(.ret) .modos{display:none!important}}
 .cel.ret #barra{height:auto}.cel.ret #barra>div{height:44px}.cel.ret .vels{flex:1}.cel.ret .vels button{flex:1}.cel.ret .cam1{flex:1.2}.cel.ret .cam1>button{flex:1}.cel.ret .cam1{position:static!important}.cel.ret .viz{top:calc(100% + 6px);left:0;right:0;transform:none;grid-template-columns:repeat(5,1fr)}.cel.ret #barra .viz button{padding:0;font-size:11.5px;white-space:normal;line-height:1.05}.cel.ret #barra .modos button{padding:0 .15em}.cel.ret #pn-torre{top:calc(max(6px,env(safe-area-inset-top)) + 102px);height:44vh}
-.cel:not(.ret):has(.viz:not([hidden])) #dec{top:calc(max(6px,env(safe-area-inset-top)) + 154px)}body:not(.cel):has(.viz:not([hidden])) #dec{top:166px}
+.cel:not(.ret):has(:is(.viz,.lst):not([hidden])) #dec{top:calc(max(6px,env(safe-area-inset-top)) + 154px)}body:not(.cel):has(:is(.viz,.lst):not([hidden])) #dec{top:166px}
+#barra .lst{grid-template-columns:repeat(4,minmax(6em,1fr))}#barra .plr>button{color:#fff}.lst button:disabled{opacity:.35}
+.cel #barra>.cam1{min-width:0}.cel .cam1>button{overflow:hidden;text-overflow:ellipsis}
+.cel.ret .plr{order:4;flex:.6;position:static!important}.cel.ret .plr>button{flex:1}.cel.ret .lst{top:calc(100% + 6px);left:0;right:0;transform:none}
+/* acidente, desistência e safety car */
+#oc{display:none}.pista #oc.on{display:flex;flex-direction:column;gap:6px;align-items:center;position:fixed;left:50%;bottom:26px;transform:translateX(-50%);width:max-content;max-width:min(30rem,46vw);z-index:9;pointer-events:none}
+.oc-c{pointer-events:auto;cursor:pointer;display:flex;gap:.8rem;align-items:center;background:rgba(8,16,15,.94);border-top:3px solid var(--c);border-radius:8px;padding:.5rem .9rem .55rem .6rem;text-align:left}.oc-c .ft{width:3.6rem;height:4rem;flex:none}.oc-c b{font-size:1.2rem;line-height:1.1}.oc-c p{margin:.1rem 0;line-height:1.2}.oc-c small,.oc-n small{color:var(--a);font-size:.95em}
+.oc-n{display:flex;flex-wrap:wrap;gap:0 .7rem;align-items:baseline;justify-content:center;background:#ffc21a;color:#17150c;border-radius:8px;padding:.35rem .9rem;line-height:1.25}.oc-n small{color:#3f3510}.oc-n.vermelha{background:#b3261e;color:#fff}.oc-n.vermelha small{color:#ffe0dc}
+.repl #oc,.cine #oc,body:has(#vt:not([hidden])) #oc{display:none!important}.pista:has(#oc.on) #narr{visibility:hidden}.dirige #oc.on{bottom:auto;top:20%}
+.cel #oc.on{font-size:13px;bottom:max(8px,env(safe-area-inset-bottom));max-width:44vw}.cel .oc-c b{font-size:15px}.cel .oc-c .ft{width:2.6rem;height:2.9rem}
+.cel.ret #oc.on{max-width:94vw;width:94vw;bottom:calc(31vh + 58px)}.cel.dirige #oc.on{bottom:auto;top:max(56px,calc(env(safe-area-inset-top) + 50px))}.cel.ret.dirige #oc.on{top:26vh}
+.cel.ret:has(#dec:not([hidden])) #oc .oc-c{display:none}
+body:not(.cel):not(.limpo).pista #oc.on{bottom:188px}body:not(.cel).dirige #oc.on{bottom:auto!important}
+.cel.ret #barra>.cam1{flex:1 0 100px}
+.esp.dirige #oc.on,.esp.cel.dirige #oc.on{top:calc(var(--eh) + 8px)}.cel.dirige .oc-c small{display:none}.cel.dirige .oc-c:not([hidden])+.oc-n{display:none}.cel.dirige .oc-c{padding:.25rem .7rem .3rem .4rem;background:rgba(8,16,15,.84)}.cel.dirige .oc-c .ft{width:2rem;height:2.2rem}.dirige.pista:has(#oc.on) #cv{visibility:hidden}

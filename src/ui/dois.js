@@ -29,7 +29,7 @@ export class Dois{
     else if(g){const x=g.axes[0]||0,z=.09;if(Math.abs(x)>z)alvo=Math.sign(x)*Math.pow((Math.abs(x)-z)/(1-z),1.5);an=true;ace=g.buttons[7]?.value||0;fre=g.buttons[6]?.value||0;ped=ace+fre>.02;boost=!!g.buttons[0]?.pressed}
     if(an)j.u+=(alvo-j.u)*Math.min(1,dt*14);else{const ret=alvo===0||Math.sign(alvo)!==Math.sign(j.u),r=(ret?5.5:2.6+1.4*clamp(1-v/70,0,1))*dt;j.u+=clamp(alvo-j.u,-r,r)}
     j.ace+=clamp(ace-j.ace,-dt*9,dt*6);j.fre+=clamp(fre-j.fre,-dt*12,dt*7);return{u:j.u,ace:j.ace,fre:j.fre,boost,ped}}
-  dirige(j,S,dt){dirigirManual({entrada:{dirige:(d,v)=>this.le(j,d,v)},cfg:{...this.app.cfg,autoMarcha:true}},S,j.a,dt)}
+  dirige(j,S,dt){dirigirManual({entrada:{dirige:(d,v)=>this.le(j,d,v)},cfg:{...this.app.cfg,autoMarcha:true,tqAce:false}},S,j.a,dt)}
   eventos(e){const j=this.J.find(j=>j.a.id===e.id),k=this.J.find(j=>j.a.id===e.sobre);if(e.ev==='ultrap'){if(j)this.fala(j,k?`Você passou ${k.n}`:`${e.pos}º lugar`);if(k)this.fala(k,j?`${j.n} passou você`:`Caiu para ${k.a.pos}º`)}else if(e.ev==='largada')for(const q of this.J)this.fala(q,'Valendo!',1.6);else if(e.ev==='abandono'&&j)this.fala(j,'Fim de prova',99)}
   passo(dt,pausa){const S=this.S,c=this.app.cena,K=this.app.entrada.k;this.gamepads();
     this.J.forEach((j,i)=>{const T=TEC[j.cmd];c.div.v[i].tras=!!(T?K.has(T.tras):j.gp?.buttons[4]?.pressed)});

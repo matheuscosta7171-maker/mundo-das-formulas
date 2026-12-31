@@ -1,15 +1,16 @@
 // Controles de toque ao gosto da pessoa: sensibilidade, giro do aparelho, e lugar e tamanho de cada botão
 import {clamp} from '../sim/util.js';
-const NOMES={vol:'Barra de arrastar',gira:'Volante',esq:'Seta da esquerda',dir:'Seta da direita',fre:'Freio',ace:'Acelera',boost:'Extra',box:'Box',pneu:'Pneu',ataque:'Ataque',asa:'Asa'},BASE={tam:1,op:1,canhoto:false,pos:{}};
+import {mudaAjuda} from './jeito.js';
+const NOMES={vol:'Barra de arrastar',gira:'Volante',esq:'Seta da esquerda',dir:'Seta da direita',fre:'Freio',ace:'Acelera',boost:'Extra',box:'Box',pneu:'Pneu',ataque:'Ataque',asa:'Asa',desce:'Marcha menos',sobe:'Marcha mais'},BASE={tam:1,op:1,canhoto:false,pos:{}};
 export const MODOS_DIR=[['botoes','Setas'],['volante','Volante'],['lados','Tocar nos lados'],['arrasta','Arrastar o dedo'],['inclina','Girar o aparelho']];
-// três níveis: mudam as ajudas ao dirigir e o tamanho dos botões na tela. O câmbio fica automático porque a tela não tem botões de marcha
+// três níveis: mudam as ajudas ao dirigir e o tamanho dos botões na tela. O câmbio fica automático; quem desmarca ganha botões de marcha na tela
 const N=(d,o)=>({autoMarcha:true,abs:true,travaLargada:true,...o,dirig:d});
 export const DIFS={facil:['Fácil',N('arcade',{tqAce:true,tc:true,ajudaDir:true,ajudaFreio:true,linha:true,linhaC:false,asaMan:false,danos:.5,tqK:1.2}),'Acelera e freia sozinho, ajuda a virar, e os botões ficam maiores.'],medio:['Médio',N('inter',{tqAce:false,tc:true,ajudaDir:false,ajudaFreio:false,linha:true,linhaC:true,asaMan:false,danos:1,tqK:1}),'Você acelera e freia. O carro não trava nem patina.'],dificil:['Difícil',N('sim',{tqAce:false,tc:false,ajudaDir:false,ajudaFreio:false,linha:false,linhaC:true,asaMan:true,danos:1.25,tqK:.9}),'Sem linha na pista, a traseira escapa, batidas pesam mais, e a asa é sua.']};
 export const difDe=c=>Object.keys(DIFS).find(k=>['dirig','tqAce','tc','ajudaDir','ajudaFreio','linha'].every(x=>!!DIFS[k][1][x]===!!c[x]&&(x!=='dirig'||DIFS[k][1][x]===c[x])));
 const pct=v=>Math.round(v*100)+'%';
 // bloco usado na pausa e em Configurações
 export function blocoControles(A){const c=A.cfg,m=c.tqDir,k=m==='inclina'?'tqSenI':m==='botoes'||m==='lados'?'tqSenB':'tqSen',v=+c[k]||1;
-  return`<div class="ctq"><b>Nível para dirigir</b><div class="sg">${Object.entries(DIFS).map(([i,d])=>`<button data-a="tqDif" data-v="${i}" aria-pressed="${i===difDe(c)}">${d[0]}</button>`).join('')}</div><p class="nt">${DIFS[difDe(c)]?.[2]||'Ajudas escolhidas por você.'}</p><b>Como virar o carro</b><div class="sg">${MODOS_DIR.map(([i,n])=>`<button data-a="tqModo" data-v="${i}" aria-pressed="${i===m}">${n}</button>`).join('')}</div>
+  return`<div class="ctq"><b>Nível para dirigir</b><div class="sg">${Object.entries(DIFS).map(([i,d])=>`<button data-a="tqDif" data-v="${i}" aria-pressed="${i===difDe(c)}">${d[0]}</button>`).join('')}</div><p class="nt" data-nd>${DIFS[difDe(c)]?.[2]||'Ajudas escolhidas por você.'}</p><b>Como virar o carro</b><div class="sg">${MODOS_DIR.map(([i,n])=>`<button data-a="tqModo" data-v="${i}" aria-pressed="${i===m}">${n}</button>`).join('')}</div>
   <label><span>Sensibilidade <output>${pct(v)}</output></span><input type="range" min="0.4" max="2" step="0.05" value="${v}" data-tq="${k}" aria-label="Sensibilidade da direção"></label>
   ${m==='inclina'?`<label><span>Folga no centro <output>${(+c.tqFolga||0).toFixed(0)}°</output></span><input type="range" min="0" max="8" step="1" value="${+c.tqFolga||0}" data-tq="tqFolga" aria-label="Folga no centro"></label><div class="giro" aria-hidden="true"><i></i></div><div class="lb2"><button class="bt sec" data-a="tqCentro">Usar esta posição como centro</button></div><p class="nt">Segure o aparelho como um volante e gire. No iPhone, toque em Permitir quando ele pedir o sensor de movimento, e trave a rotação da tela para ela não virar junto.</p>`:''}
   ${m==='volante'?'<p class="nt">Segure o volante em qualquer ponto e gire com o dedo. Ao soltar, ele volta ao centro.</p>':''}
@@ -18,8 +19,8 @@ export function blocoControles(A){const c=A.cfg,m=c.tqDir,k=m==='inclina'?'tqSen
 export class AjusteTq{
   constructor(app,tq){this.A=app;this.tq=tq;this.ch='';const e=this.e=document.createElement('div');e.id='edt';e.hidden=true;document.body.append(e);
     // sliders dos blocos, na pausa e nas configurações
-    addEventListener('input',ev=>{const t=ev.target,k=t.dataset?.tq;if(!k)return;if(t.type==='checkbox'){app.cfg[k]=t.checked;return}app.cfg[k]=+t.value;if(k==='vol')app.som.volume(+t.value);t.closest('label').querySelector('output').textContent=k==='tqFolga'?t.value+'°':pct(+t.value)});
-    addEventListener('change',ev=>{if(ev.target.dataset?.tq)app.salvaCfg()});
+    addEventListener('input',ev=>{const t=ev.target,k=t.dataset?.tq;if(!k)return;if(t.type==='checkbox')return;app.cfg[k]=+t.value;if(k==='vol')app.som.volume(+t.value);t.closest('label').querySelector('output').textContent=k==='tqFolga'?t.value+'°':pct(+t.value)});
+    addEventListener('change',ev=>{const t=ev.target,k=t.dataset?.tq;if(!k)return;t.type==='checkbox'?mudaAjuda(app,k,t.checked):app.salvaCfg()});
     tq.r.addEventListener('pointerdown',ev=>this.pega(ev),true);for(const n of['pointermove','pointerup','pointercancel'])tq.r.addEventListener(n,ev=>this.move(ev),true);tq.r.addEventListener('click',ev=>{if(this.on){ev.stopPropagation();ev.preventDefault()}},true);
     e.addEventListener('click',ev=>{const k=ev.target.closest('[data-e]')?.dataset.e;if(k==='ok')this.fecha();else if(k==='zera'){app.cfg.tqBot[this.ori()]={...BASE,pos:{}};this.sel=null;this.aplica(true);this.pinta()}else if(k==='can'){const L=this.lay();L.canhoto=!L.canhoto;L.pos={};this.aplica(true);this.pinta()}});
     e.addEventListener('input',ev=>{const k=ev.target.dataset.s,L=this.lay(),v=+ev.target.value;if(k==='tam'){if(this.sel){const q=L.pos[this.sel]=L.pos[this.sel]||{};q.t=v}else L.tam=v}else if(k==='op')L.op=v;ev.target.closest('label').querySelector('output').textContent=pct(v);this.aplica(true)})}

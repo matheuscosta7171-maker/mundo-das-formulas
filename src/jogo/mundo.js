@@ -19,7 +19,7 @@ export function geraPiloto(m,cat,o={}){const pais=o.pais||R.um(Object.keys(NOMES
   const idade=o.idade||{f1:R.int(21,34),f2:R.int(18,24),f3:R.int(17,21),f4:R.int(15,18),fe:R.int(22,36)}[cat]||17;const p={id,nome,sigla:sigla(nome,us),pais,numero:numeroLivre(m,cat),idade,at,pot:clamp(Math.round(nota({at})+R.faixa(3,cat==='f4'?30:cat==='f3'?23:cat==='f2'?15:6)),60,97),moral:70,conf:60,hist:[],st:novoSt()};m.pilotos[id]=p;return p}
 const novoSt=()=>({gp:0,vit:0,pol:0,pod:0,pts:0,vr:0,aba:0,tit:0});
 function numeroLivre(m,cat){const u=new Set(Object.values(m.pilotos).filter(p=>p.cat===cat&&!p.apos).map(p=>p.numero));let n;do n=R.int(2,99);while(u.has(n));return n}
-export function novoMundo(sem){R=new Rng(sem||Date.now()%1e9);const m={v:2,ano:2027,seq:0,pilotos:{},equipes:{},temp:{},noticias:[],campeoes:[],hall:[],rec:{},regras:{pontos:null,durab:1,teto:1,curtas:6,vr:0},semana:0};
+export function novoMundo(sem){R=new Rng(sem||Date.now()%1e9);const m={v:2,ano:2027,seq:0,pilotos:{},equipes:{},temp:{},noticias:[],campeoes:[],hall:[],rec:{},regras:{pontos:null,durab:1,teto:1,curtas:10,cur10:1,vr:0},semana:0};
   m.equipes.f1=EQUIPES_F1.map(e=>({...e}));for(const c in EQUIPES_REAIS)m.equipes[c]=EQUIPES_REAIS[c].map(([id,nome,cor,cor2,forca,,carro])=>({id:c+'_'+id,nome,cor,cor2,forca,carro:carro||CARROS_CAT[c]}));
   for(const p of PILOTOS_F1){m.pilotos[p.id]={...p,at:{...p.at},cat:'f1',pot:Math.max(nota(p)+(p.idade<24?R.int(5,10):p.idade<28?2:0),nota(p)),moral:70,conf:65,hist:[],st:novoSt()}}
   for(const c in EQUIPES_REAIS)for(const [t,,,,,P] of EQUIPES_REAIS[c])for(const [nome,sg,pais,numero,idade,n] of P){const v=(a=3)=>Math.round(clamp(n+R.gauss()*a,45,96)),id=c+'_'+sg.toLowerCase();const at={vel:v(1.5),agr:R.int(60,90),cons:v(),larg:v(),def:v(),pneus:v(),chuva:v(4)};m.pilotos[id]={id,nome,sigla:sg,pais,numero,idade,at,real:[0,0,0],pot:clamp(Math.round(nota({at})+(idade<22?R.faixa(5,15):idade<26?R.faixa(2,7):0)),60,96),moral:70,conf:60,cat:c,equipe:c+'_'+t,ate:2027+R.int(0,1),hist:[],st:novoSt()}}
@@ -60,7 +60,8 @@ export function registra(m,cat,pistaId,res,o={}){ // res:[{id,fora,melhor}] em o
 function frase(m,cat,res,T){const n=id=>m.pilotos[id]?.nome,L=tabela(m,cat);const a=res.filter(r=>r.fora).length;return`${n(res[1].id)} e ${n(res[2].id)} completam o pódio da ${CATEGORIAS[cat].nome}. ${n(L[0].id)} lidera o campeonato com ${L[0].pts} pontos${a?`. ${a} ${a>1?'carros abandonaram':'carro abandonou'}`:''}.`}
 export function tabela(m,cat){const T=m.temp[cat];return pilotosDe(m,cat).map(p=>({id:p.id,pts:T.pts[p.id]||0,v:(T.pos[p.id]||[]).filter(x=>x===1).length,b:Math.min(99,...(T.pos[p.id]||[]).filter(x=>x))})).sort((a,b)=>b.pts-a.pts||b.v-a.v||a.b-b.b)}
 export function tabelaEq(m,cat){const T=m.temp[cat];return m.equipes[cat].map(e=>({id:e.id,e,pts:T.eq[e.id]||0})).sort((a,b)=>b.pts-a.pts)}
-export function posEsperada(m,p){if(!p.equipe)return 12;const c=p.cat,f=q=>(c==='f1'?mediaEquipe(equipeDe(m,q))*.75:0)+nota(q)*(c==='f1'?.4:1);const v=f(p);return pilotosDe(m,c).filter(q=>f(q)>v).length+1}
+// nas categorias de base e na Fórmula E os carros são quase iguais: o melhor do papel é esperado perto do 5º lugar, não sempre em 1º
+export function posEsperada(m,p){if(!p.equipe)return 12;const c=p.cat,f1=c==='f1',f=q=>f1?mediaEquipe(equipeDe(m,q))*.75+nota(q)*.4:(equipeDe(m,q)?.forca||0)*1.5+nota(q);const v=f(p),L=pilotosDe(m,c),r=L.filter(q=>f(q)>v).length+1;return f1?r:Math.max(1,Math.round(11.5+(r-11.5)*.62))}
 export function rapido(m,cat){ // corrida das outras categorias, calculada por força e sorte (não é a simulação 3D)
   const T=m.temp[cat];if(T.etapa>=T.cal.length)return;const Q=participantes(m,cat),F=fases(Q,R.int(1,1e6)).F;const L=Q.map(({piloto:p,equipe:e})=>{const b=(cat==='f1'?mediaEquipe(e)*1.1:(e.forca||0)*1.5)+nota(p)+(p.moral-70)*.04+F[p.id]*620;return{id:p.id,s:b+R.gauss()*(cat==='f1'?4:5.2),q:b+R.gauss()*3,fora:R.chance(.05+(100-p.at.cons)*.0012)}});const pole=[...L].sort((a,b)=>b.q-a.q)[0].id;L.forEach(x=>{if(x.id===pole)x.s+=1.5});L.sort((a,b)=>a.fora-b.fora||b.s-a.s);const g=[...L].sort((a,b)=>(b.id===pole)-(a.id===pole)||b.q-a.q).map(x=>x.id);registra(m,cat,T.cal[T.etapa],L,{pole,grid:g})}
 export function avanca(m,principal){ // demais categorias acompanham o calendário da principal
@@ -103,8 +104,13 @@ export const PROPOSTAS=[
  {id:'frageis',n:'Pneus mais frágeis',d:'O desgaste sobe 20% e abre espaço para estratégia.',pro:e=>e.aero<86,f:m=>{m.regras.durab=1.2},se:m=>m.regras.durab<=1},
  {id:'teto',n:'Teto de gastos 10% menor',d:'Limita o desenvolvimento das equipes ricas.',pro:e=>mediaEquipe(e)<84,f:m=>{m.regras.teto*=.9},se:m=>m.regras.teto>.8},
  {id:'tetoM',n:'Teto de gastos 10% maior',d:'Libera investimento em fábrica e em desenvolvimento.',pro:e=>mediaEquipe(e)>=84,f:m=>{m.regras.teto*=1.1},se:m=>m.regras.teto<1.2},
- {id:'curtas',n:'Mais fins de semana com corrida curta',d:'O calendário passa a ter três corridas curtas a mais.',pro:e=>e.chassi>=82,f:m=>{m.regras.curtas=Math.min(12,(m.regras.curtas||6)+3)},se:m=>(m.regras.curtas||6)<12}
+ {id:'curtas',n:'Mais fins de semana com corrida curta',d:'O calendário passa a ter três corridas curtas a mais.',pro:e=>e.chassi>=82,f:m=>{m.regras.curtas=Math.min(13,(m.regras.curtas||10)+3)},se:m=>(m.regras.curtas||10)<13}
 ];
 export function pauta(m){return R.embaralha(PROPOSTAS.filter(p=>!p.se||p.se(m))).slice(0,2).map(p=>p.id)}
 export function vota(m,id,meu,minhaEq){const p=PROPOSTAS.find(p=>p.id===id);let s=0,n=0;const v=m.equipes.f1.map(e=>{const f=e.id===minhaEq?meu:(p.pro(e)?R.chance(.85):R.chance(.2));f?s++:n++;return[e.id,f]});const ok=s>n;if(ok)p.f(m);noticia(m,`${p.n}: ${ok?'aprovado':'rejeitado'}`,`A votação terminou em ${s} a ${n}.`,'f1');return{ok,s,n,v}}
-export const ehCurta=(m,cat,et)=>{if(cat==='f1'){const n=m.temp.f1.cal.length,q=m.regras.curtas||6;return Math.floor((et+1)*q/n)>Math.floor(et*q/n)}return!!CATEGORIAS[cat].corridas?.includes('curta')};
+// as 10 pistas com corrida curta na F1 de 2027; em outro calendário, ou com mais corridas curtas aprovadas, as que faltam se espalham
+export const CURTAS27=['bh-2002','au-1953','jp-1962','ca-1978','mc-1929','gb-1948','it-1922','br-1940','qa-2004','ae-2009'];
+export function curtasF1(m){const cal=m.temp.f1.cal,q=Math.min(m.regras.curtas||10,cal.length),L=new Set();CURTAS27.forEach(id=>{const i=cal.indexOf(id);if(i>=0&&L.size<q)L.add(i)});const R=cal.map((_,i)=>i).filter(i=>!L.has(i)),f=q-L.size;for(let k=0;k<f;k++)L.add(R[Math.floor((k+.5)*R.length/f)]);return L}
+export const ehCurta=(m,cat,et)=>cat==='f1'?curtasF1(m).has(et):!!CATEGORIAS[cat].corridas?.includes('curta');
+// mundos de antes: 6 corridas curtas viram as 10 oficiais, e quem já tinha aprovado mais fica com mais
+export function dezCurtas(m){const r=m?.regras;if(!r||r.cur10)return;r.cur10=1;r.curtas=(r.curtas||6)<=6?10:13}

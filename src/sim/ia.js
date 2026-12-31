@@ -23,6 +23,7 @@ export function pilotar(S,a,dt){
   let alvo=null,atras=null,lento_=0;
   for(const{b,g}of a.viz){
     if(b.trilho&&!a.trilho)continue;
+    if(g>0&&b.lento&&a.naVolta&&S.tipo!=='corrida')continue; // quem está em volta lenta sai da frente de quem está em volta rápida
     if(g>0&&(!alvo||g<alvo.g))alvo={b,g};
     if(g<=0)atras={b,g};
     if(b.c.vx<a.c.vx*.45&&g>8&&g<130&&S.estado!=='formacao'&&S.t-S.tVerde>6){ // obstáculo lento
@@ -33,7 +34,7 @@ export function pilotar(S,a,dt){
   }
   const cedeAzul=atras&&S.tipo==='corrida'&&!sc&&atras.b.dist-a.dist>L*.5&&-atras.g<45&&!atras.b.lento;
   const lentoVolta=a.lento&&!sc; // volta de saída ou de retorno
-  if(cedeAzul||(lentoVolta&&atras&&-atras.g<140&&!atras.b.lento)){a.azul=1;if(reta){pref=lin>0?-W*.75:W*.75;fator*=lentoVolta?.6:.93}else fator*=lentoVolta?.85:.985}else a.azul=0;
+  if(cedeAzul||(lentoVolta&&atras&&-atras.g<220&&!atras.b.lento)){a.azul=1;if(reta||lentoVolta){pref=lin>0?-W*.75:W*.75;fator*=lentoVolta?.6:.93}else fator*=lentoVolta?.85:.985}else a.azul=0;
   // --- velocidade de referência
   const ex=(S.estado==='corrida'||S.estado==='final')&&S.t-S.tVerde<11&&S.tipo==='corrida';if(S.estado==='corrida'&&S.tipo==='corrida'&&S.t-S.tVerde<28)fator*=.91+.09*suave(12,28,S.t-S.tVerde);
   let g=c.gripGeral()*a.uso*(1+(a.gasFim||0))*RITMO[a.cmdo.ritmo].g*a.humor*(1-S.incertezaAgua*(1-at.chuva/100)*.09);

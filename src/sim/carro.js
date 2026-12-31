@@ -138,3 +138,5 @@ export class Perfis{
     return(A[i]+(A[j]-A[i])*f)*(1-t)+(B[i]+(B[j]-B[i])*f)*t}
   tempo(g){let t=0;const N=this.p.N;for(let i=0;i<N;i++)t+=this.p.ds*this.p.esc[i]/this.v(i*this.p.ds,g);return t}
 }
+
+export function perfisDe(P,cat){P._pf=P._pf||{};P.perf=P.perf||((S,c)=>perfisDe(P,c));return P._pf[cat.id]||(P._pf[cat.id]=new Perfis(P,cat))}

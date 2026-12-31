@@ -27,6 +27,7 @@ import {LOGOS_EQ} from '../dados/logosEquipes.js';
 import {LOGOS} from '../dados/logos.js';
 import {abaCarro,abaNegocios,abaHist,abaComp,abaLivres,classif,construtores} from './telasJ.js';
 import {visorCarro,abaEquipes,abaFeitos,abaConversa,telaEntrevista} from './telasE.js';
+import {voltasDe,voltasReais,tempoVolta,DIST} from '../jogo/distancia.js';
 import * as N from '../jogo/negocios.js';
 import {LICENCA} from '../jogo/vida.js';
 import {CAMPEOES,RECORDES_REAIS,FINAL_2026} from '../dados/historia.js';
@@ -74,7 +75,7 @@ export const TELAS={...TELAS_MODOS,
     ${campo('Categoria',`<select data-m="rq.cat">${op(Object.values(CATEGORIAS).map(c=>[c.id,c.nome]),q.cat)}</select>`)}
     ${campo('Autódromo',`<select data-m="rq.pista">${op(pistas(m).map(p=>[p.id,p.nome]),q.pista)}</select>`)}
     ${as?'':campo('Piloto',`<select data-m="rq.piloto">${op(L.map(x=>[x.piloto.id,`${x.piloto.nome} (${x.equipe.nome})`]),q.piloto)}</select>`)}
-    ${campo('Voltas',`<select data-m="rq.voltas">${op([[3,'3 voltas'],[5,'5 voltas'],[10,'10 voltas'],[15,'15 voltas'],[20,'20 voltas'],[Math.round(def.voltas/2),`Metade da distância real (${Math.round(def.voltas/2)})`],[def.voltas,`Distância real (${def.voltas})`]],q.voltas)}</select>`)}
+    ${campo('Voltas',`<select data-m="rq.voltas">${op([[3,'3 voltas'],[5,'5 voltas'],[10,'10 voltas'],[15,'15 voltas'],[20,'20 voltas'],['meia',`Metade da distância real (${voltasDe(def,q.cat,.5)})`],['real',`Distância real (${voltasReais(def,q.cat)})`]],q.voltas)}</select>`)}
     ${campo('Carros no grid',`<select data-m="rq.carros">${op([[10,'10'],[16,'16'],[22,'22']],q.carros)}</select>`)}
     ${campo('Clima',`<select data-m="rq.clima">${op([['dinamico','Dinâmico'],['seco','Seco'],['instavel','Instável'],['chuva','Chuva']],q.clima)}</select>`)}
     ${campo('Horário',`<select data-m="rq.hora">${op([['','Da pista'],['dia','Dia'],['entardecer','Entardecer'],['noite','Noite']],q.hora)}</select>`)}
@@ -88,7 +89,7 @@ export const TELAS={...TELAS_MODOS,
   _mini(e){const p=e.piloto;return`<div class="mini-p">${retrato(p,e.equipe.cor,e.equipe.cor2)}<div><b>${h(p.nome)}</b><span>${cor(e.equipe)}${h(e.equipe.nome)} · nº ${p.numero} · ${PAISES[p.pais]||p.pais}</span>${barra(M.nota(p),'Geral')}${barra(p.at.vel,'Velocidade')}</div></div>`},
   evento(A){const ev=A.ev,e=ev.atual,u=ev.etapas[ev.i-1];const corr=e&&(e.t==='corrida'||e.t==='curta');const meu=ev.meuId||ev.meusIds?.length;const ac=ev.acerto;
     return cab(h(ev.titulo||ev.def.nome),`${ev.C.nome} em ${h(ev.def.nome)}`,logo(ev.C.id,'gr')+bt('saiEvento','Abandonar evento','','sec'))+`<ol class="etp">${ev.etapas.map((x,i)=>`<li class="${x.feito?'ok':i===ev.i?'at':''}"><button data-a="verEtapa" data-v="${i}" ${x.feito?'':'disabled'}>${x.nome}</button></li>`).join('')}</ol>
-    ${e?`<div class="duas"><section><h2>${e.nome}</h2><p class="ds">${{treino:'Volta livre para conhecer a pista e ajustar o carro. O piloto dá a opinião dele no fim.',quali:'Volta de saída, volta rápida e volta aos boxes. Vale o melhor tempo dentro do limite.',curta:`${Math.max(3,Math.round(ev.voltas*(ev.C.id==='f1'?.33:.6)))} voltas, sem parada obrigatória.${ev.C.id!=='f1'?' Os dez primeiros largam em ordem invertida.':''}`,corrida:`${ev.voltas} voltas.${ev.C.obrigaTroca&&ev.voltas>=8?' É obrigatório usar dois compostos no seco.':''}`}[e.t]}</p>${faseTxt(ev)}
+    ${e?`<div class="duas"><section><h2>${e.nome}</h2><p class="ds">${{treino:'Volta livre para conhecer a pista e ajustar o carro. O piloto dá a opinião dele no fim.',quali:'Volta de saída, volta rápida e volta aos boxes. Vale o melhor tempo dentro do limite.',curta:`${ev.voltasCurta} voltas, sem parada obrigatória.${ev.C.id!=='f1'?' Os dez primeiros largam em ordem invertida.':''}`,corrida:`${ev.voltas} voltas.${ev.C.obrigaTroca&&ev.voltas>=8?' É obrigatório usar dois compostos no seco.':''}`}[e.t]}</p>${corr&&ev.frac?`<h3>Distância da corrida</h3>${seg('distEv',DIST.map(([f,n])=>[f,`${n} (${voltasDe(ev.def,ev.cat,f,e.t==='curta')})`]),ev.frac)}<p class="nt">Entre parênteses, as voltas. Dura perto de ${Math.max(1,Math.round((e.t==='curta'?ev.voltasCurta:ev.voltas)*tempoVolta(ev.def,ev.cat)/60))} min em velocidade normal.</p>`:''}${faseTxt(ev)}
       ${corr&&ev.grid?`<h3>Grid de largada</h3>${TELAS._grid(ev)}`:''}${meu&&corr?`<h3>Pneu para a largada</h3>${seg('pneuIni',ev.C.pneus.map(k=>[k,pneuI(k,' '+PNEUS[k].nome)]),ev.pneu||'')}<p class="nt">Sem escolha, o engenheiro decide conforme o clima.</p>`:''}
       ${meu&&!ev.dois?TELAS._como(A,ev,e,corr):`<div class="lb">${bt('correr',corr?'Ir para o grid':'Ir para a pista','','pri')}${bt('simular','Simular esta sessão','','sec')}</div>`}
       ${e.t==='treino'?`<div class="lb">${bt('pularTreino','Pular este treino','','sec')+(ev.etapas[ev.i+1]?.t==='treino'?bt('pularTreino','Ir para a classificação','todos','sec'):'')}</div>`:''}</section>

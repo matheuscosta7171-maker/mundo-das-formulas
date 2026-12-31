@@ -334,3 +334,16 @@ body:not(.cel):not(.limpo).pista #oc.on{bottom:188px}body:not(.cel).dirige #oc.o
 :is([data-camp],[data-plr])::after{content:' ▾';color:var(--o)}:is([data-camp],[data-plr])[aria-expanded=true]::after{content:' ▴'}
 /* troca de posição na tabela: quem sobe passa por cima, sem misturar os textos */
 .ln{transition-duration:.3s}.ln.mv{background:#12302a}.ln.mv.foco{background:#3a4f4a}
+.mpe{grid-column:1/-1;display:grid;grid-template-columns:auto repeat(3,1fr);gap:4px;align-items:center}.mpe span{color:var(--a);padding:0 .6em}
+.cel.ret .mpe{grid-template-columns:repeat(3,1fr)}.cel.ret .mpe span{display:none}
+.cel:not(.ret):has(.viz:not([hidden]) .mpe:not([hidden])) #dec{top:calc(max(6px,env(safe-area-inset-top)) + 246px)}
+/* tabela maximizada */
+.painel .mx{color:var(--o);display:grid;place-items:center;min-width:2em;min-height:1.7em}.mx .fc,.tgr .mx .ab{display:none}.tgr .mx .fc{display:block}
+.th,.ln>:is(.ul,.pa,.ida,.sts){display:none}
+.tgr #pn-torre{z-index:12;background:rgba(13,32,29,.97)}.tgr #pn-torre :is(.ln,.th){display:grid;grid-template-columns:1.5em 2em 2.1em 2.9em 4.7em 4.7em 5.2em 3.9em 3.4em minmax(4.6em,1fr) 2.9em;gap:0 .25em;align-items:center}
+.tgr #pn-torre .ln>.pt{display:none}.tgr #pn-torre .ln>:is(.ul,.pa,.ida,.sts,.gf,.dp){display:block}.tgr .ln :is(.ul,.ida){text-align:right}.tgr .ln .pa{text-align:center;font-size:1.12em;color:var(--o)}.tgr .ln .sts{white-space:nowrap;overflow:hidden;padding-left:.5em}
+.th{position:sticky;top:0;z-index:4;background:#0d201d;color:var(--a);padding:.1em 0}.th span{text-align:right}.th .pa{text-align:center;font-weight:600}.th .sts{text-align:left;padding-left:.5em}
+.cel #pn-torre .x,.cel #pn-torre .mx{min-width:30px}.cel #pn-torre header{gap:.15em;padding-left:.45em}.cel #pn-torre header .lgc{height:15px;margin-right:.1rem}
+.cel.tgr #pn-torre :is(.ln,.th){grid-template-columns:1.4em 1.7em 2em 2.5em 4em 4em 4.4em 3.6em 3em minmax(4em,1fr) 2.4em}
+.cel.ret.tgr #pn-torre{right:8px;height:58vh}.cel.ret.tgr #pn-torre :is(.ln,.th){grid-template-columns:1.4em 1.7em 2em 2.5em 4em 4em 3.6em 3em minmax(3em,1fr) 2.4em}.cel.ret.tgr #pn-torre .ul{display:none}
+.cel.ret.vmapa #pn-torre.on{display:block}.cel.ret.vmapa:not(.tgr) #pn-torre{height:30px}.cel.ret.vmapa:not(.tgr) #pn-torre .cp{display:none}

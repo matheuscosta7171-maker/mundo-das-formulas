@@ -345,6 +345,19 @@ body:not(.cel):not(.limpo).pista #oc.on{bottom:188px}body:not(.cel).dirige #oc.o
 :is([data-camp],[data-plr])::after{content:' ▾';color:var(--o)}:is([data-camp],[data-plr])[aria-expanded=true]::after{content:' ▴'}
 /* troca de posição na tabela: quem sobe passa por cima, sem misturar os textos */
 .ln{transition-duration:.3s}.ln.mv{background:#12302a}.ln.mv.foco{background:#3a4f4a}
+.mpe{grid-column:1/-1;display:grid;grid-template-columns:auto repeat(3,1fr);gap:4px;align-items:center}.mpe span{color:var(--a);padding:0 .6em}
+.cel.ret .mpe{grid-template-columns:repeat(3,1fr)}.cel.ret .mpe span{display:none}
+.cel:not(.ret):has(.viz:not([hidden]) .mpe:not([hidden])) #dec{top:calc(max(6px,env(safe-area-inset-top)) + 246px)}
+/* tabela maximizada */
+.painel .mx{color:var(--o);display:grid;place-items:center;min-width:2em;min-height:1.7em}.mx .fc,.tgr .mx .ab{display:none}.tgr .mx .fc{display:block}
+.th,.ln>:is(.ul,.pa,.ida,.sts){display:none}
+.tgr #pn-torre{z-index:12;background:rgba(13,32,29,.97)}.tgr #pn-torre :is(.ln,.th){display:grid;grid-template-columns:1.5em 2em 2.1em 2.9em 4.7em 4.7em 5.2em 3.9em 3.4em minmax(4.6em,1fr) 2.9em;gap:0 .25em;align-items:center}
+.tgr #pn-torre .ln>.pt{display:none}.tgr #pn-torre .ln>:is(.ul,.pa,.ida,.sts,.gf,.dp){display:block}.tgr .ln :is(.ul,.ida){text-align:right}.tgr .ln .pa{text-align:center;font-size:1.12em;color:var(--o)}.tgr .ln .sts{white-space:nowrap;overflow:hidden;padding-left:.5em}
+.th{position:sticky;top:0;z-index:4;background:#0d201d;color:var(--a);font-size:.92em;padding:.15em 0}.th span{text-align:right}.th .pa{text-align:center;font-weight:600}.th .sts{text-align:left;padding-left:.5em}
+.cel #pn-torre .x,.cel #pn-torre .mx{min-width:30px}.cel #pn-torre header{gap:.15em;padding-left:.45em}.cel #pn-torre header .lgc{height:15px;margin-right:.1rem}
+.cel.tgr #pn-torre :is(.ln,.th){grid-template-columns:1.4em 1.7em 2em 2.5em 4em 4em 4.4em 3.6em 3em minmax(4em,1fr) 2.4em}
+.cel.ret.tgr #pn-torre{right:8px;height:58vh}.cel.ret.tgr #pn-torre :is(.ln,.th){grid-template-columns:1.4em 1.7em 2em 2.5em 4em 4em 3.6em 3em minmax(3em,1fr) 2.4em}.cel.ret.tgr #pn-torre .ul{display:none}
+.cel.ret.vmapa #pn-torre.on{display:block}.cel.ret.vmapa:not(.tgr) #pn-torre{height:30px}.cel.ret.vmapa:not(.tgr) #pn-torre .cp{display:none}
 </style>
 </head>
 <body>
@@ -14311,7 +14324,7 @@ return q;}`;
         const e = $("section", "painel", raiz);
         e.id = "pn-" + id;
         e.setAttribute("aria-label", t2);
-        e.innerHTML = `<header><b>${t2}</b><span class="ex"></span><button class="x" aria-label="Fechar ${t2}" title="Fechar">×</button></header><div class="cp"></div><i class="rs" title="Redimensionar"></i>`;
+        e.innerHTML = `<header><b>${t2}</b><span class="ex"></span>${id === "torre" ? '<button class="mx" aria-expanded="false"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path class="ab" d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6"/><path class="fc" d="M17 9h-6V3M11 9l6-6M3 11h6v6M9 11l-6 6"/></svg></button>' : ""}<button class="x" aria-label="Fechar ${t2}" title="Fechar">×</button></header><div class="cp"></div><i class="rs" title="Redimensionar"></i>`;
         const P = this.p[id] = { e, cp: e.querySelector(".cp"), ex: e.querySelector(".ex"), w };
         e.querySelector(".x").onclick = () => this.app.cel ? this.app.esconde(id === "torre" ? "torre" : "doca") : this.fecha(id);
         this._arrasta(id, P);
@@ -14324,7 +14337,31 @@ return q;}`;
         });
       }
       this._monta();
+      this.pintaG();
+      this.p.torre.e.querySelector("header").addEventListener("click", (e) => {
+        if (e.target.closest(".mx") || this.app.cel && !e.target.closest(".x")) this.amplia(!this.grande);
+      });
       this.carregaLayout(app.cfg.layout || "completo", true);
+    }
+    // tabela maximizada: intervalos, última volta, paradas, idade do pneu e todos os pneus usados
+    get grande() {
+      return !!this.app.cfg.tabG;
+    }
+    amplia(v2) {
+      this.app.cfg.tabG = v2;
+      this.app.salvaCfg();
+      this.pintaG();
+      this.organiza();
+      this.rolou = "";
+      this.t = 0;
+      this.app.vista && (this.app.vista.tr = 0);
+    }
+    pintaG() {
+      const v2 = this.grande, b = this.p.torre.e.querySelector(".mx"), t2 = v2 ? "Diminuir a tabela" : "Maximizar a tabela";
+      document.body.classList.toggle("tgr", v2);
+      b.title = t2;
+      b.setAttribute("aria-label", t2);
+      b.setAttribute("aria-expanded", v2);
     }
     get doca() {
       return this.app.cel ? DOCA_CEL : DOCA;
@@ -14386,7 +14423,7 @@ return q;}`;
     }
     _esc(P) {
       const k = (P.esc || 1) * (this.app.cfg.texto || 1) * this.base();
-      P.e.style.width = P.w * k + "px";
+      P.e.style.width = (P === this.p.torre && this.grande ? 650 : P.w) * k + "px";
       P.e.style.fontSize = 13 * k + "px";
     }
     base() {
@@ -14401,7 +14438,7 @@ return q;}`;
         P.esc = 1;
         s.left = s.right = s.top = s.bottom = s.transform = "";
         s.fontSize = (id === "torre" ? 11.5 : 12.5) * k + "px";
-        s.width = id === "torre" ? 158 * k + "px" : id === "piloto" ? "" : r2 ? "" : "clamp(230px,31vw,290px)";
+        s.width = id === "torre" ? this.grande ? r2 ? "" : `min(${470 * k}px,62vw)` : 158 * k + "px" : id === "piloto" ? "" : r2 ? "" : "clamp(230px,31vw,290px)";
       }
     }
     organiza() {
@@ -14491,9 +14528,9 @@ return q;}`;
     }
     _monta() {
       const P = this.p, A = this.app;
-      P.torre.cp.innerHTML = '<div class="tw"></div>';
+      P.torre.cp.innerHTML = '<div class="th"><i></i><i></i><i></i><i></i><span>Líder</span><span>Intervalo</span><span class="ul">Última</span><b class="pa">Paradas</b><span class="ida">Pneu</span><span class="sts">Usados</span><i></i></div><div class="tw"></div>';
       P.torre.ex.innerHTML = "";
-      P.torre.tw = P.torre.cp.firstChild;
+      P.torre.tw = P.torre.cp.lastChild;
       P.torre.tw.addEventListener("click", (e) => {
         const l = e.target.closest("[data-id]");
         if (l) A.focar(l.dataset.id);
@@ -14551,9 +14588,9 @@ return q;}`;
         const l = $("div", "ln", P.torre.tw);
         l.dataset.id = a.id;
         l.style.setProperty("--eq", a.equipe.cor);
-        l.innerHTML = `<b class="po"></b><span class="dp"></span>${marcaE(a.equipe)}<b class="sg">${h(a.piloto.sigla)}</b><span class="gl"></span><span class="gf"></span><span class="pt"></span><span class="st"></span>`;
+        l.innerHTML = `<b class="po"></b><span class="dp"></span>${marcaE(a.equipe)}<b class="sg">${h(a.piloto.sigla)}</b><span class="gl"></span><span class="gf"></span><span class="ul"></span><b class="pa"></b><span class="pt"></span><span class="ida"></span><span class="sts"></span><span class="st"></span>`;
         const q = (s) => l.querySelector(s);
-        this.lin[a.id] = { l, po: q(".po"), dp: q(".dp"), gl: q(".gl"), gf: q(".gf"), pt: q(".pt"), st: q(".st") };
+        this.lin[a.id] = { l, po: q(".po"), dp: q(".dp"), gl: q(".gl"), gf: q(".gf"), pt: q(".pt"), st: q(".st"), ul: q(".ul"), pa: q(".pa"), ida: q(".ida"), sts: q(".sts") };
       });
       const op4 = S2.comps.map((a) => `<option value="${h(a.id)}">${h(a.piloto.nome)}</option>`).join("");
       P.comparar.cp.querySelectorAll("select").forEach((s, i) => {
@@ -14596,7 +14633,8 @@ return q;}`;
       return a.gapVoltas > 0 ? `+${a.gapVoltas} v` : a.gapL == null ? "" : "+" + Math.max(0, a.gapL).toFixed(3);
     }
     _torre(S2) {
-      const P = this.p.torre, n = S2.comps.length;
+      const P = this.p.torre, n = S2.comps.length, G3 = this.grande;
+      if (G3) P.cp.querySelector(".th .pa").textContent = S2.tipo === "corrida" ? "Paradas" : "Voltas";
       const v2 = S2.voltas ? Math.min(S2.voltas, S2.voltaLider + 1) : 0;
       P.ex.textContent = S2.tipo === "corrida" ? S2.estado === "formacao" ? "Apresentação" : S2.o.infinita ? `Volta ${S2.voltaLider + 1}` : `Volta ${v2}/${S2.voltas}` : `${S2.rotulo || "Treino"} · ${tempoStr(Math.max(0, S2.duracao - S2.t)).replace(/\.\d+$/, "")}`;
       P.tw.style.height = n * 1.72 + "em";
@@ -14624,6 +14662,16 @@ return q;}`;
         l.gl.textContent = this.gap(S2, a, 0);
         l.gf.textContent = this.gap(S2, a, 1);
         l.pt.innerHTML = a.garagem || a.fora && !a.fim ? "" : pneuI(a.c.pneu.c);
+        if (G3) {
+          l.ul.textContent = tempoStr(a.ultima);
+          l.pa.textContent = cor3 ? a.paradas.length : a.histV.length;
+          const e = a.fora && !a.fim || a.garagem, k = a.stints.map((x) => x.c).join();
+          l.ida.innerHTML = e ? "" : `${pneuI(a.c.pneu.c)}${a.c.pneu.idade}v`;
+          if (l.sk !== k) {
+            l.sk = k;
+            l.sts.innerHTML = a.stints.map((x) => pneuI(x.c)).join("");
+          }
+        }
         let s = "", c = "";
         if (a.fora && !a.fim) {
           s = "FORA";
@@ -19195,7 +19243,8 @@ return q;}`;
   var cor2 = marcaE;
   var mi3 = (v2) => `${v2 < 0 ? "-" : ""}${Math.abs(v2).toFixed(1).replace(".", ",")} mi`;
   var barra3 = (v2, t2 = "", c = "") => `<div class="ba ${c}"><span>${t2}</span><i><u style="width:${Math.max(0, Math.min(100, v2))}%"></u></i><b>${Math.round(v2)}</b></div>`;
-  var VISTAS = [["mapa", "Pista inteira, com as fotos"], ["dir", "Transmissão de TV"], ["tv", "Câmera da pista"], ["heli", "Helicóptero"], ["perseg", "Atrás do carro"], ["cockpit", "Cockpit"]];
+  var MAPAS = [["cor", "Só bolinhas"], ["sigla", "Bolinha e nome"], ["foto", "Foto e nome"]];
+  var VISTAS = [["mapa", "Pista inteira"], ["dir", "Transmissão de TV"], ["tv", "Câmera da pista"], ["heli", "Helicóptero"], ["perseg", "Atrás do carro"], ["cockpit", "Cockpit"]];
   var seg = (a, L, s) => `<div class="sg">${L.map(([v2, t2]) => `<button data-a="${a}" data-v="${h(v2)}" aria-pressed="${String(v2) === String(s)}">${t2}</button>`).join("")}</div>`;
   var pistas = (m) => [...PISTAS, ...m?.pistasExtra || []].sort((a, b) => a.nome.localeCompare(b.nome));
   var faseTxt = (ev) => {
@@ -19603,7 +19652,7 @@ return q;}`;
       A.abaCf = aba;
       const ck = (k, t2) => campo2(t2, `<input type="checkbox" data-m="cfg.${k}" ${c[k] ? "checked" : ""}>`);
       const corpo = {
-        jogo: () => `<div class="duas"><section class="fx"><h2>Menu</h2>${campo2("Visual do início", `<select data-m="cfg.ini">${op3(VISUAIS, c.ini)}</select>`)}<h2>Dirigibilidade</h2><p class="nt">Escolha um conjunto pronto ou ajuste cada ajuda.</p>${seg("nivel", Object.entries(NIVEIS).map(([k, v2]) => [k, v2[0]]), Object.keys(NIVEIS).find((k) => Object.entries(NIVEIS[k][1]).every(([a, b]) => c[a] === b)) || "")}${campo2("Direção", `<select data-m="cfg.dirig">${op3([["arcade", "Arcade"], ["inter", "Intermediária"], ["sim", "Simulação"]], c.dirig)}</select>`)}${ck("autoMarcha", "Câmbio automático")}${ck("abs", "Freio antitravamento")}${ck("tc", "Controle de tração")}${ck("ajudaDir", "Ajuda na direção")}${ck("ajudaFreio", "Freio automático nas curvas")}${ck("linha", "Traçado ideal na pista")}${ck("linhaC", "Traçado só nas curvas")}${ck("asaMan", "Abrir a asa móvel com um botão")}${campo2("Voltar no tempo", `<select data-m="cfg.rebob">${op3([[-1, "Sem limite"], [5, "5 por corrida"], [3, "3 por corrida"], [0, "Desligado"]], c.rebob)}</select>`)}${ck("largAuto", "Acelerar sozinho na largada")}${ck("travaLargada", "Segurar o carro até as luzes apagarem")}</section><section class="fx"><h2>Corrida</h2>${campo2(`Danos <b>${Math.round(c.danos * 100)}%</b>`, `<input type="range" min="0" max="1.5" step="0.25" data-m="cfg.danos" value="${c.danos}">`)}${ck("falhas", "Falhas mecânicas")}${ck("fatais", "Acidentes que encerram a carreira (1 em 1000)")}${ck("boxMao", "Troca de pneus depende dos seus toques")}${ck("conversa", "Conversa com o engenheiro no rádio")}${campo2("Decisões durante a corrida", `<select data-m="cfg.decide">${op3([["eu", "Eu decido"], ["ia", "Automáticas"]], c.decide)}</select>`)}${ck("cenas", "Apresentação da pista, grid e pódio")}${ck("cenaSempre", "Apresentação completa também em pista já vista")}${ck("difAuto", "Ajustar a dificuldade ao meu ritmo")}${campo2("Treinos livres na Fórmula 1", `<select data-m="cfg.treinos">${op3([[3, "Três treinos"], [2, "Dois treinos"], [1, "Um treino"], [0, "Sem treinos"]], c.treinos)}</select>`)}${ck("sc", "Safety car e bandeira vermelha")}${ck("punicoes", "Punições")}${ck("formacao", "Volta de apresentação nas carreiras")}${campo2("Voltas nas carreiras", `<select data-m="cfg.dist">${op3([[0.1, "10% da distância real"], [0.15, "15%"], [0.25, "25%"], [0.5, "50%"], [1, "100%"]], c.dist)}</select>`)}${campo2(`Dificuldade das carreiras <b>${c.dif}</b>`, `<input type="range" min="0" max="100" step="5" data-m="cfg.dif" value="${c.dif}">`)}${campo2("Tempo para decidir", `<select data-m="cfg.tempoDecisao">${op3([[8, "8 segundos"], [14, "14 segundos"], [25, "25 segundos"]], c.tempoDecisao)}</select>`)}</section></div>`,
+        jogo: () => `<div class="duas"><section class="fx"><h2>Menu</h2>${campo2("Visual do início", `<select data-m="cfg.ini">${op3(VISUAIS, c.ini)}</select>`)}${campo2("Pilotos na pista inteira", `<select data-m="cfg.mapa">${op3(MAPAS, c.mapa || "foto")}</select>`)}<h2>Dirigibilidade</h2><p class="nt">Escolha um conjunto pronto ou ajuste cada ajuda.</p>${seg("nivel", Object.entries(NIVEIS).map(([k, v2]) => [k, v2[0]]), Object.keys(NIVEIS).find((k) => Object.entries(NIVEIS[k][1]).every(([a, b]) => c[a] === b)) || "")}${campo2("Direção", `<select data-m="cfg.dirig">${op3([["arcade", "Arcade"], ["inter", "Intermediária"], ["sim", "Simulação"]], c.dirig)}</select>`)}${ck("autoMarcha", "Câmbio automático")}${ck("abs", "Freio antitravamento")}${ck("tc", "Controle de tração")}${ck("ajudaDir", "Ajuda na direção")}${ck("ajudaFreio", "Freio automático nas curvas")}${ck("linha", "Traçado ideal na pista")}${ck("linhaC", "Traçado só nas curvas")}${ck("asaMan", "Abrir a asa móvel com um botão")}${campo2("Voltar no tempo", `<select data-m="cfg.rebob">${op3([[-1, "Sem limite"], [5, "5 por corrida"], [3, "3 por corrida"], [0, "Desligado"]], c.rebob)}</select>`)}${ck("largAuto", "Acelerar sozinho na largada")}${ck("travaLargada", "Segurar o carro até as luzes apagarem")}</section><section class="fx"><h2>Corrida</h2>${campo2(`Danos <b>${Math.round(c.danos * 100)}%</b>`, `<input type="range" min="0" max="1.5" step="0.25" data-m="cfg.danos" value="${c.danos}">`)}${ck("falhas", "Falhas mecânicas")}${ck("fatais", "Acidentes que encerram a carreira (1 em 1000)")}${ck("boxMao", "Troca de pneus depende dos seus toques")}${ck("conversa", "Conversa com o engenheiro no rádio")}${campo2("Decisões durante a corrida", `<select data-m="cfg.decide">${op3([["eu", "Eu decido"], ["ia", "Automáticas"]], c.decide)}</select>`)}${ck("cenas", "Apresentação da pista, grid e pódio")}${ck("cenaSempre", "Apresentação completa também em pista já vista")}${ck("difAuto", "Ajustar a dificuldade ao meu ritmo")}${campo2("Treinos livres na Fórmula 1", `<select data-m="cfg.treinos">${op3([[3, "Três treinos"], [2, "Dois treinos"], [1, "Um treino"], [0, "Sem treinos"]], c.treinos)}</select>`)}${ck("sc", "Safety car e bandeira vermelha")}${ck("punicoes", "Punições")}${ck("formacao", "Volta de apresentação nas carreiras")}${campo2("Voltas nas carreiras", `<select data-m="cfg.dist">${op3([[0.1, "10% da distância real"], [0.15, "15%"], [0.25, "25%"], [0.5, "50%"], [1, "100%"]], c.dist)}</select>`)}${campo2(`Dificuldade das carreiras <b>${c.dif}</b>`, `<input type="range" min="0" max="100" step="5" data-m="cfg.dif" value="${c.dif}">`)}${campo2("Tempo para decidir", `<select data-m="cfg.tempoDecisao">${op3([[8, "8 segundos"], [14, "14 segundos"], [25, "25 segundos"]], c.tempoDecisao)}</select>`)}</section></div>`,
         controles: () => `<p class="nt">Clique em um comando e aperte a nova tecla. As teclas 1 a 6 escolhem a câmera.</p><div class="tec">${Object.entries(ACOES).map(([k, [n]]) => `<div><span>${n}</span>${bt("tecla", A.entrada.teclas(k).map(nomeTecla).join(" ou "), k, "sec")}</div>`).join("")}</div>${bt("teclasPadrao", "Voltar às teclas padrão", "", "sec")}<h2>Gamepad</h2><p>Direção no analógico esquerdo, RT acelera, LT freia, RB ou A sobe marcha, LB ou X desce, B usa energia extra, Y troca o modo (ou abre a asa, se ela for manual), apertar o analógico esquerdo volta no tempo, Select troca a câmera, Start pausa. No direcional: cima muda a energia, baixo pede box, esquerda escolhe o pneu, direita troca o painel do carro ou, na Fórmula E, ativa o modo de ataque.</p><p class="nt">${A.entrada.gp ? "Controle conectado: " + h(A.entrada.gp.id) : "Nenhum controle conectado. Ligue e aperte um botão."}</p>`,
         celular: () => `<div class="duas"><section class="fx um"><h2>Dirigir na tela</h2>${blocoControles(A)}${c.tqDir === "lados" ? "" : ck("tqAce", "Acelerar sozinho (você só vira e freia)")}${ck("tqLimpo", "Tela limpa: só o essencial enquanto você dirige")}${ck("tqVib", "Vibrar nos botões e nas batidas")}${campo2("Mostrar os botões", `<select data-m="cfg.toque">${op3([["auto", "Só em telas de toque"], ["sim", "Sempre"], ["nao", "Nunca"]], c.toque)}</select>`)}</section><section><h2>Como tela cheia</h2><p>No iPhone, abra o link do jogo no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Ele passa a abrir sem as barras do navegador.</p><p>No Android, use o botão abaixo ou o mesmo caminho no menu do navegador.</p>${document.fullscreenEnabled ? bt("cheia", "Tela cheia", "", "sec") : ""}<p class="nt">O jogo funciona em pé, mas deitado mostra mais pista. A inclinação precisa do jogo aberto por um link https. O vibrador não existe no Safari do iPhone.</p></section></div>`,
         video: () => `<div class="fx um">${campo2("Qualidade gráfica", `<select data-m="cfg.q">${op3([[0, "Baixa"], [1, "Média"], [2, "Alta"]], c.q)}</select>`)}<p class="nt">A baixa desliga sombras e reduz árvores e resolução.</p>${ck("retro", "Retrovisor no alto da tela")}<p class="nt">O retrovisor desenha a pista duas vezes e pesa mais.</p>${campo2("Painel no Manual", `<select data-m="cfg.hudP">${op3([["jogo", "Painel do piloto"], ["paineis", "Painéis de TV"], ["limpo", "Tela limpa"]], c.hudP)}</select>`)}${ck("fps", "Mostrar quadros por segundo")}</div>`,
@@ -20833,7 +20882,10 @@ return q;}`;
     area() {
       const W = innerWidth, H = innerHeight;
       let r2 = [8, 8, W - 8, H - 8];
-      const E = [...document.querySelectorAll("#barra>div,.painel.on,#tq button,#reab button,.oc-n:not([hidden])")].map((e) => e.getBoundingClientRect()).filter((b2) => b2.width > 4 && b2.height > 4).sort((a, b2) => b2.width * b2.height - a.width * a.height);
+      const E = [...document.querySelectorAll("#barra>div,.painel.on,#tq button,#reab button,.oc-n:not([hidden])")].map((e) => {
+        const b2 = e.getBoundingClientRect();
+        return e.id === "pn-torre" && this.app.hud.grande ? this.app.ret ? { width: 0, height: 0 } : { left: b2.left, top: b2.top, bottom: b2.bottom, right: b2.left + (this.app.cel ? 158 : Math.min(b2.width, 300)), width: 158, height: b2.height } : b2;
+      }).filter((b2) => b2.width > 4 && b2.height > 4).sort((a, b2) => b2.width * b2.height - a.width * a.height);
       for (const b2 of E) {
         if (b2.right <= r2[0] || b2.left >= r2[2] || b2.bottom <= r2[1] || b2.top >= r2[3]) continue;
         const O = [[b2.right + 6, r2[1], r2[2], r2[3]], [r2[0], b2.bottom + 6, r2[2], r2[3]], [r2[0], r2[1], b2.left - 6, r2[3]], [r2[0], r2[1], r2[2], b2.top - 6]].map((q) => ({ q, a: Math.max(0, q[2] - q[0]) * Math.max(0, q[3] - q[1]) })).sort((x, y) => y.a - x.a)[0];
@@ -20924,7 +20976,7 @@ return q;}`;
     // Fila ao longo da pista: cada foto fica o mais perto possível do seu carro, sempre na ordem da corrida.
     // No pelotão, uma vai para cada lado do traçado, e a fila abre só o quanto precisa para ninguém ficar em cima de ninguém.
     arruma(S2, L, dt) {
-      const P = S2.pista, R2 = this.raio, C7 = P.L * this.e, n = L.length;
+      const est = this.tipo(), P = S2.pista, R2 = this.raio * (est === "cor" ? 0.62 : est === "sigla" ? 0.86 : 1), C7 = P.L * this.e, n = L.length;
       if (!n) return;
       const mod5 = (v2) => (v2 % C7 + C7) % C7;
       const V2 = L.map((a) => {
@@ -20935,7 +20987,7 @@ return q;}`;
         q.gd = a.id === this.app.cena.foco || a === S2.meu || a.pos <= 3;
         return q;
       }).sort((a, b) => a.u - b.u);
-      const kr = 1 - Math.exp(-dt * 3), men = Math.max(8.5, R2 * 0.76);
+      const kr = 1 - Math.exp(-dt * 3), men = est === "foto" ? Math.max(8.5, R2 * 0.76) : R2;
       V2.forEach((q, i2) => {
         const p = V2[(i2 + n - 1) % n], x = V2[(i2 + 1) % n], so = n < 9 || mod5(q.u - p.u) > R2 * 4 && mod5(x.u - q.u) > R2 * 4, al = q.gd || so ? R2 : men;
         q.r = q.r ? q.r + (al - q.r) * kr : al;
@@ -21026,6 +21078,32 @@ return q;}`;
         q.y = q.ty + q.fy;
       }
     }
+    tipo() {
+      return this.app.cfg.mapa || "foto";
+    }
+    // sem foto: bolinha na cor da equipe, com ou sem a sigla embaixo
+    bola(g, a, q, f, est, S2) {
+      const n = est === "sigla", r2 = (n ? q.r * 0.62 : q.r * 0.86) * (f ? 1.25 : 1), y = n ? q.y - q.r * 0.35 : q.y;
+      g.beginPath();
+      g.arc(q.x, y, r2, 0, 7);
+      g.fillStyle = a.equipe.cor;
+      g.fill();
+      g.lineWidth = f || a === S2.meu ? 3 : 1.5;
+      g.strokeStyle = f ? "#fff" : a === S2.meu ? "#ffd23b" : "rgba(255,255,255,.75)";
+      g.stroke();
+      if (n) {
+        const fs = Math.round(clamp(q.r * 0.86, 11, 18));
+        g.font = `700 ${fs}px "Saira Condensed",sans-serif`;
+        const w = g.measureText(a.piloto.sigla).width + 7, z = y + r2 + fs * 0.52;
+        g.fillStyle = a.equipe.cor;
+        g.beginPath();
+        g.roundRect(q.x - w / 2, z - fs * 0.5, w, fs * 1.08, 3);
+        g.fill();
+        g.fillStyle = contraste(a.equipe.cor);
+        g.fillText(a.piloto.sigla, q.x, z + fs * 0.08);
+      }
+      g.globalAlpha = 1;
+    }
     desenha(S2, dt) {
       this.fundo(S2);
       const g = this.g, R2 = this.raio, F4 = this.app.cena.foco;
@@ -21033,11 +21111,16 @@ return q;}`;
       g.drawImage(this.base, 0, 0);
       g.setTransform(this.d, 0, 0, this.d, 0, 0);
       const L = this.L = S2.ordem.filter((a) => !a.recolhido && !a.garagem);
+      const est = this.tipo();
+      if (est !== this.estA) {
+        this.estA = est;
+        this.p = {};
+      }
       this.arruma(S2, L, dt);
       for (const a of L) {
         const q = this.p[a.id], l = Math.hypot(q.x - q.tx, q.y - q.ty);
         g.strokeStyle = g.fillStyle = a.equipe.cor;
-        if (l > R2 * 0.9) {
+        if (l > (est === "cor" ? R2 * 0.6 : R2 * 0.9)) {
           g.lineWidth = 2;
           g.globalAlpha = 0.8;
           g.beginPath();
@@ -21078,6 +21161,10 @@ return q;}`;
       for (const a of O) {
         const q = this.p[a.id], f = a.id === F4, ci = this.foto(a), rr = q.r * (f ? 1.16 : 1), fs = Math.round(clamp(q.r * 0.82, 10, 18));
         g.globalAlpha = a.fora && !a.fim ? 0.45 : 1;
+        if (est !== "foto") {
+          this.bola(g, a, q, f, est, S2);
+          continue;
+        }
         g.beginPath();
         g.arc(q.x, q.y, rr, 0, 7);
         g.fillStyle = a.equipe.cor;
@@ -21163,7 +21250,7 @@ return q;}`;
   var VEL = [1, 2, 4, 8];
   var PULA = [5, 10, 20];
   var MODOS2 = { auto: "Automático", estr: "Estrategista", manual: "Manual" };
-  var CFG = { guia: false, difAuto: true, cenaSempre: false, mfd: false, tqLimpo: true, cenas: true, fatais: true, boxMao: true, treinos: 3, conversa: true, toque: "auto", tqDir: "arrasta", tqAce: false, tqSen: 1, tqSenI: 1, tqSenB: 1, tqFolga: 2, esc: [], tqVib: true, asaMan: false, retro: true, largAuto: true, v5: true, v6: true, linhaC: false, hudP: "jogo", camM: "perseg", rebob: 5, dirig: "inter", autoMarcha: true, abs: true, tc: true, ajudaDir: false, ajudaFreio: false, linha: true, travaLargada: true, danos: 1, falhas: true, sc: true, punicoes: true, formacao: false, dist: 1, dif: 70, tempoDecisao: 14, q: 1, fps: false, vol: 0.6, narr: true, voz: false, texto: 1, dalt: "", calmo: false, layout: "tv", modoIni: "manual", decide: "eu", vista: "mapa", ini: 2 };
+  var CFG = { guia: false, difAuto: true, cenaSempre: false, mfd: false, tqLimpo: true, cenas: true, fatais: true, boxMao: true, treinos: 3, conversa: true, toque: "auto", tqDir: "arrasta", tqAce: false, tqSen: 1, tqSenI: 1, tqSenB: 1, tqFolga: 2, esc: [], tqVib: true, asaMan: false, retro: true, largAuto: true, v5: true, v6: true, linhaC: false, hudP: "jogo", camM: "perseg", rebob: 5, dirig: "inter", autoMarcha: true, abs: true, tc: true, ajudaDir: false, ajudaFreio: false, linha: true, travaLargada: true, danos: 1, falhas: true, sc: true, punicoes: true, formacao: false, dist: 1, dif: 70, tempoDecisao: 14, q: 1, fps: false, vol: 0.6, narr: true, voz: false, texto: 1, dalt: "", calmo: false, layout: "tv", modoIni: "manual", decide: "eu", vista: "mapa", mapa: "foto", tabG: false, ini: 2 };
   var App = class {
     constructor() {
       const s = le() || {};
@@ -22341,7 +22428,7 @@ return q;}`;
         } else this.esconde(d.re, false);
       };
       $3("#cv").onclick = () => this.conversa.cala();
-      b.innerHTML = `<div class="modos" role="group" aria-label="Modo de controle">${Object.entries(MODOS2).map(([k, n]) => `<button class="m-${k}" data-modo="${k}">${n}</button>`).join("")}<kbd></kbd></div><div class="vels" role="group" aria-label="Velocidade"><button data-p title="Pausar">❚❚</button>${VEL.map((v2) => `<button data-vel="${v2}">${v2}x</button>`).join("")}</div><div class="cams" role="group" aria-label="Câmera">${CAMERAS.map(([m, n], i) => `<button data-cam="${i}" class="c-${m}" title="Tecla ${i + 1}">${n}</button>`).join("")}<button data-dir title="A transmissão escolhe carro e câmera">Direção</button></div><div class="cam1"><button data-camp aria-expanded="false"></button><div class="viz" hidden role="group" aria-label="Visão da corrida">${CAMERAS.map(([m, n], i) => `<button data-cam="${i}" class="c-${m}">${n}</button>`).join("")}<button data-dir>TV automática</button><button class="mzr" data-fecha>Minimizar ▴</button></div></div><div class="plr"><button data-plr aria-expanded="false">Pular</button><div class="lst" hidden role="group" aria-label="Pular voltas">${PULA.map((n) => `<button data-pula="${n}">${n} voltas</button>`).join("")}<button data-pula="fim">Até o fim</button><button class="mzr" data-fecha>Minimizar ▴</button></div></div><div class="pans"><button data-esc="barra" title="Esconder estes botões" aria-label="Esconder estes botões">✕</button><button data-radio>Rádio</button><button data-pans aria-expanded="false">Painéis</button><div class="pop" hidden><button data-esc="tudo"><b>Esconder tudo</b></button><div class="sg">${[["completo", "Completo"], ["tv", "TV"], ["limpo", "Limpo"]].map(([k, n]) => `<button data-lay="${k}">${n}</button>`).join("")}</div>${Object.entries(PAINEIS).map(([k, [n]]) => `<button data-pn="${k}">${n}</button>`).join("")}</div><button data-menu>Menu</button></div>`;
+      b.innerHTML = `<div class="modos" role="group" aria-label="Modo de controle">${Object.entries(MODOS2).map(([k, n]) => `<button class="m-${k}" data-modo="${k}">${n}</button>`).join("")}<kbd></kbd></div><div class="vels" role="group" aria-label="Velocidade"><button data-p title="Pausar">❚❚</button>${VEL.map((v2) => `<button data-vel="${v2}">${v2}x</button>`).join("")}</div><div class="cams" role="group" aria-label="Câmera">${CAMERAS.map(([m, n], i) => `<button data-cam="${i}" class="c-${m}" title="Tecla ${i + 1}">${n}</button>`).join("")}<button data-dir title="A transmissão escolhe carro e câmera">Direção</button></div><div class="cam1"><button data-camp aria-expanded="false"></button><div class="viz" hidden role="group" aria-label="Visão da corrida">${CAMERAS.map(([m, n], i) => `<button data-cam="${i}" class="c-${m}">${n}</button>`).join("")}<button data-dir>TV automática</button><div class="mpe" role="group" aria-label="Pilotos na pista inteira"><span>Na pista</span>${MAPAS.map(([k, n]) => `<button data-mpe="${k}">${n}</button>`).join("")}</div><button class="mzr" data-fecha>Minimizar ▴</button></div></div><div class="plr"><button data-plr aria-expanded="false">Pular</button><div class="lst" hidden role="group" aria-label="Pular voltas">${PULA.map((n) => `<button data-pula="${n}">${n} voltas</button>`).join("")}<button data-pula="fim">Até o fim</button><button class="mzr" data-fecha>Minimizar ▴</button></div></div><div class="pans"><button data-esc="barra" title="Esconder estes botões" aria-label="Esconder estes botões">✕</button><button data-radio>Rádio</button><button data-pans aria-expanded="false">Painéis</button><div class="pop" hidden><button data-esc="tudo"><b>Esconder tudo</b></button><div class="sg">${[["completo", "Completo"], ["tv", "TV"], ["limpo", "Limpo"]].map(([k, n]) => `<button data-lay="${k}">${n}</button>`).join("")}</div>${Object.entries(PAINEIS).map(([k, [n]]) => `<button data-pn="${k}">${n}</button>`).join("")}</div><button data-menu>Menu</button></div>`;
       const fecha = () => {
         for (const q of [".viz", ".lst"]) b.querySelector(q).hidden = true;
         for (const q of ["[data-camp]", "[data-plr]"]) b.querySelector(q).setAttribute("aria-expanded", false);
@@ -22358,7 +22445,11 @@ return q;}`;
           b.querySelector("camp" in d ? ".viz" : ".lst").hidden = !q;
         }
         if ("fecha" in d) ;
-        else if (d.modo) this.modo(d.modo);
+        else if (d.mpe) {
+          this.cfg.mapa = d.mpe;
+          this.salvaCfg();
+          this.barraMuda();
+        } else if (d.modo) this.modo(d.modo);
         else if ("p" in d) this.acao("pausa");
         else if (d.vel) this.setVel(+d.vel);
         else if (d.cam) this.camera(+d.cam);
@@ -22441,6 +22532,8 @@ return q;}`;
       b.querySelectorAll("[data-cam]").forEach((x) => x.setAttribute("aria-pressed", CAMERAS[x.dataset.cam][0] === this.cena.modo));
       b.querySelector("[data-camp]").textContent = "Visão: " + (CAMERAS.find((c) => c[0] === this.cena.modo)?.[1] || "Câmera");
       b.querySelectorAll("[data-dir]").forEach((x) => x.setAttribute("aria-pressed", this.dir.on));
+      b.querySelector(".mpe").hidden = this.cena.modo !== "mapa";
+      b.querySelectorAll("[data-mpe]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.mpe === (this.cfg.mapa || "foto")));
       b.querySelector(".plr").hidden = S2.tipo !== "corrida" || this.dois.on;
       b.querySelectorAll("[data-lay]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.lay === this.cfg.layout));
       document.body.dataset.modo = m;

@@ -1,7 +1,7 @@
 import {bt} from './telas.js';
 // fim de semana deixado no meio: fica dentro do próprio save (salvo.J, C ou K, campo ev), então sobrevive a fechar o jogo e vai junto para a nuvem
 const chave=(s,k)=>{const m=s?.m,p=k==='J'?m?.pilotos[s.j?.id]:null,c=k==='J'?p?.cat:k==='K'?s?.cat:'f1',T=m?.temp?.[c];return T?[m.ano,c,T.etapa,p?.equipe||''].join('|'):null};
-const CAMPOS=['i','semente','grid','vivos','elim','pole','opiniao','vTreino','semT','acerto','fase','zebra','erra','frac','voltas','voltasCurta','modo','sim','pneu','dif','extra'];
+const CAMPOS=['i','semente','grid','vivos','elim','pole','opiniao','sug','vTreino','semT','acerto','fase','zebra','erra','frac','voltas','voltasCurta','modo','sim','pneu','dif','extra'];
 // as corridas guardam só o id de piloto e equipe; os objetos voltam dos participantes
 const enxuga=R=>R?.map(({piloto,equipe,...r})=>({...r,pl:piloto.id}));
 export function guardaEv(A,ev){const k=ev?.ctx,s=A.salvo[k];if(!s)return;if(!(ev.i>0)||ev.fim){delete s.ev;return}const o={ch:chave(s,k),etapas:ev.etapas.map(e=>({...e,res:enxuga(e.res)}))};for(const c of CAMPOS)if(ev[c]!==undefined)o[c]=ev[c];s.ev=JSON.parse(JSON.stringify(o))}

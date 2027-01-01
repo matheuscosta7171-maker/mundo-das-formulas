@@ -1,4 +1,5 @@
 // Telas do menu. Cada função devolve HTML; os botões disparam ações registradas em acoes.js
+import {blocoAcerto} from './acerto.js';
 import {blocoControles} from './ajusteTq.js';
 import {blocoJeito} from './jeito.js';
 import {CATEGORIAS,PNEUS,ESCADA} from '../dados/categorias.js';
@@ -101,7 +102,7 @@ export const TELAS={...TELAS_MODOS,
       ${corr&&ev.grid?`<h3>Grid de largada</h3>${TELAS._grid(ev)}`:''}${meu&&corr?`<h3>Pneu para a largada</h3>${seg('pneuIni',ev.C.pneus.map(k=>[k,pneuI(k,' '+PNEUS[k].nome)]),ev.pneu||'')}<p class="nt">Sem escolha, o engenheiro decide conforme o clima.</p>`:''}
       ${meu&&!ev.dois?TELAS._como(A,ev,e,corr):`<div class="lb">${bt('correr',corr?'Ir para o grid':'Ir para a pista','','pri')}${bt('simular','Simular esta sessão','','sec')}</div>`}
       ${e.t==='treino'?`<div class="lb">${bt('pularTreino','Pular este treino','','sec')+(ev.etapas[ev.i+1]?.t==='treino'?bt('pularTreino','Ir para a classificação','todos','sec'):'')}</div>`:''}</section>
-      <section>${meu?`<h2>Acerto do carro</h2>${ev.opiniao?`<blockquote>${ev.opiniao.map(h).join(' ')}</blockquote>`:'<p class="nt">Corra um treino ou a classificação para ouvir o piloto.</p>'}${[['asaD','Asa dianteira','Menos','Mais apoio'],['asaT','Asa traseira','Menos','Mais apoio'],['susp','Suspensão','Mole','Dura'],['freio','Balanço de freio','Atrás','Frente'],['marchas','Marchas','Curtas','Longas']].map(([k,n,a,b])=>`<label class="ac5"><span>${n} <b>${ac[k]}</b></span><small>${a}</small><input type="range" min="1" max="10" step="1" value="${ac[k]}" data-m="ev.acerto.${k}"><small>${b}</small></label>`).join('')}`:TELAS._pista(ev.def)}</section></div>`:`<div class="lb">${bt('fimEvento','Continuar','','pri')}</div>`}`},
+      <section>${meu?blocoAcerto(ev,h):TELAS._pista(ev.def)}</section></div>`:`<div class="lb">${bt('fimEvento','Continuar','','pri')}</div>`}`},
   // as três formas de fazer a sessão: dirigir, ver a IA dirigir ou ir direto ao resultado
   _como(A,ev,e,corr){const k=ev.sim===e.t?'simula':ev.modo==='manual'?'manual':'ass',O=[['manual','Correr','Você dirige o carro.'],['ass','Simulação assistida','A IA dirige, você assiste e pode acelerar o tempo.'],['simula','Simular','Vai direto para o resultado.']];
     return`<h3>Como fazer ${{treino:'este treino',quali:'a classificação'}[e.t]||'a corrida'}</h3><div class="como">${O.map(([v,n,d])=>`<button data-a="como" data-v="${v}" aria-pressed="${v===k}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>

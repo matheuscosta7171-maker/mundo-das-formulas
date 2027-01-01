@@ -4963,6 +4963,7 @@ void main() {
   var CATEGORIAS = {
     f1: {
       id: "f1",
+      bote: 0.27,
       nome: "Fórmula 1",
       curto: "F1",
       massa: 785,
@@ -4999,6 +5000,7 @@ void main() {
     },
     f2: {
       id: "f2",
+      bote: 0.24,
       margem: 0.99,
       nome: "Fórmula 2",
       curto: "F2",
@@ -5034,6 +5036,7 @@ void main() {
     },
     f3: {
       id: "f3",
+      bote: 0.25,
       direto: true,
       margem: 0.985,
       nome: "Fórmula 3",
@@ -5069,6 +5072,7 @@ void main() {
     },
     f4: {
       id: "f4",
+      bote: 0.32,
       direto: true,
       margem: 0.955,
       nome: "Fórmula 4",
@@ -5103,6 +5107,7 @@ void main() {
     },
     fe: {
       id: "fe",
+      bote: 0.3,
       margem: 0.955,
       nome: "Fórmula E",
       curto: "FE",
@@ -5476,6 +5481,7 @@ void main() {
       this.Iz = cat.massa * 1.35;
       this.arSujo = 0;
       this.vacuo = 0;
+      this.bote = 0;
       this.incl = 0;
       this.agua = 0;
       this.borracha = 0;
@@ -5506,13 +5512,13 @@ void main() {
     }
     fatorArrasto() {
       const a = this.acerto;
-      return this.perf.arr * (1 - 0.33 * this.vacuo) * (1 + 0.016 * ((a.asaD + a.asaT) / 2 - 5)) * (1 + 0.12 * this.dano.traseira);
+      return this.perf.arr * (1 - 0.36 * this.vacuo) * (1 - this.bote) * (1 + 0.016 * ((a.asaD + a.asaT) / 2 - 5)) * (1 + 0.12 * this.dano.traseira);
     }
     potencia() {
       const c = this.cat;
-      let p = c.ice * this.perf.pot * (1 - 0.55 * this.falha.motor);
+      let p = c.ice * this.perf.pot * (1 - 0.55 * this.falha.motor) * (1 + this.bote);
       let el3 = 0;
-      if (c.eletrico) el3 = (c.ele + (this.ataque > 0 ? c.ataquePot || 0 : 0)) * this.perf.pot * (1 - 0.6 * this.falha.energia) * (this.bat > 0 ? 1 : 0.12) * (this.limPot || 1);
+      if (c.eletrico) el3 = (c.ele * (1 + this.bote) + (this.ataque > 0 ? c.ataquePot || 0 : 0)) * this.perf.pot * (1 - 0.6 * this.falha.energia) * (this.bat > 0 ? 1 : 0.12) * (this.bote ? 1 : this.limPot || 1);
       else if (c.ele && this.bat > 2e4) {
         const f = [0.13, 0.42, 1][this.energia];
         const corte = this.boost ? 1 : clamp((98 - this.vx) / 18, 0.15, 1);
@@ -5737,7 +5743,7 @@ void main() {
   // src/sim/ia.js
   var RITMO = [{ n: "Poupar", g: 0.962, c: 0.74 }, { n: "Normal", g: 0.982, c: 1 }, { n: "Forte", g: 1, c: 1.2 }, { n: "Máximo", g: 1.013, c: 1.5 }];
   var LARG = 2.6;
-  var CV = 0.45;
+  var CV = 0.6;
   function vizinhos(S2, a) {
     const L = S2.pista.L, v3 = a.viz, R2 = a.vizR || (a.vizR = []);
     v3.length = 0;
@@ -5787,6 +5793,7 @@ void main() {
     vizinhos(S2, a);
     const dq = (b) => lin + (b.d - P.amostra(P.linha, b.s));
     const sc = S2.neutra;
+    a.reboque = 0;
     let pref = null, fator = 1, vmax = 200, lo = -W, hi = W, livre = true;
     const kFrente = Math.abs(P.amostra(P.kl, a.s + v3 * 0.7)), reta = kFrente < 35e-4;
     const kTrava = clamp((Math.max(kFrente, Math.abs(P.amostra(P.kl, a.s + v3 * 0.35)), Math.abs(P.amostra(P.kl, a.s + v3 * 1.1))) - 8e-3) / 0.022, 0, 1);
@@ -5832,11 +5839,11 @@ void main() {
     } else a.azul = 0;
     const ex = (S2.estado === "corrida" || S2.estado === "final") && S2.t - S2.tVerde < 11 && S2.tipo === "corrida";
     if (S2.estado === "corrida" && S2.tipo === "corrida" && S2.t - S2.tVerde < 28) fator *= (0.915 + 0.085 * suave(12, 28, S2.t - S2.tVerde)) * (1 + (a.ousa || 0) * 0.012 * (1 - suave(30, 75, S2.t - S2.tVerde)));
-    let g = c.gripGeral() * a.uso * (1 + (a.gasFim || 0)) * RITMO[a.cmdo.ritmo].g * (a.humor + (S2.tipo === "corrida" && a.frio && a.dist < L * 3 ? a.frio * (1 - suave(L * 1.2, L * 3, a.dist)) : 0)) * (1 - S2.incertezaAgua * (1 - at2.chuva / 100) * 0.09);
+    let g = c.gripGeral() * a.uso * (1 + (a.gasFim || 0) + (a.busca || 0)) * RITMO[a.cmdo.ritmo].g * (a.humor + (S2.tipo === "corrida" && a.frio && a.dist < L * 3 ? a.frio * (1 - suave(L * 1.2, L * 3, a.dist)) : 0)) * (1 - S2.incertezaAgua * (1 - at2.chuva / 100) * 0.09);
     if (a.erro && S2.t < a.erro.ate) g *= a.erro.f;
     if (c.falha.cambio > 0) g *= 1 - 0.05 * c.falha.cambio;
     if (alvo && !sc && S2.estado !== "formacao" && !a.azul && !S2.amarelaEm(a.s)) {
-      const B3 = alvo.b, gt = alvo.g / v3, agr = at2.agr / 100 + a.est.agr + (a.gasFim ? 0.18 : 0) + (a.cmdo.postura === "atacar" ? 0.35 : a.cmdo.postura === "defender" ? -0.15 : 0) + (a.rival === B3.id ? 0.12 + (a.fogo || 0) * 0.3 : 0) + clamp((a.passo - B3.passo) * 18, -0.2, 0.95) + (S2.t - S2.tVerde < 150 && S2.voltaLider < 2 ? 0.3 + (a.ousa || 0) * 0.1 : 0);
+      const B3 = alvo.b, gt = alvo.g / v3, agr = at2.agr / 100 + a.est.agr + (a.gasFim ? 0.18 : 0) + (a.troco > S2.t && a.trocoEm === B3.id ? 0.3 : 0) + (a.cmdo.postura === "atacar" ? 0.35 : a.cmdo.postura === "defender" ? -0.15 : 0) + (a.rival === B3.id ? 0.12 + (a.fogo || 0) * 0.3 : 0) + clamp((a.passo - B3.passo) * 18, -0.2, 0.95) + (S2.t - S2.tVerde < 150 && S2.voltaLider < 2 ? 0.3 + (a.ousa || 0) * 0.1 : 0);
       const rel = c.vx - B3.c.vx, ordem2 = S2.ordemEquipe(a, B3);
       if (!ordem2 && (gt < 0.55 + agr * 0.35 + clamp((a.passo - B3.passo) * 12, 0, 0.35) || rel > 4 && gt < 1.3) && alvo.g < 60 && B3.fora !== true) {
         if (!a.man || a.man.b !== B3) {
@@ -5853,7 +5860,18 @@ void main() {
         const M = a.man, g2 = M.b._g;
         if (M.b.fora || S2.t - M.t > 9 || g2 > 45 || g2 < -9 || g2 > 6.5 && kFrente > 8e-3 && S2.t - M.t > 0.6) a.man = null;
         else if (M.b === B3 || Math.abs(g2) < 9) {
-          pref = dq(M.b) + M.l * (LARG + 0.25);
+          const pc3 = P.proxCurva(a.s), dc = pc3 ? (pc3.s - a.s + L) % L : 999;
+          if (!M.sai && (!reta || g2 < 9.5 + Math.max(0, rel) * 1.5 || dc < v3 * 1.9 && g2 < 20)) {
+            M.sai = true;
+            M.t = S2.t;
+            if (pc3 && dc < v3 * 5 && !B3.defende && (pc3.lado > 0 ? W - B3.d : B3.d + W) > LARG - 0.1) M.l = pc3.lado;
+          }
+          if (M.sai && reta && g2 > 26 && dc > v3 * 3) M.sai = false;
+          if (!M.sai) {
+            M.t = S2.t;
+            a.reboque = 1;
+          }
+          pref = dq(M.b) + (M.sai ? M.l * (LARG + 0.25) : 0);
           if (Math.abs(pref) > W) pref = Math.sign(pref) * W;
         }
       }
@@ -5946,7 +5964,7 @@ void main() {
       fator *= 0.97;
     }
     if (!noAcesso) T2 = clamp(T2, -W - 0.3, W + 0.3);
-    const linF = P.amostra(P.linha, a.s + v3 * 0.45), sAlvo = T2 === lin ? 0 : noAcesso ? T2 - lin : faixaSg(P, a.s, v3, W, T2 - (livre ? linF : lin)), w0 = noAcesso ? 1.7 + aperto * 2.3 : livre ? 1.15 : 2.6, amax = Math.min(noAcesso ? 7 + aperto * 13 : livre ? 3.6 : 8, 1 + v3 * 0.25);
+    const linF = P.amostra(P.linha, a.s + v3 * 0.45), sAlvo = T2 === lin ? 0 : noAcesso ? T2 - lin : faixaSg(P, a.s, v3, W, T2 - (livre ? linF : lin)), bote = a.man && a.man.sai && reta, w0 = noAcesso ? 1.7 + aperto * 2.3 : !livre ? 2.6 : bote ? 1.9 : 1.15, amax = Math.min(noAcesso ? 7 + aperto * 13 : !livre ? 8 : bote ? 6 : 3.6, 1 + v3 * 0.25);
     let acS = clamp(w0 * w0 * (sAlvo - a.sg) - 2 * w0 * a.sv, -amax, amax);
     const vlim = Math.max(0.4, v3 * (noAcesso ? aperto : 0.075));
     a.sv = clamp(a.sv + acS * dt, -vlim, vlim);
@@ -5961,8 +5979,12 @@ void main() {
     const desvio = Math.abs(a.sg);
     if (desvio > 0.6) fator *= 1 - Math.min(0.11, desvio * 0.019) * clamp(kFrente * 130, 0, 1);
     if (!livre && kFrente > 5e-3) fator *= lento_ > 6e-3 ? 0.972 - Math.min(0.03, (lento_ - 6e-3) * 1.6) : 0.98;
-    let vr = P.perf(S2, cat).v(a.s + v3 * 0.05 + 1, g) * fator;
-    const vr2 = P.perf(S2, cat).v(a.s + v3 * 0.05 + 1 + v3 * 0.12, g) * fator;
+    let vr = P.perf(S2, cat).v(a.s + v3 * 0.05 + 1, g) * fator, vr2 = P.perf(S2, cat).v(a.s + v3 * 0.05 + 1 + v3 * 0.12, g) * fator;
+    a.embalo = Math.max(c.vacuo, (a.embalo || 0) - dt * 0.22, c.boost ? 0.5 : 0, c.bote ? 0.5 : 0, c.ataque > 0 ? 0.5 : 0);
+    if (S2.tipo === "corrida" && !sc && !S2.amarelaEm(a.s) && a.embalo > 0.08 && reta && !a.azul && !a.cede && (!a.liftar || c.bote) && v3 > 25 && v3 < vr * 1.1 && P.perf(S2, cat).v(a.s + v3 * 0.95, g) * fator > vr * 0.995) {
+      vr = Math.max(vr, v3 + 3);
+      vr2 = Math.max(vr2, vr);
+    }
     if (S2.estado === "formacao") vmax = Math.min(vmax, 46);
     if (sc) {
       const f = S2.neutra === "vsc" ? 0.62 : 0.6;
@@ -6020,7 +6042,7 @@ void main() {
           if (q2 > 1.2 && q2 < 8 && lw < 2.75 && kFrente > 4e-3) vmax = Math.min(vmax, Math.max(2, b.c.vx - 0.8));
           continue;
         }
-        const ini = S2.tipo === "corrida" ? 1 - suave(16, 32, S2.t - S2.tVerde) : 0, cv = S2.tipo === "corrida" ? Math.max(kTrava * 0.6, freia) * (1 - 0.35 * ini) * (a.man && !ini ? lw > 1.3 ? CV : 0.8 : 1) : 0, fg = q2 - 5.7 - (0.5 + v3 * 0.03) - ini * (1.6 + v3 * 0.085) * 0.4 - cv * (0.9 + v3 * 0.035);
+        const ini = S2.tipo === "corrida" ? 1 - suave(16, 32, S2.t - S2.tVerde) : 0, cv = S2.tipo === "corrida" ? Math.max(kTrava * 0.6, freia) * (1 - 0.35 * ini) * (a.man && !ini ? lw > 1.3 ? CV : 0.9 : 1) : 0, fg = q2 - 5.7 - (0.5 + v3 * 0.03) - ini * (1.6 + v3 * 0.085) * 0.4 - cv * (0.9 + v3 * 0.035);
         const lim2 = b.c.vx + clamp(b.c.ax * (0.09 + 0.1 * ini), -3 - 4 * ini, 0) + (fg > 0 ? Math.min(fg * (1.7 - 0.28 * ini), Math.sqrt((12 - 2.8 * ini) * (1 - 0.62 * cv) * fg)) : fg * (2.6 - 1 * ini));
         vmax = Math.min(vmax, Math.max(2, lim2));
       }
@@ -6057,7 +6079,7 @@ void main() {
       ace *= clamp(1 - q2 * 0.75, 0, 1);
       if (q2 > 1.3 && fre === 0 && v3 * v3 * Math.abs(kk) > am * 0.8) fre = Math.min(0.35, (q2 - 1.3) * 0.25);
     }
-    if (a.liftar && ace > 0.5 && vr2 < vr * 0.999 && acc < 4) ace = 0;
+    if (a.liftar && !c.bote && ace > 0.5 && vr2 < vr * 0.999 && acc < 4) ace = 0;
     const beta = Math.atan2(c.vy, Math.max(v3, 2)), erroTh = ang(c.th - P.dir(a.s));
     const solta3 = v3 > 9 ? clamp((Math.abs(beta) - 0.055) / 0.11, 0, 1) : 0;
     if (solta3 > 0) {
@@ -6126,8 +6148,28 @@ void main() {
     if (S2.asaManual && a.modo === "manual" && !a.asaPed) quer2 = 0;
     c.asaAberta = clamp(c.asaAberta + (quer2 ? 0.06 : -0.16), 0, 1);
   }
+  function tentaBote(S2, a) {
+    const c = a.c, P = S2.pista, L = P.L, gf = a.gapF;
+    if (gf == null || gf > 0.95 || S2.t < (a.boteAte || 0) || S2.t - S2.tVerde < 14 || a.fim || a.azul || a.cede || a.pedido || a.liftar && !S2.cat.eletrico || c.vx < 22 || Math.abs(P.amostra(P.kl, a.s + c.vx * 0.7)) > 35e-4) return;
+    const pc3 = P.proxCurva(a.s), dc = pc3 ? (pc3.s - a.s + L) % L : L;
+    if (!pc3 || a.boteC === pc3.s || dc < c.vx * 3.2 || S2.amarelaEm(a.s)) return;
+    a.boteC = pc3.s;
+    const b = S2.ordem[a.pos - 2];
+    if (!b || b.fora || b.trilho || S2.ordemEquipe(a, b)) return;
+    const o = a.cmdo, des2 = (x) => Math.max(...x.c.pneu.des);
+    let q = 0.26 + (a.passo - b.passo) * 22 + (a.piloto.at.agr - b.piloto.at.def) * 5e-3 + a.est.agr * 0.5 + (des2(b) - des2(a)) * 0.5 + (a.troco > S2.t && a.trocoEm === b.id ? 0.22 : 0) + (a.gasFim ? 0.12 : 0) + (a.rival === b.id ? 0.1 : 0) + (o.postura === "atacar" ? 0.08 : o.postura === "defender" ? -0.3 : 0) + (o.ritmo === 0 ? -0.3 : o.ritmo === 3 ? 0.06 : 0);
+    if (b.boteAte > S2.t) q *= 0.5;
+    if (S2.rng.n() < clamp(q, 0.02, 0.8)) {
+      a.boteAte = S2.t + Math.min(9, dc / Math.max(c.vx, 30) + 1);
+      a.botes = (a.botes || 0) + 1;
+    }
+  }
   function decidir(S2, a) {
     const c = a.c, o = a.cmdo, cat = S2.cat, gf = a.gapF, gt = a.gapT, rest = S2.voltas ? S2.voltas - a.voltas : 99, des2 = Math.max(...c.pneu.des);
+    {
+      const x = S2.tipo !== "corrida" || S2.neutra || S2.t - S2.tVerde < 20 ? 0 : gf != null && gf > 0.7 && gf < 7 ? 45e-4 + a.piloto.at.agr * 4e-5 : gt == null || gt > 1.5 ? -4e-3 : 0;
+      a.busca = (a.busca || 0) + (x - (a.busca || 0)) * 0.2;
+    }
     if (S2.tipo !== "corrida") {
       o.ritmo = a.lento ? 0 : 3;
       o.energia = a.lento ? 0 : 2;
@@ -6143,7 +6185,7 @@ void main() {
     if (des2 > 0.72 && rest > 2) r2 = Math.min(r2, 1);
     if (des2 > 0.62 && a.piloto.at.pneus > 75 && !perto) r2 = 0;
     if (S2.t - S2.tVerde < 40 && a.piloto.at.agr > 70) r2 = 2;
-    if (a.alerta && S2.rng.n() < 0.6) r2 = 0;
+    if (a.alerta && a.modo !== "estr" && S2.rng.n() < 0.6) r2 = 0;
     if (S2.neutra) r2 = 0;
     o.ritmo = r2;
     o.postura = pressao && !perto ? "defender" : perto ? "atacar" : "neutro";
@@ -6379,7 +6421,7 @@ void main() {
   };
 
   // src/sim/sessao.js
-  var CAMPOS = "passo plano estilo est p0 salto v0 tLento liftar gasFim reacao traLarg gapVoltas emFreada _g azul defende espera preso asaDisp sup naZebra vmaxL aquec nRe asaPed esforco uSet setAnt tMelhor setMelhor volBox volInv man fBat defT tToque tocou erro alerta cede cedeT chegouBox distFora ex exAte foraP foiManual fxBox fxN giros lentaParada lento lic naVolta noSlot obedeceu paraEm pedido perde perg pisou planoBox poupa proxPneu querAtaque queimou re recolhido reinTIni ritmoMeu saida saindoBox tFora tat tentativas toqRiv viuNeutra mist lentaV fogo adia vizR ousa frio onda exd".split(" ");
+  var CAMPOS = "passo plano estilo est p0 salto v0 tLento liftar gasFim reacao traLarg gapVoltas emFreada _g azul defende espera preso asaDisp sup naZebra vmaxL aquec nRe asaPed esforco uSet setAnt tMelhor setMelhor volBox volInv man fBat defT tToque tocou erro alerta cede cedeT chegouBox distFora ex exAte foraP foiManual fxBox fxN giros lentaParada lento lic naVolta noSlot obedeceu paraEm pedido perde perg pisou planoBox poupa proxPneu querAtaque queimou re recolhido reinTIni ritmoMeu saida saindoBox tFora tat tentativas toqRiv viuNeutra mist lentaV fogo adia vizR ousa frio onda exd reboque embalo mando troco trocoEm boteAte boteC botes busca".split(" ");
   var TRA = 4.2;
   var DT = 1 / 120;
   var MARCA = 40;
@@ -6672,6 +6714,10 @@ void main() {
         }
       }
     }
+    // ritmo de corrida: cada carro tem fases boas e ruins que duram algumas voltas, e já começa a prova numa delas
+    get kOnda() {
+      return this.cat.id === "f1" ? 26e-4 : this.cat.id === "f3" || this.cat.id === "f4" ? 45e-4 : 36e-4;
+    }
     _luzes() {
       const k = Math.floor(this.t - this.tLuz) + 1;
       const l = clamp(k, 0, 5);
@@ -6699,6 +6745,7 @@ void main() {
           a.frio = g() * 55e-4 + (at2.larg - 75) * 8e-5;
           a.exd = null;
           if (!this.reinicio) {
+            a.onda = g() * this.kOnda * 1.8;
             a.tIni = this.t;
             a.tSet = this.t;
             a.marcas.length = 0;
@@ -6715,6 +6762,7 @@ void main() {
       c.energia = a.cmdo.energia;
       c.cuidado = RITMO[a.cmdo.ritmo].c;
       c.boost = 0;
+      c.bote = this.t < (a.boteAte || 0) && !this.neutra && a.modo !== "manual" ? this.cat.bote || 0.2 : 0;
       c.ex = this.t < (a.exAte || 0) ? a.ex : 0;
       if (a.modo === "manual" && !(parado && this.o.travaLargada)) {
         this.manual && this.manual(a, dt);
@@ -6883,7 +6931,7 @@ void main() {
       a.setAtual = [];
       a.tIni = a.tSet = t2;
       a.c.pneu.idade++;
-      a.onda = (a.onda || 0) * 0.8 + clamp(this.rng.gauss(), -2.2, 2.2) * (this.cat.id === "f1" ? 21e-4 : this.cat.id === "f3" || this.cat.id === "f4" ? 42e-4 : 32e-4);
+      a.onda = (a.onda || 0) * 0.85 + clamp(this.rng.gauss(), -2.2, 2.2) * this.kOnda;
       a.humor = 1 + this.rng.gauss() * (1 - a.piloto.at.cons / 100) * 0.012 + (this.tipo === "corrida" ? a.onda : 0);
       if (this.tipo === "corrida") {
         a.voltas = v15;
@@ -7436,6 +7484,8 @@ void main() {
             const b = C7[i + 1];
             if (b && !b.trilho && !b.fora && b.pos === i + 1 && !this.neutra) {
               a.ultrap++;
+              b.troco = this.t + 25;
+              b.trocoEm = a.id;
               this.evento("ultrap", { id: a.id, sobre: b.id, pos: i + 1 });
               if (i < 3 || a === this.meu || b === this.meu) this.msg(`${a.piloto.sigla} passa ${b.piloto.sigla} e assume o ${i + 1}º lugar`, "info", a.id);
             }
@@ -7523,13 +7573,14 @@ void main() {
       for (const a of this.comps) {
         if (a.fora || a.garagem) continue;
         const c = a.c;
+        if (this.tipo === "corrida" && this.estado === "corrida" && !this.neutra && a.modo !== "manual" && !a.trilho) tentaBote(this, a);
         let vac = 0, suj = 0, sb = null;
         if (!a.trilho) for (const b of this.comps) {
           if (b === a || b.recolhido || b.trilho) continue;
           let g = b.s - a.s;
           if (g < -L / 2) g += L;
           if (g > 4 && g < 90) {
-            const l = Math.abs(b.d - a.d), w = Math.exp(-g / 30) * clamp(1.5 - l / 2.6, 0, 1) * clamp(b.c.vx / 60, 0, 1);
+            const l = Math.abs(b.d - a.d), w = Math.exp(-g / 40) * clamp(1.5 - l / 2.6, 0, 1) * clamp(b.c.vx / 60, 0, 1);
             if (w > vac) vac = w;
             const q = Math.exp(-g / 26) * clamp(1.5 - l / 3, 0, 1);
             if (q > suj) {
@@ -7758,13 +7809,23 @@ void main() {
         a.fxBox = 0;
       }
       if (a.poupa && !a.alerta) a.poupa = false;
-      if ((a.modo === "auto" || a.modo === "estr" && this.tipo !== "corrida" && !a.ritmoMeu) && !a.fim) decidir(this, a);
+      if ((a.modo === "auto" || a.modo === "estr") && !a.fim) this._decide(a);
       else if (this.tipo === "corrida" && a.modo === "manual" && a.cmdo.ritmo === 0) a.cmdo.ritmo = 1;
       if (this.tipo === "corrida" && this.estado === "corrida" && !a.trilho) this._estrategia(a);
       const d = this.decisao;
       if (d && a === d.a && (this.t > d.ate || a.trilho || a.fora)) {
         this.responde(d.rec, true);
       }
+    }
+    // na Simulação assistida a equipe também cuida de ritmo, energia e postura, menos do que a pessoa escolheu na mão (a.mando) ou numa decisão em andamento (a.tat)
+    _decide(a) {
+      const o = a.cmdo, m = a.modo === "estr" ? a.mando : null, T2 = a.tat?.pos;
+      if (!m && !T2) return decidir(this, a);
+      const q = a.querAtaque, g = {};
+      for (const k of ["ritmo", "energia", "postura"]) if (m && k in m || T2 && k in T2) g[k] = o[k];
+      decidir(this, a);
+      Object.assign(o, g);
+      if (m?.ataque) a.querAtaque = q;
     }
     _estrategia(a) {
       if (this.cat.semParada && !this.choveu) return;
@@ -15953,9 +16014,9 @@ return q;}`;
       const a = S2.meu, P = this.p.estrategia;
       const o = a.cmdo, c = a.c, cat = S2.cat;
       const op4 = (c2, v3, n, at2, dis, ti) => `<button data-c="${c2}" data-v="${v3}" aria-pressed="${!!at2}" ${dis ? "disabled" : ""} ${ti ? `title="${ti}"` : ""}>${n}</button>`;
-      const cor3 = S2.tipo === "corrida";
+      const cor3 = S2.tipo === "corrida", m = a.mando || {}, eq = (k) => op4(k, "auto", "Auto", !(k in m), false, "A equipe escolhe conforme a corrida");
       const comp = S2.comps.find((b) => b !== a && b.equipe.id === a.equipe.id && !b.fora);
-      const r2 = `<div class="gr"><span>Ritmo</span><div>${RITMO.map((q, i) => op4("ritmo", i, q.n, o.ritmo === i)).join("")}</div></div>${cat.ele ? `<div class="gr"><span>Energia</span><div>${["Recarregar", "Equilibrado", "Ataque"].map((n, i) => op4("energia", i, n, o.energia === i)).join("")}</div></div>` : ""}<div class="gr"><span>Postura</span><div>${[["atacar", "Atacar"], ["neutro", "Neutra"], ["defender", "Defender"]].map(([v3, n]) => op4("postura", v3, n, o.postura === v3)).join("")}</div></div>${cat.semParada && !S2.choveu ? "" : `<div class="gr"><span>Pneu</span><div>${cat.pneus.map((k) => op4("pneu", k, pneuI(k), (a.proxPneu || S2.escolhePneu(a)) === k)).join("")}</div></div>`}${cat.ataquePot && cor3 ? `<div class="gr"><span>Ataque</span><div>${op4("ataque", 1, a.querAtaque ? "A caminho da zona" : `Ativar (${a.ataques})`, a.querAtaque, !a.ataques)}</div></div>` : ""}${comp && cor3 ? `<div class="gr"><span>Equipe</span><div>${op4("ordem", "livre", "Livre", o.ordem === "livre")}${op4("ordem", "manter", "Manter", o.ordem === "manter")}${op4("ordem", "trocar", "Trocar", !!comp.cede || !!a.cede, Math.abs(comp.pos - a.pos) !== 1)}</div></div>` : ""}<div class="gr pit">${cor3 ? op4("box", 1, a.trilho ? "Nos boxes" : a.pedido ? "Cancelar parada" : "Parar nesta volta", !!a.pedido, !!a.trilho || cat.semParada && !S2.choveu && c.danoTotal < 0.15) : op4("sair", 1, a.garagem ? "Ir para a pista" : a.pedido ? "Voltando aos boxes" : "Voltar aos boxes", !!a.pedido, !a.garagem && !!a.trilho)}</div>`;
+      const r2 = `<div class="gr"><span>Ritmo</span><div>${RITMO.map((q, i) => op4("ritmo", i, q.n, o.ritmo === i)).join("")}${eq("ritmo")}</div></div>${cat.ele ? `<div class="gr"><span>Energia</span><div>${["Recarregar", "Equilibrado", "Ataque"].map((n, i) => op4("energia", i, n, o.energia === i)).join("")}${eq("energia")}</div></div>` : ""}<div class="gr"><span>Postura</span><div>${[["atacar", "Atacar"], ["neutro", "Neutra"], ["defender", "Defender"]].map(([v3, n]) => op4("postura", v3, n, o.postura === v3)).join("")}${eq("postura")}</div></div>${cat.semParada && !S2.choveu ? "" : `<div class="gr"><span>Pneu</span><div>${cat.pneus.map((k) => op4("pneu", k, pneuI(k), (a.proxPneu || S2.escolhePneu(a)) === k)).join("")}</div></div>`}${cat.ataquePot && cor3 ? `<div class="gr"><span>Ataque</span><div>${op4("ataque", 1, a.querAtaque ? "A caminho da zona" : `Ativar (${a.ataques})`, a.querAtaque, !a.ataques)}</div></div>` : ""}${comp && cor3 ? `<div class="gr"><span>Equipe</span><div>${op4("ordem", "livre", "Livre", o.ordem === "livre")}${op4("ordem", "manter", "Manter", o.ordem === "manter")}${op4("ordem", "trocar", "Trocar", !!comp.cede || !!a.cede, Math.abs(comp.pos - a.pos) !== 1)}</div></div>` : ""}<div class="gr pit">${cor3 ? op4("box", 1, a.trilho ? "Nos boxes" : a.pedido ? "Cancelar parada" : "Parar nesta volta", !!a.pedido, !!a.trilho || cat.semParada && !S2.choveu && c.danoTotal < 0.15) : op4("sair", 1, a.garagem ? "Ir para a pista" : a.pedido ? "Voltando aos boxes" : "Voltar aos boxes", !!a.pedido, !a.garagem && !!a.trilho)}</div>`;
       if (r2 !== P.ult) {
         P.ult = r2;
         P.cp.innerHTML = r2;
@@ -24102,15 +24163,21 @@ return q;}`;
         this.barraMuda();
       }
       const comp = S2.comps.find((b) => b !== a && b.equipe.id === a.equipe.id && !b.fora);
-      if (c === "ritmo" || c === "energia") {
-        o[c] = +v3;
-        a.ritmoMeu = true;
-      } else if (c === "postura") o.postura = v3;
-      else if (c === "pneu") {
+      if (c === "ritmo" || c === "energia" || c === "postura") {
+        const m = a.mando = a.mando || {};
+        if (v3 === "auto") delete m[c];
+        else {
+          o[c] = c === "postura" ? v3 : +v3;
+          m[c] = 1;
+        }
+      } else if (c === "pneu") {
         a.proxPneu = v3;
         if (a.pedido) a.pedido = v3;
       } else if (c === "ataque") {
-        if (a.ataques) a.querAtaque = true;
+        if (a.ataques) {
+          a.querAtaque = true;
+          (a.mando = a.mando || {}).ataque = 1;
+        }
       } else if (c === "box") {
         a.pedido = a.pedido ? null : a.proxPneu || S2.escolhePneu(a);
       } else if (c === "sair") {

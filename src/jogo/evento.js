@@ -18,11 +18,14 @@ export class Evento{
   poeDist(f){this.frac=f;this.voltas=voltasDe(this.def,this.cat,f);this.voltasCurta=voltasDe(this.def,this.cat,f,true)}
   // força para montar o grid quando não há classificação, já com a fase do fim de semana
   forcaHoje(p){return(this.forca?.(p)??0)+(this.fase?.[p.piloto.id]||0)*450}
+  // ordem real de largada: na corrida curta das categorias de base, os dez primeiros da classificação largam invertidos
+  get inverte(){return this.atual?.t==='curta'&&this.C.id!=='f1'}
+  largada(g=this.grid){return this.inverte?[...g.slice(0,10).reverse(),...g.slice(10)]:g}
   get atual(){return this.etapas[this.i]}
   cria(op={}){ // sessão da etapa atual
     const e=this.atual,C=this.C,P=this.pista;let L=this.parts.map(p=>({...p,fase:this.fase?.[p.piloto.id]||0,acerto:p.piloto.id===this.meuId||this.meusIds?.includes(p.piloto.id)?{...this.acerto}:{asaD:this.asaIdeal,asaT:this.asaIdeal}}));const corrida=e.t==='corrida'||e.t==='curta';
     if(e.q>1){const v=this.vivos;L=L.filter(p=>v.includes(p.piloto.id))}
-    let g=this.grid;if(corrida){if(!g){g=[...L].sort((a,b)=>this.forcaHoje(b)-this.forcaHoje(a)).map(p=>p.piloto.id)}if(e.t==='curta'&&C.id!=='f1')g=[...g.slice(0,10).reverse(),...g.slice(10)];L.forEach(p=>p.grid=g.indexOf(p.piloto.id)+1||g.length+1);L.sort((a,b)=>a.grid-b.grid)}
+    let g=this.grid;if(corrida){if(!g){g=[...L].sort((a,b)=>this.forcaHoje(b)-this.forcaHoje(a)).map(p=>p.piloto.id)}g=this.largada(g);L.forEach(p=>p.grid=g.indexOf(p.piloto.id)+1||g.length+1);L.sort((a,b)=>a.grid-b.grid)}
     for(const p of L){if(p.piloto.id===this.meuId||this.meusIds?.includes(p.piloto.id)){p.jogador=true;if(corrida&&op.pneu)p.pneu=op.pneu;if(this.extra.des&&corrida)p.des=this.extra.des}if(this.piaBox)p.equipe={...p.equipe,box:this.piaBox[p.equipe.id]??1}}
     const V=corrida?(e.t==='curta'?this.voltasCurta:this.voltas):0;const vr=perfisDe(P,C).tempo(.94);
     const mult=e.t==='treino'?4.5:{0:7.4,1:7.2,2:6.8,3:6.6}[e.q];
@@ -31,6 +34,7 @@ export class Evento{
   conclui(S){const e=this.atual,R=S.resultado();e.res=R;e.feito=true;e.voltas=S.voltas;
     if(e.t==='quali'){const ids=R.map(r=>r.id);if(e.q===0||e.q===3){this.grid=[...ids,...(this.elim||[])];this.pole=ids[0]}else{this.vivos=ids.slice(0,e.corte);this.elim=[...ids.slice(e.corte),...(this.elim||[])]}}
     const eu=S.porId[this.meuId||this.meusIds?.find(i=>S.porId[i])];if(eu&&(e.t==='treino'||e.t==='quali'))this.opiniao=opina(S,eu,this);if(eu&&e.t==='treino')this.vTreino=eu.histV.length;
+    if(eu&&e.t==='quali')this.semT=eu.melhorV!=null?'':eu.fora?'o carro parou antes de fechar uma volta válida':eu.histV.length?eu.histV.length>1?`suas ${eu.histV.length} voltas foram anuladas por passar dos limites da pista`:'sua única volta foi anulada por passar dos limites da pista':'você não fechou nenhuma volta dentro do tempo';
     this.i++;return R}
   get fim(){return this.i>=this.etapas.length}
 }

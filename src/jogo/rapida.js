@@ -8,7 +8,7 @@ export function etapaRapida(ev,aoFim){const R=sorte(),C=ev.C,f1=ev.cat==='f1',la
   const S={decs:[],choveu:false,porId:Object.fromEntries(Q.map(q=>[q.id,{obedeceu:0,toqRiv:0}]))};
   for(;ev.atual;ev.i++){const e=ev.atual;e.feito=true;if(e.t==='treino')continue;
     if(e.t==='quali'){if(e.q&&e.q<3)continue;ev.grid=Q.map(q=>[q.id,q.b+R.gauss()*(f1?4.2:4)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);ev.pole=ev.grid[0];continue}
-    const curta=e.t==='curta',V=curta?ev.voltasCurta:ev.voltas,g=curta&&!f1?[...ev.grid.slice(0,10).reverse(),...ev.grid.slice(10)]:ev.grid,pts=curta?C.pontosSprint:ev.pontos||C.pontos,para=!curta&&C.obrigaTroca&&V>=8,n=Q.length;
+    const curta=e.t==='curta',V=curta?ev.voltasCurta:ev.voltas,g=ev.largada(),pts=curta?C.pontosSprint:ev.pontos||C.pontos,para=!curta&&C.obrigaTroca&&V>=8,n=Q.length;
     const L=Q.map(q=>{const i=g.indexOf(q.id),p=q.piloto;return{q,grid:i+1,s:q.b+R.gauss()*(f1?7:5.2)-i*(curta?.9:.3),fora:R.chance((.035+(100-p.at.cons)*.0009)*(curta?.5:1))}}).sort((a,b)=>a.fora-b.fora||b.s-a.s);
     let t=0;const T0=lap*1.035*V+(para?24:0)+R.faixa(2,14);
     const X=L.map((x,i)=>{if(i&&!x.fora)t+=.35+R.n()*1.1+Math.max(0,L[i-1].s-x.s)*V*.028;const vm=x.fora?R.int(0,V-1):V,vt=x.fora?0:Math.floor(t/(lap*1.05));const nP=para?R.chance(V>45?.35:.12)?2:1:0,sec=C.pneus.filter(k=>k!=='I'&&k!=='W'),st=[{c:R.um(sec),ini:0}],pa=[];

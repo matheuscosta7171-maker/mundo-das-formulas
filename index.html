@@ -14246,6 +14246,13 @@ return q;}`;
     forcaHoje(p) {
       return (this.forca?.(p) ?? 0) + (this.fase?.[p.piloto.id] || 0) * 450;
     }
+    // ordem real de largada: na corrida curta das categorias de base, os dez primeiros da classificação largam invertidos
+    get inverte() {
+      return this.atual?.t === "curta" && this.C.id !== "f1";
+    }
+    largada(g = this.grid) {
+      return this.inverte ? [...g.slice(0, 10).reverse(), ...g.slice(10)] : g;
+    }
     get atual() {
       return this.etapas[this.i];
     }
@@ -14262,7 +14269,7 @@ return q;}`;
         if (!g) {
           g = [...L].sort((a, b) => this.forcaHoje(b) - this.forcaHoje(a)).map((p) => p.piloto.id);
         }
-        if (e.t === "curta" && C7.id !== "f1") g = [...g.slice(0, 10).reverse(), ...g.slice(10)];
+        g = this.largada(g);
         L.forEach((p) => p.grid = g.indexOf(p.piloto.id) + 1 || g.length + 1);
         L.sort((a, b) => a.grid - b.grid);
       }
@@ -14309,6 +14316,7 @@ return q;}`;
       const eu = S2.porId[this.meuId || this.meusIds?.find((i) => S2.porId[i])];
       if (eu && (e.t === "treino" || e.t === "quali")) this.opiniao = opina(S2, eu, this);
       if (eu && e.t === "treino") this.vTreino = eu.histV.length;
+      if (eu && e.t === "quali") this.semT = eu.melhorV != null ? "" : eu.fora ? "o carro parou antes de fechar uma volta válida" : eu.histV.length ? eu.histV.length > 1 ? `suas ${eu.histV.length} voltas foram anuladas por passar dos limites da pista` : "sua única volta foi anulada por passar dos limites da pista" : "você não fechou nenhuma volta dentro do tempo";
       this.i++;
       return R2;
     }
@@ -18632,7 +18640,7 @@ return q;}`;
     const m = s?.m, p = k === "J" ? m?.pilotos[s.j?.id] : null, c = k === "J" ? p?.cat : k === "K" ? s?.cat : "f1", T2 = m?.temp?.[c];
     return T2 ? [m.ano, c, T2.etapa, p?.equipe || ""].join("|") : null;
   };
-  var CAMPOS2 = ["i", "semente", "grid", "vivos", "elim", "pole", "opiniao", "vTreino", "acerto", "fase", "zebra", "erra", "frac", "voltas", "voltasCurta", "modo", "sim", "pneu", "dif", "extra"];
+  var CAMPOS2 = ["i", "semente", "grid", "vivos", "elim", "pole", "opiniao", "vTreino", "semT", "acerto", "fase", "zebra", "erra", "frac", "voltas", "voltasCurta", "modo", "sim", "pneu", "dif", "extra"];
   var enxuga = (R2) => R2?.map(({ piloto, equipe, ...r2 }) => ({ ...r2, pl: piloto.id }));
   function guardaEv(A, ev) {
     const k = ev?.ctx, s = A.salvo[k];
@@ -19476,7 +19484,7 @@ return q;}`;
         ev.pole = ev.grid[0];
         continue;
       }
-      const curta = e.t === "curta", V2 = curta ? ev.voltasCurta : ev.voltas, g = curta && !f1 ? [...ev.grid.slice(0, 10).reverse(), ...ev.grid.slice(10)] : ev.grid, pts = curta ? C7.pontosSprint : ev.pontos || C7.pontos, para = !curta && C7.obrigaTroca && V2 >= 8, n = Q.length;
+      const curta = e.t === "curta", V2 = curta ? ev.voltasCurta : ev.voltas, g = ev.largada(), pts = curta ? C7.pontosSprint : ev.pontos || C7.pontos, para = !curta && C7.obrigaTroca && V2 >= 8, n = Q.length;
       const L = Q.map((q) => {
         const i = g.indexOf(q.id), p = q.piloto;
         return { q, grid: i + 1, s: q.b + R2.gauss() * (f1 ? 7 : 5.2) - i * (curta ? 0.9 : 0.3), fora: R2.chance((0.035 + (100 - p.at.cons) * 9e-4) * (curta ? 0.5 : 1)) };
@@ -21126,7 +21134,7 @@ return q;}`;
       const meu = ev.meuId || ev.meusIds?.length;
       const ac = ev.acerto;
       return cab2(h(ev.titulo || ev.def.nome), `${ev.C.nome} em ${h(ev.def.nome)}`, logo(ev.C.id, "gr") + bt("saiEvento", "‹ Voltar", "", "sec")) + `<ol class="etp">${ev.etapas.map((x, i) => `<li class="${x.feito ? "ok" : i === ev.i ? "at" : ""}"><button data-a="verEtapa" data-v="${i}" ${x.feito ? "" : "disabled"}>${x.nome}</button></li>`).join("")}</ol>
-    ${e ? `<div class="duas"><section><h2>${e.nome}</h2><p class="ds">${{ treino: "Volta livre para conhecer a pista e ajustar o carro. O piloto dá a opinião dele no fim.", quali: "Volta de saída, volta rápida e volta aos boxes. Vale o melhor tempo dentro do limite.", curta: `${ev.voltasCurta} voltas, sem parada obrigatória.${ev.C.id !== "f1" ? " Os dez primeiros largam em ordem invertida." : ""}`, corrida: `${ev.voltas} voltas.${ev.C.obrigaTroca && ev.voltas >= 8 ? " É obrigatório usar dois compostos no seco." : ""}` }[e.t]}</p>${corr && ev.frac ? `<h3>Distância da corrida</h3>${seg("distEv", DIST.map(([f, n]) => [f, `${n} (${voltasDe(ev.def, ev.cat, f, e.t === "curta")})`]), ev.frac)}<p class="nt">Entre parênteses, as voltas. Dura perto de ${Math.max(1, Math.round((e.t === "curta" ? ev.voltasCurta : ev.voltas) * tempoVolta(ev.def, ev.cat) / 60))} min em velocidade normal.</p>` : ""}${faseTxt(ev)}
+    ${e ? `<div class="duas"><section><h2>${e.nome}</h2><p class="ds">${{ treino: "Volta livre para conhecer a pista e ajustar o carro. O piloto dá a opinião dele no fim.", quali: "Volta de saída, volta rápida e volta aos boxes. Vale o melhor tempo dentro do limite.", curta: `${ev.voltasCurta} voltas, sem parada obrigatória.${ev.C.id !== "f1" && !ev.grid ? " Os dez primeiros largam em ordem invertida." : ""}`, corrida: `${ev.voltas} voltas.${ev.C.obrigaTroca && ev.voltas >= 8 ? " É obrigatório usar dois compostos no seco." : ""}` }[e.t]}</p>${corr && ev.frac ? `<h3>Distância da corrida</h3>${seg("distEv", DIST.map(([f, n]) => [f, `${n} (${voltasDe(ev.def, ev.cat, f, e.t === "curta")})`]), ev.frac)}<p class="nt">Entre parênteses, as voltas. Dura perto de ${Math.max(1, Math.round((e.t === "curta" ? ev.voltasCurta : ev.voltas) * tempoVolta(ev.def, ev.cat) / 60))} min em velocidade normal.</p>` : ""}${faseTxt(ev)}
       ${corr && ev.grid ? `<h3>Grid de largada</h3>${TELAS._grid(ev)}` : ""}${meu && corr ? `<h3>Pneu para a largada</h3>${seg("pneuIni", ev.C.pneus.map((k) => [k, pneuI(k, " " + PNEUS[k].nome)]), ev.pneu || "")}<p class="nt">Sem escolha, o engenheiro decide conforme o clima.</p>` : ""}
       ${meu && !ev.dois ? TELAS._como(A, ev, e, corr) : `<div class="lb">${bt("correr", corr ? "Ir para o grid" : "Ir para a pista", "", "pri")}${bt("simular", "Simular esta sessão", "", "sec")}</div>`}
       ${e.t === "treino" ? `<div class="lb">${bt("pularTreino", "Pular este treino", "", "sec") + (ev.etapas[ev.i + 1]?.t === "treino" ? bt("pularTreino", "Ir para a classificação", "todos", "sec") : "")}</div>` : ""}</section>
@@ -21140,7 +21148,9 @@ return q;}`;
       <div class="lb">${k === "simula" ? bt("simular", "Simular agora", "", "pri") : bt("correr", k === "ass" ? "Assistir" : corr ? "Ir para o grid" : "Ir para a pista", "", "pri")}</div>`;
     },
     _grid(ev) {
-      return `<ol class="grd">${ev.grid.map((id, i) => {
+      const G4 = ev.largada(), eu = ev.meuId, q = ev.grid.indexOf(eu) + 1, l = G4.indexOf(eu) + 1;
+      const n = [ev.inverte ? "Na corrida curta, os dez primeiros da classificação largam em ordem invertida: o 1º sai em 10º, e o 10º sai na frente." : "", q ? `Você se classificou em ${q}º e larga em ${l}º.` : "", q && ev.semT ? `Foi para o fim do grid porque ${ev.semT}.` : ""].filter(Boolean).join(" ");
+      return `${n ? `<p class="nt">${n}</p>` : ""}<ol class="grd">${G4.map((id, i) => {
         const p = ev.parts.find((p2) => p2.piloto.id === id);
         return p ? `<li class="${id === ev.meuId || ev.meusIds?.includes(id) ? "eu" : ""}"><b>${i + 1}</b>${retrato(p.piloto, p.equipe.cor, p.equipe.cor2)}<span>${cor2(p.equipe)}${h(p.piloto.nome)}</span></li>` : "";
       }).join("")}</ol>`;
@@ -23596,6 +23606,7 @@ return q;}`;
       ev.camp = null;
       if (ev.depois) x = ev.depois(ev, R2, e, S2) || "";
       x += this.ajustaDif(S2, ev);
+      if (e.t === "quali" && ev.meuId && S2.meu && ev.semT) x = `<p class="nt">Você ficou sem tempo: ${ev.semT}. Por isso foi para o fim da lista.</p>` + x;
       if (ev.vida) {
         x += avisos(ev.vida);
         ev.vida = null;

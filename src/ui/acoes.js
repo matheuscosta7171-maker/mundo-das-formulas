@@ -73,6 +73,7 @@ export const AC={...acoesModos({mundoNovo,registra,Evento,regras,forca,clona,gua
   modoEv(A,v){const e=A.ev;e.modo=v;if(e.ctx==='K')A.salvo.K.modo=v;else if(e.ctx!=='C'||A.salvo.C.c.dono)A.cfg.modoIni=v;A.salva();A.re()},
   como(A,v){const e=A.ev;e.sim=v==='simula'?e.atual.t:null;if(v==='simula')return A.re();AC.modoEv(A,v==='manual'?'manual':e.modo==='auto'?'auto':'estr')},
   jeito(A,v){if(v==='auto'){AC.modoEv(A,'auto');return A.aviso('A IA vai dirigir e decidir. Para voltar ao volante, escolha Correr.')}poeJeito(A,v);acerta(A)},ajVirar(A,v){poeAjuda(A,+v);acerta(A)},guiaPainel(A){abreGuiaP(A)},
+  estilos(A){A.abreEst()},
   modoP(A,v){A.fechaPausa();A.modo(v)},
   distEv(A,v){const e=A.ev;e.poeDist(+v);if(e.ctx==='K')A.salvo.K.dist=+v;else A.cfg.dist=+v;A.salva();A.re()},correr(A){A.correEtapa()},simular(A){A.correEtapa(true)},pularTreino(A,v){const e=A.ev;do e.i++;while(v==='todos'&&e.atual?.t==='treino');A.salva();A.tela('evento')},
   saiEvento(A,v,b){const ev=A.ev,vai=()=>{A.ev=null;const t=ev?.tipo;A.vaiInicio(t==='rapida'||t==='assistir'?t:ev?.volta||'inicio')};if(!ev?.ctx){if(ev?.i>0&&!seguro(b,'Sair e perder as sessões feitas?'))return;return vai()}A.salva();if(ev.i>0&&!ev.fim)A.aviso('Seu fim de semana ficou guardado. Pode até fechar o jogo.');vai()},

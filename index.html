@@ -493,6 +493,16 @@ body:has(#ste) :is(#parado,#narr,#faixa,#luzes,#cv,#oc,#guia,#dec,#info){visibil
 [data-est=telemetria] .p-viz .eu{background:#14181d;color:#fff}[data-est=telemetria] .p-st i:not(.rx,.vd,.am){background:#d3d8dc}[data-est=telemetria] .p-tp dd.rx{color:#7a2fd0}[data-est=telemetria] .painel header{background:#e3e7ea;border-bottom:1px solid #c3cbd1}[data-est=telemetria] .painel .x:hover,[data-est=telemetria] .tabs button:hover{color:#000}[data-est=telemetria] .tabs button[aria-selected=true]{background:#14181d;color:#fff}.cel[data-est=telemetria] .painel .x{color:#14181d}
 [data-est=telemetria] .ln{border-bottom:1px solid #e3e7ea}[data-est=telemetria] .ln:hover{background:#eef1f2}[data-est=telemetria] .ln.foco{background:#dbe7fb}[data-est=telemetria] .painel tr.foco,[data-est=telemetria] .painel tr[data-id]:hover{background:#dbe7fb}[data-est=telemetria] #hud .st.fm{background:#14181d;color:#fff}[data-est=telemetria] #hud :is(.st.iv,.st.pu){color:#fff}[data-est=telemetria] :is(.br,.dr label i,.leds i:not([class])){background:#d3d8dc}[data-est=telemetria] .dn .rd path{fill:#8a949e}[data-est=telemetria] .fr{color:#1d5fd1}
 [data-est=telemetria] #barra button:hover:not(:disabled){color:#000;background:#e3e7ea}[data-est=telemetria] #barra button[aria-pressed=true]{background:#14181d;color:#fff}[data-est=telemetria] .gr button:hover:not(:disabled,[aria-pressed=true]){background:#c9d2d8}[data-est=telemetria] #pn-msgs .cp{color:var(--t)}
+/* acerto do carro */
+.aef{display:grid;grid-template-columns:8.5rem 1fr 10rem;gap:.7rem;align-items:center;margin:.35rem 0}.aef>i{position:relative;display:block;height:.5rem;border-radius:4px;background:rgba(243,239,226,.14)}.aef u{display:block;height:100%;border-radius:4px;background:var(--vd)}.aef.eq i::before{content:"";position:absolute;left:50%;top:-.2rem;width:2px;height:.9rem;background:var(--a)}.aef.eq u{position:absolute;top:-.2rem;width:.9rem;height:.9rem;margin-left:-.45rem;border-radius:50%;background:var(--o)}.aef b{font-weight:600}
+.ac6{margin:.9rem 0 1.1rem}.ac6 .t{display:flex;align-items:baseline;gap:.6rem;font-size:1.1rem}.ac6 .t b{font-size:1.35rem;color:var(--o)}.ac6 .t small{margin-left:auto;color:var(--a)}.ac6 .r{display:grid;grid-template-columns:2.9rem 1fr 2.9rem;gap:.7rem;align-items:center}.ac6 .r button{height:2.7rem;padding:0;border:1px solid var(--l);border-radius:6px;background:var(--p2);color:var(--t);font-size:1.5rem;touch-action:manipulation}.ac6 label{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;color:var(--a)}.ac6 input{width:100%;margin:.3rem 0;position:relative;z-index:1}.ac6 label i{position:absolute;top:0;width:2px;height:1.5rem;margin-left:-1px;background:var(--vd)}.ac6 p{margin:.2rem 0 0;color:var(--a)}
+/* tempos do treino e da classificação no painel do piloto */
+.dr .tmp{display:grid;grid-template-columns:1.25fr 1fr 1fr 1.05fr;gap:.1em .8em;margin:.35em 0 .3em;padding:.3em .55em;border-radius:5px;background:rgba(127,140,135,.16)}.dr .tmp[hidden]{display:none}.tmp div{min-width:0}.tmp small{display:block;color:var(--a);font-size:.84em;line-height:1.1;white-space:nowrap}.tmp b{display:block;font-size:1.3em;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}.tmp .am{color:inherit}.tmp .iv{text-decoration:line-through;opacity:.65}.tmp .set{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:.35em}.tmp .set i{font-style:normal;border-bottom:.2em solid rgba(127,140,135,.45);padding-bottom:.05em;font-variant-numeric:tabular-nums;white-space:nowrap}.tmp .set .rx{border-color:var(--rx)}.tmp .set .vd{border-color:var(--vd)}.tmp .set .am{border-color:var(--am)}
+/* onde o painel do piloto some (pista inteira e celular em pé), ficam só os tempos */
+.tmpq.vmapa #pn-piloto.on,.cel.ret.tmpq #pn-piloto.on{display:block!important;min-width:0}:is(.tmpq.vmapa,.cel.ret.tmpq) #pn-piloto :is(header,.l1,.leds,.g,.l3){display:none}:is(.tmpq.vmapa,.cel.ret.tmpq) .dr .tmp{margin:0}.cel.ret.tmpq #pn-piloto{left:8px;right:8px}
+.cel.tmpq.clean .p-tp{width:98px;padding:3px 7px 4px;font-size:10.5px}.cel.tmpq.clean .p-tp dd{font-size:12px}.cel.tmpq.clean .p-tp dl{gap:0 .3rem}.cel.tmpq.clean .p-mp{top:calc(max(8px,var(--sat)) + 74px)}.tmpq.clean:not(.cel) .p-tp{width:14rem}.tmpq.clean .p-tp dl{display:grid}.tmpq.clean .p-st{display:flex}
+[data-est=telemetria].toque .cam1>button{color:#14181d!important}
+.cel.ret.tmpq:has(#pn-piloto.on) :is(.painel:not(#pn-torre,#pn-piloto),#reab .r-doca){bottom:calc(max(8px,env(safe-area-inset-bottom)) + 64px)}
 </style>
 </head>
 <body>
@@ -5678,17 +5688,17 @@ void main() {
           }
           v3[i] = vv;
         }
-        const lim = (i, x) => {
+        const lim2 = (i, x) => {
           const D3 = KD * cat.cla * x * x;
           return mu * (m * G + D3) * (1 - 0.05 * Math.min(2.6, D3 / (m * G))) / m;
         };
         for (let pass = 0; pass < 2; pass++) {
           for (let j = N3 * 2 - 1; j >= 0; j--) {
-            const i = j % N3, b = (i + 1) % N3, x = v3[b], al = x * x * Math.abs(pista.kl[b]), gl = lim(b, x), a = Math.min(cat.freio / m, Math.sqrt(Math.max(gl * gl * 0.02, gl * gl - al * al)) * 0.93) + KD * cat.cda * x * x / m + G * pista.incl[b];
+            const i = j % N3, b = (i + 1) % N3, x = v3[b], al = x * x * Math.abs(pista.kl[b]), gl = lim2(b, x), a = Math.min(cat.freio / m, Math.sqrt(Math.max(gl * gl * 0.02, gl * gl - al * al)) * 0.93) + KD * cat.cda * x * x / m + G * pista.incl[b];
             v3[i] = Math.min(v3[i], Math.sqrt(x * x + 2 * Math.max(1, a) * ds * esc[i]));
           }
           for (let j = 0; j < N3 * 2; j++) {
-            const i = j % N3, b = (i + 1) % N3, x = Math.max(v3[i], 5), al = x * x * Math.abs(pista.kl[i]), gl = lim(i, x), tra = Math.sqrt(Math.max(gl * gl * 0.02, gl * gl - al * al)) * (cat.tracaoTotal ? 0.95 : 0.66);
+            const i = j % N3, b = (i + 1) % N3, x = Math.max(v3[i], 5), al = x * x * Math.abs(pista.kl[i]), gl = lim2(i, x), tra = Math.sqrt(Math.max(gl * gl * 0.02, gl * gl - al * al)) * (cat.tracaoTotal ? 0.95 : 0.66);
             const cd2 = pista.reta[i] && cat.aeroAtiva ? cat.cdaR : cat.cda;
             const a = Math.min(tra, pot / (m * x)) - KD * cd2 * x * x / m - 0.12 - G * pista.incl[i];
             v3[b] = Math.min(v3[b], Math.sqrt(Math.max(9, x * x + 2 * a * ds * esc[i])));
@@ -5827,7 +5837,7 @@ void main() {
       const rel = c.vx - B3.c.vx, ordem2 = S2.ordemEquipe(a, B3);
       if (!ordem2 && (gt < 0.55 + agr * 0.35 + clamp((a.passo - B3.passo) * 12, 0, 0.35) || rel > 4 && gt < 1.3) && alvo.g < 60 && B3.fora !== true) {
         if (!a.man || a.man.b !== B3) {
-          const pc2 = P.proxCurva(a.s + 20), din3 = pc2 ? pc2.lado : 1, dc = pc2 ? (pc2.s - a.s + L) % L : 999;
+          const pc3 = P.proxCurva(a.s + 20), din3 = pc3 ? pc3.lado : 1, dc = pc3 ? (pc3.s - a.s + L) % L : 999;
           const cabe = (l2) => l2 > 0 ? W - B3.d > LARG - 0.1 : B3.d + W > LARG - 0.1;
           let l = din3;
           if (B3.defende && cabe(-din3)) l = -din3;
@@ -5846,11 +5856,11 @@ void main() {
       }
     } else if (a.man && (a.man.b._g < -9 || sc)) a.man = null;
     {
-      const pc2 = P.proxCurva(a.s), dc = pc2 ? (pc2.s - a.s + L) % L : 999, lap1 = S2.voltaLider < 1 ? 1 : 0;
-      if (pc2 && !sc && S2.estado === "corrida" && dc < 150) {
-        if (a.man && a.man.l === pc2.lado && a.man.b._g < 13 && a.man.b._g > -5) {
+      const pc3 = P.proxCurva(a.s), dc = pc3 ? (pc3.s - a.s + L) % L : 999, lap1 = S2.voltaLider < 1 ? 1 : 0;
+      if (pc3 && !sc && S2.estado === "corrida" && dc < 150) {
+        if (a.man && a.man.l === pc3.lado && a.man.b._g < 13 && a.man.b._g > -5) {
           if (Math.abs(dq(a.man.b) - a.d) > 2.1) g *= 1.03 + clamp(agrDe(a), 0, 1.3) * 0.025 + lap1 * 0.015;
-        } else for (const { b, g: q2 } of a.viz) if (q2 > -4.5 && q2 < 5 && b.man?.b === a && b.man.l === pc2.lado && (dq(b) - a.d) * pc2.lado > 1.4) {
+        } else for (const { b, g: q2 } of a.viz) if (q2 > -4.5 && q2 < 5 && b.man?.b === a && b.man.l === pc3.lado && (dq(b) - a.d) * pc3.lado > 1.4) {
           fator *= 0.955;
           break;
         }
@@ -5866,12 +5876,12 @@ void main() {
     }
     a.defende = false;
     if (pref === null && atras && !sc && S2.estado === "corrida" && !cedeAzul && S2.t - S2.tVerde > 8) {
-      const gt = -atras.g / v3, pc2 = P.proxCurva(a.s), dc = pc2 ? (pc2.s - a.s + L) % L : 999;
+      const gt = -atras.g / v3, pc3 = P.proxCurva(a.s), dc = pc3 ? (pc3.s - a.s + L) % L : 999;
       const q2 = at2.def / 100 * 0.5 + a.est.def + (a.gasFim ? 0.06 : 0) + (a.fogo && a.rival === atras.b.id ? a.fogo * 0.3 : 0) + (a.cmdo.postura === "defender" ? 0.6 : a.cmdo.postura === "atacar" ? -0.3 : 0) - clamp((atras.b.passo - a.passo) * 8, 0, 0.35);
-      if (gt < 0.5 && reta && dc < 330 && dc > 70 && atras.g < -5.5 && (q2 > 0.62 || a.defT === pc2.s) && !S2.ordemEquipe(atras.b, a)) {
-        pref = pc2.lado * W * 0.42;
+      if (gt < 0.5 && reta && dc < 330 && dc > 70 && atras.g < -5.5 && (q2 > 0.62 || a.defT === pc3.s) && !S2.ordemEquipe(atras.b, a)) {
+        pref = pc3.lado * W * 0.42;
         a.defende = true;
-        a.defT = pc2.s;
+        a.defT = pc3.s;
       }
     }
     if (atras && !sc && S2.estado === "corrida" && S2.t - S2.tVerde > 20 && atras.b.man?.b === a && atras.b.passo - a.passo > 0.012 && -atras.g < 16) fator *= 1 - Math.min(0.075, (atras.b.passo - a.passo) * (reta ? 3 : 1.8));
@@ -6008,8 +6018,8 @@ void main() {
           continue;
         }
         const ini = S2.tipo === "corrida" ? 1 - suave(16, 32, S2.t - S2.tVerde) : 0, cv = S2.tipo === "corrida" ? Math.max(kTrava * 0.6, freia) * (1 - 0.35 * ini) * (a.man && !ini ? lw > 1.3 ? CV : 0.8 : 1) : 0, fg = q2 - 5.7 - (0.5 + v3 * 0.03) - ini * (1.6 + v3 * 0.085) * 0.4 - cv * (0.9 + v3 * 0.035);
-        const lim = b.c.vx + clamp(b.c.ax * (0.09 + 0.1 * ini), -3 - 4 * ini, 0) + (fg > 0 ? Math.min(fg * (1.7 - 0.28 * ini), Math.sqrt((12 - 2.8 * ini) * (1 - 0.62 * cv) * fg)) : fg * (2.6 - 1 * ini));
-        vmax = Math.min(vmax, Math.max(2, lim));
+        const lim2 = b.c.vx + clamp(b.c.ax * (0.09 + 0.1 * ini), -3 - 4 * ini, 0) + (fg > 0 ? Math.min(fg * (1.7 - 0.28 * ini), Math.sqrt((12 - 2.8 * ini) * (1 - 0.62 * cv) * fg)) : fg * (2.6 - 1 * ini));
+        vmax = Math.min(vmax, Math.max(2, lim2));
       }
     }
     const vAlvo = Math.min(vr, vmax);
@@ -6933,10 +6943,10 @@ void main() {
         } else if (a.d < B2.muro + 0.2) d = B2.muro - 1;
       }
       if (a.d >= e && a.d <= d) return;
-      const l = a.d > d ? 1 : -1, lim = l > 0 ? d : e, t2 = P.th[i], nx = -Math.sin(t2) * l, nz = Math.cos(t2) * l, pen = Math.abs(a.d - lim);
+      const l = a.d > d ? 1 : -1, lim2 = l > 0 ? d : e, t2 = P.th[i], nx = -Math.sin(t2) * l, nz = Math.cos(t2) * l, pen = Math.abs(a.d - lim2);
       c.x -= nx * pen;
       c.z -= nz * pen;
-      a.d = lim;
+      a.d = lim2;
       const co = Math.cos(c.th), si = Math.sin(c.th);
       let wx = c.vx * co - c.vy * si, wz = c.vx * si + c.vy * co;
       const vn = wx * nx + wz * nz;
@@ -7161,8 +7171,8 @@ void main() {
       }
       this._projSem(a);
       this._muro(a);
-      const lim = this.neutra === "sc" ? 14 : 20;
-      if (c.vx < 0.5 && this.t - a.tFora > lim) a.recolhido = true;
+      const lim2 = this.neutra === "sc" ? 14 : 20;
+      if (c.vx < 0.5 && this.t - a.tFora > lim2) a.recolhido = true;
       if (this.t - a.tFora > 45) a.recolhido = true;
     }
     _projSem(a) {
@@ -7820,9 +7830,9 @@ void main() {
       q.f(ok2);
       if (!["box", "clima", "alerta"].includes(d.id)) this.tDec = this.t;
       (this.decs = this.decs || []).push({ id: d.a.id, k: d.id, t: q.t, p: q.p ?? null, ok: ok2, auto: !!auto });
-      const pc2 = q.p != null && q.p < 1 ? `, ${Math.round(q.p * 100)}%` : "", fim = ok2 == null ? "" : ok2 ? `. ${q.sim || "Deu certo."}` : `. ${q.nao || "Não deu certo."}`;
+      const pc3 = q.p != null && q.p < 1 ? `, ${Math.round(q.p * 100)}%` : "", fim = ok2 == null ? "" : ok2 ? `. ${q.sim || "Deu certo."}` : `. ${q.nao || "Não deu certo."}`;
       this.decRes = { t: q.t, p: q.p ?? null, ok: ok2, x: ok2 == null ? "" : ok2 ? q.sim || "Deu certo." : q.nao || "Não deu certo.", auto: auto === 1, ini: this.t };
-      this.msg(`${auto === 1 ? "Decisão automática" : auto ? "Sem resposta, a equipe decidiu" : "Decisão"}: ${q.t}${pc2}${fim}`, "radio", d.a.id);
+      this.msg(`${auto === 1 ? "Decisão automática" : auto ? "Sem resposta, a equipe decidiu" : "Decisão"}: ${q.t}${pc3}${fim}`, "radio", d.a.id);
     }
     // ---------------------------------------------------------------- fim
     acabou() {
@@ -11843,33 +11853,28 @@ return q;}`;
       return u;
     }
     // carro girável da aba Carro: desenha em um canto da tela do jogo e copia para o canvas da página
+    // em etapas, para a página aparecer antes e o toque não esperar: monta o carro, prepara a pintura e só então desenha
+    visorPronto(cv, cat, equipe, piloto) {
+      if (this.vzCv !== cv) {
+        this.vzCv = cv;
+        this.vzN = 0;
+      }
+      if (++this.vzN < 3) return false;
+      const novo2 = this._vzMonta(cat, equipe, piloto), z = this.vz;
+      if (novo2) {
+        const ok2 = () => z.ok = true;
+        try {
+          this.r.compileAsync(z.s, z.cam).then(ok2, ok2);
+        } catch {
+          ok2();
+        }
+        return false;
+      }
+      return !!z.ok;
+    }
     visor(cv, cat, equipe, piloto, ang2) {
       this.nq = -1;
-      const k = cat.id + equipe.id + equipe.cor + equipe.cor2 + (piloto?.numero || "");
-      if (this.vz?.k !== k) {
-        const s2 = new THREE11.Scene();
-        s2.background = new THREE11.Color("#1b3831");
-        s2.environment = this.estudio();
-        s2.environmentIntensity = 0.95;
-        const l = new THREE11.DirectionalLight("#fff", 2.2);
-        l.position.set(4, 7, 5);
-        const l2 = new THREE11.DirectionalLight("#fff", 1);
-        l2.position.set(-5, 5, -6);
-        s2.add(l, l2, new THREE11.HemisphereLight("#ffffff", "#70777c", 0.6));
-        const ch = new THREE11.Mesh(new THREE11.CircleGeometry(40, 48), new THREE11.MeshBasicMaterial({ color: "#16302a" }));
-        ch.rotation.x = -Math.PI / 2;
-        s2.add(ch);
-        s2.fog = new THREE11.Fog("#1b3831", 10, 26);
-        const f = Carro3D.fino;
-        Carro3D.fino = true;
-        const c = new Carro3D({ equipe, piloto: piloto || { numero: 1 }, i: 0, id: "visor" }, cat), r4 = new Rodas(1, cat);
-        Carro3D.fino = f;
-        c.g.updateMatrix();
-        r4.poe(0, c.g.matrix, 0, 0.12, cat.pneus[0]);
-        r4.fim();
-        s2.add(c.g, r4.g);
-        this.vz = { k, s: s2, cam: new THREE11.PerspectiveCamera(24, 1.9, 0.1, 60) };
-      }
+      this._vzMonta(cat, equipe, piloto);
       const { s, cam } = this.vz, r2 = this.r, t2 = r2.getSize(new THREE11.Vector2()), pr = r2.getPixelRatio(), w = Math.min(t2.x, t2.y * 1.9, cv.width / pr), h2 = w / 1.9;
       cam.position.set(Math.cos(ang2) * 8.3, 2.6, Math.sin(ang2) * 8.3);
       cam.lookAt(0, 0.35, 0);
@@ -11893,6 +11898,33 @@ return q;}`;
         o[q] = { x: p.x / 2 + 0.5, y: 0.5 - p.y / 2 };
       }
       return o;
+    }
+    _vzMonta(cat, equipe, piloto) {
+      const k = cat.id + equipe.id + equipe.cor + equipe.cor2 + (piloto?.numero || "");
+      if (this.vz?.k === k) return false;
+      const s = new THREE11.Scene();
+      s.background = new THREE11.Color("#1b3831");
+      s.environment = this.estudio();
+      s.environmentIntensity = 0.95;
+      const l = new THREE11.DirectionalLight("#fff", 2.2);
+      l.position.set(4, 7, 5);
+      const l2 = new THREE11.DirectionalLight("#fff", 1);
+      l2.position.set(-5, 5, -6);
+      s.add(l, l2, new THREE11.HemisphereLight("#ffffff", "#70777c", 0.6));
+      const ch = new THREE11.Mesh(new THREE11.CircleGeometry(40, 48), new THREE11.MeshBasicMaterial({ color: "#16302a" }));
+      ch.rotation.x = -Math.PI / 2;
+      s.add(ch);
+      s.fog = new THREE11.Fog("#1b3831", 10, 26);
+      const f = Carro3D.fino;
+      Carro3D.fino = true;
+      const c = new Carro3D({ equipe, piloto: piloto || { numero: 1 }, i: 0, id: "visor" }, cat), r2 = new Rodas(1, cat);
+      Carro3D.fino = f;
+      c.g.updateMatrix();
+      r2.poe(0, c.g.matrix, 0, 0.12, cat.pneus[0]);
+      r2.fim();
+      s.add(c.g, r2.g);
+      this.vz = { k, s, cam: new THREE11.PerspectiveCamera(24, 1.9, 0.1, 60) };
+      return true;
     }
     // luz de estúdio: painéis claros que se refletem na pintura
     estudio() {
@@ -13581,8 +13613,8 @@ return q;}`;
       if (p.apos) continue;
       p.idade++;
       if (p.id !== ctx.jogadorId) evolui(p);
-      const lim = p.cat === "f1" || p.cat === "fe" ? 36 : 26;
-      if (p.id !== ctx.jogadorId && (p.idade > lim + 5 || p.idade > lim && R.chance(0.12 + 0.09 * (p.idade - lim)) || !p.cat && p.saiu?.ano !== m.ano && R.chance(p.real || p.hist.length ? 0.18 : 0.35)) && !(p.decidiu === m.ano && p.idade <= lim + 5) && !p.prox) {
+      const lim2 = p.cat === "f1" || p.cat === "fe" ? 36 : 26;
+      if (p.id !== ctx.jogadorId && (p.idade > lim2 + 5 || p.idade > lim2 && R.chance(0.12 + 0.09 * (p.idade - lim2)) || !p.cat && p.saiu?.ano !== m.ano && R.chance(p.real || p.hist.length ? 0.18 : 0.35)) && !(p.decidiu === m.ano && p.idade <= lim2 + 5) && !p.prox) {
         if (p.cat === "f1") {
           const x = homenageia(m, p, "apos");
           if (x) m.homNovas.push(p.id);
@@ -13936,10 +13968,10 @@ return q;}`;
       }
     }
     _box(def) {
-      const N3 = this.N, lim = 6e-3;
+      const N3 = this.N, lim2 = 6e-3;
       let a = 0, b = 0;
-      while (a < Math.min(360, this.L * 0.12) && Math.abs(this.k[this.i(-a)]) < lim) a += this.ds;
-      while (b < Math.min(240, this.L * 0.08) && Math.abs(this.k[this.i(b)]) < lim) b += this.ds;
+      while (a < Math.min(360, this.L * 0.12) && Math.abs(this.k[this.i(-a)]) < lim2) a += this.ds;
+      while (b < Math.min(240, this.L * 0.08) && Math.abs(this.k[this.i(b)]) < lim2) b += this.ds;
       a = Math.max(a, 150);
       b = Math.max(b - 10, 70);
       const folga = (l) => {
@@ -14006,8 +14038,8 @@ return q;}`;
     }
     _tracado(w0) {
       const N3 = this.N, d = new Float64Array(N3), px = new Float64Array(N3), pz = new Float64Array(N3);
-      const lim = new Float64Array(N3).fill(w0);
-      for (const [a, b, m] of FOLGA[this.id] || []) for (let i = Math.floor(a / this.ds); i < b / this.ds; i++) lim[i % N3] = w0 - m;
+      const lim2 = new Float64Array(N3).fill(w0);
+      for (const [a, b, m] of FOLGA[this.id] || []) for (let i = Math.floor(a / this.ds); i < b / this.ds; i++) lim2[i % N3] = w0 - m;
       const put = (i) => {
         px[i] = this.x[i] + this.nx[i] * d[i];
         pz[i] = this.z[i] + this.nz[i] * d[i];
@@ -14018,7 +14050,7 @@ return q;}`;
         const q = Math.sqrt((x1 * x1 + z1 * z1) * (x2 * x2 + z2 * z2) * (x3 * x3 + z3 * z3));
         return q < 1e-9 ? 0 : 2 * (x1 * z2 - z1 * x2) / q;
       };
-      const ajusta = (a, i, b, kAlvo) => {
+      const ajusta2 = (a, i, b, kAlvo) => {
         const o = d[i];
         const tx = px[b] - px[a], tz = pz[b] - pz[a], den = tx * this.nz[i] - tz * this.nx[i];
         if (Math.abs(den) < 1e-6) return;
@@ -14031,7 +14063,7 @@ return q;}`;
         const dk = curv(a, i, b);
         d[i] = o;
         if (Math.abs(dk) > 1e-9) {
-          const w = lim[i];
+          const w = lim2[i];
           d[i] = clamp(d0 + h2 * kAlvo / dk, -w, w);
         }
         put(i);
@@ -14044,7 +14076,7 @@ return q;}`;
         for (let q = 0; q < it; q++) for (let j = 0; j < M; j++) {
           const p2 = idx[mod4(j - 2, M)], p1 = idx[mod4(j - 1, M)], i = idx[j], n1 = idx[(j + 1) % M], n2 = idx[(j + 2) % M];
           const k1 = curv(p2, p1, i), k2 = curv(i, n1, n2), l1 = Math.hypot(px[i] - px[p1], pz[i] - pz[p1]), l2 = Math.hypot(px[i] - px[n1], pz[i] - pz[n1]);
-          ajusta(p1, i, n1, (k1 * l2 + k2 * l1) / (l1 + l2));
+          ajusta2(p1, i, n1, (k1 * l2 + k2 * l1) / (l1 + l2));
         }
         if (passo2 > 1) for (let j = 0; j < M; j++) {
           const a = idx[j], b = j + 1 < M ? idx[j + 1] : N3 + idx[0];
@@ -14325,17 +14357,40 @@ return q;}`;
     }
   };
   function opina(S2, a, ev) {
-    const o = [], ac = ev.acerto, su = a.subN > 40 ? a.sub / a.subN : 0;
+    const o = [], g = {}, m = (ev.acerto.asaD + ev.acerto.asaT) / 2, ac = ev.acerto, su = a.subN > 40 ? a.sub / a.subN : 0;
+    ev.sug = null;
     if (a.subN < 40) return ["Preciso de mais voltas para opinar."];
-    if (su > 6e-3) o.push("O carro sai de frente no meio da curva. Eu colocaria mais asa dianteira.");
-    else if (su < -6e-3) o.push("A traseira está solta. Mais asa traseira ajudaria.");
-    else o.push("O equilíbrio entre frente e traseira está bom.");
+    if (su > 6e-3) {
+      o.push("O carro sai de frente no meio da curva. Eu colocaria mais asa dianteira.");
+      g.asaD = ac.asaD + 1;
+    } else if (su < -6e-3) {
+      o.push("A traseira está solta. Mais asa traseira ajudaria.");
+      g.asaT = ac.asaT + 1;
+    } else o.push("O equilíbrio entre frente e traseira está bom.");
     const L = [...S2.comps].filter((b) => b.vmax > 0).sort((x, y) => y.vmax - x.vmax), i = L.indexOf(a);
-    if (i > L.length * 0.66) o.push("Estamos lentos na reta. Menos asa ou marchas mais longas.");
-    else if (i < L.length * 0.2 && ac.asaT < ev.asaIdeal) o.push("Na reta estamos rápidos, mas falta apoio nas curvas.");
-    if (ac.susp > 7) o.push("A suspensão está dura e castiga os pneus nas zebras.");
-    else if (ac.susp < 3) o.push("A suspensão está mole e o carro demora a responder.");
-    if (Math.abs(ac.freio - 5) > 2) o.push(ac.freio > 5 ? "O freio está muito para a frente, as rodas dianteiras travam fácil." : "O freio está muito para trás, a traseira escapa na freada.");
+    if (i > L.length * 0.66) {
+      if (m > ev.asaIdeal) {
+        o.push("Estamos lentos na reta, e sobra asa. Eu tiraria um pouco.");
+        if (!("asaD" in g)) g.asaD = Math.max(ev.asaIdeal, ac.asaD - 1);
+        if (!("asaT" in g)) g.asaT = Math.max(ev.asaIdeal, ac.asaT - 1);
+      } else o.push("Estamos lentos na reta, mas a asa já está certa para esta pista. O que falta é motor.");
+    } else if (i < L.length * 0.2 && m < ev.asaIdeal) {
+      o.push("Na reta estamos rápidos, mas falta apoio nas curvas.");
+      for (const k of ["asaD", "asaT"]) if (!(k in g) && ac[k] < ev.asaIdeal) g[k] = ac[k] + 1;
+    }
+    if (Math.abs(ac.susp - 5) > 2) {
+      o.push(`A suspensão está ${ac.susp > 5 ? "dura" : "mole"} demais e gasta mais os pneus.`);
+      g.susp = 5;
+    }
+    if (Math.abs(ac.freio - 5) > 2) {
+      g.freio = 5;
+      o.push(ac.freio > 5 ? "O freio está muito para a frente, as rodas dianteiras travam fácil." : "O freio está muito para trás, a traseira escapa na freada.");
+    }
+    for (const k in g) {
+      g[k] = clamp(g[k], 1, 10);
+      if (g[k] === ac[k]) delete g[k];
+    }
+    if (Object.keys(g).length) ev.sug = g;
     return o;
   }
 
@@ -15476,7 +15531,7 @@ return q;}`;
         const l = e.target.closest("[data-id]");
         if (l) A.focar(l.dataset.id);
       });
-      P.piloto.cp.innerHTML = '<div class="dr"><div class="l1"><span class="rst"></span><span class="bar"></span><b class="nm"></b><span class="eq"></span><span class="ps"></span></div><div class="leds"></div><div class="g"><div class="vel"><b></b><small>km/h</small></div><div class="mch"></div><div class="ped"><label>Acelerador<i class="a"><u></u></i></label><label>Freio<i class="f"><u></u></i></label></div><div class="ene"><label><em>Energia</em><i class="e"><u></u></i><span></span></label><label><em>Combustível</em><i class="c"><u></u></i><span></span></label></div><div class="dn"><label>Danos</label><svg viewBox="0 0 44 74" aria-hidden="true"><path class="df" d="M6 4h32v7H6z"/><path class="dl" d="M17 13h10l4 22-2 22H15l-2-22z"/><path class="dt" d="M8 62h28v8H8z"/><g class="rd"><path d="M2 15h8v13H2z"/><path d="M34 15h8v13h-8z"/><path d="M1 44h9v14H1z"/><path d="M34 44h9v14h-9z"/></g></svg></div></div><div class="l3"></div></div>';
+      P.piloto.cp.innerHTML = '<div class="dr"><div class="l1"><span class="rst"></span><span class="bar"></span><b class="nm"></b><span class="eq"></span><span class="ps"></span></div><div class="tmp" hidden><div><small>Volta atual</small><b></b></div><div><small>Última</small><b></b></div><div><small>Melhor</small><b></b></div><div><small></small><b></b></div><div class="set"><i></i><i></i><i></i></div></div><div class="leds"></div><div class="g"><div class="vel"><b></b><small>km/h</small></div><div class="mch"></div><div class="ped"><label>Acelerador<i class="a"><u></u></i></label><label>Freio<i class="f"><u></u></i></label></div><div class="ene"><label><em>Energia</em><i class="e"><u></u></i><span></span></label><label><em>Combustível</em><i class="c"><u></u></i><span></span></label></div><div class="dn"><label>Danos</label><svg viewBox="0 0 44 74" aria-hidden="true"><path class="df" d="M6 4h32v7H6z"/><path class="dl" d="M17 13h10l4 22-2 22H15l-2-22z"/><path class="dt" d="M8 62h28v8H8z"/><g class="rd"><path d="M2 15h8v13H2z"/><path d="M34 15h8v13h-8z"/><path d="M1 44h9v14H1z"/><path d="M34 44h9v14h-9z"/></g></svg></div></div><div class="l3"></div></div>';
       P.piloto.leds = P.piloto.cp.querySelector(".leds");
       P.piloto.leds.innerHTML = "<i></i>".repeat(15);
       const c = document.createElement("canvas");
@@ -15707,11 +15762,52 @@ return q;}`;
       r2 += "<table><thead><tr><th>Volta</th><th></th><th>Troca</th><th>Parado</th><th>Era</th><th>Previsto</th></tr></thead><tbody>" + (L.length ? L.slice(0, 9).map(([a, p]) => `<tr data-id="${h(a.id)}"><td>${p.volta}</td><td>${marcaE(a.equipe)}${h(a.piloto.sigla)}</td><td>${pneuI(p.de)}${pneuI(p.para)}</td><td>${p.tempo.toFixed(1)} s${p.pun ? ` <em class="pu">+${p.pun}</em>` : ""}</td><td>${p.pos}º</td><td>${p.prev}º</td></tr>`).join("") : '<tr><td colspan="6" class="vz">Nenhuma parada até agora</td></tr>') + "</tbody></table>";
       this.p.boxes.cp.innerHTML = r2;
     }
+    // distância até o corte ou até o líder, em palavras
+    folgaN(S2, a) {
+      const n = S2.comps.length, K4 = S2.corte && n > S2.corte ? S2.corte : 0, q = a.melhorV, s = (d) => d.toFixed(3).replace(".", ",");
+      if (q == null) return null;
+      const u = S2.ordem[K4 - 1], f = S2.ordem[K4];
+      if (K4 && a.pos <= K4 && f?.melhorV != null) return ["Folga no corte", s(f.melhorV - q), "vd"];
+      if (K4 && a.pos > K4 && u?.melhorV != null) return ["Falta para passar", s(q - u.melhorV), "vm"];
+      const l = S2.ordem[0];
+      return l === a ? ["Você lidera", "1º", "rx"] : l.melhorV != null ? ["Atrás do 1º", s(q - l.melhorV), ""] : null;
+    }
+    folga(S2, a) {
+      const f = this.folgaN(S2, a);
+      return f ? f[0] === "Você lidera" ? "a mais rápida até agora" : `${f[0].toLowerCase()}: ${f[1]} s` : "";
+    }
+    _tempos(S2, a, q) {
+      const on = S2.tipo === "treino" || S2.tipo === "quali", cl = document.body.classList;
+      if (S2.meu && (cl.contains("vmapa") || this.app.ret)) a = S2.meu;
+      if (q.tmp.hidden === on) q.tmp.hidden = !on;
+      if (!on) return;
+      const B2 = q.tb, ro = a.tIni != null && !a.garagem && !a.trilho && !a.lento && !a.aquec && a.dist >= 0 && !a.fim && !a.fora;
+      B2[0].textContent = ro ? tempoStr(S2.t - a.tIni) : a.fora ? "Fora" : a.garagem ? "Nos boxes" : a.lento === "retorno" ? "Voltando" : "Saindo";
+      B2[0].className = ro && a.volInv ? "iv" : "";
+      if ((this.tt = (this.tt || 0) + 1) % 6) return;
+      q.ta.textContent = a === S2.meu ? "Sua volta" : "Volta atual";
+      const u = a.histV[a.histV.length - 1];
+      B2[1].textContent = u ? tempoStr(u.t) : "--";
+      B2[1].className = u ? u.inv ? "iv" : this.corT(S2, a, -1, u.t) : "";
+      B2[2].textContent = a.melhorV != null ? tempoStr(a.melhorV) : "--";
+      B2[2].className = a.melhorV != null && a.melhorV <= S2.melhor.volta + 1e-6 ? "rx" : "";
+      const f = this.folgaN(S2, a);
+      q.tl.textContent = f ? f[0] === "Você lidera" && a !== S2.meu ? "Lidera" : f[0] : "Diferença";
+      B2[3].textContent = f ? f[1] : "--";
+      B2[3].className = f ? f[2] : "";
+      const s = ro && a.setAtual.length ? a.setAtual : a.uSet || [];
+      q.ts.forEach((e, k) => {
+        const v3 = s[k];
+        e.textContent = `S${k + 1} ${v3 != null ? v3.toFixed(3) : "--"}`;
+        e.className = v3 != null ? this.corT(S2, a, k, v3) : "";
+      });
+    }
     _piloto(S2, a) {
       const P = this.p.piloto, c = a.c, q = P.q || (P.q = (() => {
         const g = (s) => P.cp.querySelector(s);
-        return { bar: g(".bar"), rst: g(".rst"), nm: g(".nm"), eq: g(".eq"), ps: g(".ps"), v: g(".vel b"), m: g(".mch"), a: g(".a u"), f: g(".f u"), e: g(".e u"), et: g(".ene label:nth-child(1) span"), en: g(".ene label:nth-child(1) em"), c: g(".c u"), ct: g(".ene label:nth-child(2) span"), cl: g(".ene label:nth-child(2)"), el: g(".ene label:nth-child(1)"), df: g(".df"), dl: g(".dl"), dt: g(".dt"), l3: g(".l3"), led: [...P.leds.children] };
+        return { bar: g(".bar"), rst: g(".rst"), nm: g(".nm"), eq: g(".eq"), ps: g(".ps"), v: g(".vel b"), m: g(".mch"), a: g(".a u"), f: g(".f u"), e: g(".e u"), et: g(".ene label:nth-child(1) span"), en: g(".ene label:nth-child(1) em"), c: g(".c u"), ct: g(".ene label:nth-child(2) span"), cl: g(".ene label:nth-child(2)"), el: g(".ene label:nth-child(1)"), df: g(".df"), dl: g(".dl"), dt: g(".dt"), l3: g(".l3"), led: [...P.leds.children], tmp: g(".tmp"), tb: [...P.cp.querySelectorAll(".tmp b")], ta: g(".tmp small"), tl: P.cp.querySelectorAll(".tmp small")[3], ts: [...P.cp.querySelectorAll(".set i")] };
       })());
+      this._tempos(S2, a, q);
       if (P.id !== a.id) {
         P.id = a.id;
         q.bar.style.background = a.equipe.cor;
@@ -16090,12 +16186,12 @@ return q;}`;
     c.abs = cfg.abs || dg === "arcade";
     c.tc = cfg.tc || dg === "arcade";
     let u = E.u;
-    const lim = v3 < 5 ? 0.42 : Math.min(0.42, Math.atan(S2.cat.L * c.ayMax() / (v3 * v3)) + 0.085);
+    const lim2 = v3 < 5 ? 0.42 : Math.min(0.42, Math.atan(S2.cat.L * c.ayMax() / (v3 * v3)) + 0.085);
     const aj = ajudaVirar(S2, a, v3, u, nivelDir(cfg)), F5 = aj.f, topo = dg === "arcade" ? 1.1 : 1.02;
     if (aj.on) u = clamp(u * F5 + aj.ay / (c.ayMax() * topo), -1, 1);
     const ayA = u * c.ayMax() * topo;
     const dA = v3 > 8 ? c.volantePara(ayA) : u * 0.42;
-    const dS = u * lim * (dg === "sim" ? 1.02 : 1.12);
+    const dS = u * lim2 * (dg === "sim" ? 1.02 : 1.12);
     let d = aj.on ? dA * 0.85 + dS * 0.15 : dg === "arcade" ? dA * 0.75 + dS * 0.25 : dg === "inter" ? dA * 0.6 + dS * 0.4 : dS;
     const vel = S2.cat.margem < 0.92;
     c.est = dg === "arcade" ? vel ? 1.8 : 1 : dg === "inter" ? vel ? 1.2 : 0.55 : vel ? 1.2 : 0.5;
@@ -18517,6 +18613,52 @@ return q;}`;
     return true;
   }
 
+  // src/ui/acerto.js
+  var ITENS = [
+    ["asaD", "Asa dianteira", "Menos", "Mais", "Mais asa na frente faz o carro virar melhor. Com pouca, ele sai de frente."],
+    ["asaT", "Asa traseira", "Menos", "Mais", "Mais asa atrás segura a traseira. Com pouca, ela escapa."],
+    ["susp", "Suspensão", "Mole", "Dura", "No 5 os pneus duram mais. Cada ponto para longe dele gasta 1,2% a mais."],
+    ["freio", "Balanço de freio", "Atrás", "Frente", "Para a frente, as rodas dianteiras travam mais fácil. Para trás, a traseira pode escapar na freada."],
+    ["marchas", "Marchas", "Curtas", "Longas", "Curtas chegam ao limite do motor antes do fim da reta. Longas deixam sobra para andar mais."]
+  ];
+  var lim = (v3) => Math.max(1, Math.min(10, v3));
+  var pc = (v3) => `${v3 > 0 ? "+" : v3 < 0 ? "−" : ""}${Math.abs(v3).toFixed(1).replace(".", ",")}%`;
+  var acertoEquipe = (ev) => ({ asaD: ev.asaIdeal, asaT: ev.asaIdeal, susp: 5, freio: 5, marchas: 5 });
+  var PRONTOS = { reta: ["Mais reta", "Menos asa: anda mais na reta e segura menos na curva"], equipe: ["Da equipe", "Ponto de partida certo para esta pista"], curva: ["Mais curva", "Mais asa: segura mais na curva e anda menos na reta"] };
+  var pronto = (ev, k) => {
+    const e = acertoEquipe(ev), i = ev.asaIdeal;
+    return k === "reta" ? { ...e, asaD: lim(i - 2), asaT: lim(i - 2), marchas: 6 } : k === "curva" ? { ...e, asaD: lim(i + 2), asaT: lim(i + 2) } : e;
+  };
+  var igual = (a, b) => ITENS.every(([k]) => a[k] === b[k]);
+  var ajusta = (ev, m) => {
+    for (const k in m) ev.acerto[k] = lim(m[k]);
+  };
+  var aplicaPronto = (ev, k) => ajusta(ev, pronto(ev, k));
+  function efeitos(ev) {
+    const a = ev.acerto, m = (a.asaD + a.asaT) / 2, i = ev.asaIdeal, ap = ((1 + 0.022 * (m - 5)) / (1 + 0.022 * (i - 5)) - 1) * 100, ar = ((1 + 0.016 * (m - 5)) / (1 + 0.016 * (i - 5)) - 1) * 100, eq = a.asaD - a.asaT, de = Math.abs(a.susp - 5) * 1.2;
+    const b = (n, t2, p, c = "") => `<div class="aef ${c}"><span>${n}</span><i><u style="${c === "eq" ? `left:${p}%` : `width:${p}%`}"></u></i><b>${t2}</b></div>`;
+    return b("Segura na curva", Math.abs(ap) < 0.05 ? "igual ao da equipe" : pc(ap) + " de apoio", 8 + (m - 1) / 9 * 92) + b("Anda na reta", Math.abs(ar) < 0.05 ? "igual ao da equipe" : pc(ar) + " de ar contra", 100 - (m - 1) / 9 * 92) + b("Equilíbrio", !eq ? "neutro" : eq > 0 ? eq > 2 ? "traseira solta" : "vira mais fácil" : eq < -2 ? "sai de frente" : "traseira mais presa", 50 + eq / 9 * 46, "eq") + b("Gasto dos pneus", de ? pc(de) : "o menor possível", 30 + de * 12);
+  }
+  var conselho = (ev) => ev.asaIdeal <= 4 ? "Aqui as retas mandam: pouca asa." : ev.asaIdeal >= 7 ? "Aqui as curvas mandam: bastante asa." : "Esta pista mistura retas e curvas: asa no meio.";
+  var prontos = (ev) => Object.entries(PRONTOS).map(([k, [n, d]]) => `<button data-a="acPronto" data-v="${k}" aria-pressed="${igual(ev.acerto, pronto(ev, k))}"><b>${n}</b><span>${d}</span></button>`).join("");
+  function blocoAcerto(ev, h2) {
+    const e = acertoEquipe(ev), s = ev.sug;
+    return `<h2>Acerto do carro</h2><p class="ds">${conselho(ev)} Na dúvida, use o acerto da equipe.</p><div class="como" id="ac-pr">${prontos(ev)}</div><div id="ac-ef">${efeitos(ev)}</div>
+  <h3>O que o piloto achou</h3>${ev.opiniao ? `<blockquote>${ev.opiniao.map(h2).join(" ")}</blockquote>${s ? `<div class="lb"><button class="bt sec" data-a="acSug">Fazer o que ele pediu: ${ITENS.filter(([k]) => k in s).map(([k, n]) => `${n.toLowerCase()} ${s[k]}`).join(", ")}</button></div>` : ""}` : '<p class="nt">Corra um treino ou a classificação para ouvir o piloto.</p>'}
+  <h3>Ajuste fino</h3>${ITENS.map(([k, n, a, b, d]) => `<div class="ac6" data-k="${k}"><div class="t"><span>${n}</span><b>${ev.acerto[k]}</b><small>equipe: ${e[k]}</small></div><div class="r"><button data-a="acPasso" data-v="${k}:-1" aria-label="${n}, menos 1">−</button><label><input type="range" min="1" max="10" step="1" value="${ev.acerto[k]}" data-m="ev.acerto.${k}" aria-label="${n}"><i style="left:calc(8px + (100% - 16px)*${(e[k] - 1) / 9})"></i><small>${a}</small><small>${b}</small></label><button data-a="acPasso" data-v="${k}:1" aria-label="${n}, mais 1">+</button></div><p>${d}</p></div>`).join("")}`;
+  }
+  function pintaAcerto(ev) {
+    const g = (s) => document.getElementById(s);
+    if (!g("ac-ef")) return;
+    g("ac-ef").innerHTML = efeitos(ev);
+    for (const b of g("ac-pr").children) b.setAttribute("aria-pressed", igual(ev.acerto, pronto(ev, b.dataset.v)));
+    for (const l of document.querySelectorAll(".ac6")) {
+      const v3 = ev.acerto[l.dataset.k];
+      l.querySelector(".t b").textContent = v3;
+      l.querySelector("input").value = v3;
+    }
+  }
+
   // src/dados/momentos.js
   var COR = { Lotus: ["#1d5a34", "#f2c832"], LotusP: ["#14161a", "#d6b25a"], LotusA: ["#f2c21a", "#1c4fa0"], Brabham: ["#17614a", "#e8c33a"], BrabhamB: ["#1c3f8f", "#ffffff"], Ferrari: ["#c8102e", "#f4e04d"], Eagle: ["#1b2f6b", "#ffffff"], McLaren: ["#ff7a1a", "#1b1d20"], McLarenM: ["#e8ecee", "#e2231a"], McLarenP: ["#aeb7bd", "#d9211c"], Honda: ["#f3f1ea", "#c8102e"], BRM: ["#1d4034", "#e2662c"], Cooper: ["#17523c", "#ffffff"], March: ["#c9302c", "#f0c53a"], MarchA: ["#35b6c4", "#ffffff"], Tyrrell: ["#123f8c", "#ffffff"], Surtees: ["#c33a2c", "#ffffff"], Matra: ["#1f5fc4", "#ffffff"], Renault: ["#f4cf1e", "#15171a"], RenaultA: ["#2f9fe0", "#f4d21e"], RenaultP: ["#1a1b1e", "#c9a24a"], Williams: ["#1b3f96", "#f2c832"], WilliamsV: ["#14346e", "#ffffff"], Ligier: ["#2f7fd0", "#ffffff"], Toleman: ["#e9edf0", "#2a63b8"], ATS: ["#e3b81c", "#15171a"], Osella: ["#2c62b5", "#ffffff"], Arrows: ["#d9a21c", "#c8372c"], Alfa: ["#b3202a", "#1f6b3c"], Benetton: ["#2f9a5a", "#f0c53a"], Rial: ["#2d4fa8", "#ffffff"], Toyota: ["#ece9e6", "#d2232a"], BAR: ["#e9e7e2", "#c03a2b"], "Red Bull": ["#1b2a63", "#f0c330"], Sauber: ["#1f5f9c", "#8fd0e0"], Jordan: ["#f3cc1c", "#15171a"], Minardi: ["#1b1d22", "#e8e4d8"], "Toro Rosso": ["#232f73", "#c8302c"], "BMW Sauber": ["#f0f2f4", "#1f4f9c"], HondaV: ["#eef0ea", "#2c8a4f"], "Force India": ["#ece8e0", "#e58a2a"], Mercedes: ["#b8c4c8", "#00a19b"], MercedesP: ["#17191c", "#00d2be"], AlphaTauri: ["#22314f", "#ffffff"], Alpine: ["#0f6fc6", "#f06aa8"], "Aston Martin": ["#0b5e50", "#c8d62b"], Haas: ["#eceff1", "#d9252a"], "Alfa Romeo": ["#981b2c", "#ffffff"], RB: ["#e8ebf2", "#2145b8"], SauberK: ["#37d04a", "#15171a"], LotusV: ["#1f5a3a", "#f2d03a"] };
   var G2 = (t2) => t2.split(";").map((x) => {
@@ -18640,7 +18782,7 @@ return q;}`;
     const m = s?.m, p = k === "J" ? m?.pilotos[s.j?.id] : null, c = k === "J" ? p?.cat : k === "K" ? s?.cat : "f1", T2 = m?.temp?.[c];
     return T2 ? [m.ano, c, T2.etapa, p?.equipe || ""].join("|") : null;
   };
-  var CAMPOS2 = ["i", "semente", "grid", "vivos", "elim", "pole", "opiniao", "vTreino", "semT", "acerto", "fase", "zebra", "erra", "frac", "voltas", "voltasCurta", "modo", "sim", "pneu", "dif", "extra"];
+  var CAMPOS2 = ["i", "semente", "grid", "vivos", "elim", "pole", "opiniao", "sug", "vTreino", "semT", "acerto", "fase", "zebra", "erra", "frac", "voltas", "voltasCurta", "modo", "sim", "pneu", "dif", "extra"];
   var enxuga = (R2) => R2?.map(({ piloto, equipe, ...r2 }) => ({ ...r2, pl: piloto.id }));
   function guardaEv(A, ev) {
     const k = ev?.ctx, s = A.salvo[k];
@@ -19777,6 +19919,24 @@ return q;}`;
     verEtapa(A, v3) {
       const e = A.ev.etapas[+v3];
       if (e?.res) A.tela("resultado", { R: e.res, nome: e.nome, tipo: e.t, ev: A.ev, velho: true });
+    },
+    acPronto(A, v3) {
+      aplicaPronto(A.ev, v3);
+      pintaAcerto(A.ev);
+      A.salva();
+    },
+    acPasso(A, v3) {
+      const [k, d] = v3.split(":");
+      ajusta(A.ev, { [k]: A.ev.acerto[k] + +d });
+      pintaAcerto(A.ev);
+      A.salva();
+    },
+    acSug(A) {
+      ajusta(A.ev, A.ev.sug);
+      A.ev.sug = null;
+      A.salva();
+      A.re();
+      A.aviso("Acerto mudado como o piloto pediu.");
     },
     pneuIni(A, v3) {
       A.ev.pneu = A.ev.pneu === v3 ? null : v3;
@@ -21138,7 +21298,7 @@ return q;}`;
       ${corr && ev.grid ? `<h3>Grid de largada</h3>${TELAS._grid(ev)}` : ""}${meu && corr ? `<h3>Pneu para a largada</h3>${seg("pneuIni", ev.C.pneus.map((k) => [k, pneuI(k, " " + PNEUS[k].nome)]), ev.pneu || "")}<p class="nt">Sem escolha, o engenheiro decide conforme o clima.</p>` : ""}
       ${meu && !ev.dois ? TELAS._como(A, ev, e, corr) : `<div class="lb">${bt("correr", corr ? "Ir para o grid" : "Ir para a pista", "", "pri")}${bt("simular", "Simular esta sessão", "", "sec")}</div>`}
       ${e.t === "treino" ? `<div class="lb">${bt("pularTreino", "Pular este treino", "", "sec") + (ev.etapas[ev.i + 1]?.t === "treino" ? bt("pularTreino", "Ir para a classificação", "todos", "sec") : "")}</div>` : ""}</section>
-      <section>${meu ? `<h2>Acerto do carro</h2>${ev.opiniao ? `<blockquote>${ev.opiniao.map(h).join(" ")}</blockquote>` : '<p class="nt">Corra um treino ou a classificação para ouvir o piloto.</p>'}${[["asaD", "Asa dianteira", "Menos", "Mais apoio"], ["asaT", "Asa traseira", "Menos", "Mais apoio"], ["susp", "Suspensão", "Mole", "Dura"], ["freio", "Balanço de freio", "Atrás", "Frente"], ["marchas", "Marchas", "Curtas", "Longas"]].map(([k, n, a, b]) => `<label class="ac5"><span>${n} <b>${ac[k]}</b></span><small>${a}</small><input type="range" min="1" max="10" step="1" value="${ac[k]}" data-m="ev.acerto.${k}"><small>${b}</small></label>`).join("")}` : TELAS._pista(ev.def)}</section></div>` : `<div class="lb">${bt("fimEvento", "Continuar", "", "pri")}</div>`}`;
+      <section>${meu ? blocoAcerto(ev, h) : TELAS._pista(ev.def)}</section></div>` : `<div class="lb">${bt("fimEvento", "Continuar", "", "pri")}</div>`}`;
     },
     // as três formas de fazer a sessão: dirigir, ver a IA dirigir ou ir direto ao resultado
     _como(A, ev, e, corr) {
@@ -21467,11 +21627,11 @@ return q;}`;
   // src/ui/telasE.js
   var v13 = (x) => String(Math.round(x * 10) / 10).replace(".", ",");
   var mi4 = (v3) => `${v3 < 0 ? "-" : ""}${Math.abs(v3).toFixed(1).replace(".", ",")} mi`;
-  var pc = (p) => Math.round(p * 100) + "%";
+  var pc2 = (p) => Math.round(p * 100) + "%";
   var AR = AREAS;
   var KS = Object.keys(AR);
   var cab3 = (t2, s = "", ac = "") => `<div class="cab"><div><h1>${t2}</h1>${s ? `<p>${s}</p>` : ""}</div><div class="ac">${ac}</div></div>`;
-  var chance = (p) => `<em class="pc ${p >= 0.65 ? "a" : p >= 0.4 ? "m" : "b"}"><u style="width:${pc(p)}"></u><b>${pc(p)}</b></em>`;
+  var chance = (p) => `<em class="pc ${p >= 0.65 ? "a" : p >= 0.4 ? "m" : "b"}"><u style="width:${pc2(p)}"></u><b>${pc2(p)}</b></em>`;
   var lista2 = (L, f1) => L.length ? `<ul class="tp mel">${L.map((x) => `<li><span><b>${h(x.n || (f1 ? AR[x.k || x.f][0] : "Pacote"))}</b><small>${f1 || x.k || x.f ? AR[x.k || x.f][0] + ", " : ""}${x.ano}, etapa ${x.et ?? x.etapa}${x.tam === 3 ? ", com o seu trabalho" : ""}</small></span><strong class="vd">+${String(x.g).replace(".", ",")}</strong></li>`).join("")}</ul>` : '<p class="nt">Nenhuma ainda. A primeira aparece aqui quando ficar pronta.</p>';
   function visorCarro(A, modo) {
     const s = A.salvo[modo], m = s.m, J = modo === "J", x = J ? s.j : s.c, p = J ? m.pilotos[x.id] : meusPilotos(m, x)[0], cat = J ? p.cat : "f1", e = J ? equipeDe(m, p) : minhaEq(m, x), f1 = cat === "f1";
@@ -21487,7 +21647,7 @@ return q;}`;
     const painel = () => {
       const L = feitas.filter((q) => (q.k || q.f) === k), pr = x.projetos?.find((q) => q.a === k);
       return `<h2>${AR[k][0]}</h2><p class="nt">${AR[k][1]}.</p>${f1 ? `${barra3(e[k], "Seu carro", "gb")}${barra3(md(k), "Média do grid")}<p>${ps(k)}º melhor entre as ${m.equipes.f1.length} equipes.</p>` : "<p>Nesta categoria os carros saem iguais da fábrica. O que muda é o acerto feito pela equipe.</p>"}
-    ${and.filter((q) => q[0] === k).map(([, n, pct2, t2]) => `<div class="and"><b>${h(n)}</b><i><u style="width:${Math.min(100, pct2)}%"></u></i><small>${pc(Math.min(1, pct2 / 100))}. ${t2}</small></div>`).join("") || '<p class="nt">Nada em desenvolvimento nesta área agora.</p>'}
+    ${and.filter((q) => q[0] === k).map(([, n, pct2, t2]) => `<div class="and"><b>${h(n)}</b><i><u style="width:${Math.min(100, pct2)}%"></u></i><small>${pc2(Math.min(1, pct2 / 100))}. ${t2}</small></div>`).join("") || '<p class="nt">Nada em desenvolvimento nesta área agora.</p>'}
     ${J ? x.carro.foco === k ? '<p class="nt">É esta a área que você pediu para a fábrica priorizar.</p>' : bt("focoJ", "Pedir prioridade para esta área", k, "sec") : pr ? "" : `<div class="lb">${bt("projeto", `Atualização, ${mi4(custoProjeto(m, x, k, 1))}`, k + "|1", "sec")}${bt("projeto", `Pacote grande, ${mi4(custoProjeto(m, x, k, 2))}`, k + "|2", "sec")}</div>`}
     <h3>Melhorias nesta área</h3>${lista2(L.slice(0, 5), f1)}`;
     };
@@ -21513,7 +21673,7 @@ return q;}`;
   function abaConversa(A, modo) {
     const s = A.salvo[modo], m = s.m, x = modo === "J" ? s.j : s.c, n = restam(m, x, modo), R2 = respostaAtual(m, x, modo), e = modo === "J" ? equipeDe(m, m.pilotos[x.id]) : minhaEq(m, x);
     return `<section><h2>Conversar com a equipe</h2><p>${n ? `Você tem tempo para ${n === 1 ? "mais uma conversa" : n + " conversas"} antes da próxima corrida.` : "Todos estão ocupados até a próxima corrida. Volte depois da etapa."} A porcentagem é a chance de a conversa dar certo.</p>
-  ${R2 ? `<div class="resp ${R2.ok ? "ok" : "no"}"><small>${h(R2.nome)}, ${R2.papel.toLowerCase()}. Você: ${R2.t.toLowerCase()} (${pc(R2.p)})</small><blockquote>"${h(R2.fala)}"</blockquote>${efs(R2.ef) || '<p class="nt">Nada mudou.</p>'}</div>` : ""}
+  ${R2 ? `<div class="resp ${R2.ok ? "ok" : "no"}"><small>${h(R2.nome)}, ${R2.papel.toLowerCase()}. Você: ${R2.t.toLowerCase()} (${pc2(R2.p)})</small><blockquote>"${h(R2.fala)}"</blockquote>${efs(R2.ef) || '<p class="nt">Nada mudou.</p>'}</div>` : ""}
   <div class="cvs">${pessoas(m, x, modo).map((q) => `<article><header>${q.p ? retrato(q.p, e.cor, e.cor2) : ""}<div><b>${h(q.nome)}</b><small>${q.papel}</small></div></header>${q.op.map((o, i) => `<button data-a="conversar" data-v="${h(q.id)}|${i}" ${n ? "" : "disabled"}><span>${o.t}</span>${chance(o.p)}</button>`).join("")}</article>`).join("")}</div></section>`;
   }
   var TOM = { calmo: "Tranquilo", ousado: "Ousado", duro: "Direto" };
@@ -21529,7 +21689,7 @@ return q;}`;
     const D3 = (S2.decs || []).filter((d) => d.id === id);
     if (!D3.length) return "";
     const s = D3.filter((d) => d.ok != null && d.p < 1), ok2 = s.filter((d) => d.ok).length;
-    return `<details class="decs"><summary>Decisões na corrida: ${D3.length}${s.length ? `, ${ok2} de ${s.length} deram certo` : ""}</summary><ul class="tp">${D3.map((d) => `<li><span>${h(d.t)}${d.auto ? " <small>automática</small>" : ""}</span><b class="${d.ok === false ? "vm" : d.ok ? "vd" : ""}">${d.p != null && d.p < 1 ? pc(d.p) : ""} ${d.ok == null ? "" : d.ok ? "certo" : "errado"}</b></li>`).join("")}</ul></details>`;
+    return `<details class="decs"><summary>Decisões na corrida: ${D3.length}${s.length ? `, ${ok2} de ${s.length} deram certo` : ""}</summary><ul class="tp">${D3.map((d) => `<li><span>${h(d.t)}${d.auto ? " <small>automática</small>" : ""}</span><b class="${d.ok === false ? "vm" : d.ok ? "vd" : ""}">${d.p != null && d.p < 1 ? pc2(d.p) : ""} ${d.ok == null ? "" : d.ok ? "certo" : "errado"}</b></li>`).join("")}</ul></details>`;
   };
   function ligaVisor(A) {
     let d = null;
@@ -21549,6 +21709,7 @@ return q;}`;
     return () => {
       const V2 = A.visor, c = V2 && el3();
       if (!c || !V2.suja) return;
+      if (!A.cena.visorPronto(c, CATEGORIAS[V2.cat], V2.e, V2.p)) return;
       V2.suja = false;
       const P = A.cena.visor(c, CATEGORIAS[V2.cat], V2.e, V2.p, V2.ang);
       for (const b of document.querySelectorAll("[data-pin]")) {
@@ -23343,6 +23504,11 @@ return q;}`;
       const muda = (t2, fim) => {
         if (t2.dataset.m) {
           poe2(this, t2.dataset.m, val(t2));
+          if (t2.dataset.m.startsWith("ev.acerto.")) {
+            pintaAcerto(this.ev);
+            if (fim) this.salva();
+            return;
+          }
           if (fim && t2.dataset.m.startsWith("salvo.")) this.salva();
           const b = t2.closest("label")?.querySelector("b");
           if (!fim && b && t2.type === "range" && /^\d+$/.test(b.textContent)) b.textContent = t2.value;
@@ -23511,6 +23677,7 @@ return q;}`;
       this.vt = false;
       $3("#vt").hidden = true;
       this.emPista = true;
+      document.body.classList.toggle("tmpq", S2.tipo === "treino" || S2.tipo === "quali");
       this.pausa = false;
       this.escondeTela();
       $3("#pausa").hidden = true;
@@ -23758,8 +23925,8 @@ return q;}`;
       this.pausa = true;
       this.som.cala();
       this.carregando(true, "Simulando", 0);
-      const lim = Math.max(900, (S2.durEst || 600) * 4 + S2.t);
-      while (!S2.acabou() && S2.t < lim) {
+      const lim2 = Math.max(900, (S2.durEst || 600) * 4 + S2.t);
+      while (!S2.acabou() && S2.t < lim2) {
         const t0 = performance.now();
         while (performance.now() - t0 < 80 && !S2.acabou()) {
           for (let i = 0; i < 60; i++) {
@@ -24487,6 +24654,9 @@ return q;}`;
             } else this.faixa(tempoStr(e.tempo), ant ? `${tempoStr(e.tempo - ant, true)} do fantasma` : "");
           }
           F5.tr = [];
+        } else if (e.ev === "volta" && e.id === me && !this.dois.on && (S2.tipo === "treino" || S2.tipo === "quali")) {
+          const a = S2.meu;
+          this.faixa((e.val ? "Sua volta: " : "Volta anulada: ") + tempoStr(e.tempo), e.val ? [e.tempo <= a.melhorV + 1e-6 ? "Sua melhor volta" : `Sua melhor é ${tempoStr(a.melhorV)}`, this.hud.folga(S2, a)].filter(Boolean).join(", ") : "Passou dos limites da pista");
         }
         const t2 = this.cfg.narr && narra(S2, e);
         if (t2) {
@@ -24711,6 +24881,10 @@ return q;}`;
         this.cena.vel = 0;
         return this.cena.quadro(dt, 1);
       }
+      if (this.nomeTela && !(this.nomeTela === "inicio" && [1, 5].includes(+this.cfg.ini))) {
+        if (this.cobre && this.cena.nq !== -1) return;
+        this.cobre = true;
+      } else this.cobre = false;
       const me = S2.meu, E = this.entrada;
       this.nf = (this.nf || 0) + 1;
       this.tf = (this.tf || 0) + dt;

@@ -1,4 +1,5 @@
 // Ações dos botões das telas (data-a) e regras de cada modo de jogo
+import {ajusta,aplicaPronto,pintaAcerto} from './acerto.js';
 import * as SV from '../jogo/saves.js';
 import {CATEGORIAS} from '../dados/categorias.js';
 import {DESAFIOS} from '../dados/desafios.js';
@@ -80,6 +81,9 @@ export const AC={...acoesModos({mundoNovo,registra,Evento,regras,forca,clona,gua
   fimEvento(A){A.fechaEvento()},continua(A){if(A.args?.camp&&A.args.aba!=='camp'&&!A.args.velho&&!A.args.visto){A.args.visto=1;return A.tela('resultado',{...A.args,aba:'camp'},1)}if(A.args?.velho||!A.ev?.fim)A.tela('evento');else A.fechaEvento()},
   abaR(A,v){A.tela('resultado',{...A.args,aba:v,visto:1},1)},
   verEtapa(A,v){const e=A.ev.etapas[+v];if(e?.res)A.tela('resultado',{R:e.res,nome:e.nome,tipo:e.t,ev:A.ev,velho:true})},
+  acPronto(A,v){aplicaPronto(A.ev,v);pintaAcerto(A.ev);A.salva()},
+  acPasso(A,v){const[k,d]=v.split(':');ajusta(A.ev,{[k]:A.ev.acerto[k]+ +d});pintaAcerto(A.ev);A.salva()},
+  acSug(A){ajusta(A.ev,A.ev.sug);A.ev.sug=null;A.salva();A.re();A.aviso('Acerto mudado como o piloto pediu.')},
   pneuIni(A,v){A.ev.pneu=A.ev.pneu===v?null:v;A.salva();A.re()},
   histCat(A,v){A.tela('historia',{...A.histArgs,cat:v},1)},histAba(A,v){v==='temporadas'?A.tela('campeonato',{cat:'f1',ano:2026,v:'historia'}):A.tela('historia',{...A.histArgs,aba:v},1)},
   campAno(A,v){A.tela('campeonato',{...A.campArgs,ano:+v},1)},anoH(A,v){const[cat,ano]=v.split('|'),c=A.nomeTela==='campeonato';A.tela('campeonato',{...(c?A.campArgs:{v:'historia'}),cat,ano:+ano,aba:'pilotos'},c?1:0)},etapaH(A,v){const[cat,ano,i]=v.split('|');A.tela('etapaH',{cat,ano:+ano,i:+i,m:A.campArgs?.m},A.nomeTela==='etapaH')},rkDe(A,v){A.rkDe=v;A.re()},rkO(A,v){A.rkO=v;A.re()},

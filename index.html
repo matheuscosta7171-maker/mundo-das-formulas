@@ -503,6 +503,9 @@ body:has(#ste) :is(#parado,#narr,#faixa,#luzes,#cv,#oc,#guia,#dec,#info){visibil
 .cel.tmpq.clean .p-tp{width:98px;padding:3px 7px 4px;font-size:10.5px}.cel.tmpq.clean .p-tp dd{font-size:12px}.cel.tmpq.clean .p-tp dl{gap:0 .3rem}.cel.tmpq.clean .p-mp{top:calc(max(8px,var(--sat)) + 74px)}.tmpq.clean:not(.cel) .p-tp{width:14rem}.tmpq.clean .p-tp dl{display:grid}.tmpq.clean .p-st{display:flex}
 [data-est=telemetria].toque .cam1>button{color:#14181d!important}
 .cel.ret.tmpq:has(#pn-piloto.on) :is(.painel:not(#pn-torre,#pn-piloto),#reab .r-doca){bottom:calc(max(8px,env(safe-area-inset-bottom)) + 64px)}
+/* aviso da garagem com botão, e nada de tecla em tela de toque */
+#info.gar{display:flex;align-items:center;gap:.8rem;z-index:14;padding:.35rem .4rem .35rem .9rem;max-width:94vw;font-size:1.25rem}.pista #info.gar[hidden]{display:none}#info.gar .bt{white-space:nowrap;min-height:44px;padding:.3rem 1.1rem;font-size:1.15rem;touch-action:manipulation}#info.gar .bt[hidden]{display:none}#info.gar span{padding:.35rem .5rem .35rem 0}.cel #info.gar{font-size:15px;gap:.5rem}.cel:not(.ret) #info.gar{white-space:nowrap;left:calc(max(8px,env(safe-area-inset-left)) + 172px);transform:none}.cel.ret #info.gar{left:auto;right:8px;top:calc(max(8px,var(--sat)) + 100px);transform:none;flex-direction:column;width:calc(100vw - 184px);padding:.5rem;text-align:center}.cel.ret #info.gar span{padding:0}.cel.ret #info.gar .bt{width:100%}
+.toque :is(#barra,#dec) kbd{display:none}
 </style>
 </head>
 <body>
@@ -17332,12 +17335,12 @@ return q;}`;
       v3("boost", c.ele && !c.eletrico);
       v3("ataque", !!c.ataquePot && co);
       v3("asa", (c.aeroAtiva || c.drs) && A.cfg.asaMan);
-      v3("box", co && !c.semParada);
+      v3("box", co ? !c.semParada : S2.tipo !== "solo" && !a.garagem);
       v3("pneu", co && !c.semParada && c.pneus.length > 1);
       v3("volta", !a.trilho && S2.estado !== "luzes" && (Math.abs(a.d) > S2.pista.meia + 2 || co && S2.t - S2.tVerde > 6 && Math.abs(a.c.vx) < 4));
       v3("rebobina", co && S2.estado === "corrida" && !a.trilho && A.usosVt() > 0 && !!A.vtq?.tem);
       E.box.setAttribute("aria-pressed", !!a.pedido);
-      E.box.textContent = a.trilho ? "Nos boxes" : a.pedido ? "Box pedido" : "Box";
+      E.box.textContent = a.trilho ? "Nos boxes" : a.pedido ? "Box pedido" : co ? "Box" : "Ir ao box";
       const p = a.proxPneu || (co && !c.semParada ? S2.escolhePneu(a) : a.c.pneu.c);
       if (p !== this.pn) {
         this.pn = p;
@@ -24252,7 +24255,12 @@ return q;}`;
           if (me && S2.tipo === "corrida") {
             this.comando("box");
             this.faixa(me.pedido ? `Box nesta volta: ${PNEUS[me.pedido].nome}` : "Parada cancelada", me.pedido && me.modo === "manual" ? "Entre na faixa dos boxes antes da linha" : "");
-          } else if (me && S2.tipo !== "solo") this.comando("sair");
+          } else if (me && S2.tipo !== "solo") {
+            if (me.garagem) return this.saiGaragem();
+            if (me.trilho) return;
+            this.comando("sair");
+            this.faixa(me.pedido ? "Voltar aos boxes" : "Volta aos boxes cancelada", me.pedido && me.modo === "manual" ? "Entre na faixa dos boxes antes da linha" : "");
+          }
         },
         pneu: () => {
           if (!me) return;
@@ -24322,7 +24330,7 @@ return q;}`;
       const V2 = this.vtq, e = $3("#vt"), n = this.usosVt();
       this.cena.corte = true;
       e.hidden = false;
-      e.innerHTML = `<b>Voltar ${V2.atras.toFixed(1).replace(".", ",")} s</b><input type="range" min="0" max="${V2.q.length - 1}" value="${V2.i}" aria-label="Momento"><p><button class="bt sec" data-t="Escape">Cancelar</button><span>${n === Infinity ? "Sem limite" : n === 1 ? "Resta 1 uso" : `Restam ${n} usos`}. Setas escolhem o momento.</span><button class="bt pri" data-t="Enter">Continuar daqui</button></p>`;
+      e.innerHTML = `<b>Voltar ${V2.atras.toFixed(1).replace(".", ",")} s</b><input type="range" min="0" max="${V2.q.length - 1}" value="${V2.i}" aria-label="Momento"><p><button class="bt sec" data-t="Escape">Cancelar</button><span>${n === Infinity ? "Sem limite" : n === 1 ? "Resta 1 uso" : `Restam ${n} usos`}. ${this.toque ? "Arraste a barra para escolher" : "Setas escolhem"} o momento.</span><button class="bt pri" data-t="Enter">Continuar daqui</button></p>`;
       e.querySelector("input").oninput = (q) => {
         V2.i = +q.target.value;
         V2.mostra();
@@ -25098,16 +25106,42 @@ return q;}`;
         e.hidden = !t2;
       }
     }
+    // na garagem: diz quando o carro sai sozinho e deixa sair antes com um toque
+    garagem(S2, a, e) {
+      const q = a.saida, f = q == null ? 0 : Math.ceil(q - S2.t), sai = q != null && f <= 0;
+      if (this.infT !== "@gar") {
+        this.infT = "@gar";
+        e.className = "gar";
+        e.innerHTML = '<span></span><button type="button" class="bt pri"></button>';
+        e.querySelector("button").onclick = () => this.saiGaragem();
+        e.hidden = false;
+      }
+      const t2 = sai ? "Saindo dos boxes" : q == null ? "O carro já fez as voltas dele" : `Na garagem. Sai sozinho em ${f} s`, [s, b] = e.children;
+      if (s.textContent !== t2) s.textContent = t2;
+      const n = q == null ? "Dar mais uma volta" : "Sair agora";
+      if (b.textContent !== n) b.textContent = n;
+      if (b.hidden !== sai) b.hidden = sai;
+    }
+    saiGaragem() {
+      const S2 = this.sessao, a = S2?.meu;
+      if (a?.garagem && !a.fora) {
+        a.saida = S2.t;
+        this.som.bip(880, 0.1, 0.12);
+      }
+    }
     placar() {
       const S2 = this.sessao, a = S2.meu, e = $3("#info");
       let t2 = "";
       if (a && !this.nomeTela) {
-        if (a.garagem && S2.tipo !== "solo") t2 = S2.t < S2.duracao - S2.vRef * 1.35 ? `Na garagem. Aperte ${this.entrada.teclas("box")[0].replace("Key", "")} para sair` : "Sessão encerrada para o seu carro";
-        else if (S2.tipo === "solo" || S2.tipo !== "corrida" && a.modo === "manual") t2 = a.dist > 0 && !a.lento && !a.aquec ? tempoStr(S2.t - a.tIni) : "Volta de lançamento";
+        if (a.garagem && S2.tipo !== "solo") {
+          if (S2.t < S2.duracao - S2.vRef * 1.35) return this.garagem(S2, a, e);
+          t2 = "Sessão encerrada para o seu carro";
+        } else if (S2.tipo === "solo" || S2.tipo !== "corrida" && a.modo === "manual") t2 = a.dist > 0 && !a.lento && !a.aquec ? tempoStr(S2.t - a.tIni) : "Volta de lançamento";
         else if (a.modo === "manual" && S2.pf && Math.abs(a.d) < S2.pista.meia + 2 && Math.abs(ang(a.c.th - S2.pista.dir(a.s))) > 2 && a.c.vx > 3) t2 = "Contramão";
       }
       if (t2 !== this.infT) {
         this.infT = t2;
+        e.className = "";
         e.textContent = t2;
         e.hidden = !t2;
       }

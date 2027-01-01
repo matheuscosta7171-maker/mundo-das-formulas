@@ -3,6 +3,7 @@ import {logo} from './logo.js';
 import {tempoStr as T,clamp} from '../sim/util.js';
 import {PNEUS} from '../dados/categorias.js';
 import {h,pneuI} from './hud.js';
+import {mostrador} from './estilos.js';
 import {nomeTecla} from './entrada.js';
 const PAG=['corrida','estrategia','carro','clima'],TIT={corrida:'Corrida',estrategia:'Estratégia',carro:'Carro',clima:'Clima'};
 const F='"Saira Condensed",sans-serif';
@@ -31,7 +32,7 @@ export class Pilotagem{
     {const q=p.pos(0,-26),r=p.pos(0,26);g.strokeStyle='#e10600';g.lineWidth=3;g.beginPath();g.moveTo(q.x*e+ox,q.z*e+oy);g.lineTo(r.x*e+ox,r.z*e+oy);g.stroke()}
     for(const a of [...S.ordem].reverse()){if(a===f||a.recolhido||a.garagem)continue;g.beginPath();g.arc(a.c.x*e+ox,a.c.z*e+oy,3.6,0,7);g.fillStyle=a.equipe.cor;g.fill();g.lineWidth=1;g.strokeStyle='#000';g.stroke()}
     if(S.sc){g.fillStyle='#ffb300';g.fillRect(S.sc.x*e+ox-4,S.sc.z*e+oy-4,8,8)}g.save();g.translate(f.c.x*e+ox,f.c.z*e+oy);g.rotate(f.c.th);g.beginPath();g.moveTo(9,0);g.lineTo(-6,6);g.lineTo(-3,0);g.lineTo(-6,-6);g.closePath();g.fillStyle='#ffd23b';g.strokeStyle='#000';g.lineWidth=2;g.stroke();g.fill();g.restore()}
-  _dial(S,a){const cv=this.e.dial,w=cv.clientWidth,hh=cv.clientHeight;if(!w)return;const g=this._tela(cv,w,hh),k=w/300,c=a.c,cat=S.cat;g.scale(k,k);const X=186,Y=126,R=100,A0=Math.PI*.80,A1=Math.PI*2.20;const arco=(r,l,x0,x1,cor)=>{g.beginPath();g.arc(X,Y,r,A0+(A1-A0)*x0,A0+(A1-A0)*x1);g.lineWidth=l;g.strokeStyle=cor;g.stroke()};
+  _dial(S,a){if(mostrador(this,S,a))return;const cv=this.e.dial,w=cv.clientWidth,hh=cv.clientHeight;if(!w)return;const g=this._tela(cv,w,hh),k=w/300,c=a.c,cat=S.cat;g.scale(k,k);const X=186,Y=126,R=100,A0=Math.PI*.80,A1=Math.PI*2.20;const arco=(r,l,x0,x1,cor)=>{g.beginPath();g.arc(X,Y,r,A0+(A1-A0)*x0,A0+(A1-A0)*x1);g.lineWidth=l;g.strokeStyle=cor;g.stroke()};
     g.beginPath();g.arc(X,Y,R+12,0,7);g.fillStyle='rgba(8,10,14,.74)';g.fill();g.lineCap='butt';
     const n=clamp((c.rpm/cat.rpm-.5)/.49,0,1),N=28,pisca=n>.97&&!cat.eletrico&&(performance.now()/70|0)%2;for(let i=0;i<N;i++){const on=i/N<n;arco(R+1,13,i/N+.004,(i+1)/N-.004,on?(pisca?'#fff':i<N*.55?'#21d07a':i<N*.82?'#ff2d2d':'#a45bff'):'rgba(255,255,255,.12)')}
     arco(R-12,5,0,.48,'rgba(255,255,255,.12)');arco(R-12,5,0,.48*c.cmd.ace,'#21d07a');arco(R-12,5,.52,1,'rgba(255,255,255,.12)');arco(R-12,5,1-.48*c.cmd.fre,1,'#ff2d2d');

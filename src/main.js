@@ -28,6 +28,7 @@ import {ultimaDe} from './jogo/vida.js';
 import {forcaReal} from './jogo/forca.js';
 import {blocoControles} from './ui/ajusteTq.js';
 import {blocoJeito,soz} from './ui/jeito.js';
+import {guardaEv} from './ui/pausaEv.js';
 import {fechaGuiaP} from './ui/guiaPainel.js';
 import {AC,forca,NIVEIS} from './ui/acoes.js';
 import {arruma} from './jogo/saves.js';
@@ -54,8 +55,8 @@ class App{
     this.oc=new Ocorre(this,$('#oc'));this.cena=new Cena($('#c'),this.cfg.q);this.cena.aoClicar=id=>{if(id&&this.emPista)this.focar(id)};this.som=new Som();this.som.vol=this.cfg.vol;this.entrada=new Entrada(this);this.barra();this.tq=new Toque(this,$('#tq'));this.conversa=new Conversa(this);this.ctv=new CenasTV(this,$('#ctv'));this.dois=new Dois(this,$('#dois'));this.guia=new Guia(this,$('#guia'));this.nuvem=new Nuvem(this);this.dj={cat:'f1',pista:'br-1940',voltas:5,rivais:10,clima:'seco',hora:'',dif:55,div:'lado',ajuda:'inter',j:[{nome:'Jogador 1',piloto:'',cmd:'wasd'},{nome:'Jogador 2',piloto:'',cmd:'setas'}],...this.salvo.dj};$('#bx button').addEventListener('pointerdown',e=>{e.preventDefault();this.som.liga();this.toqueBox('Space')});this.pil=new Pilotagem(this,$('#pil'));this.vista=new Vista(this,$('#vista'));this.hud=new Hud(this,$('#hud'));this.aplica();this.pintaReab();this.liga();trava(this);
     this.VD=VD;this.demo();this.tela('inicio');if(this.avisoMundo)this.aviso(this.avisoMundo);this.ult=performance.now();requestAnimationFrame(t=>this.laco(t))}
   // ---------------------------------------------------------------- dados
-  salva(){const x=this.salvo[this.ctxM];if(x?.m&&!x.pilotos)x.t=Date.now();for(const k of['J','C'])if(this.salvo[k]&&!this.salvo[k].t)this.salvo[k].t=Date.now();clearTimeout(this.ts);this.ts=setTimeout(()=>this.gravaJa(),250);this.nuvem?.mudou()}
-  gravaJa(){if(this.trava)return;if(!grava({salvo:this.salvo,cfg:this.cfg})&&!this.avisouG){this.avisouG=1;this.aviso('O navegador não deixou salvar. Exporte o progresso em Editor, Dados.')}}
+  salva(){if(this.ev?.ctx)guardaEv(this,this.ev);const x=this.salvo[this.ctxM];if(x?.m&&!x.pilotos)x.t=Date.now();for(const k of['J','C'])if(this.salvo[k]&&!this.salvo[k].t)this.salvo[k].t=Date.now();clearTimeout(this.ts);this.ts=setTimeout(()=>this.gravaJa(),250);this.nuvem?.mudou()}
+  gravaJa(){if(this.trava)return;if(this.ev?.ctx)guardaEv(this,this.ev);if(!grava({salvo:this.salvo,cfg:this.cfg})&&!this.avisouG){this.avisouG=1;this.aviso('O navegador não deixou salvar. Exporte o progresso em Editor, Dados.')}}
   salvaCfg(){this.salva()}
   mundo(){return this.salvo[this.ctxM]?.m||this.salvo.base}
   euId(){return this.ctxM==='J'?this.salvo.J?.j.id:this.ctxM==='K'?this.salvo.K?.id:this.ctxM==='C'&&this.salvo.C?.c.dono?'eu':null}

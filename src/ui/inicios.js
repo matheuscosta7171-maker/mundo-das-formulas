@@ -1,4 +1,5 @@
 // Cinco telas de início. Todas têm os mesmos modos e os saves; muda o jeito de mostrar. Escolha em cfg.ini.
+import {sessaoDe} from './pausaEv.js';
 import * as M from '../jogo/mundo.js';
 import * as S from '../jogo/saves.js';
 import {CATEGORIAS} from '../dados/categorias.js';
@@ -17,7 +18,7 @@ const marca='<p class="mk">Mundo<br>das <em>Fórmulas</em></p>';
 const peq='<p class="mq">Mundo das <em>Fórmulas</em></p>';
 const pe=A=>`<p class="pe">${A.nuvem?.link()||''}${go('saves','Saves')}${go('tutorial','Tutorial')}${go('creditos','Créditos')}${go('config','Configurações')}${go('',`Visual: ${VISUAIS[A.cfg.ini-1][1]}`,'','visual')}</p>`;
 const prog=r=>`<i class="pg" aria-hidden="true"><u style="width:${r.etapa/r.total*100}%"></u></i>`;
-const onde=r=>r.demitido?'Procurando equipe':r.fim?`${r.ano}, temporada encerrada`:`${r.ano}, etapa ${r.etapa+1} de ${r.total}`;
+const onde=r=>r.demitido?'Procurando equipe':r.fim?`${r.ano}, temporada encerrada`:`${r.ano}, etapa ${r.etapa+1} de ${r.total}${sessaoDe(r.x,r.k)?', '+sessaoDe(r.x,r.k).replace(/^./,c=>c.toLowerCase()):''}`;
 const rosto=r=>r.k==='J'?retrato(r.p,r.eq?.cor,r.eq?.cor2):escudo(r.eq);
 // abas Jogador e Carreira com os três saves de cada um
 export function abas(A,{curto}={}){const k=A.abaS||'J',s=A.salvo;return`<section class="sv"><div class="sva" role="tablist">${[['J','Jogador'],['C','Carreira']].map(([q,t])=>`<button role="tab" aria-selected="${q===k}" data-a="abaS" data-v="${q}">${t}</button>`).join('')}</div>${Array.from({length:S.VAGAS},(_,i)=>{const r=S.resumo(s,k,i);return r?go(`${k}|${i}`,`<span class="svr">${rosto(r)}</span><span><b>${h(r.nome)}</b><small>${curto?onde(r):`${h(r.linha)}. ${onde(r)}`}</small></span>`,'svl','abreS'):go(`${k}|${i}`,`<span class="svr mais">+</span><span><b>Novo jogo</b><small>Save ${i+1} vazio</small></span>`,'svl vz','abreS')}).join('')}${A.nuvem?.linha()||''}</section>`}

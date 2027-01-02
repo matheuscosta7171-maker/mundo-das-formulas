@@ -409,3 +409,9 @@ html,body,#c,#vista{height:var(--alt)}#tela{bottom:auto;height:var(--alt)}
 .cel.ret.comtq #dec{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 320px)}
 body:has(#tq:not([hidden]) .q-mar:not([hidden])).comtq:not(.cel) .p-dial{translate:0 -58px}
 .ctq .jei .sg.q4,.cel.ret .ctq .jei .sg.q4{grid-template-columns:repeat(4,1fr)}#pausa .jei .sg.q4 button{padding:.4rem .2rem}.jei .nt{min-height:0}
+.ba.pt u{background:#7fb6ff}
+.ov{display:inline-block;margin-left:.4rem;padding:0 .35rem;border-radius:4px;background:var(--l);color:inherit;font-weight:700}
+.evt{max-width:44rem;margin-bottom:1rem}
+.evo small{display:block;color:var(--a);line-height:1.25}
+.plv strong{text-align:right;line-height:1.05}
+.plv strong small{font-size:.8rem;font-weight:500}

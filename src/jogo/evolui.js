@@ -26,5 +26,5 @@ export function viraEquipes(m,meu){arrumaE(m,meu);const R=sorte(),L=m.equipes.f1
   for(const e of L)projeto(m,e);ciclos(m,meu);anota(m);
   const dep=pos(m);for(const[i,e]of dep.entries()){const s=antes.indexOf(e.id)-i;if(e.id!==meu&&s>=3){noticia(m,`${e.nome} é a surpresa da pré-temporada`,`O carro de ${m.ano} subiu ${s} posições na ordem de forças${e.ciclo.t==='sobe'?`. ${e.ciclo.por}`:''}.`,'f1','mercado');break}}
   // nas outras categorias os carros são quase iguais: a diferença é o trabalho da equipe
-  for(const c of['f2','f3','f4','fe'])for(const e of m.equipes[c])e.forca=clamp(e.forca+R.gauss()*.45-e.forca*.06+(e.forca<-.5?.12:0),-1.5,1.5)}
+  for(const c of['f2','f3','f4','fe'])for(const e of m.equipes[c])e.forca=clamp(e.forca+R.gauss()*.45-e.forca*.06+(e.forca<-.5?.12:0),-1.5,Math.max(1.5,e.forca))}
 export const ordemForca=pos;

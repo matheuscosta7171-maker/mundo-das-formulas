@@ -132,7 +132,7 @@ export class Sessao{
     if(Math.abs(c.ay)>12&&c.vx>20&&this.n%4===0){a.sub+=Math.abs(c.af||0)-Math.abs(c.ar||0);a.subN++}
     // entrada nos boxes: passa a andar no trilho do limitador
     const r=P.sRel(a.s),B=P.box;
-    if(r>=B.mIni&&r<B.mIni+8&&a.d*B.lado>P.meia+.6&&this.estado!=='luzes'&&this.estado!=='formacao'&&!a.saindoBox)this._entraBox(a);
+    if(r>=B.mIni&&r<B.mIni+8&&a.d*B.lado>P.meia+.6&&this.estado!=='luzes'&&this.estado!=='formacao'&&!a.saindoBox&&!(a.modo==='manual'&&!a.pedido&&!(a.punPend>0)&&this.t-(a.tToque??-9)<2.5))this._entraBox(a); // no Manual, quem foi empurrado para a entrada dos boxes sem ter pedido continua na corrida
   }
   _proj(a,dt){const P=this.pista,c=a.c,p=P.projeta(c.x,c.z,a.idx);a.idx=p.i;let ds=p.s-a.s;if(ds>P.L/2)ds-=P.L;else if(ds<-P.L/2)ds+=P.L;const d0=a.dist;a.dist+=ds;a.s=p.s;a.d=p.d;this._crono(a,d0,a.dist,dt)}
   _crono(a,d0,d1,dt){ // cruzamentos com interpolação dentro do passo

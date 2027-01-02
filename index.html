@@ -7051,7 +7051,7 @@ void main() {
         a.subN++;
       }
       const r2 = P.sRel(a.s), B2 = P.box;
-      if (r2 >= B2.mIni && r2 < B2.mIni + 8 && a.d * B2.lado > P.meia + 0.6 && this.estado !== "luzes" && this.estado !== "formacao" && !a.saindoBox) this._entraBox(a);
+      if (r2 >= B2.mIni && r2 < B2.mIni + 8 && a.d * B2.lado > P.meia + 0.6 && this.estado !== "luzes" && this.estado !== "formacao" && !a.saindoBox && !(a.modo === "manual" && !a.pedido && !(a.punPend > 0) && this.t - (a.tToque ?? -9) < 2.5)) this._entraBox(a);
     }
     _proj(a, dt) {
       const P = this.pista, c = a.c, p = P.projeta(c.x, c.z, a.idx);

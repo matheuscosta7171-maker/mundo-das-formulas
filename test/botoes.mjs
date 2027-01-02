@@ -1,5 +1,5 @@
-// Toca em todos os botões das telas e mede quanto cada toque prende o jogo.
-// node test/botoes.mjs [so=jogador] [cpu=4] [min=120]   (usa o index.html já montado e o Chromium do Playwright)
+// Toca em todos os botões das telas e mede quanto cada toque prende o jogo. Antes: npm run build
+// node test/botoes.mjs de=jogador so=jogador [cpu=4] [min=120]   ou, dentro da corrida: parte=pista modo=auto,manual pausa=0,1 [ver=1]
 import {createRequire} from 'module';import fs from 'fs';import http from 'http';
 const {chromium}=createRequire('/opt/node22/lib/node_modules/')('playwright');
 const o=Object.fromEntries(process.argv.slice(2).map(x=>x.split('=')));const cpu=+(o.cpu||4),min=+(o.min||120);
@@ -55,6 +55,6 @@ while(fila.length){const t=fila.shift();if(o.so&&!o.so.split(",").some(s=>t.cam.
   console.log('feito',t.cam,B.length)}
 await b.close();srv.close();
 res.sort((a,b)=>Math.max(b.s,b.q,b.lt)-Math.max(a.s,a.q,a.lt));
-console.log(`\n${res.length} toques, processador ${cpu}x mais lento. Toque | até pintar | maior trava`);
+console.log(`\n${res.length} toques, processador ${o.parte==="pista"?1:cpu}x mais lento. Toque | até pintar | maior trava`);
 for(const r of res)if(Math.max(r.s,r.q,r.lt)>=min||r.err||r.cob)console.log(`${r.s.toFixed(0).padStart(5)} ${r.q.toFixed(0).padStart(5)} ${r.lt.toFixed(0).padStart(5)}  ${r.cam} > ${r.a}|${r.v} "${r.t}" -> ${r.pista?'pista':r.tela}${r.cob?' COBERTO por '+r.cob:''}${r.err?' ERRO '+r.err:''}`);
 console.log('erros',erros.length);

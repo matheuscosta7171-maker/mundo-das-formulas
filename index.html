@@ -421,23 +421,6 @@ html,body,#c,#vista{height:var(--alt)}#tela{bottom:auto;height:var(--alt)}
 body:has(#tq:not([hidden]) .q-mar:not([hidden])).comtq:not(.cel) .p-dial{translate:0 -58px}
 .ctq .jei .sg.q4,.cel.ret .ctq .jei .sg.q4{grid-template-columns:repeat(4,1fr)}#pausa .jei .sg.q4 button{padding:.4rem .2rem}.jei .nt{min-height:0}
 
-/* tela por cima da corrida: a pista de trás nem é mostrada */
-body.coberta #c{visibility:hidden}
-/* resposta imediata ao toque */
-#tela :is(button,[data-a]):active:not(:disabled){filter:brightness(1.3)}
-.indo{position:relative;opacity:.75}.indo::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;transform-origin:0 0;animation:indo .9s ease-out infinite}@keyframes indo{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-/* simulação ao vivo */
-#carga.sv{place-content:stretch;grid-template-columns:minmax(13rem,1fr) minmax(0,2.3fr);gap:1.6rem;align-items:center;text-align:left;background:#091614;padding:max(1rem,var(--sat)) max(1.4rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1.4rem,env(safe-area-inset-left))}
-#carga.sv .lgc{justify-self:start;margin:0 0 .8rem;height:3rem;padding:.5rem 1rem}#carga.sv p{font-size:2.1rem;line-height:1.1}#carga.sv p small{display:block;font-size:1rem;font-weight:500;color:var(--a);margin-top:.2rem}
-#carga.sv i.bv{width:100%;height:14px;border-radius:7px;margin:.9rem 0 .5rem}#carga.sv i.bv u{border-radius:7px}
-.svt{display:flex;gap:2px;height:7px}.svt b{flex:1;min-width:0;background:var(--l);border-radius:2px}.svt b.ok{background:var(--vd)}.svt b.ag{background:var(--o)}
-.sveu{margin-top:.9rem;font-size:1.15rem;font-weight:600}.sveu:empty{display:none}
-.svl{position:relative;height:calc(var(--n)*1.9rem);font-size:1.05rem}.svl>div{position:absolute;left:0;top:0;width:calc(50% - .4rem);height:1.8rem;display:grid;grid-template-columns:1.9rem 2.1rem 3.1rem 2.2rem 1fr 1.7rem;align-items:center;gap:.3rem;background:rgba(255,255,255,.05);border-left:4px solid var(--c);padding:0 .4rem;transition:transform .35s ease-out;white-space:nowrap}
-.svl .ps{font-weight:700;text-align:right}.svl .si{font-weight:700}.svl .gp{text-align:right;font-variant-numeric:tabular-nums}.svl .dl{font-size:.85rem;color:var(--a)}.svl .up{color:var(--vd)}.svl .dw{color:var(--vm)}.svl .meu{background:rgba(255,210,59,.24)}.svl .fora{opacity:.5}
-.svl .pu{display:flex;justify-content:center}#carga.sv .pn{display:inline-grid;width:1.5em;height:1.5em;border-radius:50%;background:#101413;margin:0;overflow:visible}
-@media(orientation:portrait){#carga.sv{grid-template-columns:minmax(0,1fr);align-content:center;gap:1rem}#carga.sv .lgc{height:2.4rem}.svl>div{width:100%}}
-.calmo .svl>div{transition:none}
-
 /* ---------------- interfaces da corrida (src/ui/estilos.js). O menu de início tem os visuais dele e fica de fora */
 /* cores de cada uma, também nas telas do fim de semana e da carreira */
 body[data-est=tv] :is(#tela:not(.t-inicio),#hud,#pil,#barra,#reab,#pausa,#dec,#pit,#tq,#abv,#ste,#rep,#cv,#cq){--v:#0d0f13;--p:rgba(9,10,13,.92);--p2:#23272f;--l:rgba(255,255,255,.15);--t:#fff;--a:#aab3bd;--o:#ff4438;--estr:#ff4438;--auto:#e8eaed;--manual:#ff4438}
@@ -523,6 +506,23 @@ body:has(#ste) :is(#parado,#narr,#faixa,#luzes,#cv,#oc,#guia,#dec,#info){visibil
 /* aviso da garagem com botão, e nada de tecla em tela de toque */
 #info.gar{display:flex;align-items:center;gap:.8rem;z-index:14;padding:.35rem .4rem .35rem .9rem;max-width:94vw;font-size:1.25rem}.pista #info.gar[hidden]{display:none}#info.gar .bt{white-space:nowrap;min-height:44px;padding:.3rem 1.1rem;font-size:1.15rem;touch-action:manipulation}#info.gar .bt[hidden]{display:none}#info.gar span{padding:.35rem .5rem .35rem 0}.cel #info.gar{font-size:15px;gap:.5rem}.cel:not(.ret) #info.gar{white-space:nowrap;left:calc(max(8px,env(safe-area-inset-left)) + 172px);transform:none}.cel.ret #info.gar{left:auto;right:8px;top:calc(max(8px,var(--sat)) + 100px);transform:none;flex-direction:column;width:calc(100vw - 184px);padding:.5rem;text-align:center}.cel.ret #info.gar span{padding:0}.cel.ret #info.gar .bt{width:100%}
 .toque :is(#barra,#dec) kbd{display:none}
+
+/* tela por cima da corrida: a pista de trás nem é mostrada */
+body.coberta #c{visibility:hidden}
+/* resposta imediata ao toque */
+#tela :is(button,[data-a]):active:not(:disabled){filter:brightness(1.3)}
+.indo{position:relative;opacity:.75}.indo::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;transform-origin:0 0;animation:indo .9s ease-out infinite}@keyframes indo{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* simulação ao vivo */
+#carga.sv{place-content:stretch;grid-template-columns:minmax(13rem,1fr) minmax(0,2.3fr);gap:1.6rem;align-items:center;text-align:left;background:#091614;padding:max(1rem,var(--sat)) max(1.4rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1.4rem,env(safe-area-inset-left))}
+#carga.sv .lgc{justify-self:start;margin:0 0 .8rem;height:3rem;padding:.5rem 1rem}#carga.sv p{font-size:2.1rem;line-height:1.1}#carga.sv p small{display:block;font-size:1rem;font-weight:500;color:var(--a);margin-top:.2rem}
+#carga.sv i.bv{width:100%;height:14px;border-radius:7px;margin:.9rem 0 .5rem}#carga.sv i.bv u{border-radius:7px}
+.svt{display:flex;gap:2px;height:7px}.svt b{flex:1;min-width:0;background:var(--l);border-radius:2px}.svt b.ok{background:var(--vd)}.svt b.ag{background:var(--o)}
+.sveu{margin-top:.9rem;font-size:1.15rem;font-weight:600}.sveu:empty{display:none}
+.svl{position:relative;height:calc(var(--n)*1.9rem);font-size:1.05rem}.svl>div{position:absolute;left:0;top:0;width:calc(50% - .4rem);height:1.8rem;display:grid;grid-template-columns:1.9rem 2.1rem 3.1rem 2.2rem 1fr 1.7rem;align-items:center;gap:.3rem;background:rgba(255,255,255,.05);border-left:4px solid var(--c);padding:0 .4rem;transition:transform .35s ease-out;white-space:nowrap}
+.svl .ps{font-weight:700;text-align:right}.svl .si{font-weight:700}.svl .gp{text-align:right;font-variant-numeric:tabular-nums}.svl .dl{font-size:.85rem;color:var(--a)}.svl .up{color:var(--vd)}.svl .dw{color:var(--vm)}.svl .meu{background:rgba(255,210,59,.24)}.svl .fora{opacity:.5}
+.svl .pu{display:flex;justify-content:center}#carga.sv .pn{display:inline-grid;width:1.5em;height:1.5em;border-radius:50%;background:#101413;margin:0;overflow:visible}
+@media(orientation:portrait){#carga.sv{grid-template-columns:minmax(0,1fr);align-content:center;gap:1rem}#carga.sv .lgc{height:2.4rem}.svl>div{width:100%}}
+.calmo .svl>div{transition:none}
 </style>
 </head>
 <body>

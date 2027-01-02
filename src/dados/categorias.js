@@ -22,7 +22,7 @@ export const CATEGORIAS={
  f4:{id:'f4',bote:.32,direto:true,margem:0.955,nome:'Fórmula 4',curto:'F4',massa:570,ice:132e3,ele:0,bateria:0,regen:0,cda:.86,cdaR:.86,cla:1.15,claR:1.15,mu:1.45,L:2.75,peso:.44,h:.30,
   marchas:[78,112,145,176,205,234],rpm:6800,cil:4,consumo:.008,freio:21e3,pneus:['M','W'],troca:14,
   pontos:P25,pontosSprint:[10,8,6,5,4,3,2,1],quali:'unica',corridas:['curta','principal'],iguais:true,cor:'#1f9d61',desc:'Carros iguais, pouca asa e corridas disputadas. O primeiro passo.'},
- fe:{id:'fe',bote:.3,margem:0.955,nome:'Fórmula E',curto:'FE',massa:860,ice:0,ele:300e3,bateria:0,regen:420e3,eletrico:true,ataquePot:50e3,ataqueDur:[240,2],cda:.98,cdaR:.98,cla:1.35,claR:1.35,mu:1.38,L:2.97,peso:.47,h:.29,tracaoTotal:true,
+ fe:{id:'fe',bote:.24,margem:0.955,nome:'Fórmula E',curto:'FE',massa:860,ice:0,ele:300e3,bateria:0,regen:420e3,eletrico:true,ataquePot:50e3,ataqueDur:[240,2],cda:.98,cdaR:.98,cla:1.35,claR:1.35,mu:1.38,L:2.97,peso:.47,h:.29,tracaoTotal:true,
   marchas:[330],rpm:19000,cil:0,consumo:0,freio:30e3,pneus:['M','W'],troca:16,semParada:true,
   pontos:P25,pontosPole:3,quali:'unica',corridas:['principal'],iguais:true,ruas:true,cor:'#12a5b0',desc:'Circuitos de rua, bateria, regeneração e modo de ataque.'},
  // carros de época, usados nos Desafios

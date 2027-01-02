@@ -506,6 +506,23 @@ body:has(#ste) :is(#parado,#narr,#faixa,#luzes,#cv,#oc,#guia,#dec,#info){visibil
 /* aviso da garagem com botão, e nada de tecla em tela de toque */
 #info.gar{display:flex;align-items:center;gap:.8rem;z-index:14;padding:.35rem .4rem .35rem .9rem;max-width:94vw;font-size:1.25rem}.pista #info.gar[hidden]{display:none}#info.gar .bt{white-space:nowrap;min-height:44px;padding:.3rem 1.1rem;font-size:1.15rem;touch-action:manipulation}#info.gar .bt[hidden]{display:none}#info.gar span{padding:.35rem .5rem .35rem 0}.cel #info.gar{font-size:15px;gap:.5rem}.cel:not(.ret) #info.gar{white-space:nowrap;left:calc(max(8px,env(safe-area-inset-left)) + 172px);transform:none}.cel.ret #info.gar{left:auto;right:8px;top:calc(max(8px,var(--sat)) + 100px);transform:none;flex-direction:column;width:calc(100vw - 184px);padding:.5rem;text-align:center}.cel.ret #info.gar span{padding:0}.cel.ret #info.gar .bt{width:100%}
 .toque :is(#barra,#dec) kbd{display:none}
+
+/* tela por cima da corrida: a pista de trás nem é mostrada */
+body.coberta #c{visibility:hidden}
+/* resposta imediata ao toque */
+#tela :is(button,[data-a]):active:not(:disabled){filter:brightness(1.3)}
+.indo{position:relative;opacity:.75}.indo::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;transform-origin:0 0;animation:indo .9s ease-out infinite}@keyframes indo{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* simulação ao vivo */
+#carga.sv{place-content:stretch;grid-template-columns:minmax(13rem,1fr) minmax(0,2.3fr);gap:1.6rem;align-items:center;text-align:left;background:#091614;padding:max(1rem,var(--sat)) max(1.4rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1.4rem,env(safe-area-inset-left))}
+#carga.sv .lgc{justify-self:start;margin:0 0 .8rem;height:3rem;padding:.5rem 1rem}#carga.sv p{font-size:2.1rem;line-height:1.1}#carga.sv p small{display:block;font-size:1rem;font-weight:500;color:var(--a);margin-top:.2rem}
+#carga.sv i.bv{width:100%;height:14px;border-radius:7px;margin:.9rem 0 .5rem}#carga.sv i.bv u{border-radius:7px}
+.svt{display:flex;gap:2px;height:7px}.svt b{flex:1;min-width:0;background:var(--l);border-radius:2px}.svt b.ok{background:var(--vd)}.svt b.ag{background:var(--o)}
+.sveu{margin-top:.9rem;font-size:1.15rem;font-weight:600}.sveu:empty{display:none}
+.svl{position:relative;height:calc(var(--n)*1.9rem);font-size:1.05rem}.svl>div{position:absolute;left:0;top:0;width:calc(50% - .4rem);height:1.8rem;display:grid;grid-template-columns:1.9rem 2.1rem 3.1rem 2.2rem 1fr 1.7rem;align-items:center;gap:.3rem;background:rgba(255,255,255,.05);border-left:4px solid var(--c);padding:0 .4rem;transition:transform .35s ease-out;white-space:nowrap}
+.svl .ps{font-weight:700;text-align:right}.svl .si{font-weight:700}.svl .gp{text-align:right;font-variant-numeric:tabular-nums}.svl .dl{font-size:.85rem;color:var(--a)}.svl .up{color:var(--vd)}.svl .dw{color:var(--vm)}.svl .meu{background:rgba(255,210,59,.24)}.svl .fora{opacity:.5}
+.svl .pu{display:flex;justify-content:center}#carga.sv .pn{display:inline-grid;width:1.5em;height:1.5em;border-radius:50%;background:#101413;margin:0;overflow:visible}
+@media(orientation:portrait){#carga.sv{grid-template-columns:minmax(0,1fr);align-content:center;gap:1rem}#carga.sv .lgc{height:2.4rem}.svl>div{width:100%}}
+.calmo .svl>div{transition:none}
 </style>
 </head>
 <body>
@@ -11669,6 +11686,7 @@ return q;}`;
       this.canvas = canvas;
       this.q = q;
       this.r = new THREE11.WebGLRenderer({ canvas, antialias: q > 0, powerPreference: "high-performance" });
+      this.r.debug.checkShaderErrors = false;
       this.r.outputColorSpace = THREE11.SRGBColorSpace;
       this.r.toneMapping = THREE11.ACESFilmicToneMapping;
       this.s = new THREE11.Scene();
@@ -11932,11 +11950,14 @@ return q;}`;
       const novo2 = this._vzMonta(cat, equipe, piloto), z = this.vz;
       if (novo2) {
         const ok2 = () => z.ok = true;
+        const m = this.r.shadowMap, a = m.enabled;
+        m.enabled = false;
         try {
           this.r.compileAsync(z.s, z.cam).then(ok2, ok2);
         } catch {
           ok2();
         }
+        m.enabled = a;
         return false;
       }
       return !!z.ok;
@@ -15845,7 +15866,7 @@ return q;}`;
       const f = this.folgaN(S2, a);
       return f ? f[0] === "Você lidera" ? "a mais rápida até agora" : `${f[0].toLowerCase()}: ${f[1]} s` : "";
     }
-    _tempos(S2, a, q) {
+    _meusTempos(S2, a, q) {
       const on = S2.tipo === "treino" || S2.tipo === "quali", cl = document.body.classList;
       if (S2.meu && (cl.contains("vmapa") || this.app.ret)) a = S2.meu;
       if (q.tmp.hidden === on) q.tmp.hidden = !on;
@@ -15876,7 +15897,7 @@ return q;}`;
         const g = (s) => P.cp.querySelector(s);
         return { bar: g(".bar"), rst: g(".rst"), nm: g(".nm"), eq: g(".eq"), ps: g(".ps"), v: g(".vel b"), m: g(".mch"), a: g(".a u"), f: g(".f u"), e: g(".e u"), et: g(".ene label:nth-child(1) span"), en: g(".ene label:nth-child(1) em"), c: g(".c u"), ct: g(".ene label:nth-child(2) span"), cl: g(".ene label:nth-child(2)"), el: g(".ene label:nth-child(1)"), df: g(".df"), dl: g(".dl"), dt: g(".dt"), l3: g(".l3"), led: [...P.leds.children], tmp: g(".tmp"), tb: [...P.cp.querySelectorAll(".tmp b")], ta: g(".tmp small"), tl: P.cp.querySelectorAll(".tmp small")[3], ts: [...P.cp.querySelectorAll(".set i")] };
       })());
-      this._tempos(S2, a, q);
+      this._meusTempos(S2, a, q);
       if (P.id !== a.id) {
         P.id = a.id;
         q.bar.style.background = a.equipe.cor;
@@ -18882,16 +18903,16 @@ return q;}`;
     const g = evGuardado(A, k);
     return bt("etapa" + k, g ? `Continuar: ${g}` : "Ir para o fim de semana", "", "pri", d);
   };
-  var abreEtapa = (A, k, cria) => {
+  var abreEtapa = (A, k, cria2) => {
     if (evGuardado(A, k)) {
       A.ctxM = k;
-      A.ev = volta3(A, k, cria());
+      A.ev = volta3(A, k, cria2());
       return A.tela("evento");
     }
-    A.abreEvento(cria());
+    A.abreEvento(cria2());
   };
-  var tomaEv = (A, k, cria) => {
-    const ev = volta3(A, k, cria());
+  var tomaEv = (A, k, cria2) => {
+    const ev = volta3(A, k, cria2());
     delete A.salvo[k].ev;
     return ev;
   };
@@ -22350,6 +22371,17 @@ return q;}`;
         d && d();
       }
     }
+    // saiu da pista no meio da cena: fecha sem seguir adiante
+    para() {
+      const k = this.on;
+      if (!k) return;
+      this._fecha();
+      this.dest = null;
+      if (k === "podio") {
+        this.app.som.podio(false);
+        this.app.cena.fechaPodio();
+      } else this.app.cena.fechaGrid();
+    }
     // devolve true enquanto a corrida deve esperar
     passo(dt) {
       if (!this.on) return false;
@@ -23214,6 +23246,102 @@ return q;}`;
     }
   };
 
+  // src/ui/simVivo.js
+  var cria = (t2, c, p) => {
+    const e = document.createElement(t2);
+    if (c) e.className = c;
+    p?.append(e);
+    return e;
+  };
+  var SimVivo = class {
+    // ate: volta em que a simulação para. Sem ela, vai até a bandeirada
+    constructor(A, S2, e, ate) {
+      this.A = A;
+      this.S = S2;
+      this.e = e;
+      this.corr = S2.tipo === "corrida" && S2.voltas > 0;
+      this.de = S2.voltaLider;
+      this.ate = ate || S2.voltas;
+      this.v = -1;
+      this.ini = new Map(S2.ordem.map((a, i) => [a.id, i + 1]));
+      e.hidden = false;
+      e.className = "sv";
+      e.innerHTML = `<div>${logo(S2.cat.id)}<p></p><i class="bv"><u></u></i><div class="svt"></div><div class="sveu"></div></div><div class="svl"></div>`;
+      this.t = e.querySelector("p");
+      this.u = e.querySelector(".bv u");
+      this.eu = e.querySelector(".sveu");
+      const L = this.l = e.querySelector(".svl"), n = S2.comps.length;
+      this.ret = innerHeight > innerWidth;
+      this.col = this.ret ? n : Math.ceil(n / 2);
+      L.style.setProperty("--n", this.col);
+      this.m = this.corr ? Array.from({ length: this.ate - this.de }, () => cria("b", "", e.querySelector(".svt"))) : [];
+      this.L = new Map(S2.ordem.map((a) => {
+        const d = cria("div", a === S2.meu ? "meu" : "", L);
+        d.style.setProperty("--c", a.equipe.cor);
+        d.innerHTML = `<span class="ps"></span>${marcaE(a.equipe)}<span class="si">${h(a.piloto.sigla)}</span><span class="dl"></span><span class="gp"></span><span class="pu"></span>`;
+        return [a.id, { d, ps: d.querySelector(".ps"), dl: d.querySelector(".dl"), gp: d.querySelector(".gp"), pu: d.querySelector(".pu") }];
+      }));
+      this.passo();
+    }
+    texto(x, v3) {
+      if (x.v !== v3) {
+        x.v = v3;
+        x.textContent = v3;
+      }
+    }
+    passo() {
+      const S2 = this.S, l = S2.ordem.find((a) => !a.fora) || S2.ordem[0];
+      if (this.corr) {
+        const v3 = S2.voltaLider, fim = S2.bandeirada != null, f = fim ? 1 : ["luzes", "formacao"].includes(S2.estado) ? 0 : clamp(l.dist / S2.pista.L - v3, 0, 1);
+        this.u.style.width = f * 100 + "%";
+        const k = fim ? "f" : v3 + S2.estado;
+        if (k !== this.k) {
+          this.k = k;
+          this.t.innerHTML = fim ? "Bandeirada<small>Os últimos carros estão chegando</small>" : `Volta ${Math.min(v3 + 1, S2.voltas)} de ${S2.voltas}<small>${this.ate < S2.voltas ? `Simulando até a volta ${this.ate}` : "Simulando até o fim"}</small>`;
+          this.m.forEach((b, i) => b.className = fim || i < v3 - this.de ? "ok" : i === v3 - this.de ? "ag" : "");
+        }
+      } else {
+        const D3 = S2.duracao;
+        this.u.style.width = clamp(S2.t / D3, 0, 1) * 100 + "%";
+        const r2 = Math.max(0, D3 - S2.t);
+        if (!this.k) {
+          this.k = 1;
+          this.t.innerHTML = `${h(S2.rot || S2.rotulo || "Treino")}<small></small>`;
+          this.r = this.t.querySelector("small");
+        }
+        this.texto(this.r, r2 ? `Faltam ${tempoStr(r2).replace(/\.\d+$/, "")}` : "Terminando as últimas voltas");
+      }
+      S2.ordem.forEach((a, i) => {
+        const q = this.L.get(a.id);
+        if (!q) return;
+        if (q.i !== i) {
+          q.i = i;
+          q.d.style.transform = `translate(${i >= this.col ? "calc(100% + .8rem)" : "0"},${i % this.col * 1.9}rem)`;
+        }
+        this.texto(q.ps, i + 1);
+        const g = this.corr ? this.ini.get(a.id) - i - 1 : 0, fora = a.fora && !a.fim;
+        this.texto(q.dl, g ? (g > 0 ? "▲" : "▼") + Math.abs(g) : "");
+        q.dl.className = "dl " + (g > 0 ? "up" : "dw");
+        q.d.classList.toggle("fora", !!fora);
+        this.texto(q.gp, fora ? "Fora" : a.trilho && this.corr && a.trilho.fase !== "slot" ? "Boxes" : this.A.hud.gap(S2, a, 0));
+        const c = a.c.pneu.c;
+        if (q.c !== c) {
+          q.c = c;
+          q.pu.innerHTML = pneuI(c);
+        }
+      });
+      const e = S2.meu;
+      if (e) {
+        const i = S2.ordem.indexOf(e) + 1;
+        this.texto(this.eu, e.fora && !e.fim ? `${e.piloto.nome} abandonou` : `${e.piloto.nome}: ${i}º lugar`);
+      }
+    }
+    fecha() {
+      this.e.className = "";
+      this.e.innerHTML = "";
+    }
+  };
+
   // src/jogo/ritmo.js
   var med = (L) => {
     L = [...L].sort((a, b) => a - b);
@@ -23258,6 +23386,7 @@ return q;}`;
   };
   var respira = () => new Promise((r2) => ++vezR % 2 || document.hidden ? (segue = r2, canal.port2.postMessage(0)) : setTimeout(r2));
   var CFG = { estilo: "original", guia: false, difAuto: true, cenaSempre: false, mfd: false, tqLimpo: true, cenas: true, fatais: true, boxMao: true, treinos: 3, conversa: true, toque: "auto", tqDir: "arrasta", tqAce: false, tqK: 1, tqSen: 1, tqSenI: 1, tqSenB: 1, tqFolga: 2, esc: [], tqVib: true, asaMan: false, retro: true, largAuto: true, v5: true, v6: true, v7: true, linhaC: false, hudP: "jogo", camM: "perseg", rebob: 5, dirig: "inter", autoMarcha: true, abs: true, tc: true, ajudaDir: true, dirAj: 2, ajudaFreio: false, linha: true, travaLargada: true, danos: 1, falhas: true, sc: true, punicoes: true, formacao: false, dist: 1, dif: 70, tempoDecisao: 14, q: 1, fps: false, vol: 0.6, narr: true, voz: false, texto: 1, dalt: "", calmo: false, layout: "tv", modoIni: "manual", decide: "eu", vista: "mapa", mapa: "foto", tabG: false, ini: 2 };
+  var PESA = /* @__PURE__ */ new Set(["etapaJ", "etapaC", "etapaK", "comecaRapida", "comecaDois", "momento", "desafio", "guiaVai", "guiaPula", "verCal", "criaJ", "assumeJ", "assumeC", "criaC", "fechaAnoJ", "fechaAnoC", "assinaJ", "ficaOf", "baseNova"]);
   var App = class {
     constructor() {
       const s = le() || {};
@@ -23557,7 +23686,18 @@ return q;}`;
         const b = e.target.closest("[data-a]");
         if (!b || b.disabled) return;
         const f = AC[b.dataset.a];
-        if (f) f(this, b.dataset.v, b);
+        if (!f || this.indo) return;
+        if (PESA.has(b.dataset.a)) {
+          this.indo = true;
+          b.classList.add("indo");
+          const v3 = b.dataset.v;
+          return void requestAnimationFrame(() => setTimeout(() => {
+            this.indo = false;
+            b.classList.remove("indo");
+            f(this, v3, b);
+          }));
+        }
+        f(this, b.dataset.v, b);
         b.blur && this.emPista && this.nomeTela == null && b.blur();
       });
       addEventListener("keydown", () => this.som.liga(), { once: true });
@@ -23589,7 +23729,16 @@ return q;}`;
                 this.cena.q = +this.cfg.q;
                 this.cena.ch = "";
                 this.cena.tamanho();
-                if (this.sessao) this.cena.carrega(this.sessao, { hora: this.hora });
+                if (this.sessao && !this.semDemo) {
+                  this.carregando(true, "Mudando a qualidade");
+                  setTimeout(() => {
+                    try {
+                      this.cena.carrega(this.sessao, { hora: this.hora });
+                    } finally {
+                      this.carregando(false);
+                    }
+                  }, 60);
+                }
               }
             }
           }
@@ -23672,10 +23821,13 @@ return q;}`;
       }
     }
     // ---------------------------------------------------------------- sessões
+    sorteiaDemo() {
+      return acharPista(this.salvo.base, ["br-1940", "it-1922", "be-1925", "gb-1948", "at-1969"][Math.floor(Math.random() * 5)]);
+    }
     demo() {
-      const m = this.salvo.base, R2 = Math.random;
-      const pi = ["br-1940", "it-1922", "be-1925", "gb-1948", "at-1969"][Math.floor(R2() * 5)];
-      const def = acharPista(m, pi);
+      const m = this.salvo.base, R2 = Math.random, def = this.defDemo || this.sorteiaDemo();
+      this.defDemo = null;
+      this.semDemo = this.semP = 0;
       this.nomeDemo = def.nome;
       const L = participantes(m, "f1").sort((a, b) => forca(b) - forca(a));
       this.ev = null;
@@ -23688,6 +23840,7 @@ return q;}`;
       this.sessao.ehDemo = true;
     }
     poeSessao(S2, hora) {
+      this.semDemo = 0;
       this.sessao = S2;
       this.hora = hora;
       this.acc = 0;
@@ -23722,8 +23875,9 @@ return q;}`;
       let S2;
       try {
         S2 = ev.cria({ pneu: ev.pneu, trava: this.cfg.travaLargada || this.cfg.largAuto, tempoDecisao: +this.cfg.tempoDecisao });
-      } finally {
+      } catch (e) {
         this.carregando(false);
+        throw e;
       }
       S2.rot = ev.atual.nome;
       const q = ev.modo;
@@ -23732,12 +23886,19 @@ return q;}`;
         S2.meu.modo = simula ? "auto" : q === "manual" && S2.regras.formacao ? "estr" : q;
         if (S2.meu.garagem && !simula) S2.meu.saida = q === "manual" ? 2.5 : S2.meu.saida;
       }
-      this.poeSessao(S2, ev.hora);
-      if (simula) {
-        this.escondeTela();
-        return this.simulaAteFim();
+      await respira();
+      try {
+        this.poeSessao(S2, ev.hora);
+        if (simula) {
+          this.escondeTela();
+          return this.simulaAteFim();
+        }
+        this.entraPista();
+      } catch (e) {
+        this.carregando(false);
+        throw e;
       }
-      this.entraPista();
+      this.abrindo = 3;
     }
     entraPista() {
       const S2 = this.sessao;
@@ -23786,7 +23947,18 @@ return q;}`;
         else if (D3.length) this.faixa("Última corrida da carreira", D3.map((p) => p.nome).join(" e "));
       }
     }
-    solo(cat, pista, tuto) {
+    async solo(cat, pista, tuto) {
+      this.carregando(true, acharPista(this.salvo.base, pista).nome);
+      await new Promise((r2) => setTimeout(r2, 60));
+      try {
+        this._solo(cat, pista, tuto);
+      } catch (e) {
+        this.carregando(false);
+        throw e;
+      }
+      this.abrindo = 3;
+    }
+    _solo(cat, pista, tuto) {
       const m = this.salvo.base, def = acharPista(m, pista), L = participantes(m, CATS.includes(cat) ? cat : "f1"), p = L[0], C7 = CATEGORIAS[cat];
       const eu = this.salvo.J?.m.pilotos[this.salvo.J.j.id];
       this.ev = { tipo: "solo", cat, def, C: C7, volta: tuto ? "tutorial" : "relogio", tuto };
@@ -23915,8 +24087,23 @@ return q;}`;
       this.som.cala();
       this.hudSome();
       this.emPista = false;
-      this.demo();
+      this.pausa = false;
+      this.ev = null;
+      document.body.classList.remove("pista");
+      this.semDemo = 1;
       this.tela(v3);
+    }
+    // a corrida de fundo só existe nos inícios 1 e 5. Ela entra depois que a tela aparece, um pedaço por vez, para não prender o toque
+    fundo() {
+      if (!this.semDemo || ++this.semDemo < 8) return;
+      const d = this.defDemo = this.defDemo || this.sorteiaDemo();
+      if (!this.semP) {
+        this.semP = 1;
+        pistaSim(d);
+        return;
+      }
+      this.demo();
+      if (this.nomeTela === "inicio") this.re();
     }
     async telaCheia() {
       try {
@@ -23930,6 +24117,9 @@ return q;}`;
     }
     hudSome() {
       fechaEst();
+      this.ctv.para();
+      $3("#info").hidden = true;
+      this.infT = null;
       this.vista.some();
       this.dois.fecha();
       this.guia?.some();
@@ -23993,11 +24183,11 @@ return q;}`;
       }
       this.pausa = true;
       this.som.cala();
-      this.carregando(true, "Simulando", 0);
+      const vivo = new SimVivo(this, S2, $3("#carga"));
       const lim2 = Math.max(900, (S2.durEst || 600) * 4 + S2.t);
       while (!S2.acabou() && S2.t < lim2) {
         const t0 = performance.now();
-        while (performance.now() - t0 < 80 && !S2.acabou()) {
+        while (performance.now() - t0 < 45 && !S2.acabou()) {
           for (let i = 0; i < 60; i++) {
             S2.tick();
             if (i % 12 === 0) this.grav.passo();
@@ -24005,9 +24195,10 @@ return q;}`;
           for (const e of S2.eventos) this.marcaEv(e);
           S2.eventos.length = 0;
         }
-        this.carregando(true, "Simulando", S2.tipo === "corrida" ? S2.voltaLider / S2.voltas : S2.t / (S2.duracao * 1.2));
+        vivo.passo();
         await respira();
       }
+      vivo.fecha();
       this.carregando(false);
       this.pausa = false;
       this.fimSessao();
@@ -24034,10 +24225,10 @@ return q;}`;
       if (a) a.modo = "auto";
       this.pausa = true;
       this.som.cala();
-      const cmd = a && { ...a.cmdo };
+      const cmd = a && { ...a.cmdo }, vivo = new SimVivo(this, S2, $3("#carga"), ate);
       while (S2.voltaLider < ate && !S2.acabou()) {
         const t0 = performance.now();
-        while (performance.now() - t0 < 80 && S2.voltaLider < ate && !S2.acabou()) {
+        while (performance.now() - t0 < 45 && S2.voltaLider < ate && !S2.acabou()) {
           for (let i = 0; i < 60; i++) {
             S2.tick();
             if (i % 12 === 0) this.grav.passo();
@@ -24048,9 +24239,10 @@ return q;}`;
           }
           S2.eventos.length = 0;
         }
-        this.carregando(true, `Pulando ${n} voltas`, (S2.voltaLider - de) / n);
+        vivo.passo();
         await respira();
       }
+      vivo.fecha();
       this.carregando(false);
       S2.simulando = false;
       S2.decRes = null;
@@ -24932,6 +25124,7 @@ return q;}`;
       this.confere();
       const dt = Math.min(0.25, (agora - this.ult) / 1e3);
       this.ult = agora;
+      if (this.abrindo && !--this.abrindo) this.carregando(false);
       try {
         this.quadro(dt);
       } catch (e) {
@@ -24945,6 +25138,12 @@ return q;}`;
     quadro(dt) {
       const S2 = this.sessao;
       if (!S2) return;
+      const cob = !!this.nomeTela && !(this.nomeTela === "inicio" && [1, 5].includes(+this.cfg.ini));
+      if (cob !== this.cobre) {
+        this.cobre = cob;
+        document.body.classList.toggle("coberta", cob);
+        this.cena.nq = -1;
+      }
       if ((this.tAc = (this.tAc || 0) - dt) <= 0) {
         this.tAc = 1;
         telaAcesa(!!(this.emPista || this.rep || S2.simulando));
@@ -24961,10 +25160,8 @@ return q;}`;
         this.cena.vel = 0;
         return this.cena.quadro(dt, 1);
       }
-      if (this.nomeTela && !(this.nomeTela === "inicio" && [1, 5].includes(+this.cfg.ini))) {
-        if (this.cobre && this.cena.nq !== -1) return;
-        this.cobre = true;
-      } else this.cobre = false;
+      if (this.cobre) return;
+      if (this.semDemo) return this.fundo();
       const me = S2.meu, E = this.entrada;
       this.nf = (this.nf || 0) + 1;
       this.tf = (this.tf || 0) + dt;

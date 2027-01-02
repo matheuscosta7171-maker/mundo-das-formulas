@@ -9,6 +9,7 @@ import {PNEUS} from '../dados/categorias.js';
 // todos os campos já nascem no carro, na mesma ordem: com objetos iguais o navegador lê muito mais rápido
 const CAMPOS='passo plano estilo est p0 salto v0 tLento liftar gasFim reacao traLarg gapVoltas emFreada _g azul defende espera preso asaDisp sup naZebra vmaxL aquec nRe asaPed esforco uSet setAnt tMelhor setMelhor volBox volInv man fBat defT tToque tocou erro alerta cede cedeT chegouBox distFora ex exAte foraP foiManual fxBox fxN giros lentaParada lento lic naVolta noSlot obedeceu paraEm pedido perde perg pisou planoBox poupa proxPneu querAtaque queimou re recolhido reinTIni ritmoMeu saida saindoBox tFora tat tentativas toqRiv viuNeutra mist lentaV fogo adia vizR ousa frio onda exd reboque embalo mando troco trocoEm boteAte boteC botes busca'.split(' ');
 const TRA=4.2;export const DT=1/120,MARCA=40;let SALTO=2;export const poeSalto=n=>SALTO=n;
+const AT0={vel:75,agr:60,cons:75,larg:70,def:65,pneus:70,chuva:65},hab=a=>a.vel*.7+a.cons*.3,KHAB=c=>c.id==='f1'?.001:.0006; // na Fórmula 1 os carros são mais diferentes entre si, então o piloto pesa mais para aparecer
 const mod=(a,n)=>((a%n)+n)%n;
 export class Sessao{
   constructor(o){
@@ -27,6 +28,8 @@ export class Sessao{
     this.regraTroca=!!this.cat.obrigaTroca&&this.tipo==='corrida'&&this.voltas>=8&&!o.sprint;
     if(this.cat.ataquePot&&this.tipo==='corrida'){let c=P.curvas.filter(c=>Math.abs(P.sRel(c.s))>300).sort((a,b)=>Math.abs(Math.abs(a.k)-.025)-Math.abs(Math.abs(b.k)-.025))[0]||P.curvas[0];if(c)this.zonaAtq={s:c.s,d:-c.lado*(P.meia-.9)}}
     this.vagas=[...new Set(o.participantes.map(p=>p.equipe.id))];
+    // habilidade média do grid: cada piloto rende conforme está acima ou abaixo dela, no automático e no Manual
+    {const A=o.participantes.map(p=>({...AT0,...p.piloto.at})),n=Math.max(1,A.length);this.refHab=A.reduce((s,a)=>s+hab(a),0)/n;this.refLarg=A.reduce((s,a)=>s+a.larg,0)/n;this.refChuva=A.reduce((s,a)=>s+a.chuva,0)/n}
     this.comps=o.participantes.map((p,i)=>this._cria(p,i));
     this.porId=Object.fromEntries(this.comps.map(a=>[a.id,a]));daEstilos(this.comps);for(const a of this.comps)if(a.est.des)a.c.escDes*=a.est.des;
     this.ordem=[...this.comps];this.chegada=[];this.historico=[];this.voltaLider=0;this.bandeirada=null;
@@ -34,16 +37,16 @@ export class Sessao{
     for(const a of this.comps){a.p0={x:a.c.x,z:a.c.z,th:a.c.th}}
   }
   _cria(p,i){
-    const c=new Carro(this.cat,p.perf);if(p.acerto)Object.assign(c.acerto,p.acerto);const at=Object.assign({vel:75,agr:60,cons:75,larg:70,def:65,pneus:70,chuva:65},p.piloto.at);
+    const c=new Carro(this.cat,p.perf);if(p.acerto)Object.assign(c.acerto,p.acerto);const at=Object.assign({...AT0},p.piloto.at),dH=hab(at)-this.refHab;
     const moral=(p.piloto.moral??70)-70,meuP=p.jogador;
     const dif=meuP?0:(this.dif-70)*.00055-Math.max(0,40-this.dif)*.0009; // abaixo de 40 o grid fica bem mais lento, para quem está começando
     const a={id:p.id||p.piloto.id,i,piloto:{...p.piloto,at},equipe:p.equipe,c,jogador:!!meuP,modo:'auto',viz:[],s:0,d:0,idx:0,dist:0,voltas:0,grid:p.grid??i+1,pos:i+1,sg:0,sv:0,
-      uso:(this.cat.margem||1)*(this.pista.rua?.985:1)*(.915+at.vel*.00052+moral*.00012+dif+(p.piloto.conf!=null?(p.piloto.conf-60)*.0001:0)+(p.fase||0)),humor:1,cmdo:{ritmo:1,energia:1,postura:'neutro',ordem:'livre'},
+      uso:(this.cat.margem||1)*(this.pista.rua?.985:1)*(.915+at.vel*.00052+moral*.00012+dif+(p.piloto.conf!=null?(p.piloto.conf-60)*.0001:0)+(p.fase||0)),mao:this.o.habMao!==false||!meuP?clamp(dH*KHAB(this.cat),-.014,.024):0,maoM:this.o.habMao!==false&&meuP?clamp(dH*.001,-.008,.024):0,maoAgua:this.o.habMao!==false||!meuP?clamp((at.chuva-this.refChuva)*.0009,-.015,.03):0,maoLarg:meuP&&this.o.habMao!==false?clamp(1+(at.larg-this.refLarg)*.0016,.96,1.06):1,humor:1,cmdo:{ritmo:1,energia:1,postura:'neutro',ordem:'livre'},
       rival:p.piloto.rival,ultima:null,melhorV:null,melhorS:[Infinity,Infinity,Infinity],setAtual:[],tIni:0,tSet:0,marcas:[],stints:[],paradas:[],punicao:0,punPend:0,limites:0,posVolta:[],gapF:null,gapL:null,gapT:null,histV:[],
       fora:false,motivo:'',fim:null,trilho:null,garagem:false,ataques:this.cat.ataquePot?2:0,podeAsa:false,ultrap:0,erros:0,sub:0,subN:0,vmax:0,invest:null};for(const k of CAMPOS)a[k]=undefined;
     c.pneu={c:p.pneu||(this.cat.pneus[0]==='S'?(!this.semTroca&&this.rng.chance(.4)&&(this.voltas>=12||this.tipo!=='corrida'||this.vidaVoltas('S')>this.voltas*1.2)?'S':'M'):this.cat.pneus[0]),idade:0,des:[p.des||0,p.des||0],t:[80,80],voltaIni:0};
-    a.passo=a.uso+(c.perf.pot-1)*.35+(c.perf.df-1)*.4+(c.perf.mu-1); // ritmo de base do conjunto, para saber quem vale a pena segurar
-    c.escDes=this.escDes*(1.25-at.pneus*.0035);
+    a.passo=a.uso+a.mao+(c.perf.pot-1)*.35+(c.perf.df-1)*.4+(c.perf.mu-1); // ritmo de base do conjunto, para saber quem vale a pena segurar
+    c.escDes=this.escDes*(1.45-at.pneus*.006);
     if(this.clima.agua>.12)c.pneu.c=this.melhorPneu(this.clima.agua);
     if(this.cat.eletrico){const lapE=this._energiaVolta();c.batMax=this.tipo==='corrida'?Math.max(1,this.voltas)*lapE*.94:lapE*9;c.bat=c.batMax;this.lapE=lapE}
     c.comb=this.cat.ice?(this.tipo==='corrida'?this.voltas*this._combVolta()*1.18+1.2:this._combVolta()*5):0;c.comb0=c.comb;
@@ -97,12 +100,12 @@ export class Sessao{
   _luzes(){const k=Math.floor(this.t-this.tLuz)+1;const l=clamp(k,0,5);if(l!==this.luz&&this.t<this.apaga){this.luz=l;this.evento('luz',{n:l})}
     for(const a of this.comps)if(a.modo==='manual'&&Math.abs(a.c.vx)>.6&&!a.queimou){a.queimou=true;if(this.regras.punicoes)this.punir(a,5,'queimou a largada')}
     if(this.t>=this.apaga){this.luz=0;this.estado='corrida';this.tVerde=this.t;this.evento('largada',{});this.msg(this.reinicio?'Relargada!':'Largada autorizada!','verde');
-      for(const a of this.comps){if(a.fora)continue;const at=a.piloto.at;const ruim=this.rng.chance(.07),g=()=>clamp(this.rng.gauss(),-2.2,2.2);a.reacao=this.t+Math.max(.12,.36-at.larg*.0018+g()*.06+(ruim?this.rng.faixa(.15,.5):0));a.traLarg=clamp(1+(at.larg-76)*.0012+g()*.05-(ruim?.12:0),.76,1.1);a.ousa=clamp(g()*.8+(at.agr-65)/45+(at.larg-72)/40,-2,2);a.frio=g()*.0055+(at.larg-75)*.00008;a.exd=null;if(!this.reinicio){a.onda=g()*this.kOnda*1.8;a.tIni=this.t;a.tSet=this.t;a.marcas.length=0}else if(a.reinTIni)a.tIni=a.reinTIni}
+      for(const a of this.comps){if(a.fora)continue;const at=a.piloto.at;const ruim=this.rng.chance(.07),g=()=>clamp(this.rng.gauss(),-2.2,2.2);a.reacao=this.t+Math.max(.12,.451-at.larg*.003+g()*.06+(ruim?this.rng.faixa(.15,.5):0));a.traLarg=clamp(1+(at.larg-76)*.0016+g()*.05-(ruim?.12:0),.76,1.1);a.ousa=clamp(g()*.8+(at.agr-65)/45+(at.larg-72)/40,-2,2);a.frio=g()*.0055+(at.larg-75)*.00008;a.exd=null;if(!this.reinicio){a.onda=g()*this.kOnda*1.8;a.tIni=this.t;a.tSet=this.t;a.marcas.length=0}else if(a.reinTIni)a.tIni=a.reinTIni}
     }}
   _anda(a,dt){
     const P=this.pista,c=a.c,parado=this.estado==='luzes'||(this.estado==='corrida'&&this.t<(a.reacao||0)&&a.modo!=='manual');
     c.agua=this.clima.agua;c.borracha=this.clima.borracha;c.tar=this.clima.temp;
-    c.incl=P.incl[a.idx];c.energia=a.cmdo.energia;c.cuidado=RITMO[a.cmdo.ritmo].c;c.boost=0;c.bote=this.t<(a.boteAte||0)&&!this.neutra&&a.modo!=='manual'?this.cat.bote||.2:0;c.ex=this.t<(a.exAte||0)?a.ex:0;
+    c.incl=P.incl[a.idx];c.energia=a.cmdo.energia;c.cuidado=RITMO[a.cmdo.ritmo].c;c.boost=0;c.bote=this.t<(a.boteAte||0)&&!this.neutra&&a.modo!=='manual'?this.cat.bote||.2:0;c.ex=(this.t<(a.exAte||0)?a.ex:0)+(a.modo==='manual'?a.maoM:a.mao)+a.maoAgua*Math.min(1,this.clima.agua*2); // o talento vira aderência de verdade: só pedir mais ritmo esbarra no limite do carro
     if(a.modo==='manual'&&!(parado&&this.o.travaLargada)){this.manual&&this.manual(a,dt);a.sg=a.d-P.amostra(P.linha,a.s);a.sv=0;c.cuidado=1.05;if(!this.o.ajudaAsa)gerirAsa(this,a)}
     else if(parado){const pe=a.modo==='manual'&&this.estado==='luzes'&&this.pedal?this.pedal(a,dt):-1;c.cmd.ace=pe>=0?pe:this.luz>=4?.4:0;c.cmd.fre=1;c.cmd.dir=0;if(Math.abs(c.vx)<.5){c.vx=c.vy=c.r=0;c.rpm+=(pe>=0?(.35+.52*pe+(pe>.5?.05*Math.sin(this.t*21):0))*this.cat.rpm-c.rpm:(this.luz>=4?.78:.35)*this.cat.rpm-c.rpm)*(pe>=0?.09:.05);a.v0=0;this._proj(a,dt);return}}
     else{if(dt>DT){pilotar(this,a,dt);}else if((this.n+a.i)&1){pilotar(this,a,dt*2);}c.boost=(a.cmdo.energia===2&&a.podeAsa&&this.cat.ultrapassagem)?1:0}
@@ -115,7 +118,7 @@ export class Sessao{
       if(l<0){sup.e=g;sup.re=r}else{sup.d=g;sup.rd=r}}
     a.naZebra=Math.abs(a.d)>m-.7&&(a.d>0?P.zebD[i]:P.zebE[i]);
     if(a.naZebra&&c.vx>25)a.esforco=(a.esforco||0)+dt*.6;
-    const vA=c.vx;c.passo(dt,sup);if(this.estado==='corrida'&&a.modo!=='manual'&&a.traLarg&&this.t-this.tVerde<TRA&&c.vx>vA)c.vx=vA+(c.vx-vA)*a.traLarg; // cada um traciona de um jeito na largada
+    const vA=c.vx;c.passo(dt,sup);if(this.estado==='corrida'&&a.traLarg&&this.t-this.tVerde<TRA&&c.vx>vA)c.vx=vA+(c.vx-vA)*(a.modo==='manual'?a.maoLarg:a.traLarg); // cada um traciona de um jeito na largada
     this._proj(a,dt);this._muro(a,dt);
     if(c.vx>a.vmax)a.vmax=c.vx;
     if(Math.abs(c.ay)>12&&c.vx>20&&this.n%4===0){a.sub+=Math.abs(c.af||0)-Math.abs(c.ar||0);a.subN++}

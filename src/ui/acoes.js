@@ -47,7 +47,7 @@ const registra=(m,ev,R,e)=>{if(e.t==='quali'||e.t==='treino')return;M.registra(m
 // conta os acertos nas decisões e separa a mais marcante para a entrevista
 const contaDec=(S,x,id)=>{const D=(S.decs||[]).filter(d=>d.id===id&&!d.auto&&d.ok!=null&&d.p<1),q=x.dec=x.dec||{ok:0,n:0};q.n+=D.length;q.ok+=D.filter(d=>d.ok).length;const u=[...D].sort((a,b)=>a.p-b.p),e=[...D].reverse().find(d=>!d.ok);return{acerto:u.find(d=>d.ok)?.t,erro:e?.t}};
 // quem o jogo protege do mercado e dos acidentes em cada modo
-const ctxVida=k=>{const s=window.jogo.salvo,f=window.jogo.cfg.fatais!==false,pun=window.jogo.cfg.punicoes!==false;return k==='J'?{jogadorId:s.J.j.id,fatais:f,pun}:k==='C'?{minhaEquipe:s.C.c.eq,jogadorId:s.C.c.dono?'eu':undefined,dono:s.C.c.dono,fatais:f,pun}:{protege:[s.K?.id],fatais:f,pun}};
+const ctxVida=k=>{const s=window.jogo.salvo,f=window.jogo.cfg.fatais!==false,pun=window.jogo.cfg.punicoes!==false;return k==='J'?{jogadorId:s.J.j.id,fisico:s.J.j.ajuda?.fisico?.nota,fatais:f,pun}:k==='C'?{minhaEquipe:s.C.c.eq,jogadorId:s.C.c.dono?'eu':undefined,dono:s.C.c.dono,fatais:f,pun}:{protege:[s.K?.id],fatais:f,pun}};
 const seguro=(b,t)=>{if(b.dataset.ok)return true;b.dataset.ok=1;b.textContent=t;b.classList.add('perigo');return false}; // confirmação no próprio botão
 import {DIFS} from './ajusteTq.js';
 // conjuntos de ajudas, do mais fácil ao mais exigente
@@ -95,7 +95,7 @@ export const AC={...acoesModos({mundoNovo,registra,Evento,regras,forca,clona,gua
   // ---- Modo Jogador
   abaJ(A,v){A.tela('jogador',{aba:v},1)},
   patroJ(A,v){const{m,j}=A.salvo.J;A.feito(N.assinaPatro(m,j,+v))},contrataJ(A,v){A.feito(N.contrataJ(A.salvo.J.j,v))},dispensaJ(A,v,b){if(seguro(b,'Confirmar?')){N.dispensaJ(A.salvo.J.j,v);A.feito()}},focoJ(A,v){N.escolheFoco(A.salvo.J.j,v);A.feito()},testeJ(A){const{m,j}=A.salvo.J,r=N.teste(m,j);if(!r)A.aviso('Teste concluído: +30 de experiência e +6 pontos no carro.');A.feito(r)},
-  escCat(A,v){A.escCat=v;A.re()},
+  escCat(A,v){A.escCat=v;A.re()},ovCat(A,v){A.ovCat=v;A.re()},ovO(A,v){A.ovO=v;A.re()},
   caminhoJ(A,v){const n=A.novo;n.cat=v==='base'?'f4':v==='f1'?'f1':['f3','f2','fe'].includes(n.cat)?n.cat:'f3';n.equipe='';n.fica='';A.re()},catJ(A,v){A.novo.cat=v;A.novo.equipe='';A.re()},equipeJ(A,v){const n=A.novo;if(n.equipe!==v)n.fica='';n.equipe=v;A.re();mostraParc()},ficaJ(A,v){A.novo.fica=v;A.re()},
   criaJ(A){const n=A.novo;if(n.nome.trim().length<3)return A.aviso('Escreva o nome do seu piloto.');if(n.equipe&&!J.dupla(A.salvo.base,n.cat,n.equipe).some(p=>p.id===n.fica)){mostraParc();return A.aviso('Escolha quem corre com você na equipe.')}const m=mundoNovo(A),j=J.criaJogador(m,{...clona(n),nome:n.nome.trim(),fotoId:guardaFoto()});M.preenche(m,{jogadorId:'eu',so:true});if(n.cat==='f1'){A.salvo.stats.f1=1}N.arrumaJ(m,j);A.salvo.J={m,j};A.salva();A.tela('jogador')},
   assumeJ(A,v){const m=mundoNovo(A);A.salvo.J={m,j:J.assumePiloto(m,v)};A.salva();A.tela('jogador')},

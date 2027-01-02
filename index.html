@@ -12971,51 +12971,91 @@ return q;}`;
         this.fant = null;
       }
     }
+    // guia da pista: setas no traçado. A cor de cada trecho compara a velocidade do carro com a que aquele ponto aceita, contando chuva, pneu gasto e dano:
+    // verde acelera, amarelo alivia, vermelho freia. Conforme o carro perde velocidade, o vermelho volta a ser verde
     linhaIdeal(S2, sim, curvas) {
+      const tira2 = () => {
+        this.s.remove(this.lin);
+        this.lin.geometry.dispose();
+        this.lin.material.dispose();
+        this.lin = null;
+      };
       if (this.linC !== !!curvas) {
         this.linC = !!curvas;
-        if (this.lin) {
-          this.s.remove(this.lin);
-          this.lin.geometry.dispose();
-          this.lin = null;
-        }
+        if (this.lin) tira2();
       }
       if (this.lin && (this.linS !== S2 || !sim)) {
         this.lin.visible = false;
-        if (this.linS !== S2) {
-          this.s.remove(this.lin);
-          this.lin.geometry.dispose();
-          this.lin = null;
-        }
+        if (this.linS !== S2) tira2();
       }
       if (!sim || !S2) return;
       if (this.lin) {
         this.lin.visible = true;
         return;
       }
-      const P = S2.pista, n = P.N, po = new Float32Array((n + 1) * 6), co = new Float32Array((n + 1) * 6), ix = [];
+      const P = S2.pista, n = P.N, po = new Float32Array((n + 1) * 6), gu = new Float32Array((n + 1) * 6), ve = new Float32Array((n + 1) * 6), al = new Float32Array((n + 1) * 4), ix = [], q01 = (a, b, x) => {
+        const t2 = clamp((x - a) / (b - a), 0, 1);
+        return t2 * t2 * (3 - 2 * t2);
+      }, peso = new Float32Array(n), vis = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const s = i * P.ds, v0 = S2.pf.v(s, 0.93), v15 = S2.pf.v(s + 12, 0.93), a = (v15 * v15 - v0 * v0) / 24;
+        peso[i] = Math.max(q01(0.8, 3.5, -a), q01(2e-3, 6e-3, Math.abs(P.kl?.[i] || 0)));
+        vis[i] = !curvas || a < -1.2 || Math.abs(P.kl?.[i] || 0) > 4e-3 ? 1 : 0;
+      }
+      const R2 = Math.ceil(16 / P.ds);
       for (let i = 0; i <= n; i++) {
-        const j = i % n, s = j * P.ds, d = P.linha[j], v0 = S2.pf.v(s, 0.93), v15 = S2.pf.v(s + 12, 0.93), a = (v15 * v15 - v0 * v0) / 24, c = a < -7 ? [0.95, 0.16, 0.1] : a < -1.2 ? [1, 0.72, 0.1] : [0.12, 0.8, 0.38];
+        const j = i % n, s = j * P.ds, d = P.linha[j];
+        let m = 0;
+        for (let k = -R2; k <= R2; k++) m += vis[(j + k + n) % n];
+        m /= 2 * R2 + 1;
         for (const l of [0, 1]) {
-          const q = P.pos(s, d + (l ? 0.24 : -0.24)), k = (i * 2 + l) * 3;
-          po[k] = q.x;
-          po[k + 1] = q.y + 0.035;
-          po[k + 2] = q.z;
-          co.set(c, k);
+          const q = P.pos(s, d + (l ? 0.68 : -0.68)), k = i * 2 + l;
+          po.set([q.x, q.y + 0.035, q.z], k * 3);
+          gu.set([l ? 1 : -1, i * P.ds, peso[j]], k * 3);
+          ve.set([S2.pf.v(s, 0.45), S2.pf.v(s, 0.75), S2.pf.v(s, 1.05)], k * 3);
+          al[k * 2] = vis[j] ? 1 : m;
         }
-        if (i < n && i % 4 < 3 && (!curvas || a < -1.2 || Math.abs(P.kl?.[j] || 0) > 4e-3)) {
-          const a2 = i * 2;
-          ix.push(a2, a2 + 2, a2 + 1, a2 + 1, a2 + 2, a2 + 3);
+        if (i < n && m > 0) {
+          const a = i * 2;
+          ix.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
         }
       }
       const g = new THREE13.BufferGeometry();
       g.setAttribute("position", new THREE13.BufferAttribute(po, 3));
-      g.setAttribute("color", new THREE13.BufferAttribute(co, 3));
+      g.setAttribute("guia", new THREE13.BufferAttribute(gu, 3));
+      g.setAttribute("limite", new THREE13.BufferAttribute(ve, 3));
+      g.setAttribute("mostra", new THREE13.BufferAttribute(al, 2));
       g.setIndex(ix);
-      this.lin = new THREE13.Mesh(g, new THREE13.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.62, depthWrite: false, side: THREE13.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+      this.lin = new THREE13.Mesh(g, new THREE13.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE13.DoubleSide,
+        polygonOffset: true,
+        polygonOffsetFactor: -3,
+        polygonOffsetUnits: -3,
+        uniforms: { carro: { value: 0 }, v: { value: 0 }, volta: { value: P.L }, ader: { value: 0.93 } },
+        vertexShader: "uniform float ader;attribute vec3 guia,limite;attribute vec2 mostra;varying vec4 g;varying float m;void main(){float q=clamp((ader-.45)/.3,-.3,2.1);g=vec4(guia.xy,q<1.?mix(limite.x,limite.y,q):mix(limite.y,limite.z,q-1.),guia.z);m=mostra.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+        fragmentShader: `varying vec4 g;varying float m;uniform float carro,v,volta;void main(){float d=mod(g.y-carro+20.,volta)-20.;float a=smoothstep(1.5,7.,d)*(1.-smoothstep(150.,215.,d))*m;if(a<.01)discard;
+        float u=abs(g.x),vp=sqrt(v*v+3.*max(d,0.)),e=(vp/max(g.z,6.)-1.)*g.w;
+        vec3 c=mix(vec3(.03,.78,.20),vec3(1.,.66,.02),smoothstep(.015,.06,e));c=mix(c,vec3(.95,.03,.02),smoothstep(.075,.16,e));
+        float f=(g.y-(1.-u)*.62)/1.45,w=fwidth(f)*1.2,t=abs(fract(f)-.5),seta=1.-smoothstep(.27-w,.27+w,t),longe=smoothstep(.35,.9,w);seta=mix(seta,.62,longe);float bu=fwidth(u);seta*=1.-smoothstep(.98-bu*1.5,1.,u);
+        gl_FragColor=vec4(c*(1.5+.35*(1.-u)),a*seta*.92);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+      }));
       this.lin.frustumCulled = false;
+      this.lin.renderOrder = 2;
       this.linS = S2;
       this.s.add(this.lin);
+    }
+    _guia() {
+      const k = this.porId[this.foco];
+      if (!this.lin?.visible || !k) return;
+      const u = this.lin.material.uniforms, a = k.comp;
+      u.carro.value = a.s;
+      u.v.value = Math.max(0, a.c.vx);
+      u.ader.value = clamp(a.c.gripGeral() * 0.93, 0.36, 1);
     }
     foto(cat, equipe, piloto, g = 0) {
       const s = new THREE13.Scene();
@@ -13338,7 +13378,13 @@ return q;}`;
       if (this.oculta) return;
       this.nq = (this.nq ?? -1) + 1;
       if (this.salta && this.nq % this.salta) return;
-      if (this.retro) this._espelho(kF);
+      this._guia();
+      if (this.retro) {
+        const l = this.lin, v3 = l?.visible;
+        if (v3) l.visible = false;
+        this._espelho(kF);
+        if (v3) l.visible = true;
+      }
       this.r.render(this.s, this.cam);
       if (this.retro && this.modo !== "livre") this._poeEspelho();
     }
@@ -13461,6 +13507,7 @@ return q;}`;
         const x = lado ? i * W : 0, y = lado ? 0 : (1 - i) * H;
         r2.setViewport(x, y, W, H);
         r2.setScissor(x, y, W, H);
+        this._guia();
         r2.render(this.s, this.cam);
         v3.olhoR = (v3.olhoR || V()).copy(this.cam.position);
         for (const k of K4) v3[k] = this[k];
@@ -13631,7 +13678,7 @@ return q;}`;
         this._fov((m === "tcam" ? 62 : 66) + Math.min(22, vv * vv * 34e-4), dt, cort);
         return;
       }
-      const tr = this.olhaTras ? -1 : 1, dist = 6.2 * this.orb.z, h2 = 2.15 - Math.min(0.45, vv * 55e-4) + this.orb.x * 4;
+      const tr = this.olhaTras ? -1 : 1, dist = 6.2 * this.orb.z, h2 = 2.15 - Math.min(0.45, vv * 55e-4) + (this.lin?.visible && tr > 0 ? 0.85 : 0) + this.orb.x * 4;
       this.thc = cort || this.thc == null ? th : this.thc + ang(th - this.thc) * (1 - Math.exp(-7 * dt));
       const a = this.thc + this.orb.y + (tr < 0 ? Math.PI : 0);
       const rec = 1 + Math.min(0.16, vv * 16e-4);
@@ -18039,7 +18086,7 @@ return q;}`;
   var BASE = { tam: 1, op: 1, canhoto: false, pos: {} };
   var MODOS_DIR = [["botoes", "Setas"], ["volante", "Volante"], ["lados", "Tocar nos lados"], ["arrasta", "Arrastar o dedo"], ["inclina", "Girar o aparelho"]];
   var N2 = (d, o) => ({ autoMarcha: true, abs: true, travaLargada: true, ...o, dirig: d });
-  var DIFS = { facil: ["Fácil", N2("arcade", { tqAce: true, tc: true, ajudaDir: true, dirAj: 3, ajudaFreio: true, linha: true, linhaC: false, asaMan: false, danos: 0.5, tqK: 1.2 }), "Acelera e freia sozinho, ajuda a virar, e os botões ficam maiores."], medio: ["Médio", N2("inter", { tqAce: false, tc: true, ajudaDir: true, dirAj: 2, ajudaFreio: false, linha: true, linhaC: true, asaMan: false, danos: 1, tqK: 1 }), "Você acelera e freia. O carro ajuda nas curvas, não trava nem patina."], dificil: ["Difícil", N2("sim", { tqAce: false, tc: false, ajudaDir: false, ajudaFreio: false, linha: false, linhaC: true, asaMan: true, danos: 1.25, tqK: 0.9 }), "Sem linha na pista, a traseira escapa, batidas pesam mais, e a asa é sua."] };
+  var DIFS = { facil: ["Fácil", N2("arcade", { tqAce: true, tc: true, ajudaDir: true, dirAj: 3, ajudaFreio: true, linha: true, linhaC: false, asaMan: false, danos: 0.5, tqK: 1.2 }), "Acelera e freia sozinho, ajuda a virar, e os botões ficam maiores."], medio: ["Médio", N2("inter", { tqAce: false, tc: true, ajudaDir: true, dirAj: 2, ajudaFreio: false, linha: true, linhaC: false, asaMan: false, danos: 1, tqK: 1 }), "Você acelera e freia. O carro ajuda nas curvas, não trava nem patina."], dificil: ["Difícil", N2("sim", { tqAce: false, tc: false, ajudaDir: false, ajudaFreio: false, linha: false, linhaC: true, asaMan: true, danos: 1.25, tqK: 0.9 }), "Sem linha na pista, a traseira escapa, batidas pesam mais, e a asa é sua."] };
   var difDe = (c) => Object.keys(DIFS).find((k) => ["dirig", "tqAce", "tc", "ajudaDir", "ajudaFreio", "linha"].every((x) => !!DIFS[k][1][x] === !!c[x] && (x !== "dirig" || DIFS[k][1][x] === c[x])) && (!c.ajudaDir || DIFS[k][1].dirAj === +c.dirAj));
   var pct = (v3) => Math.round(v3 * 100) + "%";
   function blocoControles(A) {
@@ -20923,7 +20970,7 @@ return q;}`;
     b.classList.add("perigo");
     return false;
   };
-  var NIVEIS = { casual: ["Casual", { dirig: "arcade", autoMarcha: true, abs: true, tc: true, ajudaDir: true, dirAj: 3, ajudaFreio: true, linha: true, linhaC: false, asaMan: false, travaLargada: true, danos: 0.5, rebob: -1 }], padrao: ["Padrão", { dirig: "inter", autoMarcha: true, abs: true, tc: true, ajudaDir: true, dirAj: 2, ajudaFreio: false, linha: true, linhaC: true, asaMan: false, travaLargada: true, danos: 1, rebob: 5, tqAce: false }], experiente: ["Experiente", { dirig: "inter", autoMarcha: false, abs: true, tc: false, ajudaDir: false, ajudaFreio: false, linha: false, linhaC: true, asaMan: true, travaLargada: false, danos: 1, rebob: 3, tqAce: false }], simulacao: ["Simulação", { dirig: "sim", autoMarcha: false, abs: false, tc: false, ajudaDir: false, ajudaFreio: false, linha: false, linhaC: true, asaMan: true, travaLargada: false, danos: 1.25, rebob: 3, tqAce: false }] };
+  var NIVEIS = { casual: ["Casual", { dirig: "arcade", autoMarcha: true, abs: true, tc: true, ajudaDir: true, dirAj: 3, ajudaFreio: true, linha: true, linhaC: false, asaMan: false, travaLargada: true, danos: 0.5, rebob: -1 }], padrao: ["Padrão", { dirig: "inter", autoMarcha: true, abs: true, tc: true, ajudaDir: true, dirAj: 2, ajudaFreio: false, linha: true, linhaC: false, asaMan: false, travaLargada: true, danos: 1, rebob: 5, tqAce: false }], experiente: ["Experiente", { dirig: "inter", autoMarcha: false, abs: true, tc: false, ajudaDir: false, ajudaFreio: false, linha: false, linhaC: true, asaMan: true, travaLargada: false, danos: 1, rebob: 3, tqAce: false }], simulacao: ["Simulação", { dirig: "sim", autoMarcha: false, abs: false, tc: false, ajudaDir: false, ajudaFreio: false, linha: false, linhaC: true, asaMan: true, travaLargada: false, danos: 1.25, rebob: 3, tqAce: false }] };
   var AC = {
     ...acoesModos({ mundoNovo, registra: registra2, Evento, regras, forca, clona, guardaFoto }),
     abaS(A, v3) {
@@ -22804,7 +22851,7 @@ return q;}`;
       A.abaCf = aba;
       const ck = (k, t2) => campo3(t2, `<input type="checkbox" data-m="cfg.${k}" ${c[k] ? "checked" : ""}>`);
       const corpo2 = {
-        jogo: () => `<div class="duas"><section class="fx"><h2>Menu</h2>${campo3("Visual do início", `<select data-m="cfg.ini">${op3(VISUAIS, c.ini)}</select>`)}${campo3("Interface da corrida", `<select data-m="cfg.estilo">${op3(ESTILOS, estilo(c))}</select>`)}${campo3("Pilotos na pista inteira", `<select data-m="cfg.mapa">${op3(MAPAS, c.mapa || "foto")}</select>`)}<h2>Dirigibilidade</h2><p class="nt">Escolha um conjunto pronto ou ajuste cada ajuda.</p>${seg("nivel", Object.entries(NIVEIS).map(([k, v3]) => [k, v3[0]]), Object.keys(NIVEIS).find((k) => Object.entries(NIVEIS[k][1]).every(([a, b]) => c[a] === b)) || "")}${ck("tqAce", "Acelerar sozinho")}${campo3("Direção", `<select data-m="cfg.dirig">${op3([["arcade", "Arcade"], ["inter", "Intermediária"], ["sim", "Simulação"]], c.dirig)}</select>`)}${ck("autoMarcha", "Câmbio automático")}${ck("abs", "Freio antitravamento")}${ck("tc", "Controle de tração")}${ck("ajudaDir", "Ajuda para virar")}${c.ajudaDir ? campo3("Força da ajuda", `<select data-m="cfg.dirAj">${op3([[1, "Leve"], [2, "Média"], [3, "Forte"]], c.dirAj)}</select>`) : ""}${ck("ajudaFreio", "Freio automático nas curvas")}${ck("linha", "Traçado ideal na pista")}${ck("linhaC", "Traçado só nas curvas")}${ck("asaMan", "Abrir a asa móvel com um botão")}${campo3("Voltar no tempo", `<select data-m="cfg.rebob">${op3([[-1, "Sem limite"], [5, "5 por corrida"], [3, "3 por corrida"], [0, "Desligado"]], c.rebob)}</select>`)}${ck("largAuto", "Acelerar sozinho na largada")}${ck("travaLargada", "Segurar o carro até as luzes apagarem")}</section><section class="fx"><h2>Corrida</h2>${campo3(`Danos <b>${Math.round(c.danos * 100)}%</b>`, `<input type="range" min="0" max="1.5" step="0.25" data-m="cfg.danos" value="${c.danos}">`)}${ck("falhas", "Falhas mecânicas")}${ck("fatais", "Acidentes que encerram a carreira (1 em 1000)")}${ck("boxMao", "Troca de pneus depende dos seus toques")}${ck("conversa", "Conversa com o engenheiro no rádio")}${campo3("Decisões durante a corrida", `<select data-m="cfg.decide">${op3([["eu", "Eu decido"], ["ia", "Automáticas"]], c.decide)}</select>`)}${ck("cenas", "Apresentação da pista, grid e pódio")}${ck("cenaSempre", "Apresentação completa também em pista já vista")}${ck("difAuto", "Ajustar a dificuldade ao meu ritmo")}${campo3("Treinos livres na Fórmula 1", `<select data-m="cfg.treinos">${op3([[3, "Três treinos"], [2, "Dois treinos"], [1, "Um treino"], [0, "Sem treinos"]], c.treinos)}</select>`)}${ck("sc", "Safety car e bandeira vermelha")}${ck("punicoes", "Punições")}${ck("formacao", "Volta de apresentação nas carreiras")}${campo3("Voltas nas carreiras", `<select data-m="cfg.dist">${op3([[0.1, "10% da distância real"], [0.15, "15%"], [0.25, "25%"], [0.5, "50%"], [1, "100%"]], c.dist)}</select>`)}${campo3(`Dificuldade das carreiras <b>${c.dif}</b>`, `<input type="range" min="0" max="100" step="5" data-m="cfg.dif" value="${c.dif}">`)}${campo3("Tempo para decidir", `<select data-m="cfg.tempoDecisao">${op3([[8, "8 segundos"], [14, "14 segundos"], [25, "25 segundos"]], c.tempoDecisao)}</select>`)}</section></div>`,
+        jogo: () => `<div class="duas"><section class="fx"><h2>Menu</h2>${campo3("Visual do início", `<select data-m="cfg.ini">${op3(VISUAIS, c.ini)}</select>`)}${campo3("Interface da corrida", `<select data-m="cfg.estilo">${op3(ESTILOS, estilo(c))}</select>`)}${campo3("Pilotos na pista inteira", `<select data-m="cfg.mapa">${op3(MAPAS, c.mapa || "foto")}</select>`)}<h2>Dirigibilidade</h2><p class="nt">Escolha um conjunto pronto ou ajuste cada ajuda.</p>${seg("nivel", Object.entries(NIVEIS).map(([k, v3]) => [k, v3[0]]), Object.keys(NIVEIS).find((k) => Object.entries(NIVEIS[k][1]).every(([a, b]) => c[a] === b)) || "")}${ck("tqAce", "Acelerar sozinho")}${campo3("Direção", `<select data-m="cfg.dirig">${op3([["arcade", "Arcade"], ["inter", "Intermediária"], ["sim", "Simulação"]], c.dirig)}</select>`)}${ck("autoMarcha", "Câmbio automático")}${ck("abs", "Freio antitravamento")}${ck("tc", "Controle de tração")}${ck("ajudaDir", "Ajuda para virar")}${c.ajudaDir ? campo3("Força da ajuda", `<select data-m="cfg.dirAj">${op3([[1, "Leve"], [2, "Média"], [3, "Forte"]], c.dirAj)}</select>`) : ""}${ck("ajudaFreio", "Freio automático nas curvas")}${ck("linha", "Guia na pista (setas que mudam de cor)")}${ck("linhaC", "Guia só nas freadas e curvas")}${ck("asaMan", "Abrir a asa móvel com um botão")}${campo3("Voltar no tempo", `<select data-m="cfg.rebob">${op3([[-1, "Sem limite"], [5, "5 por corrida"], [3, "3 por corrida"], [0, "Desligado"]], c.rebob)}</select>`)}${ck("largAuto", "Acelerar sozinho na largada")}${ck("travaLargada", "Segurar o carro até as luzes apagarem")}</section><section class="fx"><h2>Corrida</h2>${campo3(`Danos <b>${Math.round(c.danos * 100)}%</b>`, `<input type="range" min="0" max="1.5" step="0.25" data-m="cfg.danos" value="${c.danos}">`)}${ck("falhas", "Falhas mecânicas")}${ck("fatais", "Acidentes que encerram a carreira (1 em 1000)")}${ck("boxMao", "Troca de pneus depende dos seus toques")}${ck("conversa", "Conversa com o engenheiro no rádio")}${campo3("Decisões durante a corrida", `<select data-m="cfg.decide">${op3([["eu", "Eu decido"], ["ia", "Automáticas"]], c.decide)}</select>`)}${ck("cenas", "Apresentação da pista, grid e pódio")}${ck("cenaSempre", "Apresentação completa também em pista já vista")}${ck("difAuto", "Ajustar a dificuldade ao meu ritmo")}${campo3("Treinos livres na Fórmula 1", `<select data-m="cfg.treinos">${op3([[3, "Três treinos"], [2, "Dois treinos"], [1, "Um treino"], [0, "Sem treinos"]], c.treinos)}</select>`)}${ck("sc", "Safety car e bandeira vermelha")}${ck("punicoes", "Punições")}${ck("formacao", "Volta de apresentação nas carreiras")}${campo3("Voltas nas carreiras", `<select data-m="cfg.dist">${op3([[0.1, "10% da distância real"], [0.15, "15%"], [0.25, "25%"], [0.5, "50%"], [1, "100%"]], c.dist)}</select>`)}${campo3(`Dificuldade das carreiras <b>${c.dif}</b>`, `<input type="range" min="0" max="100" step="5" data-m="cfg.dif" value="${c.dif}">`)}${campo3("Tempo para decidir", `<select data-m="cfg.tempoDecisao">${op3([[8, "8 segundos"], [14, "14 segundos"], [25, "25 segundos"]], c.tempoDecisao)}</select>`)}</section></div>`,
         controles: () => `<div class="lb">${bt("guiaPainel", "O que é cada item do painel", "", "sec")}</div><p class="nt">Clique em um comando e aperte a nova tecla. As teclas 1 a 6 escolhem a câmera.</p><div class="tec">${Object.entries(ACOES).map(([k, [n]]) => `<div><span>${n}</span>${bt("tecla", A.entrada.teclas(k).map(nomeTecla).join(" ou "), k, "sec")}</div>`).join("")}</div>${bt("teclasPadrao", "Voltar às teclas padrão", "", "sec")}<h2>Gamepad</h2><p>Direção no analógico esquerdo, RT acelera, LT freia, RB ou A sobe marcha, LB ou X desce, B usa energia extra, Y troca o modo (ou abre a asa, se ela for manual), apertar o analógico esquerdo volta no tempo, Select troca a câmera, Start pausa. No direcional: cima muda a energia, baixo pede box, esquerda escolhe o pneu, direita troca o painel do carro ou, na Fórmula E, ativa o modo de ataque.</p><p class="nt">${A.entrada.gp ? "Controle conectado: " + h(A.entrada.gp.id) : "Nenhum controle conectado. Ligue e aperte um botão."}</p>`,
         celular: () => `<div class="duas"><section class="fx um"><h2>Dirigir na tela</h2>${blocoControles(A)}${c.tqDir === "lados" ? "" : ck("tqAce", "Acelerar sozinho (você só vira e freia)")}${ck("tqLimpo", "Tela limpa: só o essencial enquanto você dirige")}${ck("tqVib", "Vibrar nos botões e nas batidas")}${campo3("Mostrar os botões", `<select data-m="cfg.toque">${op3([["auto", "Só em telas de toque"], ["sim", "Sempre"], ["nao", "Nunca"]], c.toque)}</select>`)}</section><section><h2>Como tela cheia</h2><p>No iPhone, abra o link do jogo no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Ele passa a abrir sem as barras do navegador.</p><p>No Android, use o botão abaixo ou o mesmo caminho no menu do navegador.</p>${document.fullscreenEnabled ? bt("cheia", "Tela cheia", "", "sec") : ""}<p class="nt">O jogo funciona em pé, mas deitado mostra mais pista. A inclinação precisa do jogo aberto por um link https. O vibrador não existe no Safari do iPhone.</p></section></div>`,
         video: () => `<div class="fx um">${campo3("Qualidade gráfica", `<select data-m="cfg.q">${op3([[0, "Baixa"], [1, "Média"], [2, "Alta"]], c.q)}</select>`)}<p class="nt">A baixa desliga sombras e reduz árvores e resolução.</p>${ck("retro", "Retrovisor no alto da tela")}<p class="nt">O retrovisor desenha a pista duas vezes e pesa mais.</p>${campo3("Painel no Manual", `<select data-m="cfg.hudP">${op3([["jogo", "Painel do piloto"], ["paineis", "Painéis de TV"], ["limpo", "Tela limpa"]], c.hudP)}</select>`)}${ck("fps", "Mostrar quadros por segundo")}</div>`,
@@ -24394,7 +24441,7 @@ return q;}`;
     f?.();
   };
   var respira = () => new Promise((r2) => ++vezR % 2 || document.hidden ? (segue = r2, canal.port2.postMessage(0)) : setTimeout(r2));
-  var CFG = { estilo: "original", guia: false, difAuto: true, cenaSempre: false, mfd: false, tqLimpo: true, cenas: true, fatais: true, boxMao: true, treinos: 3, conversa: true, toque: "auto", tqDir: "arrasta", tqAce: false, tqK: 1, tqSen: 1, tqSenI: 1, tqSenB: 1, tqFolga: 2, esc: [], tqVib: true, asaMan: false, retro: true, largAuto: true, v5: true, v6: true, v7: true, linhaC: false, hudP: "jogo", camM: "perseg", rebob: 5, dirig: "inter", autoMarcha: true, abs: true, tc: true, ajudaDir: true, dirAj: 2, ajudaFreio: false, linha: true, travaLargada: true, danos: 1, falhas: true, sc: true, punicoes: true, formacao: false, dist: 1, dif: 70, tempoDecisao: 14, q: 1, fps: false, vol: 0.6, narr: true, voz: false, texto: 1, dalt: "", calmo: false, layout: "tv", modoIni: "manual", decide: "eu", vista: "mapa", mapa: "foto", tabG: false, ini: 2 };
+  var CFG = { estilo: "original", guia: false, difAuto: true, cenaSempre: false, mfd: false, tqLimpo: true, cenas: true, fatais: true, boxMao: true, treinos: 3, conversa: true, toque: "auto", tqDir: "arrasta", tqAce: false, tqK: 1, tqSen: 1, tqSenI: 1, tqSenB: 1, tqFolga: 2, esc: [], tqVib: true, asaMan: false, retro: true, largAuto: true, v5: true, v6: true, v7: true, v8: true, linhaC: false, hudP: "jogo", camM: "perseg", rebob: 5, dirig: "inter", autoMarcha: true, abs: true, tc: true, ajudaDir: true, dirAj: 2, ajudaFreio: false, linha: true, travaLargada: true, danos: 1, falhas: true, sc: true, punicoes: true, formacao: false, dist: 1, dif: 70, tempoDecisao: 14, q: 1, fps: false, vol: 0.6, narr: true, voz: false, texto: 1, dalt: "", calmo: false, layout: "tv", modoIni: "manual", decide: "eu", vista: "mapa", mapa: "foto", tabG: false, ini: 2 };
   var App = class {
     constructor() {
       const s = le() || {};
@@ -24402,6 +24449,7 @@ return q;}`;
       if (s.cfg && !s.cfg.v5) Object.assign(this.cfg, { retro: true, largAuto: true, v5: true });
       if (s.cfg && !s.cfg.v6) Object.assign(this.cfg, { dist: 1, v6: true });
       if (s.cfg && !s.cfg.v7) Object.assign(this.cfg, { v7: true }, s.cfg.ajudaDir ? { dirAj: 3 } : s.cfg.dirig === "sim" ? { ajudaDir: false } : { ajudaDir: true, dirAj: 2 });
+      if (s.cfg && !s.cfg.v8) Object.assign(this.cfg, { v8: true, linhaC: false });
       if (!s.cfg && temToque()) Object.assign(this.cfg, { q: 0 }, NIVEIS.casual[1]);
       if (this.cfg.layout === "completo" && !this.cfg.abertos) this.cfg.layout = "tv";
       this.salvo = { base: null, J: null, C: null, recordes: {}, stats: {}, conq: {}, desafios: {}, fant: {}, vistas: {}, ...s.salvo };

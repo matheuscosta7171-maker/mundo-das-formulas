@@ -79,6 +79,7 @@ export class Sessao{
     this.msg(this.tipo==='solo'?'Pista livre. Boa volta!':'Pista aberta','verde')}
   msg(txt,tipo='info',quem){const m={t:this.t,txt,tipo,quem,volta:this.voltaLider};this.msgs.push(m);this.eventos.push({ev:'msg',...m})}
   evento(ev,o){this.eventos.push({ev,t:this.t,...o})}
+  dica(a,txt){this.radio(a,txt);if(a===this.meu)this.evento('dica',{id:a.id,txt})} // aviso do engenheiro: aparece na tela e some sozinho
   radio(a,txt){if(a===this.meu||a.jogador)this.msg(txt,'radio',a.id)}
   // ---------------------------------------------------------------- passo principal
   tick(){
@@ -315,7 +316,7 @@ export class Sessao{
       if(a.alerta.t<=0){const n={motor:'falha no motor',cambio:'falha no câmbio',energia:'falha no sistema de energia'}[a.alerta.k];if(this.rng.chance(.62)){this.abandona(a,n)}else{c.falha[a.alerta.k]=.4;a.alerta=null}}return}
     const base=(a===this.meu?.05:.13)/Math.max(200,this.durEst)*(2-conf)*(1-conf*.35);const f=[.55,1,1.5,2.4][a.cmdo.ritmo]*(1+Math.max(0,this.clima.temp-24)*.03)*(1+Math.min(1.5,(a.esforco||0)/Math.max(60,this.durEst*.05)))*(this.neutra?.2:1);
     if(this.rng.n()<base*f*dt*1.6){const k=this.rng.um(this.cat.ele?['motor','cambio','energia']:['motor','motor','cambio']);a.alerta={k:this.cat.eletrico&&k==='motor'?'energia':k,t:this.durEst*this.rng.faixa(.03,.09)+15,alivio:0,cura:this.durEst*.03+12};
-      this.radio(a,`Atenção: ${ {motor:'temperatura do motor subindo',cambio:'vibração no câmbio',energia:'perda no sistema de energia'}[a.alerta.k]}. Reduza o ritmo.`);this.evento('alerta',{id:a.id})}
+      this[a.modo==='manual'?'dica':'radio'](a,`Atenção: ${ {motor:'temperatura do motor subindo',cambio:'vibração no câmbio',energia:'perda no sistema de energia'}[a.alerta.k]}. Reduza o ritmo.`);this.evento('alerta',{id:a.id})}
   }
   perfConf(a){return clamp(a.c.perf.conf??1,.3,1.6)}
   _chamaSC(local){const P=this.pista;this.nSC=(this.nSC||0)+1;this.neutra='sc';this.sc={s:mod(P.box.fim-6,P.L),d:P.box.lado*(P.meia+2),v:0,puxa:false,t:this.t,min:this.t+Math.min(75,this.vRef*.9),sai:false,th:0,x:0,z:0,y:0};this.msg(`Safety car na pista (${local})`,'sc');this.evento('sc',{tipo:'sc'})}
@@ -368,7 +369,10 @@ export class Sessao{
   }
   // a pessoa responde às decisões cruciais? Na simulação direta, não; ao pular voltas, sim: o pulo para na decisão
   get escolhe(){return this.decAuto===false&&(!this.simulando||!!this.pulando)}
-  _pergunta(a,id,titulo,texto,opcoes,rec,cru){a.perg=a.perg||{};if(this.decisao||this.t<(a.adia||0)||this.t<(a.perg[id]||0))return;a.perg[id]=this.t+Math.max(35,this.vRef*(id==='box'||id==='clima'?1.1:.8));this.decisao={a,id,titulo,texto,opcoes,rec:rec??melhor(opcoes),ini:this.t,ate:this.t+(this.o.tempoDecisao||14),cru:(cru||CRU.has(id))&&a.modo!=='manual'};if(this.decAuto||a.modo==='auto'&&!(this.decisao.cru&&this.escolhe))return this.responde(this.decisao.rec,1);this.evento('decisao',{})}
+  _pergunta(a,id,titulo,texto,opcoes,rec,cru){
+    // no Manual nada de cartão na frente da pista: parada e chuva viram um aviso de rádio, e quem dirige pede o box se quiser
+    if(a.modo==='manual'){a.perg=a.perg||{};if(this.t<(a.perg[id]||0)||this.simulando)return;a.perg[id]=this.t+this.vRef*2;if(id==='box'||id==='clima')this.dica(a,`${texto} ${opcoes[0].t.replace('Parar e pôr','Pneu')} pronto, peça o box quando quiser.`);if(id==='box'&&a.plano[0]&&a.dist/this.pista.L+1>=a.plano[0].volta)a.plano.shift();return}
+    a.perg=a.perg||{};if(this.decisao||this.t<(a.adia||0)||this.t<(a.perg[id]||0))return;a.perg[id]=this.t+Math.max(35,this.vRef*(id==='box'||id==='clima'?1.1:.8));this.decisao={a,id,titulo,texto,opcoes,rec:rec??melhor(opcoes),ini:this.t,ate:this.t+(this.o.tempoDecisao||14),cru:(cru||CRU.has(id))};if(this.decAuto||a.modo==='auto'&&!(this.decisao.cru&&this.escolhe))return this.responde(this.decisao.rec,1);this.evento('decisao',{})}
   cruciais(a){if(this.tipo==='corrida'&&a===this.meu){if(a.fim||a.fora)fechaConta(this,a);cruciais(this,a)}}
   perguntasTaticas(a){this.cruciais(a);taticas(this,a)} // chamada pela interface a cada segundo para o meu carro
   responde(i,auto){const d=this.decisao;if(!d)return;this.decisao=null;const q=d.opcoes[i],ok=q.p==null||q.est?null:q.p>=1||this.rng.chance(q.p);q.f(ok);if(!['box','clima','alerta'].includes(d.id))this.tDec=this.t;

@@ -6228,7 +6228,7 @@ void main() {
   var chanceSegurar = (a, b) => clamp(0.52 + (a.passo - b.passo) * 6 + (a.piloto.at.def - b.piloto.at.vel) * 5e-3 + (des(b) - des(a)) * 0.35 - (b.podeAsa ? 0.08 : 0), 0.12, 0.88);
   function taticas(S2, a) {
     volta(S2, a);
-    if (S2.decisao || S2.estado !== "corrida" || a.fora || a.trilho || a.fim || S2.t - S2.tVerde < 20) return;
+    if (a.modo === "manual" || S2.decisao || S2.estado !== "corrida" || a.fora || a.trilho || a.fim || S2.t - S2.tVerde < 20) return;
     const o = a.cmdo, at2 = a.piloto.at;
     if (S2.neutra) {
       a.viuNeutra = S2.t;
@@ -6237,8 +6237,7 @@ void main() {
     if (a.alerta && o.ritmo > 0 && !a.poupa) return S2._pergunta(a, "alerta", "Risco de quebra", `O sensor de ${{ motor: "motor", cambio: "câmbio", energia: "energia" }[a.alerta.k]} está fora do normal.`, [
       { t: "Poupar o carro", p: 0.95, est: 1, g: "a peça volta ao normal", r: "perde perto de 1 s por volta", f: () => {
         a.poupa = true;
-        if (a.modo === "manual") efeito(S2, a, -0.014, S2.durEst * 0.03 + 14);
-        else postura(S2, a, { ritmo: 0 }, S2.durEst * 0.03 + 16);
+        postura(S2, a, { ritmo: 0 }, S2.durEst * 0.03 + 16);
       } },
       { t: "Manter o ritmo", p: 0.38, est: 1, g: "segura a posição", r: "o carro pode parar", f: () => {
         a.firme = true;
@@ -6836,6 +6835,11 @@ void main() {
     evento(ev, o) {
       this.eventos.push({ ev, t: this.t, ...o });
     }
+    dica(a, txt2) {
+      this.radio(a, txt2);
+      if (a === this.meu) this.evento("dica", { id: a.id, txt: txt2 });
+    }
+    // aviso do engenheiro: aparece na tela e some sozinho
     radio(a, txt2) {
       if (a === this.meu || a.jogador) this.msg(txt2, "radio", a.id);
     }
@@ -7844,7 +7848,7 @@ void main() {
       if (this.rng.n() < base2 * f * dt * 1.6) {
         const k = this.rng.um(this.cat.ele ? ["motor", "cambio", "energia"] : ["motor", "motor", "cambio"]);
         a.alerta = { k: this.cat.eletrico && k === "motor" ? "energia" : k, t: this.durEst * this.rng.faixa(0.03, 0.09) + 15, alivio: 0, cura: this.durEst * 0.03 + 12 };
-        this.radio(a, `Atenção: ${{ motor: "temperatura do motor subindo", cambio: "vibração no câmbio", energia: "perda no sistema de energia" }[a.alerta.k]}. Reduza o ritmo.`);
+        this[a.modo === "manual" ? "dica" : "radio"](a, `Atenção: ${{ motor: "temperatura do motor subindo", cambio: "vibração no câmbio", energia: "perda no sistema de energia" }[a.alerta.k]}. Reduza o ritmo.`);
         this.evento("alerta", { id: a.id });
       }
     }
@@ -8052,10 +8056,18 @@ void main() {
       return this.decAuto === false && (!this.simulando || !!this.pulando);
     }
     _pergunta(a, id, titulo, texto, opcoes, rec, cru) {
+      if (a.modo === "manual") {
+        a.perg = a.perg || {};
+        if (this.t < (a.perg[id] || 0) || this.simulando) return;
+        a.perg[id] = this.t + this.vRef * 2;
+        if (id === "box" || id === "clima") this.dica(a, `${texto} ${opcoes[0].t.replace("Parar e pôr", "Pneu")} pronto, peça o box quando quiser.`);
+        if (id === "box" && a.plano[0] && a.dist / this.pista.L + 1 >= a.plano[0].volta) a.plano.shift();
+        return;
+      }
       a.perg = a.perg || {};
       if (this.decisao || this.t < (a.adia || 0) || this.t < (a.perg[id] || 0)) return;
       a.perg[id] = this.t + Math.max(35, this.vRef * (id === "box" || id === "clima" ? 1.1 : 0.8));
-      this.decisao = { a, id, titulo, texto, opcoes, rec: rec ?? melhor(opcoes), ini: this.t, ate: this.t + (this.o.tempoDecisao || 14), cru: (cru || CRU.has(id)) && a.modo !== "manual" };
+      this.decisao = { a, id, titulo, texto, opcoes, rec: rec ?? melhor(opcoes), ini: this.t, ate: this.t + (this.o.tempoDecisao || 14), cru: cru || CRU.has(id) };
       if (this.decAuto || a.modo === "auto" && !(this.decisao.cru && this.escolhe)) return this.responde(this.decisao.rec, 1);
       this.evento("decisao", {});
     }
@@ -21557,7 +21569,7 @@ return q;}`;
     _como(A, ev, e, corr) {
       const k = ev.sim === e.t ? "simula" : ev.modo === "manual" ? "manual" : "ass", O = [["manual", "Correr", "Você dirige o carro."], ["ass", "Simulação assistida", "A IA dirige, você assiste e pode acelerar o tempo."], ["simula", "Simular", "Vai direto para o resultado."]];
       return `<h3>Como fazer ${{ treino: "este treino", quali: "a classificação" }[e.t] || "a corrida"}</h3><div class="como">${O.map(([v3, n, d]) => `<button data-a="como" data-v="${v3}" aria-pressed="${v3 === k}"><b>${n}</b><span>${d}</span></button>`).join("")}</div>
-      ${k === "manual" ? `${blocoJeito(A, { corr })}${corr ? `<p class="nt">Decisões que aparecem durante a corrida, cada uma com a chance de dar certo</p>${segDecide(A.cfg)}` : ""}` : k === "ass" ? `<p class="nt">Quem decide ritmo, pneus e paradas?</p>${seg("modoEv", [["estr", "Eu decido, com a chance de cada opção"], ["auto", "A equipe cuida disso"]], ev.modo)}${corr ? `<p class="nt">E as decisões cruciais, que podem valer a corrida? Elas aparecem nos dois casos, e a prova espera a sua escolha.</p>${segDecide(A.cfg)}` : ""}<p class="nt">Que visão você quer?</p>${seg("vista", VISTAS, A.cfg.vista)}<p class="nt">Dá para trocar a visão durante a sessão. Você pode assumir o volante no meio da sessão.</p>` : ""}
+      ${k === "manual" ? `${blocoJeito(A, { corr })}${corr ? '<p class="nt">Sem cartões de decisão na tela. O engenheiro avisa pelo rádio, e você pede o box quando quiser.</p>' : ""}` : k === "ass" ? `<p class="nt">Quem decide ritmo, pneus e paradas?</p>${seg("modoEv", [["estr", "Eu decido, com a chance de cada opção"], ["auto", "A equipe cuida disso"]], ev.modo)}${corr ? `<p class="nt">E as decisões cruciais, que podem valer a corrida? Elas aparecem nos dois casos, e a prova espera a sua escolha.</p>${segDecide(A.cfg)}` : ""}<p class="nt">Que visão você quer?</p>${seg("vista", VISTAS, A.cfg.vista)}<p class="nt">Dá para trocar a visão durante a sessão. Você pode assumir o volante no meio da sessão.</p>` : ""}
       <div class="lb">${k === "simula" ? bt("simular", "Simular agora", "", "pri") : bt("correr", k === "ass" ? "Assistir" : corr ? "Ir para o grid" : "Ir para a pista", "", "pri")}</div>`;
     },
     _grid(ev) {
@@ -21863,7 +21875,7 @@ return q;}`;
     tutorial(A) {
       const t2 = (k) => A.entrada.teclas(k).map(nomeTecla)[0];
       const Q = A.toque;
-      return cab2("Tutorial", "O essencial em dois minutos.", volta5()) + (Q ? `<div class="tut"><section><h2>Três modos de controle</h2><p>Os botões ficam no alto da tela e trocam durante a corrida, sem pausar.</p><ul><li><b class="m-auto">Automático</b> a IA faz tudo e você assiste.</li><li><b class="m-estr">Estrategista</b> a IA dirige e você decide ritmo, energia, pneus e paradas.</li><li><b class="m-manual">Manual</b> você dirige. Há 3 segundos de contagem antes de assumir o volante.</li></ul></section><section><h2>Dirigir com o dedo</h2><p>Encoste o polegar na metade esquerda da tela e arraste para os lados: esse é o volante. À direita ficam os pedais. Siga a faixa no asfalto: verde acelera, amarelo alivia, vermelho freia. </p></section><section><h2>Do seu jeito</h2><p>No Manual, toque em Controles no menu do alto (ou no botão •••). Lá você escolhe entre arrastar o dedo, girar o aparelho como um volante ou usar setas, ajusta a sensibilidade e muda cada botão de lugar e de tamanho.</p></section><section><h2>Tela livre</h2><p>O × fecha a classificação, o painel de baixo ou a barra de botões. No lugar deles fica um botão pequeno que traz tudo de volta. Em Painéis, Esconder tudo deixa só a corrida.</p></section><section><h2>Boxes e energia</h2><p>Box pede a parada e Pneu escolhe o composto. O limitador é automático, mas a troca depende de você: toque bem rápido no botão grande para os mecânicos acelerarem. Segure Extra para gastar a energia da bateria.</p></section><section><h2>Errou?</h2><p>Voltar no tempo desfaz os últimos segundos. Se o carro ficou parado fora da pista, aparece o botão Voltar à pista.</p></section><section><h2>Assistir e comandar</h2><p>Toque em um piloto na tabela, no mapa ou na pista para acompanhá-lo. A coluna em abas mostra estratégia, pista, rádio e tempos. O botão da câmera troca a vista.</p></section><section><h2>Engenheiro</h2><p>Ele fala com você durante a sessão. Toque em Rádio para perguntar sobre pneus, diferença, chuva, plano ou carro. Quando aparecer uma decisão, você tem alguns segundos. Sem resposta, a IA escolhe a opção recomendada.</p></section></div><div class="lb">${bt("guiaVai", "Fazer a corrida guiada", "", "pri")}${bt("tutorialVai", "Só uma volta de treino", "", "sec")}</div>` : `<div class="tut"><section><h2>Três modos de controle</h2><p>Aperte <kbd>${t2("modo")}</kbd> para alternar durante a corrida, sem pausar.</p><ul><li><b class="m-auto">Automático</b> a IA faz tudo e você assiste.</li><li><b class="m-estr">Estrategista</b> a IA dirige e você decide ritmo, energia, pneus e paradas.</li><li><b class="m-manual">Manual</b> você dirige. Há 3 segundos de contagem antes de assumir o volante.</li></ul></section><section><h2>Dirigir</h2><p><kbd>${t2("acelera")}</kbd> acelera, <kbd>${t2("freia")}</kbd> freia, <kbd>${t2("esq")}</kbd> e <kbd>${t2("dir")}</kbd> viram. As setas também servem. <kbd>${t2("boost")}</kbd> usa energia extra. Siga a faixa no asfalto: verde acelera, amarelo alivia, vermelho freia.</p></section><section><h2>Voltar no tempo e painel</h2><p>Errou no Manual? <kbd>${t2("rebobina")}</kbd> volta alguns segundos da corrida. <kbd>${t2("mfd")}</kbd> troca a página do painel do carro. Se preferir abrir a asa você mesmo, ligue a opção em Configurações, Jogo, e use <kbd>${t2("asa")}</kbd> na zona de reta.</p></section><section><h2>Boxes</h2><p><kbd>${t2("box")}</kbd> pede a parada e <kbd>${t2("pneu")}</kbd> escolhe o pneu. No Manual, entre na faixa dos boxes: o limitador é automático e o volante volta na saída. Na troca de pneus, aperte <kbd>Espaço</kbd> bem rápido, ou clique no botão, para os mecânicos acelerarem. <kbd>${t2("radio")}</kbd> abre as perguntas ao engenheiro.</p></section><section><h2>Transmissão</h2><p><kbd>1</kbd> a <kbd>6</kbd> trocam a câmera. Clique em um piloto na pista, na tabela ou no mapa para acompanhá-lo. <kbd>${t2("pausa")}</kbd> pausa, <kbd>+</kbd> e <kbd>-</kbd> mudam a velocidade fora do Manual, <kbd>${t2("layout")}</kbd> troca os painéis entre Completo, TV e Limpo. Arraste os painéis pelo título e redimensione pelo canto. O × fecha um painel ou a barra, e um botão pequeno no alto traz de volta.</p></section><section><h2>Engenheiro</h2><p>Quando aparecer uma decisão, você tem alguns segundos. Sem resposta, a IA escolhe a opção recomendada.</p></section></div><div class="lb">${bt("guiaVai", "Fazer a corrida guiada", "", "pri")}${bt("tutorialVai", "Só uma volta de treino", "", "sec")}</div>`);
+      return cab2("Tutorial", "O essencial em dois minutos.", volta5()) + (Q ? `<div class="tut"><section><h2>Três modos de controle</h2><p>Os botões ficam no alto da tela e trocam durante a corrida, sem pausar.</p><ul><li><b class="m-auto">Automático</b> a IA faz tudo e você assiste.</li><li><b class="m-estr">Estrategista</b> a IA dirige e você decide ritmo, energia, pneus e paradas.</li><li><b class="m-manual">Manual</b> você dirige. Há 3 segundos de contagem antes de assumir o volante.</li></ul></section><section><h2>Dirigir com o dedo</h2><p>Encoste o polegar na metade esquerda da tela e arraste para os lados: esse é o volante. À direita ficam os pedais. Siga a faixa no asfalto: verde acelera, amarelo alivia, vermelho freia. </p></section><section><h2>Do seu jeito</h2><p>No Manual, toque em Controles no menu do alto (ou no botão •••). Lá você escolhe entre arrastar o dedo, girar o aparelho como um volante ou usar setas, ajusta a sensibilidade e muda cada botão de lugar e de tamanho.</p></section><section><h2>Tela livre</h2><p>O × fecha a classificação, o painel de baixo ou a barra de botões. No lugar deles fica um botão pequeno que traz tudo de volta. Em Painéis, Esconder tudo deixa só a corrida.</p></section><section><h2>Boxes e energia</h2><p>Box pede a parada e Pneu escolhe o composto. O limitador é automático, mas a troca depende de você: toque bem rápido no botão grande para os mecânicos acelerarem. Segure Extra para gastar a energia da bateria.</p></section><section><h2>Errou?</h2><p>Voltar no tempo desfaz os últimos segundos. Se o carro ficou parado fora da pista, aparece o botão Voltar à pista.</p></section><section><h2>Assistir e comandar</h2><p>Toque em um piloto na tabela, no mapa ou na pista para acompanhá-lo. A coluna em abas mostra estratégia, pista, rádio e tempos. O botão da câmera troca a vista.</p></section><section><h2>Engenheiro</h2><p>Ele fala com você durante a sessão. Toque em Rádio para perguntar sobre pneus, diferença, chuva, plano ou carro. No Manual, ele só avisa pelo rádio. Na Simulação assistida, aparecem decisões: as comuns têm alguns segundos, e nas cruciais a corrida espera por você.</p></section></div><div class="lb">${bt("guiaVai", "Fazer a corrida guiada", "", "pri")}${bt("tutorialVai", "Só uma volta de treino", "", "sec")}</div>` : `<div class="tut"><section><h2>Três modos de controle</h2><p>Aperte <kbd>${t2("modo")}</kbd> para alternar durante a corrida, sem pausar.</p><ul><li><b class="m-auto">Automático</b> a IA faz tudo e você assiste.</li><li><b class="m-estr">Estrategista</b> a IA dirige e você decide ritmo, energia, pneus e paradas.</li><li><b class="m-manual">Manual</b> você dirige. Há 3 segundos de contagem antes de assumir o volante.</li></ul></section><section><h2>Dirigir</h2><p><kbd>${t2("acelera")}</kbd> acelera, <kbd>${t2("freia")}</kbd> freia, <kbd>${t2("esq")}</kbd> e <kbd>${t2("dir")}</kbd> viram. As setas também servem. <kbd>${t2("boost")}</kbd> usa energia extra. Siga a faixa no asfalto: verde acelera, amarelo alivia, vermelho freia.</p></section><section><h2>Voltar no tempo e painel</h2><p>Errou no Manual? <kbd>${t2("rebobina")}</kbd> volta alguns segundos da corrida. <kbd>${t2("mfd")}</kbd> troca a página do painel do carro. Se preferir abrir a asa você mesmo, ligue a opção em Configurações, Jogo, e use <kbd>${t2("asa")}</kbd> na zona de reta.</p></section><section><h2>Boxes</h2><p><kbd>${t2("box")}</kbd> pede a parada e <kbd>${t2("pneu")}</kbd> escolhe o pneu. No Manual, entre na faixa dos boxes: o limitador é automático e o volante volta na saída. Na troca de pneus, aperte <kbd>Espaço</kbd> bem rápido, ou clique no botão, para os mecânicos acelerarem. <kbd>${t2("radio")}</kbd> abre as perguntas ao engenheiro.</p></section><section><h2>Transmissão</h2><p><kbd>1</kbd> a <kbd>6</kbd> trocam a câmera. Clique em um piloto na pista, na tabela ou no mapa para acompanhá-lo. <kbd>${t2("pausa")}</kbd> pausa, <kbd>+</kbd> e <kbd>-</kbd> mudam a velocidade fora do Manual, <kbd>${t2("layout")}</kbd> troca os painéis entre Completo, TV e Limpo. Arraste os painéis pelo título e redimensione pelo canto. O × fecha um painel ou a barra, e um botão pequeno no alto traz de volta.</p></section><section><h2>Engenheiro</h2><p>No Manual, ele só avisa pelo rádio. Na Simulação assistida, aparecem decisões: as comuns têm alguns segundos, e nas cruciais a corrida espera por você.</p></section></div><div class="lb">${bt("guiaVai", "Fazer a corrida guiada", "", "pri")}${bt("tutorialVai", "Só uma volta de treino", "", "sec")}</div>`);
     },
     creditos() {
       const F5 = Object.entries(CREDITOS_FOTOS);
@@ -24643,7 +24655,7 @@ return q;}`;
       this.som.cala();
       const S2 = this.sessao, p = $3("#pausa"), b = (a, t2, c = "") => `<button class="bt ${c}" data-a="${a}">${t2}</button>`;
       p.hidden = false;
-      p.innerHTML = `<div><h2>${h(this.ev?.def?.nome || "")}</h2>${b("segue", "Continuar", "pri")}${S2.estado === "formacao" ? b("pulaForm", "Pular a volta de apresentação") : ""}${S2.tipo !== "solo" ? b("simulaFim", "Simular até o fim") : ""}${PULA.filter((n) => n <= this.podePular()).map((n) => `<button class="bt" data-a="pula" data-v="${n}">Pular ${n} voltas</button>`).join("")}${this.vtq?.tem && S2.meu?.modo === "manual" && this.usosVt() > 0 ? b("voltaT", "Voltar no tempo") : ""}${this.grav.dur > 5 ? b("momentos", "Melhores momentos") + b("replay", "Replay") : ""}${this.toque && document.fullscreenEnabled ? b("cheia", "Tela cheia") : ""}${S2.meu && !S2.meu.fora && !this.dois.on ? `<div class="ctq mds"><b>Quem dirige</b><div class="sg">${Object.entries(MODOS2).filter(([k]) => S2.tipo !== "solo" || k !== "estr").map(([k, n]) => `<button data-a="modoP" data-v="${k}" aria-pressed="${k === S2.meu.modo}">${n}</button>`).join("")}</div>${blocoJeito(this, { corr: S2.tipo === "corrida", pista: true })}</div>${S2.tipo === "corrida" ? `<div class="ctq"><b>Decisões da corrida</b>${segDecide(this.cfg)}</div>` : ""}` : ""}<div class="ctq"><label><span>Volume <output>${Math.round(this.cfg.vol * 100)}%</output></span><input type="range" min="0" max="1" step="0.05" value="${this.cfg.vol}" data-tq="vol" aria-label="Volume"></label></div>${this.toque && S2.meu && S2.meu.modo !== "auto" ? blocoControles(this) : ""}${this.dois.on ? "" : `<button class="bt" data-a="estilos">Interface: ${ESTILOS.find((e) => e[0] === estilo(this.cfg))[1]}</button>`}<button class="bt" data-a="tela" data-v="config">Configurações</button>${b("reinicia", "Reiniciar a sessão")}${b("sairPista", this.ev?.ctx ? "Sair para o fim de semana" : "Abandonar")}</div>`;
+      p.innerHTML = `<div><h2>${h(this.ev?.def?.nome || "")}</h2>${b("segue", "Continuar", "pri")}${S2.estado === "formacao" ? b("pulaForm", "Pular a volta de apresentação") : ""}${S2.tipo !== "solo" ? b("simulaFim", "Simular até o fim") : ""}${PULA.filter((n) => n <= this.podePular()).map((n) => `<button class="bt" data-a="pula" data-v="${n}">Pular ${n} voltas</button>`).join("")}${this.vtq?.tem && S2.meu?.modo === "manual" && this.usosVt() > 0 ? b("voltaT", "Voltar no tempo") : ""}${this.grav.dur > 5 ? b("momentos", "Melhores momentos") + b("replay", "Replay") : ""}${this.toque && document.fullscreenEnabled ? b("cheia", "Tela cheia") : ""}${S2.meu && !S2.meu.fora && !this.dois.on ? `<div class="ctq mds"><b>Quem dirige</b><div class="sg">${Object.entries(MODOS2).filter(([k]) => S2.tipo !== "solo" || k !== "estr").map(([k, n]) => `<button data-a="modoP" data-v="${k}" aria-pressed="${k === S2.meu.modo}">${n}</button>`).join("")}</div>${blocoJeito(this, { corr: S2.tipo === "corrida", pista: true })}</div>${S2.tipo === "corrida" && S2.meu.modo !== "manual" ? `<div class="ctq"><b>Decisões da corrida</b>${segDecide(this.cfg)}</div>` : ""}` : ""}<div class="ctq"><label><span>Volume <output>${Math.round(this.cfg.vol * 100)}%</output></span><input type="range" min="0" max="1" step="0.05" value="${this.cfg.vol}" data-tq="vol" aria-label="Volume"></label></div>${this.toque && S2.meu && S2.meu.modo !== "auto" ? blocoControles(this) : ""}${this.dois.on ? "" : `<button class="bt" data-a="estilos">Interface: ${ESTILOS.find((e) => e[0] === estilo(this.cfg))[1]}</button>`}<button class="bt" data-a="tela" data-v="config">Configurações</button>${b("reinicia", "Reiniciar a sessão")}${b("sairPista", this.ev?.ctx ? "Sair para o fim de semana" : "Abandonar")}</div>`;
       p.querySelector(".pri").focus();
       this.barraMuda();
     }
@@ -24864,6 +24876,7 @@ return q;}`;
         if (e.ev === "sc") som.bip(700, 0.3, 0.14);
         if (this.dois.on) this.dois.eventos(e);
         const foco = this.cena.foco;
+        if (e.ev === "dica" && e.id === me && this.cfg.conversa) this.conversa.diz("eng", e.txt, 7);
         if (e.ev === "luz") {
           this.luzes(e.n);
           if (e.n) som.bip(440, 0.16, 0.16);
@@ -25187,6 +25200,10 @@ return q;}`;
             this.assume(me);
             this.faixa("Volante com você");
           }
+        }
+        if (S2.decisao && (me?.modo === "manual" || this.cont > 0)) {
+          S2.decisao = null;
+          this.velAnt = null;
         }
         const pensa = () => S2.decisao?.cru && this.emPista && !this.dois.on;
         if (pensa()) this.acc = 0;

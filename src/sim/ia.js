@@ -2,7 +2,7 @@
 // ultrapassa, defende, cede passagem, erra e obedece à direção de prova.
 import {clamp,lerp,ang,suave} from './util.js';
 export const RITMO=[{n:'Poupar',g:.962,c:.74},{n:'Normal',g:.982,c:1},{n:'Forte',g:1,c:1.2},{n:'Máximo',g:1.013,c:1.5}];
-const LARG=2.6,CV=.45;
+const LARG=2.6,CV=.6;
 export function vizinhos(S,a){ // carros próximos à frente e atrás, por distância na pista
   const L=S.pista.L,v=a.viz,R=a.vizR||(a.vizR=[]);v.length=0;const C=S.comps;
   for(let i=0;i<C.length;i++){const b=C[i];if(b===a||b.fora||b.garagem)continue;let g=b.s-a.s;if(g>L/2)g-=L;else if(g<-L/2)g+=L;if(g>-70&&g<140){b._g=g;let o=R[v.length];if(!o)o=R[v.length]={b,g};o.b=b;o.g=g;v.push(o);
@@ -16,7 +16,7 @@ export function pilotar(S,a,dt){
   const lin=P.amostra(P.linha,a.s),W=P.meia-(P.rua?1.35:1.0),sx=P.sRel(a.s);
   vizinhos(S,a);const dq=b=>lin+(b.d-P.amostra(P.linha,b.s)); // posição lateral do outro carro trazida para o meu ponto da pista
   const sc=S.neutra; // corrida neutralizada
-  let pref=null,fator=1,vmax=200,lo=-W,hi=W,livre=true;
+  a.reboque=0;let pref=null,fator=1,vmax=200,lo=-W,hi=W,livre=true;
   const kFrente=Math.abs(P.amostra(P.kl,a.s+v*.7)),reta=kFrente<.0035;
   // curva fechada logo adiante: freando e virando ao mesmo tempo sobra menos freio, então o carro guarda mais distância
   const kTrava=clamp((Math.max(kFrente,Math.abs(P.amostra(P.kl,a.s+v*.35)),Math.abs(P.amostra(P.kl,a.s+v*1.1)))-.008)/.022,0,1);
@@ -39,12 +39,12 @@ export function pilotar(S,a,dt){
   if(cedeAzul||(lentoVolta&&atras&&-atras.g<220&&!atras.b.lento)){a.azul=1;if(reta||lentoVolta){pref=lin>0?-W*.75:W*.75;fator*=lentoVolta?.6:.93}else fator*=lentoVolta?.85:.985}else a.azul=0;
   // --- velocidade de referência
   const ex=(S.estado==='corrida'||S.estado==='final')&&S.t-S.tVerde<11&&S.tipo==='corrida';if(S.estado==='corrida'&&S.tipo==='corrida'&&S.t-S.tVerde<28)fator*=(.915+.085*suave(12,28,S.t-S.tVerde))*(1+(a.ousa||0)*.012*(1-suave(30,75,S.t-S.tVerde)));
-  let g=c.gripGeral()*a.uso*(1+(a.gasFim||0))*RITMO[a.cmdo.ritmo].g*(a.humor+(S.tipo==='corrida'&&a.frio&&a.dist<L*3?a.frio*(1-suave(L*1.2,L*3,a.dist)):0))*(1-S.incertezaAgua*(1-at.chuva/100)*.09);
+  let g=c.gripGeral()*a.uso*(1+(a.gasFim||0)+(a.busca||0)+(S.tipo==='corrida'?a.junta||0:0))*RITMO[a.cmdo.ritmo].g*(a.humor+(S.tipo==='corrida'&&a.frio&&a.dist<L*3?a.frio*(1-suave(L*1.2,L*3,a.dist)):0))*(1-S.incertezaAgua*(1-at.chuva/100)*.09);
   if(a.erro&&S.t<a.erro.ate)g*=a.erro.f;
   if(c.falha.cambio>0)g*=1-.05*c.falha.cambio;
   // --- ultrapassagem
   if(alvo&&!sc&&S.estado!=='formacao'&&!a.azul&&!S.amarelaEm(a.s)){
-    const B=alvo.b,gt=alvo.g/v,agr=at.agr/100+a.est.agr+(a.gasFim?.18:0)+(a.cmdo.postura==='atacar'?.35:a.cmdo.postura==='defender'?-.15:0)+(a.rival===B.id?.12+(a.fogo||0)*.3:0)+clamp((a.passo-B.passo)*18,-.2,.95)+(S.t-S.tVerde<150&&S.voltaLider<2?.3+(a.ousa||0)*.1:0);
+    const B=alvo.b,gt=alvo.g/v,agr=at.agr/100+a.est.agr+(a.gasFim?.18:0)+(c.ex>.02?.35:0)+(a.troco>S.t&&a.trocoEm===B.id?.3:0)+(a.cmdo.postura==='atacar'?.35:a.cmdo.postura==='defender'?-.15:0)+(a.rival===B.id?.12+(a.fogo||0)*.3:0)+clamp((a.passo-B.passo)*18,-.2,.95)+(S.t-S.tVerde<150&&S.voltaLider<2?.3+(a.ousa||0)*.1:0);
     const rel=c.vx-B.c.vx,ordem=S.ordemEquipe(a,B);
     if(!ordem&&(gt<.55+agr*.35+clamp((a.passo-B.passo)*12,0,.35)||(rel>4&&gt<1.3))&&alvo.g<60&&B.fora!==true){
       if(!a.man||a.man.b!==B){const pc=P.proxCurva(a.s+20),din=pc?pc.lado:1,dc=pc?((pc.s-a.s+L)%L):999;
@@ -52,7 +52,11 @@ export function pilotar(S,a,dt){
         if(B.defende&&cabe(-din))l=-din;if(!cabe(l))l=-l;
         const vale=dc<420||reta;if(cabe(l)&&vale&&S.rng.n()<(.012+agr*.05)*(rel>1.5?2.2:1)*(gt<.5?1.6:1)*(reta?1.35:.3))a.man={b:B,l,t:S.t}}
     }
-    if(a.man){const M=a.man,g2=M.b._g;if(M.b.fora||S.t-M.t>9||g2>45||g2<-9||(g2>6.5&&kFrente>.008&&S.t-M.t>.6))a.man=null;else if(M.b===B||Math.abs(g2)<9){pref=dq(M.b)+M.l*(LARG+.25);if(Math.abs(pref)>W)pref=Math.sign(pref)*W}}
+    if(a.man){const M=a.man,g2=M.b._g;if(M.b.fora||S.t-M.t>9||g2>45||g2<-9||(g2>6.5&&kFrente>.008&&S.t-M.t>.6))a.man=null;else if(M.b===B||Math.abs(g2)<9){
+      // na reta, primeiro fica no vácuo e pega embalo; só sai para o lado quando já dá para emparelhar ou quando a freada chega
+      const pc=P.proxCurva(a.s),dc=pc?(pc.s-a.s+L)%L:999;if(!M.sai&&(!reta||g2<9.5+Math.max(0,rel)*1.5||dc<v*1.9&&g2<20)){M.sai=true;M.t=S.t;if(pc&&dc<v*5&&!B.defende&&(pc.lado>0?W-B.d:B.d+W)>LARG-.1)M.l=pc.lado}
+      if(M.sai&&reta&&g2>26&&dc>v*3)M.sai=false;if(!M.sai){M.t=S.t;a.reboque=1}
+      pref=dq(M.b)+(M.sai?M.l*(LARG+.25):0);if(Math.abs(pref)>W)pref=Math.sign(pref)*W}}
   }else if(a.man&&(a.man.b._g<-9||sc))a.man=null;
   // freada: quem mergulha por dentro freia mais tarde; quem ficou por fora, com o outro já ao lado, cede a curva
   {const pc=P.proxCurva(a.s),dc=pc?(pc.s-a.s+L)%L:999,lap1=S.voltaLider<1?1:0;if(pc&&!sc&&S.estado==='corrida'&&dc<150){
@@ -75,8 +79,9 @@ export function pilotar(S,a,dt){
   if(a.querAtaque&&S.zonaAtq){const q=S.zonaAtq,dz=((q.s-a.s+L*1.5)%L)-L/2;if(dz>-14&&dz<120){pref=q.d;if(dz<70)fator*=.95}}
   // --- largada: mantém a coluna
   // e procura espaço ao lado de quem largou pior logo adiante
-  if(ex){const te=S.t-S.tVerde;if(alvo&&te>.7&&te<9&&alvo.g<9+v*.5&&alvo.g>4&&Math.abs(alvo.b.d-a.d)<2.3&&c.vx-alvo.b.c.vx>.5&&a.exd==null){
-      const cabe=l=>{const x=alvo.b.d+l*2.9;if(Math.abs(x)>W)return-1;let q=99;for(const{b,g}of a.viz)if(b!==alvo.b&&g>-9&&g<alvo.g+9)q=Math.min(q,Math.abs(b.d-x));return q},e=cabe(-1),d=cabe(1),l=Math.abs(e-d)<.4?(a.d<alvo.b.d?-1:1):e>d?-1:1;if(Math.max(e,d)>2.3)a.exd=alvo.b.d+l*2.9}
+  if(ex){const te=S.t-S.tVerde;const vai=a.vai>S.t; // largada ousada que deu certo: procura outro espaço a cada carro que alcança
+    if(alvo&&te>(vai?.3:.7)&&te<9&&alvo.g<(vai?20:9)+v*.5&&alvo.g>4&&Math.abs(alvo.b.d-(vai?a.exd??a.d:a.d))<2.3&&c.vx-alvo.b.c.vx>(vai?-1:.5)&&(a.exd==null||vai&&a.exb!==alvo.b.id)){a.exb=alvo.b.id;
+      const cabe=l=>{const x=alvo.b.d+l*2.9;if(Math.abs(x)>W)return-1;let q=99;for(const{b,g}of a.viz)if(b!==alvo.b&&g>-9&&g<alvo.g+9)q=Math.min(q,Math.abs(b.d-x));return q},e=cabe(-1),d=cabe(1),l=Math.abs(e-d)<.4?(a.d<alvo.b.d?-1:1):e>d?-1:1;if(Math.max(e,d)>(vai?1.9:2.3))a.exd=alvo.b.d+l*2.9}
     pref=lerp(a.exd??a.d,lin,suave(a.exd!=null?6:3,a.exd!=null?13:11,te))}
   // quem saiu da pista ou rodou espera na beirada até os outros passarem
   if(S.estado==='corrida'&&!sc&&S.t-S.tVerde>14&&!noAcesso&&v<19&&v<.6*S.pf.v(a.s,.95)&&Math.abs(a.d-lin)>2){let vem=false;for(const{b,g}of a.viz)if(g<-5&&g>-70&&b.c.vx>v+7&&!b.trilho)vem=true;if(vem){pref=(Math.sign(a.d)||1)*(W-.2);vmax=Math.min(vmax,Math.abs(a.d)>W+1?5:14);a.espera=1}else a.espera=0}else a.espera=0;
@@ -84,13 +89,16 @@ export function pilotar(S,a,dt){
   // --- alvo lateral
   let T=pref===null?lin:pref;T=clamp(T,Math.min(lo,hi),Math.max(lo,hi));if(lo>hi){T=(lo+hi)/2;fator*=.97}
   if(!noAcesso)T=clamp(T,-W-.3,W+.3);
-  const linF=P.amostra(P.linha,a.s+v*.45),sAlvo=T===lin?0:noAcesso?T-lin:faixaSg(P,a.s,v,W,T-(livre?linF:lin)),w0=noAcesso?1.7+aperto*2.3:livre?1.15:2.6,amax=Math.min(noAcesso?7+aperto*13:livre?3.6:8,1+v*.25);
+  const linF=P.amostra(P.linha,a.s+v*.45),sAlvo=T===lin?0:noAcesso?T-lin:faixaSg(P,a.s,v,W,T-(livre?linF:lin)),bote=a.man&&a.man.sai&&reta,w0=noAcesso?1.7+aperto*2.3:!livre?2.6:bote?1.9:1.15,amax=Math.min(noAcesso?7+aperto*13:!livre?8:bote?6:3.6,1+v*.25);
   let acS=clamp(w0*w0*(sAlvo-a.sg)-2*w0*a.sv,-amax,amax);
   const vlim=Math.max(.4,v*(noAcesso?aperto:.075));a.sv=clamp(a.sv+acS*dt,-vlim,vlim);a.sg+=a.sv*dt;if(!noAcesso){const q=faixaSg(P,a.s,v*.35,W+.3,a.sg);if(q!==a.sg){a.sg+=(q-a.sg)*Math.min(1,dt*6);if(a.sv*(q-a.sg)<0)a.sv*=1-dt*8}}
   const desvio=Math.abs(a.sg);if(desvio>.6)fator*=1-Math.min(.11,desvio*.019)*clamp(kFrente*130,0,1);
   if(!livre&&kFrente>.005)fator*=lento_>.006?.972-Math.min(.03,(lento_-.006)*1.6):.98; // lado a lado na curva: quem tem menos carro cede mais
   // --- velocidade
-  let vr=P.perf(S,cat).v(a.s+v*.05+1,g)*fator;const vr2=P.perf(S,cat).v(a.s+v*.05+1+v*.12,g)*fator;
+  let vr=P.perf(S,cat).v(a.s+v*.05+1,g)*fator,vr2=P.perf(S,cat).v(a.s+v*.05+1+v*.12,g)*fator;
+  // embalo: quem vem do vácuo, com botão de ultrapassagem ou modo de ataque anda na reta acima da velocidade normal e mantém o pé embaixo até a freada
+  a.embalo=Math.max(c.vacuo,(a.embalo||0)-dt*.22,a.cmdo.energia===2&&a.podeAsa&&cat.ultrapassagem?.5:0,c.bote?.5:0,c.ataque>0?.5:0);
+  if(S.tipo==='corrida'&&!sc&&!S.amarelaEm(a.s)&&a.embalo>.08&&reta&&!a.azul&&!a.cede&&(!a.liftar||c.bote)&&v>25&&v<vr*1.1&&P.perf(S,cat).v(a.s+v*.95,g)*fator>vr*.995){vr=Math.max(vr,v+3);vr2=Math.max(vr2,vr)}
   if(S.estado==='formacao')vmax=Math.min(vmax,46);
   if(sc){const f=S.neutra==='vsc'?.62:.6;vr*=1;vmax=Math.min(vmax,Math.max(14,vr*f+4),S.neutra==='vermelha'?34:62);if(S.sc&&S.neutra==='sc'&&!S.sc.puxa)vmax=Math.min(vmax,72)}
   if(lentoVolta)vmax=Math.min(vmax,Math.max(17,vr*(a.lento==='final'?.72:.84)));
@@ -106,7 +114,7 @@ export function pilotar(S,a,dt){
     if(fila){if(S.scAlvo){let q=S.scAlvo.s-a.s;q=((q+L*1.5)%L)-L/2;if(q>0&&q<gg){gg=q;vb=S.scAlvo.v;larg=0}}
       if(gg<200&&S.neutra!=='vermelha'){const alvoG=9+v*(S.estado==='formacao'?.28:.3);vmax=Math.min(vmax,Math.max(0,vb+clamp((gg-alvoG)*.55,-12,24)))}}
     else for(const{b,g:q}of a.viz){if(q<=0||q>90||(b.trilho&&!a.trilho))continue;const lw=Math.abs(b.d-a.d),pl=Math.abs(dq(b)-lin-a.sg);if((q<4?lw:Math.min(lw+.3,pl))>2.2){if(q>1.2&&q<8&&lw<2.75&&kFrente>.004)vmax=Math.min(vmax,Math.max(2,b.c.vx-.8));continue}
-      const ini=S.tipo==='corrida'?1-suave(16,32,S.t-S.tVerde):0,cv=S.tipo==='corrida'?Math.max(kTrava*.6,freia)*(1-.35*ini)*(a.man&&!ini?lw>1.3?CV:.8:1):0,fg=q-5.7-(.5+v*.03)-ini*(1.6+v*.085)*.4-cv*(.9+v*.035);const lim=b.c.vx+clamp(b.c.ax*(.09+.1*ini),-3-4*ini,0)+(fg>0?Math.min(fg*(1.7-.28*ini),Math.sqrt((12-2.8*ini)*(1-.62*cv)*fg)):fg*(2.6-1*ini));vmax=Math.min(vmax,Math.max(2,lim))}
+      const ini=S.tipo==='corrida'?1-suave(16,32,S.t-S.tVerde):0,cv=S.tipo==='corrida'?Math.max(kTrava*.6,freia)*(1-.35*ini)*(a.man&&!ini?lw>1.3?CV:.9:1):0,fg=q-5.7-(.5+v*.03)-ini*(1.6+v*.085)*.4-cv*(.9+v*.035);const lim=b.c.vx+clamp(b.c.ax*(.09+.1*ini),-3-4*ini,0)+(fg>0?Math.min(fg*(1.7-.28*ini),Math.sqrt((12-2.8*ini)*(1-.62*cv)*fg)):fg*(2.6-1*ini));vmax=Math.min(vmax,Math.max(2,lim))}
   }
   const vAlvo=Math.min(vr,vmax);
   const aRef=vAlvo===vr?(vr2-vr)/.12:0;let acc=clamp(aRef,-60,20)+(vAlvo-v)*(vAlvo<v?5:3.2);
@@ -122,7 +130,7 @@ export function pilotar(S,a,dt){
   const F=m*acc+arr+m*.12+m*9.81*c.incl;
   let ace=0,fre=0;if(F>0){ace=clamp(F/Math.max(500,Fmot),0,1);if(acc>1.2)ace=Math.max(ace,.35)}else{const f0=cat.eletrico?m*1.5:m*.7;if(-F>f0*.6)fre=clamp(-F/(cat.freio*(c.dano.frente>.6?.9:1)),0,1)}
   const escapa=Math.abs(kk)>.003?-e*Math.sign(kk):0;if(escapa>.3&&v>9){const q=escapa-.3;ace*=clamp(1-q*.75,0,1);if(q>1.3&&fre===0&&v*v*Math.abs(kk)>am*.8)fre=Math.min(.35,(q-1.3)*.25)} // abrindo a curva: alivia para voltar ao traçado
-  if(a.liftar&&ace>.5&&vr2<vr*.999&&acc<4)ace=0;
+  if(a.liftar&&!c.bote&&ace>.5&&vr2<vr*.999&&acc<4)ace=0;
   // derrapagem ou rodada
   const beta=Math.atan2(c.vy,Math.max(v,2)),erroTh=ang(c.th-P.dir(a.s));
   const solta=v>9?clamp((Math.abs(beta)-.055)/.11,0,1):0;if(solta>0){fre*=1-.7*solta;ace*=1-.45*solta} // traseira começando a sair: alivia o freio e corrige antes de rodar
@@ -146,8 +154,20 @@ export function gerirAsa(S,a){
   a.asaDisp=!!quer;if(S.asaManual&&a.modo==='manual'&&!a.asaPed)quer=0;
   c.asaAberta=clamp(c.asaAberta+(quer?.06:-.16),0,1);
 }
+// bote: no começo de cada reta, quem está colado decide se gasta o que guardou (motor, energia, pneu) para tentar a passagem.
+// A chance cresce com o ritmo, a agressividade, o pneu mais novo e a vontade de dar o troco; segurar posição (Defender, Poupar) quase não dá bote.
+export function tentaBote(S,a){
+  const c=a.c,P=S.pista,L=P.L,gf=a.gapF;if(gf==null||gf>.95||S.t<(a.boteAte||0)||S.t-S.tVerde<14||a.fim||a.azul||a.cede||a.pedido||a.liftar&&!S.cat.eletrico||c.vx<22||Math.abs(P.amostra(P.kl,a.s+c.vx*.7))>.0035)return;
+  const pc=P.proxCurva(a.s),dc=pc?(pc.s-a.s+L)%L:L;if(!pc||a.boteC===pc.s||dc<c.vx*3.2||S.amarelaEm(a.s))return;a.boteC=pc.s;
+  const b=S.ordem[a.pos-2];if(!b||b.fora||b.trilho||S.ordemEquipe(a,b))return;const o=a.cmdo,des=x=>Math.max(...x.c.pneu.des);
+  let q=.26+(a.passo-b.passo)*22+(a.piloto.at.agr-b.piloto.at.def)*.005+a.est.agr*.5+(des(b)-des(a))*.5+(a.troco>S.t&&a.trocoEm===b.id?.22:0)+(a.gasFim?.12:0)+(c.ex>.02?.3:0)+(a.rival===b.id?.1:0)+(o.postura==='atacar'?.08:o.postura==='defender'?-.3:0)+(o.ritmo===0?-.3:o.ritmo===3?.06:0);
+  if(b.boteAte>S.t)q*=.5; // o da frente também está no bote: pouco adianta
+  if(S.rng.n()<clamp(q,.02,.8)){a.boteAte=S.t+Math.min(9,dc/Math.max(c.vx,30)+1);a.botes=(a.botes||0)+1}
+}
 export function decidir(S,a){ // decisões de ritmo no modo automático, 1 vez por segundo
   const c=a.c,o=a.cmdo,cat=S.cat,gf=a.gapF,gt=a.gapT,rest=S.voltas?S.voltas-a.voltas:99,des=Math.max(...c.pneu.des);
+  // quem tem um carro logo à frente aperta para alcançar; quem está sozinho administra. Assim os grupos se formam de novo durante a prova
+  {const x=S.tipo!=='corrida'||S.neutra||S.t-S.tVerde<20?0:gf!=null&&gf>.7?.0045+a.piloto.at.agr*.00004+clamp((gf-2)*.0012,0,.01):a.pos===1&&gt!=null&&gt>1.5?-.004-clamp((gt-1.5)*.0012,0,.009):0;a.busca=(a.busca||0)+(x-(a.busca||0))*.2}
   if(S.tipo!=='corrida'){o.ritmo=a.lento?0:3;o.energia=a.lento?0:2;return}
   // reta final: quem tem alguém ao alcance vai buscar, e quem poupou pneu tem um pouco mais
   a.gasFim=S.voltas>3&&rest<=Math.max(2,S.voltas*.12)&&!S.neutra&&(gf!=null&&gf<3.5||gt!=null&&gt<2)?.0025+(a.est.fim||0):0;
@@ -155,7 +175,7 @@ export function decidir(S,a){ // decisões de ritmo no modo automático, 1 vez p
   let r=a.estilo==='pneus'&&rest>S.voltas*.6&&!perto?0:1;if(rest<=2)r=2;if(a.gasFim)r=Math.max(r,2);if(perto&&a.piloto.at.agr>55)r=2;if(rest<=1&&(perto||pressao))r=3;
   if(des>.72&&rest>2)r=Math.min(r,1);if(des>.62&&a.piloto.at.pneus>75&&!perto)r=0;
   if(S.t-S.tVerde<40&&a.piloto.at.agr>70)r=2;
-  if(a.alerta&&S.rng.n()<.6)r=0;if(S.neutra)r=0;
+  if(a.alerta&&a.modo!=='estr'&&!a.firme&&S.rng.n()<.6)r=0;if(S.neutra)r=0;
   o.ritmo=r;o.postura=pressao&&!perto?'defender':perto?'atacar':'neutro';
   if(cat.ele&&!cat.eletrico){const b=c.bat/c.batMax;o.energia=S.neutra?0:b<.14?0:(perto||pressao||rest<=1)&&b>.25?2:b>.6?2:b<.32?(o.energia===0?0:1):o.energia===0&&b<.5?0:1}
   if(cat.ataquePot&&a.ataques>0&&!a.querAtaque&&S.voltaLider>1&&S.rng.n()<.012+(rest<S.voltas*.35?.03:0))a.querAtaque=true;

@@ -25,7 +25,7 @@ export class Carro{
     this.pneu={c:'M',idade:0,des:[0,0],t:[85,85],voltaIni:0};this.escDes=1;
     this.dano={frente:0,traseira:0,lado:0};this.falha={motor:0,cambio:0,energia:0};
     this.usoF=0;this.usoR=0;this.derrapa=0;this.trava=0;this.patina=0;this.sup=[0,0];this.gSup=1;
-    this.lf=cat.L*(1-cat.peso);this.lr=cat.L*cat.peso;this.Iz=cat.massa*1.35;this.arSujo=0;this.vacuo=0;this.incl=0;this.agua=0;this.borracha=0;this.tar=25;
+    this.lf=cat.L*(1-cat.peso);this.lr=cat.L*cat.peso;this.Iz=cat.massa*1.35;this.arSujo=0;this.vacuo=0;this.bote=0;this.incl=0;this.agua=0;this.borracha=0;this.tar=25;
   }
   get v(){return Math.hypot(this.vx,this.vy)}
   get massa(){return this.cat.massa+this.comb}
@@ -35,10 +35,10 @@ export class Carro{
   // aderência relativa usada pela IA para escolher velocidades
   gripGeral(){const g=Math.min(this.gripPneu(0),this.gripPneu(1));const df=this.fatorDf();
     return g*this.perf.mu*(1+.72*(df-1))*Math.pow((this.cat.massa+15)/this.massa,.5)}
-  fatorDf(){const a=this.acerto;return this.perf.df*(1-.28*this.dano.frente-.32*this.dano.traseira-.12*this.dano.lado)*(1-.13*this.arSujo)*(1+.022*((a.asaD+a.asaT)/2-5))}
-  fatorArrasto(){const a=this.acerto;return this.perf.arr*(1-.33*this.vacuo)*(1+.016*((a.asaD+a.asaT)/2-5))*(1+.12*this.dano.traseira)}
-  potencia(){const c=this.cat;let p=c.ice*this.perf.pot*(1-.55*this.falha.motor);let el=0;
-    if(c.eletrico)el=(c.ele+(this.ataque>0?c.ataquePot||0:0))*this.perf.pot*(1-.6*this.falha.energia)*(this.bat>0?1:.12)*(this.limPot||1);
+  fatorDf(){const a=this.acerto;return this.perf.df*(1-.28*this.dano.frente-.32*this.dano.traseira-.12*this.dano.lado)*(1-.08*this.arSujo)*(1+.022*((a.asaD+a.asaT)/2-5))}
+  fatorArrasto(){const a=this.acerto;return this.perf.arr*(1-.36*this.vacuo)*(1-this.bote)*(1+.016*((a.asaD+a.asaT)/2-5))*(1+.12*this.dano.traseira)}
+  potencia(){const c=this.cat;let p=c.ice*this.perf.pot*(1-.55*this.falha.motor)*(1+this.bote);let el=0;
+    if(c.eletrico)el=(c.ele*(1+this.bote)+(this.ataque>0?c.ataquePot||0:0))*this.perf.pot*(1-.6*this.falha.energia)*(this.bat>0?1:.12)*(this.bote?1:this.limPot||1);
     else if(c.ele&&this.bat>2e4){const f=[.13,.42,1][this.energia];const corte=this.boost?1:clamp((98-this.vx)/18,.15,1);el=c.ele*(this.boost?1:f*corte)*(1-.7*this.falha.energia)}
     return{ice:p,el}}
   passo(dt,sup){ // sup: {e,d} aderência sob rodas esquerdas e direitas, {re,rd} resistência

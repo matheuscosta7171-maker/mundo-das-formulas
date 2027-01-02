@@ -39,7 +39,7 @@ export function pilotar(S,a,dt){
   if(cedeAzul||(lentoVolta&&atras&&-atras.g<220&&!atras.b.lento)){a.azul=1;if(reta||lentoVolta){pref=lin>0?-W*.75:W*.75;fator*=lentoVolta?.6:.93}else fator*=lentoVolta?.85:.985}else a.azul=0;
   // --- velocidade de referência
   const ex=(S.estado==='corrida'||S.estado==='final')&&S.t-S.tVerde<11&&S.tipo==='corrida';if(S.estado==='corrida'&&S.tipo==='corrida'&&S.t-S.tVerde<28)fator*=(.915+.085*suave(12,28,S.t-S.tVerde))*(1+(a.ousa||0)*.012*(1-suave(30,75,S.t-S.tVerde)));
-  let g=c.gripGeral()*a.uso*(1+(a.gasFim||0)+(a.busca||0))*RITMO[a.cmdo.ritmo].g*(a.humor+(S.tipo==='corrida'&&a.frio&&a.dist<L*3?a.frio*(1-suave(L*1.2,L*3,a.dist)):0))*(1-S.incertezaAgua*(1-at.chuva/100)*.09);
+  let g=c.gripGeral()*a.uso*(1+(a.gasFim||0)+(a.busca||0)+(S.tipo==='corrida'?a.junta||0:0))*RITMO[a.cmdo.ritmo].g*(a.humor+(S.tipo==='corrida'&&a.frio&&a.dist<L*3?a.frio*(1-suave(L*1.2,L*3,a.dist)):0))*(1-S.incertezaAgua*(1-at.chuva/100)*.09);
   if(a.erro&&S.t<a.erro.ate)g*=a.erro.f;
   if(c.falha.cambio>0)g*=1-.05*c.falha.cambio;
   // --- ultrapassagem
@@ -96,7 +96,7 @@ export function pilotar(S,a,dt){
   // --- velocidade
   let vr=P.perf(S,cat).v(a.s+v*.05+1,g)*fator,vr2=P.perf(S,cat).v(a.s+v*.05+1+v*.12,g)*fator;
   // embalo: quem vem do vácuo, com botão de ultrapassagem ou modo de ataque anda na reta acima da velocidade normal e mantém o pé embaixo até a freada
-  a.embalo=Math.max(c.vacuo,(a.embalo||0)-dt*.22,c.boost?.5:0,c.bote?.5:0,c.ataque>0?.5:0);
+  a.embalo=Math.max(c.vacuo,(a.embalo||0)-dt*.22,a.cmdo.energia===2&&a.podeAsa&&cat.ultrapassagem?.5:0,c.bote?.5:0,c.ataque>0?.5:0);
   if(S.tipo==='corrida'&&!sc&&!S.amarelaEm(a.s)&&a.embalo>.08&&reta&&!a.azul&&!a.cede&&(!a.liftar||c.bote)&&v>25&&v<vr*1.1&&P.perf(S,cat).v(a.s+v*.95,g)*fator>vr*.995){vr=Math.max(vr,v+3);vr2=Math.max(vr2,vr)}
   if(S.estado==='formacao')vmax=Math.min(vmax,46);
   if(sc){const f=S.neutra==='vsc'?.62:.6;vr*=1;vmax=Math.min(vmax,Math.max(14,vr*f+4),S.neutra==='vermelha'?34:62);if(S.sc&&S.neutra==='sc'&&!S.sc.puxa)vmax=Math.min(vmax,72)}
@@ -166,7 +166,7 @@ export function tentaBote(S,a){
 export function decidir(S,a){ // decisões de ritmo no modo automático, 1 vez por segundo
   const c=a.c,o=a.cmdo,cat=S.cat,gf=a.gapF,gt=a.gapT,rest=S.voltas?S.voltas-a.voltas:99,des=Math.max(...c.pneu.des);
   // quem tem um carro logo à frente aperta para alcançar; quem está sozinho administra. Assim os grupos se formam de novo durante a prova
-  {const x=S.tipo!=='corrida'||S.neutra||S.t-S.tVerde<20?0:gf!=null&&gf>.7&&gf<7?.0045+a.piloto.at.agr*.00004:gt==null||gt>1.5?-.004:0;a.busca=(a.busca||0)+(x-(a.busca||0))*.2}
+  {const x=S.tipo!=='corrida'||S.neutra||S.t-S.tVerde<20?0:gf!=null&&gf>.7?.0045+a.piloto.at.agr*.00004+clamp((gf-2)*.0012,0,.01):a.pos===1&&gt!=null&&gt>1.5?-.004-clamp((gt-1.5)*.0012,0,.009):0;a.busca=(a.busca||0)+(x-(a.busca||0))*.2}
   if(S.tipo!=='corrida'){o.ritmo=a.lento?0:3;o.energia=a.lento?0:2;return}
   // reta final: quem tem alguém ao alcance vai buscar, e quem poupou pneu tem um pouco mais
   a.gasFim=S.voltas>3&&rest<=Math.max(2,S.voltas*.12)&&!S.neutra&&(gf!=null&&gf<3.5||gt!=null&&gt<2)?.0025+(a.est.fim||0):0;

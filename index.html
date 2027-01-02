@@ -5113,7 +5113,7 @@ void main() {
     },
     fe: {
       id: "fe",
-      bote: 0.3,
+      bote: 0.24,
       margem: 0.955,
       nome: "Fórmula E",
       curto: "FE",
@@ -5514,7 +5514,7 @@ void main() {
     }
     fatorDf() {
       const a = this.acerto;
-      return this.perf.df * (1 - 0.28 * this.dano.frente - 0.32 * this.dano.traseira - 0.12 * this.dano.lado) * (1 - 0.13 * this.arSujo) * (1 + 0.022 * ((a.asaD + a.asaT) / 2 - 5));
+      return this.perf.df * (1 - 0.28 * this.dano.frente - 0.32 * this.dano.traseira - 0.12 * this.dano.lado) * (1 - 0.08 * this.arSujo) * (1 + 0.022 * ((a.asaD + a.asaT) / 2 - 5));
     }
     fatorArrasto() {
       const a = this.acerto;
@@ -5845,7 +5845,7 @@ void main() {
     } else a.azul = 0;
     const ex = (S2.estado === "corrida" || S2.estado === "final") && S2.t - S2.tVerde < 11 && S2.tipo === "corrida";
     if (S2.estado === "corrida" && S2.tipo === "corrida" && S2.t - S2.tVerde < 28) fator *= (0.915 + 0.085 * suave(12, 28, S2.t - S2.tVerde)) * (1 + (a.ousa || 0) * 0.012 * (1 - suave(30, 75, S2.t - S2.tVerde)));
-    let g = c.gripGeral() * a.uso * (1 + (a.gasFim || 0) + (a.busca || 0)) * RITMO[a.cmdo.ritmo].g * (a.humor + (S2.tipo === "corrida" && a.frio && a.dist < L * 3 ? a.frio * (1 - suave(L * 1.2, L * 3, a.dist)) : 0)) * (1 - S2.incertezaAgua * (1 - at2.chuva / 100) * 0.09);
+    let g = c.gripGeral() * a.uso * (1 + (a.gasFim || 0) + (a.busca || 0) + (S2.tipo === "corrida" ? a.junta || 0 : 0)) * RITMO[a.cmdo.ritmo].g * (a.humor + (S2.tipo === "corrida" && a.frio && a.dist < L * 3 ? a.frio * (1 - suave(L * 1.2, L * 3, a.dist)) : 0)) * (1 - S2.incertezaAgua * (1 - at2.chuva / 100) * 0.09);
     if (a.erro && S2.t < a.erro.ate) g *= a.erro.f;
     if (c.falha.cambio > 0) g *= 1 - 0.05 * c.falha.cambio;
     if (alvo && !sc && S2.estado !== "formacao" && !a.azul && !S2.amarelaEm(a.s)) {
@@ -5986,7 +5986,7 @@ void main() {
     if (desvio > 0.6) fator *= 1 - Math.min(0.11, desvio * 0.019) * clamp(kFrente * 130, 0, 1);
     if (!livre && kFrente > 5e-3) fator *= lento_ > 6e-3 ? 0.972 - Math.min(0.03, (lento_ - 6e-3) * 1.6) : 0.98;
     let vr = P.perf(S2, cat).v(a.s + v3 * 0.05 + 1, g) * fator, vr2 = P.perf(S2, cat).v(a.s + v3 * 0.05 + 1 + v3 * 0.12, g) * fator;
-    a.embalo = Math.max(c.vacuo, (a.embalo || 0) - dt * 0.22, c.boost ? 0.5 : 0, c.bote ? 0.5 : 0, c.ataque > 0 ? 0.5 : 0);
+    a.embalo = Math.max(c.vacuo, (a.embalo || 0) - dt * 0.22, a.cmdo.energia === 2 && a.podeAsa && cat.ultrapassagem ? 0.5 : 0, c.bote ? 0.5 : 0, c.ataque > 0 ? 0.5 : 0);
     if (S2.tipo === "corrida" && !sc && !S2.amarelaEm(a.s) && a.embalo > 0.08 && reta && !a.azul && !a.cede && (!a.liftar || c.bote) && v3 > 25 && v3 < vr * 1.1 && P.perf(S2, cat).v(a.s + v3 * 0.95, g) * fator > vr * 0.995) {
       vr = Math.max(vr, v3 + 3);
       vr2 = Math.max(vr2, vr);
@@ -6173,7 +6173,7 @@ void main() {
   function decidir(S2, a) {
     const c = a.c, o = a.cmdo, cat = S2.cat, gf = a.gapF, gt = a.gapT, rest = S2.voltas ? S2.voltas - a.voltas : 99, des2 = Math.max(...c.pneu.des);
     {
-      const x = S2.tipo !== "corrida" || S2.neutra || S2.t - S2.tVerde < 20 ? 0 : gf != null && gf > 0.7 && gf < 7 ? 45e-4 + a.piloto.at.agr * 4e-5 : gt == null || gt > 1.5 ? -4e-3 : 0;
+      const x = S2.tipo !== "corrida" || S2.neutra || S2.t - S2.tVerde < 20 ? 0 : gf != null && gf > 0.7 ? 45e-4 + a.piloto.at.agr * 4e-5 + clamp((gf - 2) * 12e-4, 0, 0.01) : a.pos === 1 && gt != null && gt > 1.5 ? -4e-3 - clamp((gt - 1.5) * 12e-4, 0, 9e-3) : 0;
       a.busca = (a.busca || 0) + (x - (a.busca || 0)) * 0.2;
     }
     if (S2.tipo !== "corrida") {
@@ -6427,8 +6427,9 @@ void main() {
   };
 
   // src/sim/sessao.js
-  var CAMPOS = "passo plano estilo est p0 salto v0 tLento liftar gasFim reacao traLarg gapVoltas emFreada _g azul defende espera preso asaDisp sup naZebra vmaxL aquec nRe asaPed esforco uSet setAnt tMelhor setMelhor volBox volInv man fBat defT tToque tocou erro alerta cede cedeT chegouBox distFora ex exAte foraP foiManual fxBox fxN giros lentaParada lento lic naVolta noSlot obedeceu paraEm pedido perde perg pisou planoBox poupa proxPneu querAtaque queimou re recolhido reinTIni ritmoMeu saida saindoBox tFora tat tentativas toqRiv viuNeutra mist lentaV fogo adia vizR ousa frio onda exd reboque embalo mando troco trocoEm boteAte boteC botes busca".split(" ");
+  var CAMPOS = "passo plano estilo est p0 salto v0 tLento liftar gasFim reacao traLarg gapVoltas emFreada _g azul defende espera preso asaDisp sup naZebra vmaxL aquec nRe asaPed esforco uSet setAnt tMelhor setMelhor volBox volInv man fBat defT tToque tocou erro alerta cede cedeT chegouBox distFora ex exAte foraP foiManual fxBox fxN giros lentaParada lento lic naVolta noSlot obedeceu paraEm pedido perde perg pisou planoBox poupa proxPneu querAtaque queimou re recolhido reinTIni ritmoMeu saida saindoBox tFora tat tentativas toqRiv viuNeutra mist lentaV fogo adia vizR ousa frio onda exd reboque embalo mando troco trocoEm boteAte boteC botes busca junta".split(" ");
   var TRA = 4.2;
+  var JUNTA = 0.5;
   var DT = 1 / 120;
   var MARCA = 40;
   var SALTO = 2;
@@ -6487,6 +6488,10 @@ void main() {
       this.comps = o.participantes.map((p, i) => this._cria(p, i));
       this.porId = Object.fromEntries(this.comps.map((a) => [a.id, a]));
       daEstilos(this.comps);
+      {
+        const md = this.comps.reduce((s, a) => s + a.passo, 0) / this.comps.length;
+        for (const a of this.comps) a.junta = clamp((md - a.passo + (a.jogador ? a.mao : 0)) * JUNTA, -0.02, 0.025);
+      }
       for (const a of this.comps) if (a.est.des) a.c.escDes *= a.est.des;
       this.ordem = [...this.comps];
       this.chegada = [];
@@ -6525,7 +6530,7 @@ void main() {
         sg: 0,
         sv: 0,
         uso: (this.cat.margem || 1) * (this.pista.rua ? 0.985 : 1) * (0.915 + at2.vel * 52e-5 + moral * 12e-5 + dif + (p.piloto.conf != null ? (p.piloto.conf - 60) * 1e-4 : 0) + (p.fase || 0)),
-        mao: this.o.habMao !== false || !meuP ? clamp(dH * KHAB(this.cat), -0.014, 0.024) : 0,
+        mao: this.o.habMao !== false || !meuP ? clamp(dH * KHAB(this.cat) * (meuP ? 1 : 0.45), -0.014, 0.024) : 0,
         maoM: this.o.habMao !== false && meuP ? clamp(dH * 1e-3, -8e-3, 0.024) : 0,
         maoAgua: this.o.habMao !== false || !meuP ? clamp((at2.chuva - this.refChuva) * 9e-4, -0.015, 0.03) : 0,
         maoLarg: meuP && this.o.habMao !== false ? clamp(1 + (at2.larg - this.refLarg) * 16e-4, 0.96, 1.06) : 1,
@@ -7099,7 +7104,7 @@ void main() {
       ap(A, ca, sa, 1, xa);
       ap(B2, cb, sb, -1, xb);
       if (vn > 1.6) {
-        const D3 = this.regras.danos * (this.tipo === "corrida" ? 1 : 0.3) * Math.max(0, vn - 2.2) * 0.014;
+        const D3 = this.regras.danos * (this.tipo === "corrida" ? 1 : 0.3) * Math.max(0, vn - 5.5) * 0.02;
         const parte2 = (c, co, si, r2) => {
           const f = r2[0] * co + r2[1] * si;
           return f > 1.1 ? "frente" : f < -1.1 ? "traseira" : "lado";

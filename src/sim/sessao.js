@@ -7,9 +7,9 @@ import {taticas,melhor,efeito} from './decisoes.js';
 import {Clima} from './clima.js';
 import {PNEUS} from '../dados/categorias.js';
 // todos os campos já nascem no carro, na mesma ordem: com objetos iguais o navegador lê muito mais rápido
-const CAMPOS='passo plano estilo est p0 salto v0 tLento liftar gasFim reacao traLarg gapVoltas emFreada _g azul defende espera preso asaDisp sup naZebra vmaxL aquec nRe asaPed esforco uSet setAnt tMelhor setMelhor volBox volInv man fBat defT tToque tocou erro alerta cede cedeT chegouBox distFora ex exAte foraP foiManual fxBox fxN giros lentaParada lento lic naVolta noSlot obedeceu paraEm pedido perde perg pisou planoBox poupa proxPneu querAtaque queimou re recolhido reinTIni ritmoMeu saida saindoBox tFora tat tentativas toqRiv viuNeutra mist lentaV fogo adia vizR ousa frio onda exd reboque embalo mando troco trocoEm boteAte boteC botes busca'.split(' ');
-const TRA=4.2;export const DT=1/120,MARCA=40;let SALTO=2;export const poeSalto=n=>SALTO=n;
-const AT0={vel:75,agr:60,cons:75,larg:70,def:65,pneus:70,chuva:65},hab=a=>a.vel*.7+a.cons*.3,KHAB=c=>c.id==='f1'?.001:.0006; // na Fórmula 1 os carros são mais diferentes entre si, então o piloto pesa mais para aparecer
+const CAMPOS='passo plano estilo est p0 salto v0 tLento liftar gasFim reacao traLarg gapVoltas emFreada _g azul defende espera preso asaDisp sup naZebra vmaxL aquec nRe asaPed esforco uSet setAnt tMelhor setMelhor volBox volInv man fBat defT tToque tocou erro alerta cede cedeT chegouBox distFora ex exAte foraP foiManual fxBox fxN giros lentaParada lento lic naVolta noSlot obedeceu paraEm pedido perde perg pisou planoBox poupa proxPneu querAtaque queimou re recolhido reinTIni ritmoMeu saida saindoBox tFora tat tentativas toqRiv viuNeutra mist lentaV fogo adia vizR ousa frio onda exd reboque embalo mando troco trocoEm boteAte boteC botes busca junta'.split(' ');
+const TRA=4.2,JUNTA=.5;export const DT=1/120,MARCA=40;let SALTO=2;export const poeSalto=n=>SALTO=n;
+const AT0={vel:75,agr:60,cons:75,larg:70,def:65,pneus:70,chuva:65},hab=a=>a.vel*.7+a.cons*.3,KHAB=c=>c.id==='f1'?.001:.0006; // os rivais usam menos da metade, para o pelotão não se espalhar. Na Fórmula 1 os carros são mais diferentes entre si, então o piloto pesa mais para aparecer
 const mod=(a,n)=>((a%n)+n)%n;
 export class Sessao{
   constructor(o){
@@ -31,7 +31,9 @@ export class Sessao{
     // habilidade média do grid: cada piloto rende conforme está acima ou abaixo dela, no automático e no Manual
     {const A=o.participantes.map(p=>({...AT0,...p.piloto.at})),n=Math.max(1,A.length);this.refHab=A.reduce((s,a)=>s+hab(a),0)/n;this.refLarg=A.reduce((s,a)=>s+a.larg,0)/n;this.refChuva=A.reduce((s,a)=>s+a.chuva,0)/n}
     this.comps=o.participantes.map((p,i)=>this._cria(p,i));
-    this.porId=Object.fromEntries(this.comps.map(a=>[a.id,a]));daEstilos(this.comps);for(const a of this.comps)if(a.est.des)a.c.escDes*=a.est.des;
+    this.porId=Object.fromEntries(this.comps.map(a=>[a.id,a]));daEstilos(this.comps);
+    // na corrida ninguém anda no limite como na classificação: o ritmo se aproxima da média do grid, sem mudar quem é mais forte; o que a pessoa evoluiu fica inteiro
+    {const md=this.comps.reduce((s,a)=>s+a.passo,0)/this.comps.length;for(const a of this.comps)a.junta=clamp((md-a.passo+(a.jogador?a.mao:0))*JUNTA,-.02,.025)}for(const a of this.comps)if(a.est.des)a.c.escDes*=a.est.des;
     this.ordem=[...this.comps];this.chegada=[];this.historico=[];this.voltaLider=0;this.bandeirada=null;
     if(this.tipo==='corrida'){this.regras.formacao?this._formacao():this._grade();}else this._garagens();
     for(const a of this.comps){a.p0={x:a.c.x,z:a.c.z,th:a.c.th}}
@@ -41,7 +43,7 @@ export class Sessao{
     const moral=(p.piloto.moral??70)-70,meuP=p.jogador;
     const dif=meuP?0:(this.dif-70)*.00055-Math.max(0,40-this.dif)*.0009; // abaixo de 40 o grid fica bem mais lento, para quem está começando
     const a={id:p.id||p.piloto.id,i,piloto:{...p.piloto,at},equipe:p.equipe,c,jogador:!!meuP,modo:'auto',viz:[],s:0,d:0,idx:0,dist:0,voltas:0,grid:p.grid??i+1,pos:i+1,sg:0,sv:0,
-      uso:(this.cat.margem||1)*(this.pista.rua?.985:1)*(.915+at.vel*.00052+moral*.00012+dif+(p.piloto.conf!=null?(p.piloto.conf-60)*.0001:0)+(p.fase||0)),mao:this.o.habMao!==false||!meuP?clamp(dH*KHAB(this.cat),-.014,.024):0,maoM:this.o.habMao!==false&&meuP?clamp(dH*.001,-.008,.024):0,maoAgua:this.o.habMao!==false||!meuP?clamp((at.chuva-this.refChuva)*.0009,-.015,.03):0,maoLarg:meuP&&this.o.habMao!==false?clamp(1+(at.larg-this.refLarg)*.0016,.96,1.06):1,humor:1,cmdo:{ritmo:1,energia:1,postura:'neutro',ordem:'livre'},
+      uso:(this.cat.margem||1)*(this.pista.rua?.985:1)*(.915+at.vel*.00052+moral*.00012+dif+(p.piloto.conf!=null?(p.piloto.conf-60)*.0001:0)+(p.fase||0)),mao:this.o.habMao!==false||!meuP?clamp(dH*KHAB(this.cat)*(meuP?1:.45),-.014,.024):0,maoM:this.o.habMao!==false&&meuP?clamp(dH*.001,-.008,.024):0,maoAgua:this.o.habMao!==false||!meuP?clamp((at.chuva-this.refChuva)*.0009,-.015,.03):0,maoLarg:meuP&&this.o.habMao!==false?clamp(1+(at.larg-this.refLarg)*.0016,.96,1.06):1,humor:1,cmdo:{ritmo:1,energia:1,postura:'neutro',ordem:'livre'},
       rival:p.piloto.rival,ultima:null,melhorV:null,melhorS:[Infinity,Infinity,Infinity],setAtual:[],tIni:0,tSet:0,marcas:[],stints:[],paradas:[],punicao:0,punPend:0,limites:0,posVolta:[],gapF:null,gapL:null,gapT:null,histV:[],
       fora:false,motivo:'',fim:null,trilho:null,garagem:false,ataques:this.cat.ataquePot?2:0,podeAsa:false,ultrap:0,erros:0,sub:0,subN:0,vmax:0,invest:null};for(const k of CAMPOS)a[k]=undefined;
     c.pneu={c:p.pneu||(this.cat.pneus[0]==='S'?(!this.semTroca&&this.rng.chance(.4)&&(this.voltas>=12||this.tipo!=='corrida'||this.vidaVoltas('S')>this.voltas*1.2)?'S':'M'):this.cat.pneus[0]),idade:0,des:[p.des||0,p.des||0],t:[80,80],voltaIni:0};
@@ -178,7 +180,8 @@ export class Sessao{
     const va=vel(A,ca,sa,...ra),vb=vel(B,cb,sb,...rb),vn=(va[0]-vb[0])*bx+(va[1]-vb[1])*bz;if(vn<=0)return;
     const xa=ra[0]*bz-ra[1]*bx,xb=rb[0]*bz-rb[1]*bx,J=1.12*vn/(1/A.massa+1/B.massa+xa*xa/A.Iz*.4+xb*xb/B.Iz*.4);
     const ap=(c,co,si,s,x)=>{const wx=-s*J*bx/c.massa,wz=-s*J*bz/c.massa;c.vx+=wx*co+wz*si;c.vy+=-wx*si+wz*co;c.r-=s*J*x/c.Iz*.4};ap(A,ca,sa,1,xa);ap(B,cb,sb,-1,xb);
-    if(vn>1.6){const D=this.regras.danos*(this.tipo==='corrida'?1:.3)*Math.max(0,vn-2.2)*.014;const parte=(c,co,si,r)=>{const f=r[0]*co+r[1]*si;return f>1.1?'frente':f<-1.1?'traseira':'lado'};const pa=parte(A,ca,sa,ra),pb=parte(B,cb,sb,rb);
+    // encostada leve de roda com roda não estraga o carro; antes, a soma delas na primeira volta tirava 10% da asa de meio grid e espalhava a corrida
+    if(vn>1.6){const D=this.regras.danos*(this.tipo==='corrida'?1:.3)*Math.max(0,vn-5.5)*.02;const parte=(c,co,si,r)=>{const f=r[0]*co+r[1]*si;return f>1.1?'frente':f<-1.1?'traseira':'lado'};const pa=parte(A,ca,sa,ra),pb=parte(B,cb,sb,rb);
       A.dano[pa]+=D*(pa==='lado'?.5:1);B.dano[pb]+=D*(pb==='lado'?.5:.8);this._limDano(a);this._limDano(b);a.fBat=Math.max(vn,(a.fBat||0)*.5);b.fBat=Math.max(vn,(b.fBat||0)*.5);this.evento('batida',{id:a.id,id2:b.id,f:vn,x:px,z:pz});
       if(vn>3.2&&(this.dbgT&&this.dbgT(a,b,vn,pa,pb),1)&&this.t-(a.tToque||-9)>6&&this.t-(b.tToque||-9)>6){a.tToque=b.tToque=this.t;a.tocou=b.id;b.tocou=a.id;if(this.rivalId&&(a===this.meu&&b.id===this.rivalId||b===this.meu&&a.id===this.rivalId)){this.meu.toqRiv=(this.meu.toqRiv||0)+1;this.evento('rival',{id:a.id})}this.msg(`Toque entre ${a.piloto.sigla} e ${b.piloto.sigla} (${this.pista.local(a.s)})`,'alerta',a.id);
         const culp=pa==='frente'&&pb!=='frente'?a:pb==='frente'&&pa!=='frente'?b:null;if(this.regras.punicoes&&this.estado==='corrida'&&vn>4.2){const inv={a,b,culp,t:this.t+this.rng.faixa(14,30),f:vn};(this.invs=this.invs||[]).push(inv);a.invest=b.invest=inv;this.msg(`Incidente ${a.piloto.sigla} e ${b.piloto.sigla} sob investigação`,'info')}}

@@ -38,8 +38,11 @@ export function aposCorrida(m,j,res){ // res: linhas do resultado da minha corri
   j.xp+=o.xp;o.rep=clamp(dif*(dif>0?.17:.24)+(eu.fora?-1:eu.pos===1?3:eu.pos<=3?1.8:eu.pos<=8?.6:-.6),-3,5);j.rep=clamp(j.rep+o.rep,0,100);j.rel.equipe=clamp(j.rel.equipe+clamp(dif*.8,-6,6)+(eu.obedeceu||0)*5,0,100);if(c)j.rel.companheiro=clamp(j.rel.companheiro+(eu.obedeceu>0?8:eu.obedeceu<0?-12:0)+(eu.toques?.includes?.(c.id)?-15:.5),0,100);
   o.olho=aposCorridaO(m,j,dif);return o}
 const NOMAT={vel:'Velocidade',cons:'Consistência',larg:'Largada',def:'Defesa',pneus:'Gestão de pneus',chuva:'Chuva',agr:'Agressividade'};export{NOMAT};
+// o que cada atributo muda na pista, com a conta feita em pistas do tamanho de Interlagos
+export const EFEITO={vel:'Cada 10 pontos valem de 0,2 a 0,3 s por volta.',cons:'Menos erros e voltas mais iguais, e um pouco mais de ritmo.',larg:'Reação mais rápida e mais tração na largada.',def:'Os rivais têm menos chance de passar você.',pneus:'O pneu dura mais. Cada 10 pontos poupam perto de 6% do desgaste.',chuva:'Mais aderência e menos erros com a pista molhada.'};
+
 export const custoAt=v=>Math.round(14+Math.pow(Math.max(0,v-55),1.75)*.3);
-export function treina(m,j,k){const p=m.pilotos[j.id],c=custoAt(p.at[k]);if(j.xp<c||p.at[k]>=99)return false;j.xp-=c;p.at[k]=Math.min(99,p.at[k]+1);return true}
+export function treina(m,j,k){const p=m.pilotos[j.id],c=custoAt(p.at[k]);if(j.xp<c||p.at[k]>=99)return false;j.xp-=c;p.at[k]=Math.min(99,p.at[k]+1);p.treinado=1;p.pot=Math.max(p.pot||0,nota(p));return true}
 export function fimAno(m,j,antes){ // antes do fechaTemporada: avalia metas
   j.metas.forEach(q=>q.ok=metaOk(m,j,q));const n=j.metas.filter(q=>q.ok).length;j.rep=clamp(j.rep+[-6,0,5,10][n],0,100);const ps=tabela(m,m.pilotos[j.id].cat).findIndex(x=>x.id===j.id)+1;j.xp+=n*60;olha(m,j,{peso:.6,pos:ps});return{metas:j.metas.map(q=>({...q})),n,pos:tabela(m,m.pilotos[j.id].cat).findIndex(x=>x.id===j.id)+1}}
 // propostas para o próximo ano. Com contrato em vigor, só quem quer muito o piloto paga a multa; sem contrato, todas as interessadas aparecem

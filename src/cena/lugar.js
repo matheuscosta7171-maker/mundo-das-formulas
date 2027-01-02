@@ -53,16 +53,6 @@ const MARCO={
   pavilhao(){const L=[[B(130,15,64),'#d3d7da'],[B(130.4,4,64.4,0,2,0),'#4d6472',1]];for(let k=0;k<7;k++)L.push([new THREE.CylinderGeometry(9.3,9.3,66,14,1,false,0,Math.PI).rotateX(1.571).rotateY(0).scale(1,.42,1).rotateZ(0).translate((k-3)*18.5,15,0),k%2?'#eef0f0':'#c9352f']);return L},
   gavea(){return[[new THREE.CylinderGeometry(190,520,430,11,4).translate(0,170,0),'#4d6f4c'],[new THREE.CylinderGeometry(150,200,190,10,2).translate(20,470,0),'#8d8577'],[new THREE.ConeGeometry(300,420,10,3).translate(-560,150,60),'#54784f']]}
 };
-const mancha=(g,v)=>{g=limpa(g);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),q=1-v/2+v*Math.abs(Math.sin(x*9.1+y*7.3+z*5.7));p.setXYZ(i,x*q,y*q,z*q)}return g};
-export function arvore(tipo){const I=(r,x,y,z,ey=.9,c='#3d6b2f')=>{const g=mancha(new THREE.IcosahedronGeometry(r,1),.28);g.scale(1,ey,1).translate(x,y,z);g.computeVertexNormals();return tinge(g,c,.35)},t=(r1,r2,h,c='#6b5138')=>tinge(new THREE.CylinderGeometry(r1,r2,h,5).translate(0,h/2,0),c);let L;
-  if(tipo==='palma'){L=[t(.16,.3,6.4,'#8a7355')];for(let k=0;k<8;k++){const f=new THREE.ConeGeometry(.42,1.9,3).rotateZ(-1.35).scale(1,.35,1).translate(.9,6.5,0),f2=new THREE.ConeGeometry(.36,1.9,3).rotateZ(-2.1).scale(1,.6,1).translate(2.3,6.05,0);L.push(tinge(f.rotateY(k*.785),'#5d8a3e',.3),tinge(f2.rotateY(k*.785),'#4b7433',.3))}}
-  else if(tipo==='pinheiro')L=[t(.2,.32,2.2),...[[2.1,3.4,1.3],[1.65,3,3.2],[1.15,2.8,5],[.6,1.9,6.9]].map(([r,h,y],k)=>tinge(new THREE.ConeGeometry(r,h,7).translate(0,y+h/2,0).rotateY(k),['#2b5031','#315a36','#376339','#3f6d3f'][k],.3))];
-  else if(tipo==='manso')L=[t(.18,.3,5.4,'#7a5a40'),I(2.5,0,6.3,0,.42,'#46733a'),I(1.7,1.2,6.7,.5,.4,'#3d6834')];
-  else if(tipo==='cipreste')L=[t(.16,.22,1),tinge(new THREE.SphereGeometry(1,7,8).scale(.85,4,.85).translate(0,4.4,0),'#2f5130',.35)];
-  else if(tipo==='cerejeira')L=[t(.18,.3,2.4),I(1.9,0,3.5,0,.8,'#f0b6cb'),I(1.4,1,4.1,.4,.8,'#f7cfdd'),I(1.3,-.9,3.9,-.5,.8,'#e9a3bd')];
-  else if(tipo==='arbusto')L=[I(1.1,0,.5,0,.6,'#7c8a48'),I(.8,1,.4,.4,.6,'#93984f')];
-  else L=[t(.18,.3,2.6),I(1.9,0,3.6,0),I(1.45,0,5,0,.9,'#4a7d38'),I(1.3,1,3.2,.6,.9,'#355f2a')];
-  return mergeGeometries(L.map(limpaCor))}
 const limpaCor=g=>{g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(!['position','normal','color'].includes(k))g.deleteAttribute(k);return g};
 let ondas;function normalAgua(){if(ondas)return ondas;const n=128,h=(x,y)=>{let v=0;for(const[a,b,g]of[[1,2,1],[3,-1,.7],[-2,4,.5],[5,3,.35],[7,-6,.22],[-9,5,.16]])v+=Math.sin((a*x+b*y)*2*Math.PI/n+a*b)*g;return v},[c,x]=T.tela2(n,n),I=x.createImageData(n,n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const dx=h(i+1,j)-h(i-1,j),dy=h(i,j+1)-h(i,j-1),k=(j*n+i)*4;I.data[k]=128-dx*170;I.data[k+1]=128-dy*170;I.data[k+2]=235;I.data[k+3]=255}x.putImageData(I,0,0);ondas=new THREE.CanvasTexture(c);ondas.wrapS=ondas.wrapT=THREE.RepeatWrapping;return ondas}
 export class Lugar{

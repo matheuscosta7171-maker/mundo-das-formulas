@@ -4,7 +4,9 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {clamp,lerp,suave,Rng} from '../sim/util.js';
 import * as T from './texturas.js';
 import {PATROCINADORES} from '../dados/mundo.js';
-import {Lugar,arvore} from './lugar.js';
+import {Lugar} from './lugar.js';
+import * as Re from './real.js';
+import {Arredores} from './arredores.js';
 const mod=(a,n)=>((a%n)+n)%n;
 const difN=(a,n)=>{a=mod(a,n);return a>n/2?a-n:a};
 const cor=h=>new THREE.Color(h);
@@ -19,10 +21,10 @@ class Fita{ // malha em faixa ao longo da pista: perfil de colunas (deslocamento
 }
 export class Pista3D{
   constructor(P,o){ // o:{qualidade 0..2, noite, hora, equipes, zonaAtq}
-    this.P=P;this.o=o;const g=this.grupo=new THREE.Group();this.r=new Rng(P.N*7+3);const Q=o.qualidade;this.tvs=[];this.luzes=[];this.lug=new Lugar(this);this.L=this.lug.L;
+    this.P=P;this.o=o;const g=this.grupo=new THREE.Group();this.r=new Rng(P.N*7+3);const Q=o.qualidade;this.tvs=[];this.luzes=[];this.somb=[];this.uniT={t:{value:0},ag:{value:.15}};this.lug=new Lugar(this);this.L=this.lug.L;
     this._asfalto();this._terreno();this._muros();this._boxes();this._pontes();this._portico();this._arquibancadas();this._cidade(Q);this._verde(Q);this._tvs();
     if(o.noite)this._postes();
-    this.lug.monta();
+    this.lug.monta();new Arredores(this).monta();if(this.somb.length&&!o.noite&&o.sol)g.add(Re.manchas(this.somb,o.sol,(x,z)=>this.altura(x,z)));
     g.traverse(m=>{if(m.isMesh){m.matrixAutoUpdate=false;m.updateMatrix()}});
   }
   // ponte onde o traçado passa por cima dele mesmo: laje, laterais e pilares, com vão livre sobre a pista de baixo
@@ -35,11 +37,11 @@ export class Pista3D{
   _asfalto(){
     const P=this.P,N=P.N,W=P.meia,ds=P.ds,g=this.grupo,noite=this.o.noite;
     const pf=P._pf?Object.values(P._pf)[0]:null;
-    this.matAsf=new THREE.MeshStandardMaterial({map:T.ruido('#77777a',.13,256,.45),vertexColors:true,roughness:.93,metalness:0});
+    this.matAsf=Re.chao(new THREE.MeshStandardMaterial({map:Re.asfaltoTex('#636364'),vertexColors:true,roughness:.9,metalness:0}),{cor:'#636364',tam:3.1,marcas:true,v2:.55,v3:.7,perto:60});
     const f=new Fita(),C=14;
     this._faixa(f,0,N,i=>{const v=[];const l=P.linha[i];let fre=0;if(pf){const a=pf.t[14],q=a[i]-a[(i+4)%N];fre=clamp(q*.5,0,1)}
-      for(let k=0;k<=C;k++){const d=lerp(-W,W,k/C),x=Math.abs(d-l);const e=Math.exp(-x*x/3.2);const b=.98-.40*e-.2*fre*e+.02*Math.sin(i*.13+k);v.push([d,0,d/7,i*ds/7,[b,b,b*1.01]])}return v});
-    const m=f.malha(this.matAsf);m.receiveShadow=true;g.add(m);
+      for(let k=0;k<=C;k++){const d=lerp(-W,W,k/C),x=Math.abs(d-l);const e=Math.exp(-x*x/3.2);const b=1-.46*e-.2*fre*e+.02*Math.sin(i*.13+k)-.06*(Math.abs(d)>W*.9);v.push([d,0,k/C,i*ds/64,[b,b,b*1.01]])}return v});
+    const m=f.malha(this.matAsf);m.receiveShadow=true;g.add(...Re.pedacos(m,14));
     // linhas brancas
     const fl=new Fita();for(const l of[-1,1])this._faixa(fl,0,N,i=>{const a=l*W-(l>0?.2:0),b=a+.2;return[[a,.02,0,0],[b,.02,1,0]]});
     const ml=fl.malha(new THREE.MeshStandardMaterial({color:'#e9e8e2',roughness:.7}));ml.receiveShadow=true;g.add(ml);
@@ -53,10 +55,9 @@ export class Pista3D{
       const larg=new Float32Array(N);for(let i=0;i<N;i++){let k=0;for(let j=-26;j<=10;j+=4)k=Math.max(k,-P.k[mod(i+j,N)]*l);larg[i]=clamp((k-.004)*900,0,9)}
       this._faixa(fe,0,N,i=>{const m=Math.abs(M[i]),v=[];const n=5;for(let k=0;k<=n;k++){const d=lerp(W,m+.9,k/n);v.push([l*d,-.035-(k?.02:0),d/6*l,i*ds/6])}v.push([l*(m+1.4),this.L.tunel?-10:this.L.agua?-5.5:-2.2,(m+3)/6,i*ds/6]);return l<0?v.reverse():v});
       if(!P.rua){this._faixa(fa,0,N,i=>{const m=Math.abs(M[i])-W-.4,b=Math.min(larg[i],m),v=[];for(let k=0;k<=3;k++){const d=W+b*k/3;v.push([l*d,b>.2?-.012:-.2,d/5,i*ds/5])}return l<0?v.reverse():v})}}
-    this.texGrama=T.ruido(this._corGrama(),.2,256,.7,9);
-    this.matGrama=new THREE.MeshStandardMaterial({map:P.rua?T.ruido('#7c7d80',.16,256,1,4):this.texGrama,roughness:1});
-    const me=fe.malha(this.matGrama);me.receiveShadow=true;g.add(me);
-    if(!P.rua){const ma=fa.malha(new THREE.MeshStandardMaterial({map:this.L.escape?T.listras(this.L.escape,this.L.escape2):T.ruido(['be-1925','br-1940','at-1969','gb-1948'].includes(P.id)?'#9a9b9e':'#c7b48a',.28,256,.6,12),roughness:1}));ma.receiveShadow=true;g.add(ma)}
+    this.matGrama=P.rua?Re.chao(new THREE.MeshLambertMaterial({map:Re.concretoTex('#77787a')}),{cor:'#77787a',tam:4}):this._matChao(true);
+    const me=fe.malha(this.matGrama);me.receiveShadow=true;g.add(...Re.pedacos(me,14));
+    if(!P.rua){const ma=fa.malha(new THREE.MeshLambertMaterial({map:this.L.escape?T.listras(this.L.escape,this.L.escape2):null}));if(!this.L.escape){const as=['be-1925','br-1940','at-1969','gb-1948'].includes(P.id),q=as?'#858588':'#b3a27e';ma.material.map=as?Re.asfaltoTex(q):Re.britaTex(q);Re.chao(ma.material,{cor:q,tam:as?3.1:2.2,v2:.6,v3:.8})}ma.receiveShadow=true;g.add(...Re.pedacos(ma,10))}
     // casas do grid e linha de chegada
     const fg=new Fita();for(let k=1;k<=22;k++){const s=-(6+(k-1)*8)+2.6,d=(k%2?1:-1)*W*.5;const q=(a,b,c,e)=>{const P1=this.P.pos(s+a,d+b),P2=this.P.pos(s+a,d+c),P3=this.P.pos(s+e,d+b),P4=this.P.pos(s+e,d+c),y=.024;fg.add([[[P1.x,P1.y+y,P1.z,0,0],[P2.x,P2.y+y,P2.z,1,0]],[[P3.x,P3.y+y,P3.z,0,1],[P4.x,P4.y+y,P4.z,1,1]]],2)};q(0,-1.2,1.2,.16);q(-1.2,-1.2,-1.05,.1);q(-1.2,1.05,1.2,.1)}
     g.add(fg.malha(new THREE.MeshStandardMaterial({color:'#eceae4',roughness:.7,side:2})));
@@ -65,6 +66,8 @@ export class Pista3D{
     g.add(fc.malha(new THREE.MeshStandardMaterial({map:T.tex(c),roughness:.7,side:2})));
     if(this.o.zonaAtq){const z=this.o.zonaAtq,fq=new Fita();const i0=P.i(z.s);this._faixa(fq,i0-9,i0+9,i=>[[z.d-.75,.022,0,0],[z.d+.75,.022,1,0]]);g.add(fq.malha(new THREE.MeshStandardMaterial({color:'#7b5cff',emissive:'#4a2dff',emissiveIntensity:.6,roughness:.6})))}
   }
+  // grama ou areia, com manchas secas e faixas de corte perto da pista
+  _matChao(corte){const c=cor(this._corGrama()),h=c.getHSL({}),areia=h.h<.135&&h.s>.12;if(!areia)c.offsetHSL(-.03,-.13,.005);const k='#'+c.getHexString(),s=areia?c.clone().offsetHSL(0,-.05,.05):c.clone().lerp(cor('#8a7d4c'),.6);return Re.chao(new THREE.MeshLambertMaterial({map:areia?Re.britaTex(k):Re.gramaTex(k)}),{cor:k,tam:areia?5:2.8,corte:corte&&!areia,seco:'#'+s.getHexString(),v2:.9,v3:.9,perto:55})}
   _corGrama(){if(this.L.grama)return cor(this.L.grama).offsetHSL(0,-.07,-.015);const t=this.P.def.temp,id=this.P.def.iso;if(['BH','SA','AE','QA'].includes(id))return'#c6a878';if(['US','MX','ES','AU','ZA'].includes(id))return'#7d8a4a';return t>25?'#64803f':'#55773c'}
   _terreno(){
     const P=this.P,bb=P.bb,mg=330,x0=bb.x0-mg,x1=bb.x1+mg,z0=bb.z0-mg,z1=bb.z1+mg;const cel=Math.max(7.5,Math.sqrt((x1-x0)*(z1-z0)/(this.o.qualidade?46000:22000)));
@@ -79,9 +82,9 @@ export class Pista3D{
     const g=new THREE.BufferGeometry(),p=new Float32Array(nx*nz*3),uv=new Float32Array(nx*nz*2);for(let b=0;b<nz;b++)for(let a=0;a<nx;a++){const i=b*nx+a;p[i*3]=x0+a*cel;p[i*3+1]=H[i];p[i*3+2]=z0+b*cel;uv[i*2]=p[i*3]/14;uv[i*2+1]=p[i*3+2]/14}
     const ix=[];for(let b=0;b<nz-1;b++)for(let a=0;a<nx-1;a++){const i=b*nx+a;ix.push(i,i+nx,i+1,i+1,i+nx,i+nx+1)}
     g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
-    this.matTerreno=new THREE.MeshStandardMaterial({map:P.rua&&!this.L.parque?T.ruido('#8a8b86',.14,256,1,6):T.ruido(this._corGrama(),.22,256,.9,21),roughness:1});
+    this.matTerreno=P.rua&&!this.L.parque?Re.chao(new THREE.MeshLambertMaterial({map:Re.concretoTex('#7c7d78')}),{cor:'#7c7d78',tam:5}):this._matChao();
     const t=new THREE.Mesh(g,this.matTerreno);t.receiveShadow=true;this.grupo.add(t);
-    const longe=new THREE.Mesh(new THREE.CircleGeometry(6000,40),new THREE.MeshStandardMaterial({color:P.rua&&!this.L.parque?'#74776f':cor(this._corGrama()).multiplyScalar(.9),roughness:1}));longe.rotation.x=-Math.PI/2;longe.position.set((bb.x0+bb.x1)/2,this.minH-3,(bb.z0+bb.z1)/2);this.grupo.add(longe);this.longeY=longe.position.y;
+    const longe=new THREE.Mesh(new THREE.CircleGeometry(6000,40),this.matTerreno);longe.rotation.x=-Math.PI/2;longe.position.set((bb.x0+bb.x1)/2,this.minH-3,(bb.z0+bb.z1)/2);this.grupo.add(longe);this.longeY=longe.position.y;
   }
   altura(x,z){const a=clamp((x-this.tx0)/this.tc,0,this.tnx-1.001),b=clamp((z-this.tz0)/this.tc,0,this.tnz-1.001),i=a|0,j=b|0,u=a-i,v=b-j,H=this.alt,n=this.tnx;return(H[j*n+i]*(1-u)+H[j*n+i+1]*u)*(1-v)+(H[(j+1)*n+i]*(1-u)+H[(j+1)*n+i+1]*u)*v}
   dist(x,z){const i=clamp(Math.round((x-this.tx0)/this.tc),0,this.tnx-1),j=clamp(Math.round((z-this.tz0)/this.tc),0,this.tnz-1);return this.distP[j*this.tnx+i]}
@@ -89,32 +92,32 @@ export class Pista3D{
     const P=this.P,N=P.N,ds=P.ds,B=P.box;const f=new Fita(),fp=new Fita(),fc=new Fita();const rua=P.rua;
     for(const l of[-1,1]){const M=l<0?P.muroE:P.muroD;const livre=i=>{const r=P.sRel(i*ds);return!(l===B.lado&&r>B.mIni-20&&r<B.mFim+15)};let a=-1;
       for(let i=0;i<=N;i++){const on=i<N&&livre(i);if(on&&a<0)a=i;if((!on||i-a>=400)&&a>=0){const A=a,Bf=i;
-        this._faixa(f,A,Bf,ii=>{const m=M[ii];const v=[[m,-.3,0,ii*ds/2],[m,1.05,1,ii*ds/2],[m+l*.35,1.05,1,ii*ds/2],[m+l*.35,-.4,0,ii*ds/2]];return l>0?v:v.reverse()});
+        this._faixa(f,A,Bf,(ii,i)=>{const m=M[ii],u=i*ds/4;const v=[[m,-.3,u,-.1],[m,1.05,u,1],[m+l*.35,1.05,u,1],[m+l*.35,-.4,u,0]];return l>0?v:v.reverse()});
         a=on?i:-1}}
       // placas de publicidade em trechos retos e curvas
       let i=40;while(i<N-60){const L=Math.round(this.r.faixa(28,52)),ok=[0,L>>1,L].every(k=>livre(mod(i+k,N)));if(ok&&this.r.chance(rua?.75:.5)){const u0=this.r.n();this._faixa(fp,i,i+L,(ii,q)=>{const m=M[ii]-l*.05,u=(l>0?-1:1)*(q-i)*ds/72+u0;const v=[[m,.08,u,0],[m,.98,u,1]];return l>0?v:v.reverse()})}i+=L+Math.round(this.r.faixa(6,40))}
       if(rua)this._faixa(fc,0,N,ii=>{const m=M[ii]+l*.2;const v=[[m,1,ii*ds/2,0],[m,3.6,ii*ds/2,1.3],[m-l*.5,4.1,ii*ds/2,1.6]];return l>0?v:v.reverse()},2);
     }
-    const m=f.malha(new THREE.MeshStandardMaterial({color:rua?'#b9bbbb':'#c4c8ca',roughness:.7,metalness:rua?0:.35,side:2}));m.castShadow=this.o.qualidade>1;this.grupo.add(m);
+    const m=f.malha(new THREE.MeshStandardMaterial({map:rua?Re.muroTex():Re.guardaTex(),roughness:rua?.9:.55,metalness:rua?0:.3,side:2}));m.castShadow=this.o.qualidade>1;this.grupo.add(m);
     const cs=[['#0f3d3e','#f5efdc'],['#f2c14e','#1c1c1c'],['#d8432f','#fff'],['#f5f3ec','#1b3a6b'],['#1b3a6b','#fff'],['#1f9d61','#fff'],['#22262b','#f2c14e']];
-    this.grupo.add(fp.malha(new THREE.MeshStandardMaterial({map:T.placas(PATROCINADORES.slice(0,8),cs),roughness:.6,side:2,emissive:this.o.noite?'#ffffff':'#000',emissiveIntensity:this.o.noite?.25:0,emissiveMap:null})));
-    if(rua){const[c,x]=T.tela2(64,64);x.clearRect(0,0,64,64);x.strokeStyle='rgba(205,210,214,.75)';x.lineWidth=1.4;for(let k=0;k<=64;k+=8){x.beginPath();x.moveTo(k,0);x.lineTo(k,64);x.moveTo(0,k);x.lineTo(64,k);x.stroke()}x.fillStyle='#8f969b';x.fillRect(0,0,3,64);this.grupo.add(fc.malha(new THREE.MeshStandardMaterial({map:T.tex(c),transparent:true,alphaTest:.25,side:2,roughness:.6})))}
+    this.matPlacas=new THREE.MeshStandardMaterial({map:T.placas(PATROCINADORES.slice(0,8),cs),roughness:.5,side:2});if(this.o.noite){this.matPlacas.emissive.set('#ffffff');this.matPlacas.emissiveMap=this.matPlacas.map;this.matPlacas.emissiveIntensity=.5}this.grupo.add(fp.malha(this.matPlacas));
+    {const[c,x]=T.tela2(64,64);x.clearRect(0,0,64,64);x.strokeStyle='rgba(205,210,214,.75)';x.lineWidth=1.4;for(let k=0;k<=64;k+=8){x.beginPath();x.moveTo(k,0);x.lineTo(k,64);x.moveTo(0,k);x.lineTo(64,k);x.stroke()}x.fillStyle='#8f969b';x.fillRect(0,0,3,64);this.matTela=new THREE.MeshLambertMaterial({map:T.tex(c),transparent:true,depthWrite:false,side:2});if(rua)this.grupo.add(fc.malha(this.matTela))}
   }
   _boxes(){
     const P=this.P,B=P.box,l=B.lado,ds=P.ds,W=P.meia,i0=Math.round(B.mIni/ds),i1=Math.round(B.mFim/ds),g=this.grupo;
     const fa=new Fita();const e0=Math.round(B.ini/ds),e1=Math.round(B.fim/ds);
-    this._faixa(fa,e0-6,e1+6,(ii,i)=>{const s=i*ds,c=P.dBox(s)*l,t=Math.min(suave(B.ini,B.mIni,s),1-suave(B.mFim,B.fim,s));const a=Math.max(W-.05,lerp(W-.05,B.muro,t)),b=Math.max(a+.02,lerp(c+2.4,B.garagem+.4,suave(.5,1,t)));const v=[];for(let k=0;k<=3;k++){const d=lerp(a,b,k/3);v.push([l*d,-.005,d/7,s/7,[.92,.92,.94]])}return l>0?v:v.reverse()});
+    this._faixa(fa,e0-6,e1+6,(ii,i)=>{const s=i*ds,c=P.dBox(s)*l,t=Math.min(suave(B.ini,B.mIni,s),1-suave(B.mFim,B.fim,s));const a=Math.max(W-.05,lerp(W-.05,B.muro,t)),b=Math.max(a+.02,lerp(c+2.4,B.garagem+.4,suave(.5,1,t)));const v=[];for(let k=0;k<=3;k++){const d=lerp(a,b,k/3);v.push([l*d,-.005,2+d/7,s/7,[1.12,1.12,1.14]])}return l>0?v:v.reverse()});
     const m=fa.malha(this.matAsf);m.receiveShadow=true;g.add(m);
     const fl=new Fita();for(const d of[B.faixa-2,B.faixa+2])this._faixa(fl,i0,i1,()=>l>0?[[l*d,.012,0,0],[l*(d+.14),.012,1,0]]:[[l*(d+.14),.012,0,0],[l*d,.012,1,0]]);
     g.add(fl.malha(new THREE.MeshStandardMaterial({color:'#e9e8e2',roughness:.7})));
-    const fm=new Fita();this._faixa(fm,i0,i1,()=>{const v=[[l*B.muro,-.2,0,0],[l*B.muro,1.05,1,0],[l*(B.muro+.4),1.05,1,0],[l*(B.muro+.4),-.2,0,0]];return l>0?v:v.reverse()});
-    const mm=fm.malha(new THREE.MeshStandardMaterial({color:'#d9dadb',roughness:.7,side:2}));mm.castShadow=true;g.add(mm);
+    const fm=new Fita();this._faixa(fm,i0,i1,(ii,i)=>{const u=i*ds/4,v=[[l*B.muro,-.2,u,0],[l*B.muro,1.05,u,1],[l*(B.muro+.4),1.05,u,1],[l*(B.muro+.4),-.2,u,0]];return l>0?v:v.reverse()});
+    const mm=fm.malha(new THREE.MeshStandardMaterial({map:Re.muroTex('#d2d2ce'),roughness:.9,side:2}));mm.castShadow=true;g.add(mm);
     // prédio dos boxes
     const G=B.garagem+.6,fb=new Fita(),fv=new Fita(),h1=4.2,h2=8.4;
-    this._faixa(fb,i0-4,i1+4,()=>{const v=[[l*G,-.2,0,0],[l*G,h1,0,1],[l*(G-1.6),h1+.05,0,1],[l*(G-1.6),h1+.35,0,1],[l*(G+.6),h1+.35,0,1]];return l>0?v:v.reverse()},2);
-    this._faixa(fb,i0-4,i1+4,()=>{const v=[[l*(G-.8),h2,0,1],[l*(G-.8),h2+.5,0,1],[l*(G+13),h2+.5,0,1],[l*(G+13),-1.5,0,0]];return l>0?v:v.reverse()},2);
+    this._faixa(fb,i0-4,i1+4,(ii,i)=>{const u=i*ds/6,v=[[l*G,-.2,u,.02],[l*G,h1,u,.94],[l*(G-1.6),h1+.05,u,.97],[l*(G-1.6),h1+.35,u,.99],[l*(G+.6),h1+.35,u,.99]];return l>0?v:v.reverse()},2);
+    this._faixa(fb,i0-4,i1+4,()=>{const v=[[l*(G-.8),h2,0,.97],[l*(G-.8),h2+.5,0,.98],[l*(G+13),h2+.5,0,.99],[l*(G+13),-1.5,.5,.97]];return l>0?v:v.reverse()},2);
     this._faixa(fv,i0-4,i1+4,(ii,i)=>{const v=[[l*(G+.6),h1+.3,i*ds/3,0],[l*(G+.6),h2,i*ds/3,1]];return l>0?v:v.reverse()},2);
-    const mb=fb.malha(new THREE.MeshStandardMaterial({color:'#e6e4dc',roughness:.8,side:2}));mb.castShadow=true;g.add(mb);
+    const mb=fb.malha(new THREE.MeshStandardMaterial({map:Re.boxTex(),roughness:.8,side:2}));mb.castShadow=true;g.add(mb);
     const[c,x]=T.tela2(64,64);x.fillStyle=this.o.noite?'#ffe9bf':'#33505f';x.fillRect(0,0,64,64);x.fillStyle='#d5d6d3';x.fillRect(0,0,4,64);x.fillRect(0,0,64,5);
     g.add(fv.malha(new THREE.MeshStandardMaterial({map:T.tex(c),roughness:.2,metalness:.3,side:2,emissive:this.o.noite?'#ffdf9e':'#000',emissiveIntensity:.5})));
     for(const s of[i0-4,i1+4]){const a=this.pt(s,l*G,-.5),b=this.pt(s,l*(G+13),-.5);const q=new THREE.PlaneGeometry(13,9.4);const e=new THREE.Mesh(q,new THREE.MeshStandardMaterial({color:'#d9d7cf',side:2}));e.position.set((a[0]+b[0])/2,a[1]+4.7,(a[2]+b[2])/2);e.rotation.y=Math.atan2(-(b[2]-a[2]),b[0]-a[0]);g.add(e)}
@@ -134,31 +137,35 @@ export class Pista3D{
   acendeLuzes(n){this.semaforo.forEach((m,i)=>m.emissiveIntensity=i<n?4:0)}
   _cabe(i,l,ini,fim){for(const o of[ini,(ini+fim)/2,fim])if(this.P._livre(i,l,o)<this.P.meia+9)return false;return true}
   _arquibancadas(){
-    const P=this.P,N=P.N,ds=P.ds,B=P.box,g=this.grupo,f=new Fita(),fr=new Fita(),fs=new Fita();this.trechosArq=[];
+    const P=this.P,N=P.N,ds=P.ds,B=P.box,g=this.grupo,f=new Fita(),fr=new Fita(),fs=new Fita(),ft=new Fita(),fg=new Fita(),fp=new Fita(),pinta=cor((this.L.zeb||['#c8322c'])[0]).toArray();this.trechosArq=[];
     const faz=(a,b,l,h)=>{const M=l<0?P.muroE:P.muroD;for(let i=a;i<=b;i+=6)if(!this._cabe(mod(i,N),l,Math.abs(M[mod(i,N)])+4,Math.abs(M[mod(i,N)])+h*1.7+5))return false;
       for(let i=a;i<=b;i+=6){if(this.lug.L.tunel&&mod(i,N)*ds>this.L.tunel[0]-30&&mod(i,N)*ds<this.L.tunel[1]+20)return false;const q=this.pt(i,l*(Math.abs(M[mod(i,N)])+4+h*.8));if(this.lug.marcos.some(m=>m.t!=='folha'&&m.t!=='asa'&&Math.hypot(m.x-q[0],m.z-q[2])<m.R*.9+h*.8))return false}
       const o=ii=>Math.abs(M[ii])+4;const w=h*1.7;
-      this._faixa(f,a,b,(ii,i)=>{const v=[[l*o(ii),1.2,i*ds/17,0],[l*(o(ii)+w),1.2+h,i*ds/17,h/5.2]];return l>0?v:v.reverse()},2);
+      // degraus de concreto com uma fileira de gente em cada um; o fundo fica na sombra da cobertura
+      const nf=Math.round(h/.5),fl=this.r.int(0,999);for(let k=0;k<nf;k++){const luz=h>7?lerp(1.06,.62,k/nf):1,d0=w*k/nf,d1=w*(k+1)/nf,y0=1.2+h*k/nf,y1=1.2+h*(k+1)/nf,c=[.50*luz,.51*luz,.53*luz],cb=pinta.map(v=>(v*.55+.07)*luz),de=this.r.int(0,19)/20;
+        this._faixa(f,a,b,ii=>[[l*(o(ii)+d0),y0,0,0,c],[l*(o(ii)+d1),y0,0,0,c]],4);this._faixa(f,a,b,ii=>[[l*(o(ii)+d1),y0,0,0,cb],[l*(o(ii)+d1),y1,0,0,cb]],4);
+        this._faixa(ft,a,b,(ii,i)=>{const u=i*ds/Re.PASSO+de,q=[luz,i*ds,fl+k];return[[l*(o(ii)+d0+.45),y0-.3,u,0,q],[l*(o(ii)+d0+.45),y0+1.12,u,1,q]]},4)}
+      this._faixa(fp,a,b,(ii,i)=>{const d=l*(o(ii)-.05),u=(l>0?-1:1)*(i-a)*ds/72;return[[d,.2,u,0],[d,1.3,u,1]]},2);if(!P.rua)this._faixa(fg,a,b,(ii,i)=>{const d=M[ii]+l*.3;return[[d,1,i*ds/2,0],[d,3.7,i*ds/2,1.3]]},2);
       this._faixa(fs,a,b,ii=>{const v=[[l*o(ii),-1.5,0,0],[l*o(ii),1.4,0,1]];return l>0?v:v.reverse()},2);
       this._faixa(fs,a,b,ii=>{const v=[[l*(o(ii)+w),1.2+h,0,1],[l*(o(ii)+w),-4,0,0]];return l>0?v:v.reverse()},2);
       for(const e of[a,b]){const t=[[o(mod(e,N)),-3],[o(mod(e,N)),1.4],[o(mod(e,N))+w,1.2+h],[o(mod(e,N))+w,-3]].map(([d,y])=>[...this.pt(e,l*d,y),0,0]);fs.add([[t[0],t[3]],[t[1],t[2]]],2)}
-      if(h>7)this._faixa(fr,a,b,ii=>{const v=[[l*(o(ii)+w*.25),h+5.2,0,0],[l*(o(ii)+w+.5),h+4.2,1,0]];return l>0?v:v.reverse()},2);
+      if(h>7)this._faixa(fr,a,b,ii=>{const v=[[l*(o(ii)+w*.25),h+5.2,0,0],[l*(o(ii)+w+.5),h+4.2,1,0]];return l>0?v:v.reverse()},2);if(h>7){this._faixa(fr,a,b,ii=>{const d=l*(o(ii)+w*.25);return[[d,h+4.5,0,0,pinta],[d,h+5.3,1,0,pinta]]},2);for(let i=a;i<=b;i+=8){const ii=mod(i,N),q=[o(ii)+w*.25,o(ii)+w+.4],A=this.pt(ii,l*q[0],h+4.6),B2=this.pt(ii,l*q[1],h+3.6),C2=this.pt(ii,l*q[0],h+5.1),D2=this.pt(ii,l*q[1],h+4.15),k=[.35,.36,.38];fr.add([[[...A,0,0,...k],[...C2,0,0,...k]],[[...B2,0,0,...k],[...D2,0,0,...k]]],2)}}
       if(h>7)for(let i=a;i<=b;i+=8){const ii=mod(i,N);(this.pilares=this.pilares||[]).push([this.pt(ii,l*(o(ii)+w*.92),0),h+4.6])}this.trechosArq.push({a,b,l,o:o(mod((a+b)>>1,N)),h});return true};
     const l=-B.lado;let p=Math.round(-300/ds);while(p<Math.round(190/ds)){faz(p,p+Math.round(74/ds),l,9)||faz(p,p+Math.round(74/ds),l,4.5);p+=Math.round(82/ds)}
     for(const c of P.curvas){const r=P.sRel(c.s);if(r>-330&&r<230)continue;const e=-c.lado,i=Math.round(c.s/ds);for(const q of[-20,18]){if(this.r.chance(P.rua?.5:.62))faz(i+q-16,i+q+16,e,this.r.chance(.5)?7.5:5)}}
     for(const[a,b,l,h]of this.L.arq||[])faz(Math.round(a/ds),Math.round(b/ds),l,h);
-    if(!f.n)return;this.matPublico=new THREE.MeshStandardMaterial({map:T.plateia(5,.12,this.L.torcida),roughness:.95,side:2});
-    const m=f.malha(this.matPublico);m.receiveShadow=true;g.add(m);const s=fs.malha(new THREE.MeshStandardMaterial({color:'#b8b9b5',roughness:.9,side:2}));g.add(s);
+    if(!f.n)return;this.matPublico=new THREE.MeshLambertMaterial({vertexColors:true,side:2});for(const q of Re.pedacos(ft.malha(Re.materialTorcida(this.L.torcida,this.uniT)),Math.min(12,this.trechosArq.length)))g.add(q);if(fg.n)g.add(fg.malha(this.matTela));if(this.matPlacas)g.add(fp.malha(this.matPlacas));
+    const m=f.malha(this.matPublico);m.receiveShadow=true;g.add(m);const s=fs.malha(new THREE.MeshStandardMaterial({color:'#a9aaa6',roughness:.9,side:2}));g.add(s);
     if(this.pilares){const G=new THREE.CylinderGeometry(.16,.16,1,6);G.translate(0,.5,0);const I=new THREE.InstancedMesh(G,new THREE.MeshStandardMaterial({color:'#8d9296',roughness:.6}),this.pilares.length),M=new THREE.Matrix4();this.pilares.forEach(([q,h],i)=>{M.makeScale(1,h,1);M.setPosition(q[0],q[1],q[2]);I.setMatrixAt(i,M)});I.frustumCulled=false;g.add(I)}
-    if(fr.n){const t=fr.malha(new THREE.MeshStandardMaterial({color:'#e9e7e0',roughness:.6,side:2}));t.castShadow=true;g.add(t)}
+    if(fr.n){const t=fr.malha(new THREE.MeshStandardMaterial({color:'#dcdad4',vertexColors:true,roughness:.6,side:2}));t.castShadow=true;g.add(t)}
   }
   _emArq(x,z){for(const t of this.trechosArq){for(let i=t.a;i<=t.b;i+=8){const q=this.pt(i,t.l*(t.o+t.h*.8));if(Math.hypot(q[0]-x,q[2]-z)<t.h*1.1+9)return true}}return false}
   _verde(Q){
-    const P=this.P,r=this.r,bb=P.bb,L=this.L,lug=this.lug,n=[220,850,1700][Q]*(P.rua?.3:.6)*(L.dens||1),tot=L.arv.reduce((a,b)=>a+b[1],0);
+    const P=this.P,r=this.r,bb=P.bb,L=this.L,lug=this.lug,n=[620,1500,2600][Q]*(P.rua?.3:.6)*(L.dens||1),tot=L.arv.reduce((a,b)=>a+b[1],0);
     const M=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();const focos=Array.from({length:30},()=>[r.faixa(bb.x0-240,bb.x1+240),r.faixa(bb.z0-240,bb.z1+240)]);
-    for(const[tipo,peso]of L.arv){const N=Math.ceil(n*peso/tot),m=new THREE.InstancedMesh(arvore(tipo),new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:tipo==='copa'}),N);let k=0,t=0;
+    for(const[tipo,peso]of L.arv){const N=Math.ceil(n*peso/tot),m=Re.arvores(tipo,N,Q);let k=0,t=0;
       while(k<N&&t++<N*14){let x,z;if(tipo==='palma'&&r.chance(.45)||P.rua&&r.chance(.3)){const i=r.int(0,P.N/6-1)*6,l=r.chance(.5)?1:-1,d=Math.abs((l<0?P.muroE:P.muroD)[i])+r.faixa(4,9);if(P._livre(i,l,d)<P.meia+8)continue;const p=this.pt(i,l*d);x=p[0];z=p[2];if(lug.noTunel(i))continue}else if(r.chance(.5)){const i=r.int(0,P.N-1),l=r.chance(.5)?1:-1,m=Math.abs((l<0?P.muroE:P.muroD)[i]),d=m+5+r.n()*r.n()*75,p=this.pt(i,l*d);x=p[0];z=p[2];if(lug.noTunel(i)||P._livre(i,l,d)<P.meia+15||this.dist(x,z)<m+1)continue}else{const c=r.um(focos);x=r.chance(.7)?c[0]+r.gauss()*70:r.faixa(bb.x0-300,bb.x1+300);z=r.chance(.7)?c[1]+r.gauss()*70:r.faixa(bb.z0-300,bb.z1+300);if(x<this.tx0+9||z<this.tz0+9||x>this.tx0+(this.tnx-2)*this.tc||z>this.tz0+(this.tnz-2)*this.tc||this.dist(x,z)<(P.rua?24:33))continue}
-        if(this._emArq(x,z)||this._perdaBox(x,z)||lug.ocupado(x,z,2)||this._emPredio(x,z))continue;const s=r.faixa(.9,1.9)*(tipo==='pinheiro'?1.25:1);e.set(0,r.faixa(0,6),0);q.setFromEuler(e);M.compose(new THREE.Vector3(x,this.altura(x,z)-.25,z),q,new THREE.Vector3(s,s*r.faixa(.85,1.2),s));m.setMatrixAt(k,M);m.setColorAt(k,new THREE.Color().setHSL(0,0,r.faixa(.72,1)));k++}
+        if(this._emArq(x,z)||this._perdaBox(x,z)||lug.ocupado(x,z,2)||this._emPredio(x,z))continue;const s=r.faixa(.9,1.9)*(tipo==='pinheiro'?1.25:1);e.set(0,r.faixa(0,6),0);q.setFromEuler(e);M.compose(new THREE.Vector3(x,this.altura(x,z)-.25,z),q,new THREE.Vector3(s,s*r.faixa(.85,1.2),s));m.setMatrixAt(k,M);m.setColorAt(k,new THREE.Color().setHSL(r.faixa(.08,.2),.25,r.faixa(.72,.95)));this.somb.push([x,z,s*(tipo==='cipreste'||tipo==='palma'?2.6:5),s*6]);k++}
       m.count=k;m.castShadow=Q>1;m.frustumCulled=false;this.grupo.add(m)}
   }
   _emPredio(x,z){for(const p of this.predios)if(Math.abs(p[0]-x)<p[2]&&Math.abs(p[1]-z)<p[2])return true;return false}
@@ -172,9 +179,8 @@ export class Pista3D{
     {const N=Math.round((pr?.fundo||0)*q0);let k=0,t=0;while(k<N&&t++<N*14){const x=r.faixa(this.tx0+25,this.tx0+(this.tnx-4)*this.tc),z=r.faixa(this.tz0+25,this.tz0+(this.tnz-4)*this.tc),w=r.faixa(11,20);if(this.dist(x,z)<55||!pode(x,z,w))continue;const alto=pr.torres&&r.chance(pr.torres);poe(x,z,w,alto?r.faixa(50,95):r.faixa(h0,h1),pr.t?Math.round(r.faixa(0,8))*.4:r.faixa(0,3),w*r.faixa(.8,1.2));k++}}
     for(const[a0,a1,N,b0,b1]of pr?.longe||(pr?[]:[[0,360,150,25,130]])){for(let k=0;k<N*q0;k++){const a=r.faixa(a0,a1)*Math.PI/180,d=R+r.faixa(480,1500),w=r.faixa(18,42),x=cx+Math.sin(a)*d,z=cz-Math.cos(a)*d;if(lug.ocupado(x,z,20))continue;poe(x,z,w,r.faixa(b0,b1)*(r.chance(.2)?1.35:.85),r.faixa(0,3),w,1)}}
     if(!A.length)return;const geo=new THREE.BoxGeometry(1,1,1);geo.translate(0,.5,0);const M=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),V=(a,b,c)=>new THREE.Vector3(a,b,c);
-    // a textura das janelas repete conforme a altura (3 faixas de tamanho de prédio)
-    const F=[[0,24,.62],[24,60,1.3],[60,999,3]];for(const[a,b,rep]of F)for(let v=0;v<2;v++){const B=A.filter((p,i)=>p[4]>=a&&p[4]<b&&i%2===v);if(!B.length)continue;const mt=new THREE.MeshStandardMaterial({map:T.predio(v+3,noite),roughness:.85,emissive:noite?'#ffffff':'#000',emissiveIntensity:noite?.9:0});mt.map.repeat.set(.7,rep);if(noite){const j=T.janelas(9+v*3+a);j.repeat.set(.7,rep);mt.emissiveMap=j;mt.color.set('#4a5058')}
-      const m=new THREE.InstancedMesh(geo,mt,B.length);B.forEach((p,k)=>{q.setFromEuler(e.set(0,p[5],0));M.compose(V(p[0],p[1],p[2]),q,V(p[3],p[4],p[6]));m.setMatrixAt(k,M);m.setColorAt(k,cor(r.um(C0)))});m.frustumCulled=false;m.castShadow=Q>1;m.receiveShadow=Q>1;this.grupo.add(m)}
+    for(let v=0;v<3;v++){const B=A.filter((p,i)=>(p[4]>58?1:i%3===1?2:i%3)===v);if(!B.length)continue;const mt=Re.materialPredio(v,noite);if(noite){mt.emissive.set('#ffffff');mt.emissiveIntensity=.9;mt.emissiveMap=T.janelas(9+v*3);mt.color.set('#4a5058')}
+      const m=new THREE.InstancedMesh(geo,mt,B.length);B.forEach((p,k)=>{q.setFromEuler(e.set(0,p[5],0));M.compose(V(p[0],p[1],p[2]),q,V(p[3],p[4],p[6]));m.setMatrixAt(k,M);m.setColorAt(k,cor(r.um(C0)).multiplyScalar(r.faixa(.8,1)))});m.frustumCulled=false;m.castShadow=Q>1;m.receiveShadow=Q>1;this.grupo.add(m)}
     const te=A.filter(p=>p[7]&&p[4]<48);if(te.length){const g=new THREE.ConeGeometry(.7071,1,4).rotateY(Math.PI/4).translate(0,.5,0),m=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:pr.t,roughness:.9,flatShading:true}),te.length);te.forEach((p,k)=>{q.setFromEuler(e.set(0,p[5],0));M.compose(V(p[0],p[1]+p[4],p[2]),q,V(p[3]+1.6,Math.min(4.2,p[3]*.22),p[6]+1.6));m.setMatrixAt(k,M);m.setColorAt(k,cor('#ffffff').multiplyScalar(r.faixa(.8,1.1)))});m.frustumCulled=false;m.castShadow=Q>1;this.grupo.add(m)}
   }
   _postes(){const P=this.P,g=[];const p=[];for(let i=0;i<P.N;i+=Math.round(46/P.ds)){const l=(i/23|0)%2?1:-1,m=(l<0?P.muroE:P.muroD)[i]+l*1.4;const r=P.sRel(i*P.ds);if(l===P.box.lado&&r>P.box.ini&&r<P.box.fim)continue;p.push([...this.pt(i,m,0),P.th[i],l])}

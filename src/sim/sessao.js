@@ -7,6 +7,8 @@ import {taticas,melhor,efeito} from './decisoes.js';
 import {cruciais,fechaConta,poeFase,faseDe} from './cruciais.js';
 // decisões que valem a corrida: aparecem até no Automático, e a interface para o relógio enquanto a pessoa pensa
 const CRU=new Set(['larg2','virada','cartada','scbox','clima','alerta','danos']);
+// estas já têm a própria conta em cruciais.js: o adiamento da parada não pode engolir uma delas
+const UNICA=new Set(['larg2','virada','cartada','scbox']);
 import {Clima} from './clima.js';
 import {PNEUS} from '../dados/categorias.js';
 // todos os campos já nascem no carro, na mesma ordem: com objetos iguais o navegador lê muito mais rápido
@@ -372,7 +374,7 @@ export class Sessao{
   _pergunta(a,id,titulo,texto,opcoes,rec,cru){
     // no Manual nada de cartão na frente da pista: parada e chuva viram um aviso de rádio, e quem dirige pede o box se quiser
     if(a.modo==='manual'){a.perg=a.perg||{};if(this.t<(a.perg[id]||0)||this.simulando)return;a.perg[id]=this.t+this.vRef*2;if(id==='box'||id==='clima')this.dica(a,`${texto} ${opcoes[0].t.replace('Parar e pôr','Pneu')} pronto, peça o box quando quiser.`);if(id==='box'&&a.plano[0]&&a.dist/this.pista.L+1>=a.plano[0].volta)a.plano.shift();return}
-    a.perg=a.perg||{};if(this.decisao||this.t<(a.adia||0)||this.t<(a.perg[id]||0))return;a.perg[id]=this.t+Math.max(35,this.vRef*(id==='box'||id==='clima'?1.1:.8));this.decisao={a,id,titulo,texto,opcoes,rec:rec??melhor(opcoes),ini:this.t,ate:this.t+(this.o.tempoDecisao||14),cru:(cru||CRU.has(id))};if(this.decAuto||a.modo==='auto'&&!(this.decisao.cru&&this.escolhe))return this.responde(this.decisao.rec,1);this.evento('decisao',{})}
+    a.perg=a.perg||{};if(this.decisao||!UNICA.has(id)&&(this.t<(a.adia||0)||this.t<(a.perg[id]||0)))return;a.perg[id]=this.t+Math.max(35,this.vRef*(id==='box'||id==='clima'?1.1:.8));this.decisao={a,id,titulo,texto,opcoes,rec:rec??melhor(opcoes),ini:this.t,ate:this.t+(this.o.tempoDecisao||14),cru:(cru||CRU.has(id))};if(this.decAuto||a.modo==='auto'&&!(this.decisao.cru&&this.escolhe))return this.responde(this.decisao.rec,1);this.evento('decisao',{})}
   cruciais(a){if(this.tipo==='corrida'&&a===this.meu){if(a.fim||a.fora)fechaConta(this,a);cruciais(this,a)}}
   perguntasTaticas(a){this.cruciais(a);taticas(this,a)} // chamada pela interface a cada segundo para o meu carro
   responde(i,auto){const d=this.decisao;if(!d)return;this.decisao=null;const q=d.opcoes[i],ok=q.p==null||q.est?null:q.p>=1||this.rng.chance(q.p);q.f(ok);if(!['box','clima','alerta'].includes(d.id))this.tDec=this.t;

@@ -6576,6 +6576,7 @@ void main() {
 
   // src/sim/sessao.js
   var CRU = /* @__PURE__ */ new Set(["larg2", "virada", "cartada", "scbox", "clima", "alerta", "danos"]);
+  var UNICA = /* @__PURE__ */ new Set(["larg2", "virada", "cartada", "scbox"]);
   var CAMPOS = "passo plano estilo est p0 salto v0 tLento liftar gasFim reacao traLarg gapVoltas emFreada _g azul defende espera preso asaDisp sup naZebra vmaxL aquec nRe asaPed esforco uSet setAnt tMelhor setMelhor volBox volInv man fBat defT tToque tocou erro alerta cede cedeT chegouBox distFora ex exAte foraP foiManual fxBox fxN giros lentaParada lento lic naVolta noSlot obedeceu paraEm pedido perde perg pisou planoBox poupa proxPneu querAtaque queimou re recolhido reinTIni ritmoMeu saida saindoBox tFora tat tentativas toqRiv viuNeutra mist lentaV fogo adia vizR ousa frio onda exd reboque embalo mando troco trocoEm boteAte boteC botes busca cruc firme vai exb boteFim fase faseIni faseAte conta reserva arranque ficaSC fxFase".split(" ");
   var TRA = 4.2;
   var DT = 1 / 120;
@@ -8065,7 +8066,7 @@ void main() {
         return;
       }
       a.perg = a.perg || {};
-      if (this.decisao || this.t < (a.adia || 0) || this.t < (a.perg[id] || 0)) return;
+      if (this.decisao || !UNICA.has(id) && (this.t < (a.adia || 0) || this.t < (a.perg[id] || 0))) return;
       a.perg[id] = this.t + Math.max(35, this.vRef * (id === "box" || id === "clima" ? 1.1 : 0.8));
       this.decisao = { a, id, titulo, texto, opcoes, rec: rec ?? melhor(opcoes), ini: this.t, ate: this.t + (this.o.tempoDecisao || 14), cru: cru || CRU.has(id) };
       if (this.decAuto || a.modo === "auto" && !(this.decisao.cru && this.escolhe)) return this.responde(this.decisao.rec, 1);

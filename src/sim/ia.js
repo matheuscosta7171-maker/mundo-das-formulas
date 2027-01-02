@@ -44,7 +44,7 @@ export function pilotar(S,a,dt){
   if(c.falha.cambio>0)g*=1-.05*c.falha.cambio;
   // --- ultrapassagem
   if(alvo&&!sc&&S.estado!=='formacao'&&!a.azul&&!S.amarelaEm(a.s)){
-    const B=alvo.b,gt=alvo.g/v,agr=at.agr/100+a.est.agr+(a.gasFim?.18:0)+(a.troco>S.t&&a.trocoEm===B.id?.3:0)+(a.cmdo.postura==='atacar'?.35:a.cmdo.postura==='defender'?-.15:0)+(a.rival===B.id?.12+(a.fogo||0)*.3:0)+clamp((a.passo-B.passo)*18,-.2,.95)+(S.t-S.tVerde<150&&S.voltaLider<2?.3+(a.ousa||0)*.1:0);
+    const B=alvo.b,gt=alvo.g/v,agr=at.agr/100+a.est.agr+(a.gasFim?.18:0)+(c.ex>.02?.35:0)+(a.troco>S.t&&a.trocoEm===B.id?.3:0)+(a.cmdo.postura==='atacar'?.35:a.cmdo.postura==='defender'?-.15:0)+(a.rival===B.id?.12+(a.fogo||0)*.3:0)+clamp((a.passo-B.passo)*18,-.2,.95)+(S.t-S.tVerde<150&&S.voltaLider<2?.3+(a.ousa||0)*.1:0);
     const rel=c.vx-B.c.vx,ordem=S.ordemEquipe(a,B);
     if(!ordem&&(gt<.55+agr*.35+clamp((a.passo-B.passo)*12,0,.35)||(rel>4&&gt<1.3))&&alvo.g<60&&B.fora!==true){
       if(!a.man||a.man.b!==B){const pc=P.proxCurva(a.s+20),din=pc?pc.lado:1,dc=pc?((pc.s-a.s+L)%L):999;
@@ -79,8 +79,9 @@ export function pilotar(S,a,dt){
   if(a.querAtaque&&S.zonaAtq){const q=S.zonaAtq,dz=((q.s-a.s+L*1.5)%L)-L/2;if(dz>-14&&dz<120){pref=q.d;if(dz<70)fator*=.95}}
   // --- largada: mantém a coluna
   // e procura espaço ao lado de quem largou pior logo adiante
-  if(ex){const te=S.t-S.tVerde;if(alvo&&te>.7&&te<9&&alvo.g<9+v*.5&&alvo.g>4&&Math.abs(alvo.b.d-a.d)<2.3&&c.vx-alvo.b.c.vx>.5&&a.exd==null){
-      const cabe=l=>{const x=alvo.b.d+l*2.9;if(Math.abs(x)>W)return-1;let q=99;for(const{b,g}of a.viz)if(b!==alvo.b&&g>-9&&g<alvo.g+9)q=Math.min(q,Math.abs(b.d-x));return q},e=cabe(-1),d=cabe(1),l=Math.abs(e-d)<.4?(a.d<alvo.b.d?-1:1):e>d?-1:1;if(Math.max(e,d)>2.3)a.exd=alvo.b.d+l*2.9}
+  if(ex){const te=S.t-S.tVerde;const vai=a.vai>S.t; // largada ousada que deu certo: procura outro espaço a cada carro que alcança
+    if(alvo&&te>(vai?.3:.7)&&te<9&&alvo.g<(vai?20:9)+v*.5&&alvo.g>4&&Math.abs(alvo.b.d-(vai?a.exd??a.d:a.d))<2.3&&c.vx-alvo.b.c.vx>(vai?-1:.5)&&(a.exd==null||vai&&a.exb!==alvo.b.id)){a.exb=alvo.b.id;
+      const cabe=l=>{const x=alvo.b.d+l*2.9;if(Math.abs(x)>W)return-1;let q=99;for(const{b,g}of a.viz)if(b!==alvo.b&&g>-9&&g<alvo.g+9)q=Math.min(q,Math.abs(b.d-x));return q},e=cabe(-1),d=cabe(1),l=Math.abs(e-d)<.4?(a.d<alvo.b.d?-1:1):e>d?-1:1;if(Math.max(e,d)>(vai?1.9:2.3))a.exd=alvo.b.d+l*2.9}
     pref=lerp(a.exd??a.d,lin,suave(a.exd!=null?6:3,a.exd!=null?13:11,te))}
   // quem saiu da pista ou rodou espera na beirada até os outros passarem
   if(S.estado==='corrida'&&!sc&&S.t-S.tVerde>14&&!noAcesso&&v<19&&v<.6*S.pf.v(a.s,.95)&&Math.abs(a.d-lin)>2){let vem=false;for(const{b,g}of a.viz)if(g<-5&&g>-70&&b.c.vx>v+7&&!b.trilho)vem=true;if(vem){pref=(Math.sign(a.d)||1)*(W-.2);vmax=Math.min(vmax,Math.abs(a.d)>W+1?5:14);a.espera=1}else a.espera=0}else a.espera=0;
@@ -159,7 +160,7 @@ export function tentaBote(S,a){
   const c=a.c,P=S.pista,L=P.L,gf=a.gapF;if(gf==null||gf>.95||S.t<(a.boteAte||0)||S.t-S.tVerde<14||a.fim||a.azul||a.cede||a.pedido||a.liftar&&!S.cat.eletrico||c.vx<22||Math.abs(P.amostra(P.kl,a.s+c.vx*.7))>.0035)return;
   const pc=P.proxCurva(a.s),dc=pc?(pc.s-a.s+L)%L:L;if(!pc||a.boteC===pc.s||dc<c.vx*3.2||S.amarelaEm(a.s))return;a.boteC=pc.s;
   const b=S.ordem[a.pos-2];if(!b||b.fora||b.trilho||S.ordemEquipe(a,b))return;const o=a.cmdo,des=x=>Math.max(...x.c.pneu.des);
-  let q=.26+(a.passo-b.passo)*22+(a.piloto.at.agr-b.piloto.at.def)*.005+a.est.agr*.5+(des(b)-des(a))*.5+(a.troco>S.t&&a.trocoEm===b.id?.22:0)+(a.gasFim?.12:0)+(a.rival===b.id?.1:0)+(o.postura==='atacar'?.08:o.postura==='defender'?-.3:0)+(o.ritmo===0?-.3:o.ritmo===3?.06:0);
+  let q=.26+(a.passo-b.passo)*22+(a.piloto.at.agr-b.piloto.at.def)*.005+a.est.agr*.5+(des(b)-des(a))*.5+(a.troco>S.t&&a.trocoEm===b.id?.22:0)+(a.gasFim?.12:0)+(c.ex>.02?.3:0)+(a.rival===b.id?.1:0)+(o.postura==='atacar'?.08:o.postura==='defender'?-.3:0)+(o.ritmo===0?-.3:o.ritmo===3?.06:0);
   if(b.boteAte>S.t)q*=.5; // o da frente também está no bote: pouco adianta
   if(S.rng.n()<clamp(q,.02,.8)){a.boteAte=S.t+Math.min(9,dc/Math.max(c.vx,30)+1);a.botes=(a.botes||0)+1}
 }
@@ -174,7 +175,7 @@ export function decidir(S,a){ // decisões de ritmo no modo automático, 1 vez p
   let r=a.estilo==='pneus'&&rest>S.voltas*.6&&!perto?0:1;if(rest<=2)r=2;if(a.gasFim)r=Math.max(r,2);if(perto&&a.piloto.at.agr>55)r=2;if(rest<=1&&(perto||pressao))r=3;
   if(des>.72&&rest>2)r=Math.min(r,1);if(des>.62&&a.piloto.at.pneus>75&&!perto)r=0;
   if(S.t-S.tVerde<40&&a.piloto.at.agr>70)r=2;
-  if(a.alerta&&a.modo!=='estr'&&S.rng.n()<.6)r=0;if(S.neutra)r=0;
+  if(a.alerta&&a.modo!=='estr'&&!a.firme&&S.rng.n()<.6)r=0;if(S.neutra)r=0;
   o.ritmo=r;o.postura=pressao&&!perto?'defender':perto?'atacar':'neutro';
   if(cat.ele&&!cat.eletrico){const b=c.bat/c.batMax;o.energia=S.neutra?0:b<.14?0:(perto||pressao||rest<=1)&&b>.25?2:b>.6?2:b<.32?(o.energia===0?0:1):o.energia===0&&b<.5?0:1}
   if(cat.ataquePot&&a.ataques>0&&!a.querAtaque&&S.voltaLider>1&&S.rng.n()<.012+(rest<S.voltas*.35?.03:0))a.querAtaque=true;

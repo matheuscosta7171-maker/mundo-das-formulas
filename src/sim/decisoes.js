@@ -14,7 +14,7 @@ export function taticas(S,a){
   if(S.neutra){a.viuNeutra=S.t;return}
   if(a.alerta&&o.ritmo>0&&!a.poupa)return S._pergunta(a,'alerta','Risco de quebra',`O sensor de ${ {motor:'motor',cambio:'câmbio',energia:'energia'}[a.alerta.k]} está fora do normal.`,[
     {t:'Poupar o carro',p:.95,est:1,g:'a peça volta ao normal',r:'perde perto de 1 s por volta',f:()=>{a.poupa=true;if(a.modo==='manual')efeito(S,a,-.014,S.durEst*.03+14);else postura(S,a,{ritmo:0},S.durEst*.03+16)}},
-    {t:'Manter o ritmo',p:.38,est:1,g:'segura a posição',r:'o carro pode parar',f:()=>{}}],0);
+    {t:'Manter o ritmo',p:.38,est:1,g:'segura a posição',r:'o carro pode parar',f:()=>{a.firme=true}}],0);
   const gf=a.gapF,gt=a.gapT,f=S.ordem[a.pos-2],b=S.ordem[a.pos],rest=S.voltas-a.dist/S.pista.L,ch=p=>S.rng.chance(p);
   if(a.viuNeutra){const t=S.t-a.viuNeutra;a.viuNeutra=0;if(t<12&&f&&!f.fora&&rest>.6){const p=clamp(chancePassar(a,f)+.06,.15,.85);return S._pergunta(a,'relarg','Relargada',`${f.piloto.nome} está logo à frente e todos estão com os pneus frios.`,[
     {t:'Atacar no embalo',vale:1.5,p,g:'chega forte na primeira curva',r:'se errar, perde tempo e contato',f:k=>{if(k){postura(S,a,{postura:'atacar',ritmo:2},35);efeito(S,a,.035,32);efeito(S,f,-.02,12)}else efeito(S,a,-.03,9)},sim:'Relargada perfeita, você colou no carro da frente.',nao:'O pneu frio escorregou e você perdeu tração.'},

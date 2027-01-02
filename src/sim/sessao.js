@@ -4,10 +4,13 @@ import {clamp,lerp,ang,suave,Rng,tempoStr,TAU} from './util.js';
 import {Carro,perfisDe,gripAgua} from './carro.js';
 import {pilotar,decidir,tentaBote,gerirAsa,vizinhos,RITMO} from './ia.js';
 import {taticas,melhor,efeito} from './decisoes.js';
+import {cruciais,fechaConta,poeFase,faseDe} from './cruciais.js';
+// decisões que valem a corrida: aparecem até no Automático, e a interface para o relógio enquanto a pessoa pensa
+const CRU=new Set(['larg2','virada','cartada','scbox','clima','alerta','danos']);
 import {Clima} from './clima.js';
 import {PNEUS} from '../dados/categorias.js';
 // todos os campos já nascem no carro, na mesma ordem: com objetos iguais o navegador lê muito mais rápido
-const CAMPOS='passo plano estilo est p0 salto v0 tLento liftar gasFim reacao traLarg gapVoltas emFreada _g azul defende espera preso asaDisp sup naZebra vmaxL aquec nRe asaPed esforco uSet setAnt tMelhor setMelhor volBox volInv man fBat defT tToque tocou erro alerta cede cedeT chegouBox distFora ex exAte foraP foiManual fxBox fxN giros lentaParada lento lic naVolta noSlot obedeceu paraEm pedido perde perg pisou planoBox poupa proxPneu querAtaque queimou re recolhido reinTIni ritmoMeu saida saindoBox tFora tat tentativas toqRiv viuNeutra mist lentaV fogo adia vizR ousa frio onda exd reboque embalo mando troco trocoEm boteAte boteC botes busca'.split(' ');
+const CAMPOS='passo plano estilo est p0 salto v0 tLento liftar gasFim reacao traLarg gapVoltas emFreada _g azul defende espera preso asaDisp sup naZebra vmaxL aquec nRe asaPed esforco uSet setAnt tMelhor setMelhor volBox volInv man fBat defT tToque tocou erro alerta cede cedeT chegouBox distFora ex exAte foraP foiManual fxBox fxN giros lentaParada lento lic naVolta noSlot obedeceu paraEm pedido perde perg pisou planoBox poupa proxPneu querAtaque queimou re recolhido reinTIni ritmoMeu saida saindoBox tFora tat tentativas toqRiv viuNeutra mist lentaV fogo adia vizR ousa frio onda exd reboque embalo mando troco trocoEm boteAte boteC botes busca cruc firme vai exb boteFim fase faseIni faseAte conta reserva arranque ficaSC fxFase'.split(' ');
 const TRA=4.2;export const DT=1/120,MARCA=40;let SALTO=2;export const poeSalto=n=>SALTO=n;
 const mod=(a,n)=>((a%n)+n)%n;
 export class Sessao{
@@ -97,12 +100,12 @@ export class Sessao{
   _luzes(){const k=Math.floor(this.t-this.tLuz)+1;const l=clamp(k,0,5);if(l!==this.luz&&this.t<this.apaga){this.luz=l;this.evento('luz',{n:l})}
     for(const a of this.comps)if(a.modo==='manual'&&Math.abs(a.c.vx)>.6&&!a.queimou){a.queimou=true;if(this.regras.punicoes)this.punir(a,5,'queimou a largada')}
     if(this.t>=this.apaga){this.luz=0;this.estado='corrida';this.tVerde=this.t;this.evento('largada',{});this.msg(this.reinicio?'Relargada!':'Largada autorizada!','verde');
-      for(const a of this.comps){if(a.fora)continue;const at=a.piloto.at;const ruim=this.rng.chance(.07),g=()=>clamp(this.rng.gauss(),-2.2,2.2);a.reacao=this.t+Math.max(.12,.36-at.larg*.0018+g()*.06+(ruim?this.rng.faixa(.15,.5):0));a.traLarg=clamp(1+(at.larg-76)*.0012+g()*.05-(ruim?.12:0),.76,1.1);a.ousa=clamp(g()*.8+(at.agr-65)/45+(at.larg-72)/40,-2,2);a.frio=g()*.0055+(at.larg-75)*.00008;a.exd=null;if(!this.reinicio){a.onda=g()*this.kOnda*1.8;a.tIni=this.t;a.tSet=this.t;a.marcas.length=0}else if(a.reinTIni)a.tIni=a.reinTIni}
+      for(const a of this.comps){if(a.fora)continue;const at=a.piloto.at;const ruim=this.rng.chance(.07),g=()=>clamp(this.rng.gauss(),-2.2,2.2);a.reacao=this.t+Math.max(.12,.36-at.larg*.0018+g()*.06+(ruim?this.rng.faixa(.15,.5):0));a.traLarg=clamp(1+(at.larg-76)*.0012+g()*.05-(ruim?.12:0),.76,1.1);a.ousa=clamp(g()*.8+(at.agr-65)/45+(at.larg-72)/40,-2,2);a.frio=g()*.0055+(at.larg-75)*.00008;a.exd=null;if(a.arranque){a.reacao+=a.arranque.r;a.traLarg=clamp(a.traLarg+a.arranque.t,.72,1.22);if(a.arranque.b)a.boteAte=this.t+a.arranque.b;if(a.arranque.v)a.vai=this.t+12;a.ousa=clamp(a.ousa+a.arranque.o,-2,2.4);a.arranque=null}if(!this.reinicio){a.onda=g()*this.kOnda*1.8;a.tIni=this.t;a.tSet=this.t;a.marcas.length=0}else if(a.reinTIni)a.tIni=a.reinTIni}
     }}
   _anda(a,dt){
     const P=this.pista,c=a.c,parado=this.estado==='luzes'||(this.estado==='corrida'&&this.t<(a.reacao||0)&&a.modo!=='manual');
     c.agua=this.clima.agua;c.borracha=this.clima.borracha;c.tar=this.clima.temp;
-    c.incl=P.incl[a.idx];c.energia=a.cmdo.energia;c.cuidado=RITMO[a.cmdo.ritmo].c;c.boost=0;c.bote=this.t<(a.boteAte||0)&&!this.neutra&&a.modo!=='manual'?this.cat.bote||.2:0;c.ex=this.t<(a.exAte||0)?a.ex:0;
+    c.incl=P.incl[a.idx];c.energia=a.cmdo.energia;c.cuidado=RITMO[a.cmdo.ritmo].c;c.boost=0;c.bote=this.t<(a.boteAte||0)&&!this.neutra&&a.modo!=='manual'?this.cat.bote||.2:0;c.ex=(this.t<(a.exAte||0)?a.ex:0)+faseDe(this,a);
     if(a.modo==='manual'&&!(parado&&this.o.travaLargada)){this.manual&&this.manual(a,dt);a.sg=a.d-P.amostra(P.linha,a.s);a.sv=0;c.cuidado=1.05;if(!this.o.ajudaAsa)gerirAsa(this,a)}
     else if(parado){const pe=a.modo==='manual'&&this.estado==='luzes'&&this.pedal?this.pedal(a,dt):-1;c.cmd.ace=pe>=0?pe:this.luz>=4?.4:0;c.cmd.fre=1;c.cmd.dir=0;if(Math.abs(c.vx)<.5){c.vx=c.vy=c.r=0;c.rpm+=(pe>=0?(.35+.52*pe+(pe>.5?.05*Math.sin(this.t*21):0))*this.cat.rpm-c.rpm:(this.luz>=4?.78:.35)*this.cat.rpm-c.rpm)*(pe>=0?.09:.05);a.v0=0;this._proj(a,dt);return}}
     else{if(dt>DT){pilotar(this,a,dt);}else if((this.n+a.i)&1){pilotar(this,a,dt*2);}c.boost=(a.cmdo.energia===2&&a.podeAsa&&this.cat.ultrapassagem)?1:0}
@@ -315,7 +318,7 @@ export class Sessao{
       this.radio(a,`Atenção: ${ {motor:'temperatura do motor subindo',cambio:'vibração no câmbio',energia:'perda no sistema de energia'}[a.alerta.k]}. Reduza o ritmo.`);this.evento('alerta',{id:a.id})}
   }
   perfConf(a){return clamp(a.c.perf.conf??1,.3,1.6)}
-  _chamaSC(local){const P=this.pista;this.neutra='sc';this.sc={s:mod(P.box.fim-6,P.L),d:P.box.lado*(P.meia+2),v:0,puxa:false,t:this.t,min:this.t+Math.min(75,this.vRef*.9),sai:false,th:0,x:0,z:0,y:0};this.msg(`Safety car na pista (${local})`,'sc');this.evento('sc',{tipo:'sc'})}
+  _chamaSC(local){const P=this.pista;this.nSC=(this.nSC||0)+1;this.neutra='sc';this.sc={s:mod(P.box.fim-6,P.L),d:P.box.lado*(P.meia+2),v:0,puxa:false,t:this.t,min:this.t+Math.min(75,this.vRef*.9),sai:false,th:0,x:0,z:0,y:0};this.msg(`Safety car na pista (${local})`,'sc');this.evento('sc',{tipo:'sc'})}
   _safety(dt){const S=this.sc,P=this.pista,L=P.L,lider=this.ordem.find(a=>!a.fora&&!a.trilho)||this.ordem[0];
     const g=mod(S.s-lider.s,L);
     if(!S.puxa&&!S.saindo){if(g<330){S.puxa=true}else if(this.t-S.t>this.vRef*2.5){this.sc=null;this.scAlvo=null;this.neutra=null;this.evento('verde',{});return}}
@@ -338,7 +341,7 @@ export class Sessao{
     this.neutra=null;this.amarelas=[];this.reinicio=true;this.estado='luzes';this.luz=0;this.tLuz=this.t+2;this.apaga=this.tLuz+5+this.rng.faixa(.4,2);this.evento('regrid',{});this.msg('Relargada parada, na ordem atual','info')}
   // ---------------------------------------------------------------- por segundo: estratégia e engenheiro
   _segundo(a){
-    if(a.fxBox&&!a.trilho&&a.paradas.length>a.fxN){efeito(this,a,a.fxBox,a.fxBox>0?55:25);a.fxBox=0}if(a.poupa&&!a.alerta)a.poupa=false;
+    if(a.fxBox&&!a.trilho&&a.paradas.length>a.fxN){efeito(this,a,a.fxBox,a.fxBox>0?55:25);a.fxBox=0}if(a.fxFase&&!a.trilho&&a.paradas.length>a.fxN){poeFase(this,a,...a.fxFase);a.fxFase=null}if(!a.alerta)a.poupa=a.firme=false;if(this.neutra){if(a.fase&&this.t>=a.faseIni)a.faseAte+=1;if(a.conta)a.conta.ate+=1}
     if((a.modo==='auto'||a.modo==='estr')&&!a.fim)this._decide(a);else if(this.tipo==='corrida'&&a.modo==='manual'&&a.cmdo.ritmo===0)a.cmdo.ritmo=1;
     if(this.tipo==='corrida'&&this.estado==='corrida'&&!a.trilho)this._estrategia(a);
     const d=this.decisao;if(d&&a===d.a&&(this.t>d.ate||a.trilho||a.fora)){this.responde(d.rec,true)}
@@ -348,7 +351,7 @@ export class Sessao{
   _estrategia(a){
     if(this.cat.semParada&&!this.choveu)return;const c=a.c,des=Math.max(...c.pneu.des),rest=this.voltas-a.dist/this.pista.L,volta=Math.floor(a.dist/this.pista.L)+1,w=this.clima.agua;if(a.pedido||rest<1.1||volta<2)return;
     const ideal=this.melhorPneu(clamp(w+this.clima.tendencia*.1,0,1)),gA=gripAgua(c.pneu.c,w)*PNEUS[c.pneu.c].grip,gI=gripAgua(ideal,w)*PNEUS[ideal].grip,molh=k=>k==='I'||k==='W';
-    const humano=a===this.meu&&a.modo!=='auto';
+    const cru=a===this.meu&&this.escolhe,humano=a===this.meu&&(a.modo!=='auto'||cru);
     if(molh(ideal)!==molh(c.pneu.c)&&gI-gA>.03||(c.pneu.c==='I'&&ideal==='W'&&gI-gA>.05)||(c.pneu.c==='W'&&ideal==='I'&&gI-gA>.03)){
       if(humano){const k=this.clima.previsao(this.t),ch=(k[0].p+k[1].p)/2,pp=clamp(molh(ideal)?ch:1-ch,.08,.94);this._pergunta(a,'clima',molh(ideal)?'A pista está molhando':'A pista está secando',`O pneu de ${PNEUS[ideal].nome.toLowerCase()} já rende mais que o pneu atual.`,[
         {t:`Parar e pôr ${PNEUS[ideal].nome}`,p:pp,est:1,g:`+${((gI-gA)*62).toFixed(1)} s por volta`,r:`perde ${this.previsao(a).perda.toFixed(0)} s, volta em ${this.previsao(a).pos}º`,f:()=>{a.pedido=ideal}},{t:'Esperar mais uma volta',p:1-pp,est:1,g:'não perde posição agora',r:'alto risco de erro',f:()=>{}}],0)}
@@ -356,22 +359,25 @@ export class Sessao{
     if(molh(c.pneu.c)){if(des>.85&&!humano)a.pedido=ideal;return}
     const pl=a.plano[0];let motivo=null;
     if((c.dano.frente>.3||c.dano.traseira>.45)&&(rest>2.5||c.danoTotal>.55))motivo='danos';else if(des>.8&&rest>Math.max(2.2,Math.min(4,this.voltas*.35)))motivo='pneus';else if(pl&&volta>=pl.volta)motivo='plano';
-    else if(pl&&(this.neutra==='sc'||this.neutra==='vsc')&&pl.volta-volta<this.voltas*.3&&rest>3)motivo='sc';
+    else if(pl&&(this.neutra==='vsc'||this.neutra==='sc'&&!(a.cruc?.sc===this.nSC))&&pl.volta-volta<this.voltas*.3&&rest>3)motivo='sc';
     else if(this.regraTroca&&rest<3&&new Set(a.stints.map(s=>s.c)).size<2&&!this.choveu)motivo='regra';
     if(!motivo)return;const pn=pl&&motivo!=='danos'?pl.pneu:this.escolhePneu(a);
-    if(humano){const p=this.previsao(a),pp=motivo==='danos'||motivo==='regra'?.95:clamp(.56+(des-.45)*1.05+(motivo==='plano'?.12:motivo==='sc'?.2:0)-Math.max(0,p.pos-a.pos-6)*.02,.3,.93),txt={danos:'O carro está danificado.',pneus:`Pneus com ${Math.round(des*100)}% de desgaste.`,plano:'Chegamos à volta planejada para a parada.',sc:'A corrida está neutralizada e a parada custa menos.',regra:'Falta usar o segundo composto obrigatório.'}[motivo];
-      this._pergunta(a,'box','Parar ou ficar na pista?',txt,[{t:`Parar e pôr ${PNEUS[pn].nome}`,p:pp,est:1,g:`pneu novo, +${(.4+des*2.2).toFixed(1)} s por volta`,r:`perde ${p.perda.toFixed(0)} s, volta em ${p.pos}º`,f:()=>{a.pedido=pn;if(a.plano[0]===pl)a.plano.shift()}},{t:'Ficar mais 2 voltas',p:1-pp,est:1,g:'mantém a posição',r:`desgaste vai a ${Math.min(100,Math.round(des*100+200/this.vidaVoltas(c.pneu.c)))}%`,f:()=>{if(pl)pl.volta=volta+2;a.adia=this.t+this.vRef*2}}],0)}
+    if(humano&&(a.modo!=='auto'||motivo==='danos')){const p=this.previsao(a),pp=motivo==='danos'||motivo==='regra'?.95:clamp(.56+(des-.45)*1.05+(motivo==='plano'?.12:motivo==='sc'?.2:0)-Math.max(0,p.pos-a.pos-6)*.02,.3,.93),txt={danos:'O carro está danificado.',pneus:`Pneus com ${Math.round(des*100)}% de desgaste.`,plano:'Chegamos à volta planejada para a parada.',sc:'A corrida está neutralizada e a parada custa menos.',regra:'Falta usar o segundo composto obrigatório.'}[motivo];
+      this._pergunta(a,'box','Parar ou ficar na pista?',txt,[{t:`Parar e pôr ${PNEUS[pn].nome}`,p:pp,est:1,g:`pneu novo, +${(.4+des*2.2).toFixed(1)} s por volta`,r:`perde ${p.perda.toFixed(0)} s, volta em ${p.pos}º`,f:()=>{a.pedido=pn;if(a.plano[0]===pl)a.plano.shift()}},{t:'Ficar mais 2 voltas',p:1-pp,est:1,g:'mantém a posição',r:`desgaste vai a ${Math.min(100,Math.round(des*100+200/this.vidaVoltas(c.pneu.c)))}%`,f:()=>{if(pl)pl.volta=volta+2;a.adia=this.t+this.vRef*2}}],0,motivo==='danos')}
     else{if(motivo==='sc'&&!this.rng.chance(.3))return;a.pedido=pn;if(a.plano[0]===pl)a.plano.shift()}
   }
-  _pergunta(a,id,titulo,texto,opcoes,rec){a.perg=a.perg||{};if(this.decisao||this.t<(a.adia||0)||this.t<(a.perg[id]||0))return;a.perg[id]=this.t+Math.max(35,this.vRef*(id==='box'||id==='clima'?1.1:.8));this.decisao={a,id,titulo,texto,opcoes,rec:rec??melhor(opcoes),ini:this.t,ate:this.t+(this.o.tempoDecisao||14)};if(this.decAuto||a.modo==='auto')return this.responde(this.decisao.rec,1);this.evento('decisao',{})}
-  perguntasTaticas(a){taticas(this,a)} // chamada pela interface a cada segundo para o meu carro
+  // a pessoa responde às decisões cruciais? Na simulação direta, não; ao pular voltas, sim: o pulo para na decisão
+  get escolhe(){return this.decAuto===false&&(!this.simulando||!!this.pulando)}
+  _pergunta(a,id,titulo,texto,opcoes,rec,cru){a.perg=a.perg||{};if(this.decisao||this.t<(a.adia||0)||this.t<(a.perg[id]||0))return;a.perg[id]=this.t+Math.max(35,this.vRef*(id==='box'||id==='clima'?1.1:.8));this.decisao={a,id,titulo,texto,opcoes,rec:rec??melhor(opcoes),ini:this.t,ate:this.t+(this.o.tempoDecisao||14),cru:(cru||CRU.has(id))&&a.modo!=='manual'};if(this.decAuto||a.modo==='auto'&&!(this.decisao.cru&&this.escolhe))return this.responde(this.decisao.rec,1);this.evento('decisao',{})}
+  cruciais(a){if(this.tipo==='corrida'&&a===this.meu){if(a.fim||a.fora)fechaConta(this,a);cruciais(this,a)}}
+  perguntasTaticas(a){this.cruciais(a);taticas(this,a)} // chamada pela interface a cada segundo para o meu carro
   responde(i,auto){const d=this.decisao;if(!d)return;this.decisao=null;const q=d.opcoes[i],ok=q.p==null||q.est?null:q.p>=1||this.rng.chance(q.p);q.f(ok);if(!['box','clima','alerta'].includes(d.id))this.tDec=this.t;
-    (this.decs=this.decs||[]).push({id:d.a.id,k:d.id,t:q.t,p:q.p??null,ok,auto:!!auto});const pc=q.p!=null&&q.p<1?`, ${Math.round(q.p*100)}%`:'',fim=ok==null?'':ok?`. ${q.sim||'Deu certo.'}`:`. ${q.nao||'Não deu certo.'}`;
+    (this.decs=this.decs||[]).push({id:d.a.id,k:d.id,t:q.t,p:q.p??null,ok,auto:!!auto,cru:!!d.cru});const pc=q.p!=null&&q.p<1?`, ${Math.round(q.p*100)}%`:'',fim=ok==null?'':ok?`. ${q.sim||'Deu certo.'}`:`. ${q.nao||'Não deu certo.'}`;
     this.decRes={t:q.t,p:q.p??null,ok,x:ok==null?'':ok?q.sim||'Deu certo.':q.nao||'Não deu certo.',auto:auto===1,ini:this.t};this.msg(`${auto===1?'Decisão automática':auto?'Sem resposta, a equipe decidiu':'Decisão'}: ${q.t}${pc}${fim}`,'radio',d.a.id)}
   // ---------------------------------------------------------------- fim
   acabou(){if(this.tipo==='corrida')return (this.bandeirada!=null||this.comps.every(a=>a.fora))&&this.comps.every(a=>a.fim||a.fora);if(this.tipo==='solo')return false;
     return this.t>this.duracao&&this.comps.every(a=>a.garagem||a.fora||(!a.naVolta&&a.lento!=='saida'))}
-  resultado(){this._ordena();const pts=this.o.sprint?this.cat.pontosSprint:this.o.pontos||this.cat.pontos;
+  resultado(){this._ordena();if(this.meu&&this.tipo==='corrida')fechaConta(this,this.meu,1);const pts=this.o.sprint?this.cat.pontosSprint:this.o.pontos||this.cat.pontos;
     return this.ordem.map((a,i)=>({pos:i+1,id:a.id,piloto:a.piloto,equipe:a.equipe,grid:a.grid,voltas:a.fim?a.fim.voltas:a.voltas,tempo:a.fim?a.fim.t-this.tVerde0()+a.punicao:null,gap:a.fim&&i?a.gapL:null,gapVoltas:a.gapVoltas||0,melhor:a.melhorV,setores:a.setMelhor,paradas:a.paradas,stints:a.stints,punicao:a.punicao,fora:a.fora&&!a.fim,motivo:a.motivo,fBat:a.fBat,lic:a.lic||0,pontos:this.tipo==='corrida'&&!(a.fora&&!a.fim)?pts[i]||0:0,ultrap:a.ultrap,erros:a.erros,jogador:a.jogador,vmax:a.vmax*3.6}))}
   aoVivo(){ // pontos se a corrida acabasse agora
     const pts=this.o.sprint?this.cat.pontosSprint:this.o.pontos||this.cat.pontos;return this.ordem.map((a,i)=>({id:a.id,pts:a.fora&&!a.fim?0:pts[i]||0}))}

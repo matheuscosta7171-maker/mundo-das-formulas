@@ -412,3 +412,9 @@ body:has(#tq:not([hidden]) .q-mar:not([hidden])).comtq:not(.cel) .p-dial{transla
 
 /* decisão crucial: a corrida para e espera */
 #dec.cru{border-top-color:var(--o);box-shadow:0 0 0 100vmax rgba(0,0,0,.42),0 10px 40px rgba(0,0,0,.5)}#dec .tcru{display:inline-block;font-style:normal;font-weight:700;font-size:.85rem;background:var(--o);color:#1a1a08;border-radius:4px;padding:0 .5rem;margin-bottom:.2rem}
+.ba.pt u{background:#7fb6ff}
+.ov{display:inline-block;margin-left:.4rem;padding:0 .35rem;border-radius:4px;background:var(--l);color:inherit;font-weight:700}
+.evt{max-width:44rem;margin-bottom:1rem}
+.evo small{display:block;color:var(--a);line-height:1.25}
+.plv strong{text-align:right;line-height:1.05}
+.plv strong small{font-size:.8rem;font-weight:500}

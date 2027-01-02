@@ -12,6 +12,8 @@ const FAIXA={f1:[82,92],f2:[73,84],f3:[67,78],f4:[58,71],fe:[78,89]};
 let R=new Rng(Date.now()%1e9);
 export const sorte=()=>R;
 export const nota=p=>Math.round(p.at.vel*.42+p.at.cons*.18+p.at.larg*.07+p.at.def*.09+p.at.pneus*.12+p.at.chuva*.12);
+// até onde o piloto pode chegar. Depois dos 30 quem não é treinado pela pessoa não cresce mais, então o potencial é o nível de hoje
+export const potencial=p=>{const n=nota(p);return p.idade>30&&!p.criado&&!p.treinado?n:Math.max(n,Math.round(p.pot||n))};
 export const valor=p=>Math.max(.1,Math.pow(Math.max(0,nota(p)-60)/8,3.1)*(p.idade<24?1.25:p.idade>34?.75:1)*.45); // salário justo, em milhões por ano
 export function sigla(nome,usadas){const s=nome.split(' ').pop().normalize('NFD').replace(/[^A-Za-z]/g,'').toUpperCase();for(const t of[s.slice(0,3),s[0]+s[1]+s[3],s[0]+s[2]+s[3],nome[0]+s.slice(0,2),s[0]+s[2]+s[4]])if(t&&t.length===3&&!/undefined/.test(t)&&!usadas.has(t))return t;let i=0;while(usadas.has(s.slice(0,2)+(i%10)))i++;return s.slice(0,2)+i%10}
 export function geraPiloto(m,cat,o={}){const pais=o.pais||R.um(Object.keys(NOMES)),[a,b]=NOMES[pais].map(s=>s.split(' '));let nome,t=0;do{nome=R.um(a)+' '+R.um(b)}while(Object.values(m.pilotos).some(p=>p.nome===nome)&&t++<30);const [lo,hi]=FAIXA[cat]||FAIXA.f4,v=()=>Math.round(clamp(R.faixa(lo,hi)+R.gauss()*3,40,96));
@@ -43,7 +45,7 @@ export const acharPista=(m,id)=>PISTAS.find(p=>p.id===id)||(m?.pistasExtra||[]).
 export function noticia(m,t,x,cat,tipo='noticia'){m.noticias.unshift({ano:m.ano,etapa:(m.temp[cat||'f1']?.etapa||0),t,x,cat,tipo});if(m.noticias.length>90)m.noticias.length=90}
 export const pilotosDe=(m,c)=>Object.values(m.pilotos).filter(p=>p.cat===c&&p.equipe&&!p.apos);
 export const equipeDe=(m,p)=>p.equipe?m.equipes[p.cat]?.find(e=>e.id===p.equipe):null;
-export function perfEquipe(e,cat){if(cat!=='f1')return{pot:1,df:1,mu:1+(e.forca||0)*.0012,conf:1};return{pot:1+(e.motor-85)*.0016,df:1+(e.aero-85)*.0028,mu:1+(e.chassi-85)*.0005,conf:.55+e.conf*.0056}}
+export function perfEquipe(e,cat){if(cat!=='f1')return{pot:1,df:1,mu:1+(e.forca||0)*.002,conf:1};return{pot:1+(e.motor-85)*.0016,df:1+(e.aero-85)*.0028,mu:1+(e.chassi-85)*.0005,conf:.55+e.conf*.0056}}
 export const mediaEquipe=e=>Math.round(e.motor*.3+e.aero*.4+e.chassi*.2+e.conf*.1);
 export function participantes(m,cat,fotoCap){const L=[];for(const e of m.equipes[cat])for(const p of Object.values(m.pilotos).filter(p=>p.cat===cat&&p.equipe===e.id&&!p.apos&&!p.lesao&&!p.reserva).slice(0,2))L.push({piloto:p,equipe:e,perf:perfEquipe(e,cat)});return L}
 export function pontosDa(m,cat,curta){const C=CATEGORIAS[cat];if(curta)return C.pontosSprint;return m.pontos?.[cat]||(cat==='f1'&&m.regras.pontos)||C.pontos}

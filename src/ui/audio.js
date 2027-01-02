@@ -3,16 +3,17 @@ import {clamp} from '../sim/util.js';
 import {SONS} from '../dados/sons.js';
 import {DO_CARRO} from '../cena/cena.js';
 export class Som{
-  constructor(){this.on=false;this.vol=.6}
+  constructor(){this.on=false;this.vol=.6;this.junto=true}
   // chamado em todo toque e tecla: o iPhone só libera o som durante um toque, e suspende de novo quando o jogo sai da tela
   liga(){if(this.on){const A=this.A;if(A.state!=='running'){A.resume?.().catch(()=>{});clearTimeout(this.tr);this.tr=setTimeout(()=>{if(this.A===A&&A.state!=='running')this.morto=true},1500);if(this.morto){this.morto=false;try{A.close()}catch{}this.on=false;this.rPneu=this.rPovo=null}else return}else{this.morto=false;return}}
     this._silencioso();try{const A=this.A=new (window.AudioContext||window.webkitAudioContext)();this.on=true;const m=this.m=A.createGain();m.gain.value=this.vol;const cp=A.createDynamicsCompressor();m.connect(cp);cp.connect(A.destination);
     const n=A.sampleRate*2,b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;this.rb=b;
     this.v=[0,1,2,3].map(()=>this._motor());const ru=(t,f,q)=>{const s=A.createBufferSource();s.buffer=b;s.loop=true;const F=A.createBiquadFilter();F.type=t;F.frequency.value=f;F.Q.value=q;const g=A.createGain();g.gain.value=0;s.connect(F);F.connect(g);g.connect(m);s.start();return{F,g}};
     this.vento=ru('bandpass',500,.4);this.pneu=ru('bandpass',1150,3.5);this.chuva=ru('highpass',2400,.2);this.povo=ru('bandpass',620,.8);this.zeb=ru('lowpass',160,1);this._grav()}catch(e){this.on=false}}
-  // no iPhone, sem isto a chave de silencioso cala o jogo inteiro
-  _silencioso(){try{if(navigator.audioSession){navigator.audioSession.type='playback';return}}catch{}
-    if(this.mudo||!(/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1))return;const n=8000,u=new Uint8Array(44+n),d=new DataView(u.buffer),t=(o,s)=>[...s].forEach((c,i)=>u[o+i]=c.charCodeAt(0));t(0,'RIFF');d.setUint32(4,36+n,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);t(36,'data');d.setUint32(40,n,true);u.fill(128,44);
+  // junto: a música de outro aplicativo continua tocando, e no iPhone o jogo obedece à chave de silencioso. Sem isso, o jogo toma o som do aparelho só para ele
+  musica(v){v=!!v;if(this.junto===v)return;this.junto=v;if(v&&this.mudo){this.mudo.pause();this.mudo=null}if(this.on)this._silencioso()}
+  _silencioso(){try{if(navigator.audioSession){navigator.audioSession.type=this.junto?'ambient':'playback';return}}catch{}
+    if(this.junto||this.mudo||!(/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1))return;const n=8000,u=new Uint8Array(44+n),d=new DataView(u.buffer),t=(o,s)=>[...s].forEach((c,i)=>u[o+i]=c.charCodeAt(0));t(0,'RIFF');d.setUint32(4,36+n,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);t(36,'data');d.setUint32(40,n,true);u.fill(128,44);
     const a=this.mudo=document.createElement('audio');a.setAttribute('playsinline','');a.loop=true;a.src=URL.createObjectURL(new Blob([u],{type:'audio/wav'}));a.play().catch(()=>{this.mudo=null})}
   // decodifica as gravações; até ficarem prontas, ou se o navegador recusar, vale o som gerado
   async _grav(){this.G={};for(const k in SONS)try{const t=atob(SONS[k].b),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);this.G[k]=await new Promise((ok,no)=>{const p=this.A.decodeAudioData(u.buffer,ok,no);p?.catch?.(no)})}catch{}

@@ -7749,8 +7749,8 @@ void main() {
       if (S2.puxa && !S2.saindo && this.t > S2.min) {
         const vivos = this.ordem.filter((a) => !a.fora && !a.trilho && !a.fim);
         const u = vivos.reduce((m, a) => Math.max(m, mod(S2.s - a.s, L)), 0);
-        const junto = u < vivos.length * 34 + 80;
-        if ((junto || this.t - S2.t > this.vRef * (this.voltas < 15 ? 1.7 : 3.4)) && r2 < -L * 0.12 && r2 > -L * 0.42) {
+        const junto2 = u < vivos.length * 34 + 80;
+        if ((junto2 || this.t - S2.t > this.vRef * (this.voltas < 15 ? 1.7 : 3.4)) && r2 < -L * 0.12 && r2 > -L * 0.42) {
           S2.saindo = true;
           this.msg("Safety car entra nos boxes nesta volta", "sc");
         }
@@ -17445,6 +17445,7 @@ return q;}`;
     constructor() {
       this.on = false;
       this.vol = 0.6;
+      this.junto = true;
     }
     // chamado em todo toque e tecla: o iPhone só libera o som durante um toque, e suspende de novo quando o jogo sai da tela
     liga() {
@@ -17510,16 +17511,26 @@ return q;}`;
         this.on = false;
       }
     }
-    // no iPhone, sem isto a chave de silencioso cala o jogo inteiro
+    // junto: a música de outro aplicativo continua tocando, e no iPhone o jogo obedece à chave de silencioso. Sem isso, o jogo toma o som do aparelho só para ele
+    musica(v3) {
+      v3 = !!v3;
+      if (this.junto === v3) return;
+      this.junto = v3;
+      if (v3 && this.mudo) {
+        this.mudo.pause();
+        this.mudo = null;
+      }
+      if (this.on) this._silencioso();
+    }
     _silencioso() {
       try {
         if (navigator.audioSession) {
-          navigator.audioSession.type = "playback";
+          navigator.audioSession.type = this.junto ? "ambient" : "playback";
           return;
         }
       } catch {
       }
-      if (this.mudo || !(/iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) return;
+      if (this.junto || this.mudo || !(/iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) return;
       const n = 8e3, u = new Uint8Array(44 + n), d = new DataView(u.buffer), t2 = (o, s) => [...s].forEach((c, i) => u[o + i] = c.charCodeAt(0));
       t2(0, "RIFF");
       d.setUint32(4, 36 + n, true);
@@ -21706,7 +21717,7 @@ return q;}`;
         controles: () => `<div class="lb">${bt("guiaPainel", "O que é cada item do painel", "", "sec")}</div><p class="nt">Clique em um comando e aperte a nova tecla. As teclas 1 a 6 escolhem a câmera.</p><div class="tec">${Object.entries(ACOES).map(([k, [n]]) => `<div><span>${n}</span>${bt("tecla", A.entrada.teclas(k).map(nomeTecla).join(" ou "), k, "sec")}</div>`).join("")}</div>${bt("teclasPadrao", "Voltar às teclas padrão", "", "sec")}<h2>Gamepad</h2><p>Direção no analógico esquerdo, RT acelera, LT freia, RB ou A sobe marcha, LB ou X desce, B usa energia extra, Y troca o modo (ou abre a asa, se ela for manual), apertar o analógico esquerdo volta no tempo, Select troca a câmera, Start pausa. No direcional: cima muda a energia, baixo pede box, esquerda escolhe o pneu, direita troca o painel do carro ou, na Fórmula E, ativa o modo de ataque.</p><p class="nt">${A.entrada.gp ? "Controle conectado: " + h(A.entrada.gp.id) : "Nenhum controle conectado. Ligue e aperte um botão."}</p>`,
         celular: () => `<div class="duas"><section class="fx um"><h2>Dirigir na tela</h2>${blocoControles(A)}${c.tqDir === "lados" ? "" : ck("tqAce", "Acelerar sozinho (você só vira e freia)")}${ck("tqLimpo", "Tela limpa: só o essencial enquanto você dirige")}${ck("tqVib", "Vibrar nos botões e nas batidas")}${campo2("Mostrar os botões", `<select data-m="cfg.toque">${op3([["auto", "Só em telas de toque"], ["sim", "Sempre"], ["nao", "Nunca"]], c.toque)}</select>`)}</section><section><h2>Como tela cheia</h2><p>No iPhone, abra o link do jogo no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Ele passa a abrir sem as barras do navegador.</p><p>No Android, use o botão abaixo ou o mesmo caminho no menu do navegador.</p>${document.fullscreenEnabled ? bt("cheia", "Tela cheia", "", "sec") : ""}<p class="nt">O jogo funciona em pé, mas deitado mostra mais pista. A inclinação precisa do jogo aberto por um link https. O vibrador não existe no Safari do iPhone.</p></section></div>`,
         video: () => `<div class="fx um">${campo2("Qualidade gráfica", `<select data-m="cfg.q">${op3([[0, "Baixa"], [1, "Média"], [2, "Alta"]], c.q)}</select>`)}<p class="nt">A baixa desliga sombras e reduz árvores e resolução.</p>${ck("retro", "Retrovisor no alto da tela")}<p class="nt">O retrovisor desenha a pista duas vezes e pesa mais.</p>${campo2("Painel no Manual", `<select data-m="cfg.hudP">${op3([["jogo", "Painel do piloto"], ["paineis", "Painéis de TV"], ["limpo", "Tela limpa"]], c.hudP)}</select>`)}${ck("fps", "Mostrar quadros por segundo")}</div>`,
-        som: () => `<div class="fx um">${campo2(`Volume <b>${Math.round(c.vol * 100)}%</b>`, `<input type="range" min="0" max="1" step="0.05" data-m="cfg.vol" value="${c.vol}">`)}${ck("narr", "Narração por texto")}${ck("voz", "Ler a narração com a voz do navegador")}</div>`,
+        som: () => `<div class="fx um">${campo2(`Volume <b>${Math.round(c.vol * 100)}%</b>`, `<input type="range" min="0" max="1" step="0.05" data-m="cfg.vol" value="${c.vol}">`)}${ck("musica", "Deixar a minha música tocando junto com o jogo")}<p class="nt">Ligado, o som do jogo se mistura à música de outro aplicativo. No iPhone, a chave de silencioso também cala o jogo. Desligado, o jogo toca mesmo no silencioso, mas a música para.</p>${ck("narr", "Narração por texto")}${ck("voz", "Ler a narração com a voz do navegador")}</div>`,
         acesso: () => `<div class="fx um">${campo2("Tamanho do texto", `<select data-m="cfg.texto">${op3([[0.9, "Pequeno"], [1, "Normal"], [1.15, "Grande"], [1.3, "Muito grande"]], c.texto)}</select>`)}${campo2("Cores das tabelas", `<select data-m="cfg.dalt">${op3([["", "Padrão"], ["dalt", "Para daltônicos"]], c.dalt)}</select>`)}${ck("calmo", "Reduzir movimentos da interface")}</div>`
       }[aba]();
       return cab2("Configurações", "", volta5()) + seg("abaCf", [["jogo", "Jogo"], ["celular", "Celular"], ["controles", "Teclado e controle"], ["video", "Vídeo"], ["som", "Som"], ["acesso", "Acessibilidade"]], aba) + corpo;
@@ -21984,6 +21995,7 @@ return q;}`;
   var quer = false;
   var sem2 = !("wakeLock" in navigator);
   var vid = null;
+  var junto = true;
   var vez = 0;
   function video() {
     if (!quer || document.hidden) return;
@@ -22006,6 +22018,7 @@ return q;}`;
       });
       document.body.append(vid);
     }
+    vid.muted = junto;
     if (vid.paused) vid.play().catch(() => {
     });
   }
@@ -22031,6 +22044,10 @@ return q;}`;
     t2?.release().catch(() => {
     });
     if (vid && !vid.paused) vid.pause();
+  }
+  function videoMudo(v3) {
+    junto = !!v3;
+    if (vid) vid.muted = junto;
   }
   function telaAcesa(v3) {
     if (quer !== v3) {
@@ -23292,7 +23309,7 @@ return q;}`;
     f?.();
   };
   var respira = () => new Promise((r2) => ++vezR % 2 || document.hidden ? (segue = r2, canal.port2.postMessage(0)) : setTimeout(r2));
-  var CFG = { estilo: "original", guia: false, difAuto: true, cenaSempre: false, mfd: false, tqLimpo: true, cenas: true, fatais: true, boxMao: true, treinos: 3, conversa: true, toque: "auto", tqDir: "arrasta", tqAce: false, tqK: 1, tqSen: 1, tqSenI: 1, tqSenB: 1, tqFolga: 2, esc: [], tqVib: true, asaMan: false, retro: true, largAuto: true, v5: true, v6: true, v7: true, linhaC: false, hudP: "jogo", camM: "perseg", rebob: 5, dirig: "inter", autoMarcha: true, abs: true, tc: true, ajudaDir: true, dirAj: 2, ajudaFreio: false, linha: true, travaLargada: true, danos: 1, falhas: true, sc: true, punicoes: true, formacao: false, dist: 1, dif: 70, tempoDecisao: 14, q: 1, fps: false, vol: 0.6, narr: true, voz: false, texto: 1, dalt: "", calmo: false, layout: "tv", modoIni: "manual", decide: "eu", vista: "mapa", mapa: "foto", tabG: false, ini: 2 };
+  var CFG = { estilo: "original", guia: false, difAuto: true, cenaSempre: false, mfd: false, tqLimpo: true, cenas: true, fatais: true, boxMao: true, treinos: 3, conversa: true, toque: "auto", tqDir: "arrasta", tqAce: false, tqK: 1, tqSen: 1, tqSenI: 1, tqSenB: 1, tqFolga: 2, esc: [], tqVib: true, asaMan: false, retro: true, largAuto: true, v5: true, v6: true, v7: true, linhaC: false, hudP: "jogo", camM: "perseg", rebob: 5, dirig: "inter", autoMarcha: true, abs: true, tc: true, ajudaDir: true, dirAj: 2, ajudaFreio: false, linha: true, travaLargada: true, danos: 1, falhas: true, sc: true, punicoes: true, formacao: false, dist: 1, dif: 70, tempoDecisao: 14, q: 1, fps: false, vol: 0.6, narr: true, musica: true, voz: false, texto: 1, dalt: "", calmo: false, layout: "tv", modoIni: "manual", decide: "eu", vista: "mapa", mapa: "foto", tabG: false, ini: 2 };
   var App = class {
     constructor() {
       const s = le() || {};
@@ -23444,6 +23461,8 @@ return q;}`;
     }
     aplica() {
       const c = this.cfg, b = document.body;
+      this.som?.musica(c.musica !== false);
+      videoMudo(c.musica !== false);
       this.toque = c.toque === "sim" || c.toque !== "nao" && (this.tocou || temToque());
       this.cel = Math.min(innerWidth, innerHeight) <= 540;
       this.ret = innerHeight > innerWidth;
